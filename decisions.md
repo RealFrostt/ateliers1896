@@ -69,12 +69,15 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## Validé en jeu sur la 0.5.0
 - Dégradé des pierres. Damas ovale. Tous les marbres sauf la griotte, refusée et retirée. Fluidité parfaite chez lui.
 
-## Dans la 0.6.0, à juger en jeu
-- Papier à feuillage : de retour, nettoyé.
-- Grand appareil : toutes les formes.
-- Colonnes : à l'équerre, contre un mur ou grosse colonne quand quatre se touchent en carré.
-- Premier lot d'intérieur, d'après des captures de Hogwarts Legacy données pour l'ambiance, dessins à nous : panneaux de marbre encadrés qui se rejoignent, marbres rouge royal et brèche dorée, grès rouge, colonnes à chapiteau de bronze, enduits peints, caissons de plafond, dorure et bronze.
-- Prévu ensuite : arcs, lunettes et nervures de voûte. Puis luminaires, cadres, canapés.
+## Validé en jeu sur la 0.6.0
+- « Vraiment impressionné » : panneaux encadrés, colonnes à l'équerre, matières d'intérieur, papier à feuillage. Seuls les caissons étaient à refaire.
+
+## Dans la 0.7.0, à juger en jeu
+- Compas : arc en plein cintre de 2 à 8 blocs, voûte en berceau, voûte d'arêtes de 3 à 8 blocs, annulation d'un clic.
+- Arcs en pierre unie, pierre lisse, grand appareil, grès rouge, marbres, briques, enduits, bois, métaux. Voûtes d'arêtes en enduits (nervures de grès) et en pierre unie.
+- Caissons refaits : deux blocs de côté, gradins, filet doré, rosace. L'équerre décale tout le plafond.
+- Cuivre poli, bruni, rose ; laiton, laiton vieilli.
+- Ensuite : coupoles, arcs brisés, puis luminaires, cadres et meubles.
 - Préférence : pas de rendus pour montrer ce qu'on peut voir en jeu, ne pas gaspiller de jetons.
 
 ## Méthode à respecter
@@ -86,10 +89,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - La planche de textures du jeu passe de 8192 x 4096 à 4096 x 4096 pixels.
 
 ## État réel
-- Compilé par GitHub, version 0.6.0. Pas encore essayée en jeu.
+- Compilé par GitHub, version 0.7.0. Pas encore essayée en jeu.
 - Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
 - Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
-- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.5.0.
+- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.6.0.
 - Pas encore vérifié : Axiom, WorldEdit, Voxy au loin, serveur dédié.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.
 - Problème ouvert : sur GitHub, le monde se bloque souvent à 16 % du chargement pendant les captures. Cause inconnue.
