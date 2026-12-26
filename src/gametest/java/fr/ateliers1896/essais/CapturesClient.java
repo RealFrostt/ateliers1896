@@ -35,8 +35,13 @@ public class CapturesClient implements FabricClientGameTest {
 				comparer(monde);
 				pavillon(monde);
 				nuancier(monde);
+				voutes(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
+			photo(jeu, solo, "v1-eventail", 1006.5, SOL + 0.6, 12.3, 180, -38);
+			photo(jeu, solo, "v2-coupole", 1045.5, SOL + 0.6, 10.3, 180, -48);
+			photo(jeu, solo, "v3-caissons", 1084, SOL + 0.6, 15.3, 180, -25);
+			photo(jeu, solo, "v4-aretes", 1124.5, SOL + 0.6, 17.3, 180, -25);
 			photo(jeu, solo, "1-pierre-degrade", 22, SOL + 9, 27, 180, 0);
 			photo(jeu, solo, "2-pierre-de-pres", 14, SOL + 5, 9, 160, 5);
 			photo(jeu, solo, "3-formes", 115, SOL + 4, 9, 180, 24);
@@ -193,6 +198,25 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int x = 0; x < 4; x++) poser(monde, 800 + x, SOL, 3, bloc("pierre_patinee_8_balustrade").defaultBlockState());
 		for (int y = 0; y < 4; y++) poser(monde, 805, SOL + y, 2, bloc("pierre_patinee_8_colonne").defaultBlockState());
 		for (int x = -2; x < 9; x++) for (int z = 1; z < 8; z++) poser(monde, 800 + x, SOL - 1, z, bloc("pierre_cobble_5").defaultBlockState());
+	}
+
+	/** Une salle par forme, construite par le compas. */
+	private static void voutes(ServerLevel monde) {
+		String[] plafonds = {"brun_cire", "enduit_creme", "noyer_dore", "enduit_vert_de_gris"}, murs = {"marbre_breche_doree", "pierre_lisse_9", "marbre_rouge_royal", "marbre_breche_doree"};
+		fr.ateliers1896.compas.Dessin.Forme[] formes = {fr.ateliers1896.compas.Dessin.Forme.EVENTAIL, fr.ateliers1896.compas.Dessin.Forme.COUPOLE, fr.ateliers1896.compas.Dessin.Forme.CAISSONS, fr.ateliers1896.compas.Dessin.Forme.ARETES};
+		int[][] t = {{13, 13}, {11, 11}, {8, 16}, {9, 18}};
+		for (int n = 0; n < 4; n++) {
+			int x0 = 1000 + n * 40, lx = t[n][0], lz = t[n][1];
+			for (int x = -1; x <= lx; x++) for (int z = -1; z <= lz; z++) for (int y = -1; y <= 11; y++) {
+				boolean mur = x == -1 || z == -1 || x == lx || z == lz;
+				if (y == -1) poser(monde, x0 + x, SOL + y, z, bloc("parquet_brun").defaultBlockState());
+				else if (y == 11) poser(monde, x0 + x, SOL + y, z, bloc(plafonds[n]).defaultBlockState());
+				else if (mur) poser(monde, x0 + x, SOL + y, z, bloc(murs[n]).defaultBlockState());
+			}
+			for (int x = 1; x < lx; x += 3) for (int z = 1; z < lz; z += 3) for (int y : new int[] {2, 6}) poser(monde, x0 + x, SOL + y, z, Blocks.LIGHT.defaultBlockState());
+			BlockPos vise = new BlockPos(x0 + lx / 2, SOL + 11, lz / 2);
+			Ateliers1896.JOURNAL.info(fr.ateliers1896.compas.Compas.construire(monde, vise, new fr.ateliers1896.compas.Compas.Emprise(x0, 0, x0 + lx - 1, lz - 1), formes[n], 100, null));
+		}
 	}
 
 	private static void oriente(ServerLevel monde, int x, int y, int z, String id, Direction face) {

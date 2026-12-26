@@ -108,6 +108,8 @@ for t in range(12):
     for x,c in((7-t*5//11,(184,150,84,255)),(8+t*5//11,(150,118,62,255))): im.putpixel((x,2+t),c);im.putpixel((min(15,x+1),2+t),c)
 for x in(7,8): im.putpixel((x,1),(214,184,120,255));im.putpixel((x,2),(214,184,120,255))
 im.save(G/A/'textures/item/compas.png');ecrire(f'{A}models/item/compas.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/compas'}});ecrire(f'{A}items/compas.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/compas'}})
+ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute','attente':{'model':f'{ID}:block/pierre_unie_9/plein_cube'}}}});fr[f'block.{ID}.voute']='Voûte (posée au compas)'
+ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]

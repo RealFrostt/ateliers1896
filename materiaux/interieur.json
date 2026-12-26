@@ -14,9 +14,7 @@
     "dalle_v",
     "couches",
     "quart",
-    "panneau",
-    "voute_gres",
-    "arc"
+    "panneau"
    ],
    "declinaisons": [
     {
@@ -83,8 +81,7 @@
     "dalle_v",
     "couches",
     "quart",
-    "panneau",
-    "voute_gres"
+    "panneau"
    ],
    "declinaisons": [
     {
@@ -155,8 +152,7 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade",
-    "arc"
+    "balustrade"
    ],
    "declinaisons": [
     {

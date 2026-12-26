@@ -1,7 +1,6 @@
 package fr.ateliers1896;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import fr.ateliers1896.blocs.*;
@@ -28,14 +27,6 @@ final class Fabrique {
 		return switch (f.forme) {
 			case "plein" -> new Block(p);
 			case "caisson", "caisson_peint" -> new Caisson(p, v);
-			case "arc" -> {
-				Courbe.Arc.preparer(List.copyOf(catalogue.formes.get("arc").keySet()));
-				yield new Courbe.Arc(p, v);
-			}
-			case "voute", "voute_gres" -> {
-				Courbe.Voute.preparer(List.copyOf(catalogue.formes.get(f.forme).keySet()));
-				yield new Courbe.Voute(p, v);
-			}
 			case "cadre" -> new Cadre(p);
 			case "escalier" -> new Escalier(Blocks.STONE.defaultBlockState(), p);
 			case "dalle" -> new SlabBlock(p);

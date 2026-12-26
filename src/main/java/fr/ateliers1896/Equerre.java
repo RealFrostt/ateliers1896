@@ -33,17 +33,6 @@ public class Equerre extends Item {
 		if (!suite.contains(fiche.materiau)) suite.add(fiche.materiau);
 	}
 
-	/** Les morceaux d'arc et de voute se posent au compas, pas a la main. */
-	static boolean cachee(String forme) {
-		return forme.equals("arc") || forme.startsWith("voute");
-	}
-
-	/** Le meme materiau dans une autre forme, ou rien. */
-	public static Block forme(Block bloc, String forme) {
-		Catalogue.Fiche fiche = FICHES.get(bloc);
-		return fiche == null ? null : PAR_MATERIAU.get(fiche.materiau).get(forme);
-	}
-
 	public static Block suivant(Block bloc, boolean changerMateriau) {
 		Catalogue.Fiche fiche = FICHES.get(bloc);
 		if (fiche == null) return null;
@@ -52,11 +41,7 @@ public class Equerre extends Item {
 			String autre = suite.get((suite.indexOf(fiche.materiau) + 1) % suite.size());
 			return PAR_MATERIAU.get(autre).get(fiche.forme);
 		}
-		if (cachee(fiche.forme)) return null;
-		List<Block> formes = new ArrayList<>();
-		PAR_MATERIAU.get(fiche.materiau).forEach((forme, b) -> {
-			if (!cachee(forme)) formes.add(b);
-		});
+		List<Block> formes = new ArrayList<>(PAR_MATERIAU.get(fiche.materiau).values());
 		return formes.get((formes.indexOf(bloc) + 1) % formes.size());
 	}
 

@@ -4,7 +4,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import fr.ateliers1896.compas.Compas;
+import fr.ateliers1896.compas.Voute;
+import fr.ateliers1896.compas.VouteEntite;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +20,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +34,8 @@ public class Ateliers1896 implements ModInitializer {
 	public static final Map<Block, Integer> TEINTES = new HashMap<>();
 	public static Item EQUERRE;
 	public static Item COMPAS;
+	public static Block VOUTE;
+	public static BlockEntityType<VouteEntite> VOUTE_ENTITE;
 
 	public static Identifier id(String chemin) {
 		return Identifier.fromNamespaceAndPath(ID, chemin);
@@ -42,6 +51,10 @@ public class Ateliers1896 implements ModInitializer {
 		ResourceKey<Item> cleCompas = ResourceKey.create(Registries.ITEM, id("compas"));
 		COMPAS = Registry.register(BuiltInRegistries.ITEM, cleCompas, new Compas(new Item.Properties().setId(cleCompas).stacksTo(1)));
 
+		ResourceKey<Block> cleVoute = ResourceKey.create(Registries.BLOCK, id("voute"));
+		VOUTE = Registry.register(BuiltInRegistries.BLOCK, cleVoute, new Voute(BlockBehaviour.Properties.of().setId(cleVoute).strength(1.5f, 6).sound(SoundType.STONE).noOcclusion().dynamicShape().noLootTable()));
+		VOUTE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("voute"), FabricBlockEntityTypeBuilder.create(VouteEntite::new, VOUTE).build());
+
 		List<List<Item>> onglets = new ArrayList<>();
 		for (int i = 0; i < catalogue.groupes.size(); i++) onglets.add(new ArrayList<>());
 
@@ -53,7 +66,7 @@ public class Ateliers1896 implements ModInitializer {
 			BLOCS.add(bloc);
 			if (fiche.teinte != null) TEINTES.put(bloc, fiche.teinte);
 			Equerre.ajouter(fiche, bloc);
-			if (!Equerre.cachee(fiche.forme)) onglets.get(catalogue.groupes.indexOf(fiche.groupe)).add(objet);
+			onglets.get(catalogue.groupes.indexOf(fiche.groupe)).add(objet);
 		}
 
 		for (int i = 0; i < onglets.size(); i++) {

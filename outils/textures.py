@@ -60,7 +60,7 @@ save('cuivre_bruni',IN.cuivre(3700,['#40261b','#4f3022','#5f3b2a','#6f4733','#80
 save('cuivre_rose',IN.cuivre(3800,['#8a5747','#9c6655','#ae7664','#be8774','#cd9986','#dbac9a']))
 save('laiton',IN.cuivre(3900,['#73591f','#886b2b','#9d7e39','#b0914a','#c2a45d','#d3b874']))
 save('laiton_vieilli',IN.cuivre(4000,['#4a3c1c','#5a4a25','#6a582f','#7b673a','#8c7646','#9d8754'],1,'#2e2515'))
-save('nervure_gres',G['pierre_moulure']*hx('#7d483b'));save('filet_noir',G['pierre_moulure']*hx('#25231f'));save('peint_canard',G['enduit']*hx('#2f5a5c'));save('moulure_claire',G['pierre_moulure']*hx('#cbbd9f'))
+save('filet_noir',G['pierre_moulure']*hx('#25231f'));save('peint_canard',G['enduit']*hx('#2f5a5c'));save('moulure_claire',G['pierre_moulure']*hx('#cbbd9f'))
 def niveau(noms,c):
     """clarte a laquelle dessiner la texture : assez basse pour garder les reflets, assez haute pour la teinte demandee"""
     haut=max(np.percentile(G[n].max(2),99.5) for n in noms);b=min(.97,round(1/haut,2));L=[b]+[x for x in(.86,.97) if x>b+.05]

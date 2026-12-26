@@ -1,10 +1,11 @@
 package fr.ateliers1896.essais;
 
 import fr.ateliers1896.Ateliers1896;
-import fr.ateliers1896.Compas;
+import fr.ateliers1896.compas.Compas;
+import fr.ateliers1896.compas.Dessin;
+import fr.ateliers1896.compas.VouteEntite;
 import fr.ateliers1896.Equerre;
 import fr.ateliers1896.blocs.Colonne;
-import fr.ateliers1896.blocs.Courbe;
 import fr.ateliers1896.blocs.Fenetre;
 import fr.ateliers1896.blocs.Lambris;
 import fr.ateliers1896.blocs.Partie;
@@ -19,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -101,26 +103,26 @@ public class EssaisServeur {
 		aide.succeed();
 	}
 
-	/** Le compas ajuste l'arc et la voute a l'ouverture, puis sait les enlever par le meme clic. */
-	@GameTest
+	/** Toutes les formes du compas se construisent, survivent a une sauvegarde et s'enlevent d'un coup. */
+	@GameTest(maxTicks = 200)
 	public void compas(GameTestHelper aide) {
-		Block pierre = bloc("pierre_unie_7");
-		for (int x = 0; x < 6; x++) for (int y = 1; y < 6; y++) if (x == 0 || x == 5 || y == 5) aide.setBlock(new BlockPos(x, y, 2), pierre);
-		String m = Compas.tracer(aide.getLevel(), aide.absolutePos(new BlockPos(2, 5, 2)), Direction.NORTH, false);
-		int morceaux = 0;
-		for (int x = 1; x < 5; x++) for (int y = 1; y < 5; y++) if (aide.getBlockState(new BlockPos(x, y, 2)).getBlock() instanceof Courbe) morceaux++;
-		verifier(morceaux == 6 || morceaux == 4, "arc de quatre blocs, vu " + morceaux + " : " + m);
-		verifier(aide.getBlockState(new BlockPos(2, 2, 2)).isAir(), "le passage reste libre");
-		aide.succeed();
-	}
-
-	@GameTest
-	public void voute(GameTestHelper aide) {
-		Block pierre = bloc("pierre_unie_7");
-		for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) for (int y = 1; y < 6; y++) if (x == 0 || x == 5 || z == 0 || z == 5 || y == 5) aide.setBlock(new BlockPos(x, y, z), pierre);
-		String m = Compas.tracer(aide.getLevel(), aide.absolutePos(new BlockPos(2, 5, 3)), Direction.NORTH, true);
-		verifier(m.startsWith("Voûte d'arêtes de 4"), m);
-		for (int x = 1; x < 5; x++) for (int z = 1; z < 5; z++) verifier(aide.getBlockState(new BlockPos(x, 4, z)).getBlock() instanceof Courbe, "plafond complet " + x + " " + z);
+		Block enduit = bloc("enduit_ocre");
+		for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) aide.setBlock(new BlockPos(x, 7, z), enduit);
+		BlockPos vise = aide.absolutePos(new BlockPos(3, 7, 3)), coin = aide.absolutePos(new BlockPos(0, 7, 0));
+		Compas.Emprise e = Compas.plafond(aide.getLevel(), vise.below());
+		verifier(e.x1() - e.x0() == 6 && e.z1() - e.z0() == 6, "emprise du plafond " + e);
+		for (Dessin.Forme forme : Dessin.Forme.values()) {
+			String m = Compas.construire(aide.getLevel(), vise, e, forme, 100, null);
+			verifier(m.startsWith(forme.nom), m);
+			BlockPos angle = coin.below();
+			verifier(aide.getLevel().getBlockEntity(angle) instanceof VouteEntite, forme.nom + " : angle vide");
+			VouteEntite v = (VouteEntite) aide.getLevel().getBlockEntity(angle);
+			verifier(!v.morceau().maillage(0, false).isEmpty() || !v.morceau().volume(0, false).isEmpty(), forme.nom + " : rien a dessiner");
+			CompoundTag sauve = v.saveWithFullMetadata(aide.getLevel().registryAccess());
+			verifier(BlockEntity.loadStatic(angle, v.getBlockState(), sauve, aide.getLevel().registryAccess()) instanceof VouteEntite w && w.morceau().dessin.forme == forme && w.ouvrage() == v.ouvrage(), forme.nom + " : perdu a la relecture");
+			verifier(Compas.enlever(aide.getLevel(), angle, v.ouvrage()) > 8, forme.nom + " : mal enleve");
+			for (BlockPos p : BlockPos.betweenClosed(coin.offset(0, -6, 0), coin.offset(6, -1, 6))) verifier(!(aide.getLevel().getBlockEntity(p) instanceof VouteEntite), forme.nom + " : reste un morceau");
+		}
 		aide.succeed();
 	}
 
