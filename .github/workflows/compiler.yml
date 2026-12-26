@@ -31,9 +31,9 @@ jobs:
         continue-on-error: true
         run: |
           # la machine est lente : le chargement du monde depasse parfois le delai
-          for essai in 1 2 3 4 5 6; do
+          for essai in 1 2; do
             # si le monde ne charge pas, garder une photo de ce que fait chaque fil
-            (sleep 62; for p in $(pgrep -f -i 'gametest|knotclient'); do echo "=== FILS $p"; jstack $p 2>/dev/null; done > fils-$essai.txt) &
+            (sleep 60; for p in $(jps -q); do echo "=== FILS $p"; jstack $p; done > fils-$essai.txt 2>&1; nproc >> fils-$essai.txt) &
             LP_NUM_THREADS=2 xvfb-run -a -s "-screen 0 1920x1200x24" gradle runClientGameTest && exit 0
           done
           exit 1
