@@ -97,3 +97,13 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.
 - Problème ouvert : sur GitHub, le monde se bloque souvent à 16 % du chargement pendant les captures. Cause inconnue.
 - Problème ouvert : compiler.yml contient un essai de diagnostic de ce blocage, à terminer ou à retirer.
+
+## 0.8.0 : compas, nouveau moteur
+
+- Un seul bloc, `voute`, avec une entité de bloc (forme, emprise, case, quatre matières). La géométrie est calculée au pixel au moment du dessin, au lieu de milliers de morceaux tout faits.
+- Retirés (jamais publiés) : formes `arc`, `voute`, `voute_gres`. Les arcs et voûtes posés en 0.7.0 disparaissent au chargement.
+- Huit formes : cintre, brise, surbaisse, festons, caissons, aretes, eventail, coupole. Quatre hauteurs. 48 blocs de côté au plus.
+- Matières : champ = bloc visé (tout bloc plein, même vanilla) ; nervure = bloc de l'autre main, sinon choix automatique ; accent = enduit canard ; filet = dorure.
+- Vérifié par test automatique : construction, relecture après sauvegarde et enlèvement des huit formes. Vu en capture automatique du jeu : éventail, coupole, caissons, arêtes.
+- Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, rotation et miroir. Avis de l'auteur du serveur : en attente.
+- Ambiances Hogwarts Legacy : dessins originaux dans le même esprit, rien n'est copié.
