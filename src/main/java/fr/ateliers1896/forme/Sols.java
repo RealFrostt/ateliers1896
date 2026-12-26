@@ -9,8 +9,8 @@ import java.util.Random;
 
 /** Dallages et marqueteries. P : dalles claires, D : dalles foncees, F : joints et filets. */
 final class Sols {
-	/** Largeur d'un joint, et sa profondeur. */
-	private static final double J = 0.032, FOND = 0.985, HAUT = 1;
+	/** Largeur d'un joint ; les dalles depassent a peine du fond, pour ne jamais ouvrir de fente au bord. */
+	private static final double J = 0.032, HAUT = 1, DALLE = 1.01;
 
 	private Sols() {
 	}
@@ -44,23 +44,23 @@ final class Sols {
 
 	/** Un motif de 8 x 8 blocs, raccordable. */
 	static void carrelage(Geo g, Piece piece) {
-		g.sol(0, 0, 8, 8, FOND, F, true);
+		g.sol(0, 0, 8, 8, HAUT, F, true);
 		switch (piece) {
 			case SOL_HEXAGONES -> {
 				for (int j = -1; j <= 8; j++) for (int i = -1; i <= 8; i++) {
 					double x = i + (Math.floorMod(j, 2)) * 0.5, z = j, s = 2 / 3.0, t = 1 / 3.0;
 					int ii = Math.floorMod(i, 8), jj = Math.floorMod(j, 8);
-					dalle(g, (ii * 5 + jj * 3) % 7 == 0 ? D : P, J, gr(ii + jj * 8, 3), HAUT, x, z - s, x + 0.5, z - t, x + 0.5, z + t, x, z + s, x - 0.5, z + t, x - 0.5, z - t);
+					dalle(g, (ii * 5 + jj * 3) % 7 == 0 ? D : P, J, gr(ii + jj * 8, 3), DALLE, x, z - s, x + 0.5, z - t, x + 0.5, z + t, x, z + s, x - 0.5, z + t, x - 0.5, z - t);
 				}
 			}
 			case SOL_LOSANGES -> {
 				double w = 2, h = 1;
 				for (int j = 0; j <= 8; j++) for (int i = 0; i <= 4; i++) {
 					double x = i * w, z = j * h, a = 0.8 * w / 2, b = 0.8 * h / 2;
-					dalle(g, D, J, gr(i % 4, j % 8 + 40), HAUT, x - a, z, x, z - b, x + a, z, x, z + b);
+					dalle(g, D, J, gr(i % 4, j % 8 + 40), DALLE, x - a, z, x, z - b, x + a, z, x, z + b);
 					// hexagone entre quatre losanges
 					double cx = x + w / 2, cz = z + h / 2;
-					dalle(g, P, J, gr(i % 4 + 9, j % 8 + 80), HAUT, x, z + b, x + a, z, x + w - a, z, x + w, z + b, x + w, z + h - b, x + w - a, z + h, x + a, z + h, x, z + h - b);
+					dalle(g, P, J, gr(i % 4 + 9, j % 8 + 80), DALLE, x, z + b, x + a, z, x + w - a, z, x + w, z + b, x + w, z + h - b, x + w - a, z + h, x + a, z + h, x, z + h - b);
 				}
 			}
 			case SOL_OPUS -> {
@@ -73,7 +73,7 @@ final class Sols {
 					double x = i + (Math.floorMod(j, 2)) * 0.5, z = j * 0.5;
 					g.nuance = (float) (0.88 + 0.12 * new Random(gr(Math.floorMod(i, 8), Math.floorMod(j, 16) + 200) * 7919).nextDouble());
 					for (int c = 0; c < 2; c++) {
-						double k = c == 0 ? 0.94 : 0.55, y = c == 0 ? HAUT : Y1, o = c == 0 ? 0.02 : 0.10;
+						double k = c == 0 ? 0.94 : 0.55, y = c == 0 ? DALLE : DALLE + 0.004, o = c == 0 ? 0.02 : 0.10;
 						for (int e = 0; e < 8; e++) {
 							double u0 = 0.5 * Math.sin(Math.PI * (e - 4) / 8), u1 = 0.5 * Math.sin(Math.PI * (e - 3) / 8);
 							g.quad(v(x + u0 * k, y, z + (ecaille(u0, true) + 0.5) * k - 0.5 + o), v(x + u1 * k, y, z + (ecaille(u1, true) + 0.5) * k - 0.5 + o), v(x + u1 * k, y, z + (ecaille(u1, false) + 0.5) * k - 0.5 + o), v(x + u0 * k, y, z + (ecaille(u0, false) + 0.5) * k - 0.5 + o), c == 0 ? P : D, v(0, 1, 0));
@@ -85,7 +85,7 @@ final class Sols {
 			case SOL_CHEVRONS -> {
 				for (int i = 0; i < 8; i++) for (int j = -5; j <= 32; j++) {
 					double z = j * 0.25, a = i % 2 == 0 ? 0 : 0.75, b = 0.75 - a;
-					dalle(g, Math.floorMod(j * 5 + i * 3, 7) < 2 ? D : P, 0.018, gr(i + 30, Math.floorMod(j, 32)), HAUT, i, z + a, i + 1, z + b, i + 1, z + b + 0.25, i, z + a + 0.25);
+					dalle(g, Math.floorMod(j * 5 + i * 3, 7) < 2 ? D : P, 0.018, gr(i + 30, Math.floorMod(j, 32)), DALLE, i, z + a, i + 1, z + b, i + 1, z + b + 0.25, i, z + a + 0.25);
 				}
 			}
 			default -> {
@@ -112,7 +112,7 @@ final class Sols {
 	}
 
 	private static void rect(Geo g, int m, double joint, long graine, double x0, double z0, double x1, double z1) {
-		dalle(g, m, joint, graine, HAUT, x0, z0, x1, z0, x1, z1, x0, z1);
+		dalle(g, m, joint, graine, DALLE, x0, z0, x1, z0, x1, z1, x0, z1);
 	}
 
 	private static final double Y1 = 1.002, Y2 = 1.004, Y3 = 1.006;

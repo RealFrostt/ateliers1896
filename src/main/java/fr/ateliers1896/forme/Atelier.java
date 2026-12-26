@@ -45,8 +45,8 @@ public final class Atelier {
 				if (piece == Piece.PLANCHER) {
 					for (int k = 0; k < 4; k++) cote(g, k).plan(0, 0, 1, 1, 0, P);
 					g.sol(0, 0, 1, 1, 1, P, true);
-					g.sol(0, 0, 1, 1, 0.03, F, false);
-					for (int k = 0; k < 4; k++) g.sol(0, k / 4.0 + 0.02, 1, k / 4.0 + 0.23, 0, k % 2 == 0 ? P : D, false);
+					g.sol(0, 0, 1, 1, 0, F, false);
+					for (int k = 0; k < 4; k++) g.sol(0, k / 4.0 + 0.02, 1, k / 4.0 + 0.23, -0.02, k % 2 == 0 ? P : D, false);
 					return g.faces;
 				}
 				g.ajouter(GRANDS.computeIfAbsent(piece.id, k -> {

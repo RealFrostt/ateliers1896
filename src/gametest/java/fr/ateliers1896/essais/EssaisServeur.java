@@ -196,7 +196,7 @@ public class EssaisServeur {
 		// droit devant : le fond ; pres du bord : le filet
 		Peinture.peindre(monde, a, new Vec3(a.getX() + 0.9, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, true);
 		verifier(e.matieres()[1].equals(or) && ((PieceEntite) monde.getBlockEntity(b)).matieres()[1].equals(or) && e.matieres()[0].equals(bois), "fond non peint");
-		Peinture.peindre(monde, a, new Vec3(a.getX() + 2.5 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
+		Peinture.peindre(monde, a, new Vec3(a.getX() + 1.65 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
 		verifier(e.matieres()[2].equals(or) && e.matieres()[0].equals(bois), "filet non peint");
 		aide.succeed();
 	}
