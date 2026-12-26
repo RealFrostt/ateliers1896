@@ -1,0 +1,25 @@
+{
+ "fiches": [
+  {
+   "famille": "papier",
+   "son": "laine",
+   "durete": 0.8,
+   "outil": "",
+   "groupe": "Papiers peints",
+   "formes": [
+    "plein",
+    "tenture"
+   ],
+   "declinaisons": [
+    {
+     "id": "papier_bleu",
+     "nom": "Papier peint bleu à rinceaux",
+     "textures": {
+      "p": "papier_bleu",
+      "frise": "frise_or"
+     }
+    }
+   ]
+  }
+ ]
+}

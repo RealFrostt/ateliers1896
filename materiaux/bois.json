@@ -1,0 +1,80 @@
+{
+ "fiches": [
+  {
+   "famille": "bois",
+   "son": "bois",
+   "durete": 2.0,
+   "outil": "hache",
+   "groupe": "Boiseries",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "barriere",
+    "pilier",
+    "panneau",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade",
+    "lambris",
+    "fenetre"
+   ],
+   "declinaisons": [
+    {
+     "id": "brun_cire",
+     "nom": "Boiserie brun ciré",
+     "textures": {
+      "p": "bois_brun_cire",
+      "ph": "bois_brun_cire_h",
+      "mh": "bois_brun_cire_h",
+      "champ": "bois_brun_cire_champ",
+      "creux": "bois_brun_cire_creux",
+      "arete": "bois_brun_cire_arete",
+      "arete_h": "bois_brun_cire_arete_h",
+      "verre": "verre"
+     }
+    },
+    {
+     "id": "noyer_dore",
+     "nom": "Boiserie noyer doré",
+     "textures": {
+      "p": "bois_noyer_dore",
+      "ph": "bois_noyer_dore_h",
+      "mh": "bois_noyer_dore_h",
+      "champ": "bois_noyer_dore_champ",
+      "creux": "bois_noyer_dore_creux",
+      "arete": "bois_noyer_dore_arete",
+      "arete_h": "bois_noyer_dore_arete_h",
+      "verre": "verre"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "parquet",
+   "son": "bois",
+   "durete": 2.0,
+   "outil": "hache",
+   "groupe": "Boiseries",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "declinaisons": [
+    {
+     "id": "parquet_brun",
+     "nom": "Parquet brun",
+     "textures": {
+      "p": "parquet"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "ateliers1896",
+	"version": "${version}",
+	"name": "Ateliers 1896",
+	"description": "Matériaux, moulures et décors pour un château français de 1900.",
+	"authors": ["RealFrostt"],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["fr.ateliers1896.Ateliers1896"],
+		"client": ["fr.ateliers1896.client.Ateliers1896Client"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"continuity": "*"
+	}
+}

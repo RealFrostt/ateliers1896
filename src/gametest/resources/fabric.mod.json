@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "ateliers1896-essais",
+	"version": "1.0.0",
+	"name": "Ateliers 1896, essais automatiques",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["fr.ateliers1896.essais.EssaisServeur"],
+		"fabric-client-gametest": ["fr.ateliers1896.essais.CapturesClient"]
+	}
+}

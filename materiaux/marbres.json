@@ -1,0 +1,35 @@
+{
+ "fiches": [
+  {
+   "famille": "marbre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "groupe": "Marbres",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "panneau",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "declinaisons": [
+    {
+     "id": "campan_vert",
+     "nom": "Marbre de Campan vert",
+     "textures": {
+      "p": "campan"
+     }
+    }
+   ]
+  }
+ ]
+}

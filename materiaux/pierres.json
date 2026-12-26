@@ -1,0 +1,580 @@
+{
+ "fiches": [
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre lisse",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_lisse_1",
+     "nom": "Pierre lisse, teinte 1",
+     "textures": {
+      "p": "pierre_lisse_1",
+      "m": "pierre_moulure_1"
+     }
+    },
+    {
+     "id": "pierre_lisse_2",
+     "nom": "Pierre lisse, teinte 2",
+     "textures": {
+      "p": "pierre_lisse_2",
+      "m": "pierre_moulure_2"
+     }
+    },
+    {
+     "id": "pierre_lisse_3",
+     "nom": "Pierre lisse, teinte 3",
+     "textures": {
+      "p": "pierre_lisse_3",
+      "m": "pierre_moulure_3"
+     }
+    },
+    {
+     "id": "pierre_lisse_4",
+     "nom": "Pierre lisse, teinte 4",
+     "textures": {
+      "p": "pierre_lisse_4",
+      "m": "pierre_moulure_4"
+     }
+    },
+    {
+     "id": "pierre_lisse_5",
+     "nom": "Pierre lisse, teinte 5",
+     "textures": {
+      "p": "pierre_lisse_5",
+      "m": "pierre_moulure_5"
+     }
+    },
+    {
+     "id": "pierre_lisse_6",
+     "nom": "Pierre lisse, teinte 6",
+     "textures": {
+      "p": "pierre_lisse_6",
+      "m": "pierre_moulure_6"
+     }
+    },
+    {
+     "id": "pierre_lisse_7",
+     "nom": "Pierre lisse, teinte 7",
+     "textures": {
+      "p": "pierre_lisse_7",
+      "m": "pierre_moulure_7"
+     }
+    },
+    {
+     "id": "pierre_lisse_8",
+     "nom": "Pierre lisse, teinte 8",
+     "textures": {
+      "p": "pierre_lisse_8",
+      "m": "pierre_moulure_8"
+     }
+    },
+    {
+     "id": "pierre_lisse_9",
+     "nom": "Pierre lisse, teinte 9",
+     "textures": {
+      "p": "pierre_lisse_9",
+      "m": "pierre_moulure_9"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre patinée",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_patinee_1",
+     "nom": "Pierre patinée, teinte 1",
+     "textures": {
+      "p": "pierre_patinee_1",
+      "m": "pierre_moulure_1"
+     }
+    },
+    {
+     "id": "pierre_patinee_2",
+     "nom": "Pierre patinée, teinte 2",
+     "textures": {
+      "p": "pierre_patinee_2",
+      "m": "pierre_moulure_2"
+     }
+    },
+    {
+     "id": "pierre_patinee_3",
+     "nom": "Pierre patinée, teinte 3",
+     "textures": {
+      "p": "pierre_patinee_3",
+      "m": "pierre_moulure_3"
+     }
+    },
+    {
+     "id": "pierre_patinee_4",
+     "nom": "Pierre patinée, teinte 4",
+     "textures": {
+      "p": "pierre_patinee_4",
+      "m": "pierre_moulure_4"
+     }
+    },
+    {
+     "id": "pierre_patinee_5",
+     "nom": "Pierre patinée, teinte 5",
+     "textures": {
+      "p": "pierre_patinee_5",
+      "m": "pierre_moulure_5"
+     }
+    },
+    {
+     "id": "pierre_patinee_6",
+     "nom": "Pierre patinée, teinte 6",
+     "textures": {
+      "p": "pierre_patinee_6",
+      "m": "pierre_moulure_6"
+     }
+    },
+    {
+     "id": "pierre_patinee_7",
+     "nom": "Pierre patinée, teinte 7",
+     "textures": {
+      "p": "pierre_patinee_7",
+      "m": "pierre_moulure_7"
+     }
+    },
+    {
+     "id": "pierre_patinee_8",
+     "nom": "Pierre patinée, teinte 8",
+     "textures": {
+      "p": "pierre_patinee_8",
+      "m": "pierre_moulure_8"
+     }
+    },
+    {
+     "id": "pierre_patinee_9",
+     "nom": "Pierre patinée, teinte 9",
+     "textures": {
+      "p": "pierre_patinee_9",
+      "m": "pierre_moulure_9"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre usée",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_usee_1",
+     "nom": "Pierre usée, teinte 1",
+     "textures": {
+      "p": "pierre_usee_1",
+      "m": "pierre_usee_1"
+     }
+    },
+    {
+     "id": "pierre_usee_2",
+     "nom": "Pierre usée, teinte 2",
+     "textures": {
+      "p": "pierre_usee_2",
+      "m": "pierre_usee_2"
+     }
+    },
+    {
+     "id": "pierre_usee_3",
+     "nom": "Pierre usée, teinte 3",
+     "textures": {
+      "p": "pierre_usee_3",
+      "m": "pierre_usee_3"
+     }
+    },
+    {
+     "id": "pierre_usee_4",
+     "nom": "Pierre usée, teinte 4",
+     "textures": {
+      "p": "pierre_usee_4",
+      "m": "pierre_usee_4"
+     }
+    },
+    {
+     "id": "pierre_usee_5",
+     "nom": "Pierre usée, teinte 5",
+     "textures": {
+      "p": "pierre_usee_5",
+      "m": "pierre_usee_5"
+     }
+    },
+    {
+     "id": "pierre_usee_6",
+     "nom": "Pierre usée, teinte 6",
+     "textures": {
+      "p": "pierre_usee_6",
+      "m": "pierre_usee_6"
+     }
+    },
+    {
+     "id": "pierre_usee_7",
+     "nom": "Pierre usée, teinte 7",
+     "textures": {
+      "p": "pierre_usee_7",
+      "m": "pierre_usee_7"
+     }
+    },
+    {
+     "id": "pierre_usee_8",
+     "nom": "Pierre usée, teinte 8",
+     "textures": {
+      "p": "pierre_usee_8",
+      "m": "pierre_usee_8"
+     }
+    },
+    {
+     "id": "pierre_usee_9",
+     "nom": "Pierre usée, teinte 9",
+     "textures": {
+      "p": "pierre_usee_9",
+      "m": "pierre_usee_9"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre en moellons assisés",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_moellons_assises_1",
+     "nom": "Pierre en moellons assisés, teinte 1",
+     "textures": {
+      "p": "pierre_moellons_assises_1",
+      "m": "pierre_moellons_assises_1"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_2",
+     "nom": "Pierre en moellons assisés, teinte 2",
+     "textures": {
+      "p": "pierre_moellons_assises_2",
+      "m": "pierre_moellons_assises_2"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_3",
+     "nom": "Pierre en moellons assisés, teinte 3",
+     "textures": {
+      "p": "pierre_moellons_assises_3",
+      "m": "pierre_moellons_assises_3"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_4",
+     "nom": "Pierre en moellons assisés, teinte 4",
+     "textures": {
+      "p": "pierre_moellons_assises_4",
+      "m": "pierre_moellons_assises_4"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_5",
+     "nom": "Pierre en moellons assisés, teinte 5",
+     "textures": {
+      "p": "pierre_moellons_assises_5",
+      "m": "pierre_moellons_assises_5"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_6",
+     "nom": "Pierre en moellons assisés, teinte 6",
+     "textures": {
+      "p": "pierre_moellons_assises_6",
+      "m": "pierre_moellons_assises_6"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_7",
+     "nom": "Pierre en moellons assisés, teinte 7",
+     "textures": {
+      "p": "pierre_moellons_assises_7",
+      "m": "pierre_moellons_assises_7"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_8",
+     "nom": "Pierre en moellons assisés, teinte 8",
+     "textures": {
+      "p": "pierre_moellons_assises_8",
+      "m": "pierre_moellons_assises_8"
+     }
+    },
+    {
+     "id": "pierre_moellons_assises_9",
+     "nom": "Pierre en moellons assisés, teinte 9",
+     "textures": {
+      "p": "pierre_moellons_assises_9",
+      "m": "pierre_moellons_assises_9"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre en moellons",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_moellons_1",
+     "nom": "Pierre en moellons, teinte 1",
+     "textures": {
+      "p": "pierre_moellons_1",
+      "m": "pierre_moellons_1"
+     }
+    },
+    {
+     "id": "pierre_moellons_2",
+     "nom": "Pierre en moellons, teinte 2",
+     "textures": {
+      "p": "pierre_moellons_2",
+      "m": "pierre_moellons_2"
+     }
+    },
+    {
+     "id": "pierre_moellons_3",
+     "nom": "Pierre en moellons, teinte 3",
+     "textures": {
+      "p": "pierre_moellons_3",
+      "m": "pierre_moellons_3"
+     }
+    },
+    {
+     "id": "pierre_moellons_4",
+     "nom": "Pierre en moellons, teinte 4",
+     "textures": {
+      "p": "pierre_moellons_4",
+      "m": "pierre_moellons_4"
+     }
+    },
+    {
+     "id": "pierre_moellons_5",
+     "nom": "Pierre en moellons, teinte 5",
+     "textures": {
+      "p": "pierre_moellons_5",
+      "m": "pierre_moellons_5"
+     }
+    },
+    {
+     "id": "pierre_moellons_6",
+     "nom": "Pierre en moellons, teinte 6",
+     "textures": {
+      "p": "pierre_moellons_6",
+      "m": "pierre_moellons_6"
+     }
+    },
+    {
+     "id": "pierre_moellons_7",
+     "nom": "Pierre en moellons, teinte 7",
+     "textures": {
+      "p": "pierre_moellons_7",
+      "m": "pierre_moellons_7"
+     }
+    },
+    {
+     "id": "pierre_moellons_8",
+     "nom": "Pierre en moellons, teinte 8",
+     "textures": {
+      "p": "pierre_moellons_8",
+      "m": "pierre_moellons_8"
+     }
+    },
+    {
+     "id": "pierre_moellons_9",
+     "nom": "Pierre en moellons, teinte 9",
+     "textures": {
+      "p": "pierre_moellons_9",
+      "m": "pierre_moellons_9"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Pierre en tout-venant",
+   "suite": "pierre",
+   "declinaisons": [
+    {
+     "id": "pierre_tout_venant_1",
+     "nom": "Pierre en tout-venant, teinte 1",
+     "textures": {
+      "p": "pierre_tout_venant_1",
+      "m": "pierre_tout_venant_1"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_2",
+     "nom": "Pierre en tout-venant, teinte 2",
+     "textures": {
+      "p": "pierre_tout_venant_2",
+      "m": "pierre_tout_venant_2"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_3",
+     "nom": "Pierre en tout-venant, teinte 3",
+     "textures": {
+      "p": "pierre_tout_venant_3",
+      "m": "pierre_tout_venant_3"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_4",
+     "nom": "Pierre en tout-venant, teinte 4",
+     "textures": {
+      "p": "pierre_tout_venant_4",
+      "m": "pierre_tout_venant_4"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_5",
+     "nom": "Pierre en tout-venant, teinte 5",
+     "textures": {
+      "p": "pierre_tout_venant_5",
+      "m": "pierre_tout_venant_5"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_6",
+     "nom": "Pierre en tout-venant, teinte 6",
+     "textures": {
+      "p": "pierre_tout_venant_6",
+      "m": "pierre_tout_venant_6"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_7",
+     "nom": "Pierre en tout-venant, teinte 7",
+     "textures": {
+      "p": "pierre_tout_venant_7",
+      "m": "pierre_tout_venant_7"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_8",
+     "nom": "Pierre en tout-venant, teinte 8",
+     "textures": {
+      "p": "pierre_tout_venant_8",
+      "m": "pierre_tout_venant_8"
+     }
+    },
+    {
+     "id": "pierre_tout_venant_9",
+     "nom": "Pierre en tout-venant, teinte 9",
+     "textures": {
+      "p": "pierre_tout_venant_9",
+      "m": "pierre_tout_venant_9"
+     }
+    }
+   ]
+  }
+ ]
+}

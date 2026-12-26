@@ -1,0 +1,97 @@
+"""Produit tout ce qui est repetitif a partir de materiaux/*.json. Ne jamais modifier a la main src/main/generated.
+  python outils/generer.py            genere et controle le registre
+  python outils/generer.py --publier  ajoute les identifiants actuels au registre, pour toujours"""
+import json,sys,shutil,pathlib
+from PIL import Image
+sys.path.insert(0,str(pathlib.Path(__file__).parent))
+import formes as F
+ID='ateliers1896';R=pathlib.Path(__file__).resolve().parent.parent;G=R/'src/main/generated'
+fiches=[]
+for f in sorted((R/'materiaux').glob('*.json')): fiches+=json.loads(f.read_text('utf8'))['fiches']
+ORDRE=['pierre','marbre','bois','parquet','papier'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+blocs=[];fr={};total=0;par_forme={}
+for f in fiches:
+    for d in f['declinaisons']:
+        for s in f['formes']:
+            i=d['id']+('' if s=='plein' else '_'+s)
+            n=d['nom'] if s=='plein' else f"{F.NOMS[s]} : {d['nom'][0].lower()+d['nom'][1:]}"
+            blocs.append((i,s,f,d,n));total+=F.NOMBRE[s];par_forme[s]=par_forme.get(s,0)+F.NOMBRE[s]
+ids=[b[0] for b in blocs];assert len(ids)==len(set(ids)),'identifiant en double'
+# --- registre : un identifiant publie ne disparait jamais
+reg=R/'registre.txt';pub=[l.strip() for l in reg.read_text('utf8').splitlines() if l.strip() and l[0]!='#'] if reg.exists() else []
+manque=[p for p in pub if p not in ids]
+if manque: sys.exit('ERREUR : identifiants publies mais absents : '+', '.join(manque[:20]))
+if '--publier' in sys.argv:
+    reg.write_text('# Identifiants publies. Ne jamais retirer une ligne.\n'+'\n'.join(pub+[i for i in ids if i not in pub])+'\n','utf8')
+if G.exists(): shutil.rmtree(G)
+def ecrire(p,o):
+    p=G/p;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
+A=f'assets/{ID}/';D=f'data/{ID}/'
+# --- textures, decoupees en carreaux de 32 pixels et etalees par Continuity
+import textures
+utiles={t for *_,d,_ in blocs for t in d['textures'].values()}
+for t in sorted(utiles):
+    a=textures.T[t];c=a.shape[0]//32;im=Image.fromarray(a)
+    if t=='verre': im.putalpha(95)
+    else: im=im.quantize(256,dither=0) if len(im.getcolors(65536) or range(999))<=256 else im
+    b=G/A/'textures/block';o=G/A/'optifine/ctm'/t;b.mkdir(parents=True,exist_ok=True);o.mkdir(parents=True,exist_ok=True)
+    for k in range(c*c):
+        x,y=k%c*32,k//c*32;q=im.crop((x,y,x+32,y+32));q.save(o/f'{k}.png',optimize=False)
+        if k==0:q.save(b/f'{t}.png')
+    (o/f'{t}.properties').write_text(f'method=repeat\nmatchTiles={ID}:block/{t}\ntiles=0-{c*c-1}\nwidth={c}\nheight={c}\n')
+# --- modeles communs a tous les materiaux
+CLES=('p','ph','m','mh','champ','creux','arete','arete_h','frise','verre')
+FACES={'north':(2,0),'south':(5,16),'west':(0,0),'east':(3,16),'down':(1,0),'up':(4,16)}
+for s,sous in F.M.items():
+    for n,bs in sous.items():
+        el=[]
+        for b in bs:
+            fa={}
+            for c,(k,v) in FACES.items(): fa[c]={'texture':'#'+b[6],**({'cullface':c} if b[k]==v else {})}
+            el.append({'from':list(b[:3]),'to':list(b[3:6]),'faces':fa})
+        ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block','elements':el})
+def repli(d,k):
+    t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete'}.get(k,'p')) or t['p']
+modeles=0;loot=lambda i,s:{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'{ID}:{i}'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]}
+tags={'pioche':'pickaxe','hache':'axe'};T={'pickaxe':[],'axe':[],'stairs':[],'slabs':[],'fences':[]};liste=[]
+for i,s,f,d,n in blocs:
+    base=f"{ID}:block/{d['id']}/"
+    def faire(nom,d=d):
+        global modeles
+        c=f"{A}models/block/{d['id']}/{nom}.json"
+        if (G/c).exists(): return
+        if nom in F.VANILLA: p,k=F.VANILLA[nom];o={'parent':'minecraft:block/'+p,'textures':{x:f"{ID}:block/{d['textures']['p']}" for x in k}}
+        else:
+            s_=next(x for x in F.M if nom.startswith(x+'_') and nom[len(x)+1:] in F.M[x]);u={b[6] for b in F.M[s_][nom[len(s_)+1:]]}
+            o={'parent':f'{ID}:forme/{nom}','textures':{**{k:f'{ID}:block/{repli(d,k)}' for k in sorted(u)},'particle':f"{ID}:block/{d['textures']['p']}"}}
+        ecrire(c,o);modeles+=1
+    vus=set()
+    e,inv=F.etats(s,lambda nom:(vus.add(nom),base+nom)[1])
+    for v in vus: faire(v)
+    ecrire(f'{A}blockstates/{i}.json',e);ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':inv}})
+    ecrire(f'{D}loot_table/blocks/{i}.json',loot(i,s));fr[f'block.{ID}.{i}']=n
+    if f['outil']: T[tags[f['outil']]].append(f'{ID}:{i}')
+    if s in('escalier','dalle','barriere'): T[{'escalier':'stairs','dalle':'slabs','barriere':'fences'}[s]].append(f'{ID}:{i}')
+    liste.append({'id':i,'forme':s,'materiau':d['id'],'suite':f.get('suite',f['famille']),'groupe':f['groupe'],'son':f['son'],'durete':f['durete']})
+for t,v in T.items():
+    ecrire(f"data/minecraft/tags/block/{'mineable/' if t in('pickaxe','axe') else ''}{t}.json",{'values':v})
+    if t in('stairs','slabs','fences'): ecrire(f'data/minecraft/tags/item/{t}.json',{'values':v})
+groupes=list(dict.fromkeys(f['groupe'] for f in fiches))
+for k,g in enumerate(groupes): fr[f'itemGroup.{ID}.{k}']='Ateliers 1896 : '+g
+fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']='Clic droit : forme suivante. Accroupi : matériau suivant.'
+ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr)
+im=Image.new('RGBA',(16,16));[im.putpixel((x,y),(184,150,84,255)) for x in range(2,14) for y in range(2,14) if x<5 or y>10];(G/A/'textures/item').mkdir(parents=True,exist_ok=True);im.save(G/A/'textures/item/equerre.png')
+ecrire(f'{A}models/item/equerre.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/equerre'}});ecrire(f'{A}items/equerre.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/equerre'}})
+ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in F.M.items()}})
+# --- controles
+err=[]
+for p in (G/A/'blockstates').glob('*.json'):
+    for m in set(__import__('re').findall(r'"model":"ateliers1896:([^"]+)"',p.read_text('utf8'))):
+        if not (G/A/'models'/(m+'.json')).exists(): err.append((p.name,m))
+assert not err,err[:5]
+for s,sous in F.M.items():
+    for n,bs in sous.items():
+        for b in bs: assert all(0<=b[k]<b[k+3]<=16 for k in range(3)),(s,n,b)
+nf=sum(1 for p in G.rglob('*') if p.is_file())
+print(f'{len(blocs)} blocs, {total} etats, {modeles} modeles, {len(utiles)} textures, {sum((textures.T[t].shape[0]//32)**2 for t in utiles)} carreaux, {nf} fichiers generes, {len(pub)} identifiants publies')
+print('Etats par forme :',par_forme)

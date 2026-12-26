@@ -1,0 +1,66 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base { archivesName = 'ateliers1896' }
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		ateliers1896 {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// essais automatiques et captures d'ecran dans le vrai jeu
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'ateliers1896-essais'
+	}
+}
+
+// tout ce qui est repetitif vient de outils/generer.py
+sourceSets.main.resources.srcDir 'src/main/generated'
+
+tasks.register('generer', Exec) {
+	inputs.dir 'materiaux'
+	inputs.dir 'outils'
+	outputs.dir 'src/main/generated'
+	commandLine((System.getProperty('os.name').toLowerCase().contains('windows') ? 'python' : 'python3'), 'outils/generer.py')
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// seulement pour lancer le jeu ici : n'est pas inclus dans le mod
+	modRuntimeOnly "maven.modrinth:continuity:${project.continuity_version}"
+}
+
+processResources {
+	dependsOn 'generer'
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') { expand 'version': version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
