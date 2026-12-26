@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Papier peint colle au mur, avec sa bordure en haut et en bas. */
@@ -42,5 +43,10 @@ public class Tenture extends BlocOriente {
 
 	private boolean pareil(BlockState etat, BlockState voisin) {
 		return voisin.is(this) && voisin.getValue(FACE) == etat.getValue(FACE);
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		return impact.getDirection() == etat.getValue(FACE) ? etat.cycle(PARTIE) : tourner(etat);
 	}
 }

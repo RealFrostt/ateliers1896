@@ -3,7 +3,6 @@ package fr.ateliers1896.blocs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -11,20 +10,25 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Panneau mouluré : deux blocs cote a cote font un panneau large. Accroupi, on pose un panneau etroit. */
+/** Panneau moulure d'un bloc de large. Il s'allonge en hauteur et ferme seul les angles rentrants. */
 public class Lambris extends BlocOriente {
 	public static final EnumProperty<Partie> PARTIE = EnumProperty.create("partie", Partie.class);
-	public static final EnumProperty<Moitie> MOITIE = EnumProperty.create("moitie", Moitie.class);
+	public static final EnumProperty<Angle> ANGLE = EnumProperty.create("angle", Angle.class);
 
-	public enum Moitie implements StringRepresentable {
-		SEUL("seul"), GAUCHE("gauche"), DROITE("droite");
+	public enum Angle implements StringRepresentable {
+		NON("non", "droit", 0), OUEST("ouest", "angle", 0), EST("est", "angle", 1);
 
-		private final String nom;
+		final String nom;
+		final String volume;
+		final int quart;
 
-		Moitie(String nom) {
+		Angle(String nom, String volume, int quart) {
 			this.nom = nom;
+			this.volume = volume;
+			this.quart = quart;
 		}
 
 		@Override
@@ -35,66 +39,51 @@ public class Lambris extends BlocOriente {
 
 	public Lambris(Properties proprietes, Volumes volumes) {
 		super(proprietes, volumes);
-		registerDefaultState(defaultBlockState().setValue(FACE, Direction.SOUTH).setValue(PARTIE, Partie.SEUL).setValue(MOITIE, Moitie.SEUL).setValue(EAU, false));
+		registerDefaultState(defaultBlockState().setValue(FACE, Direction.SOUTH).setValue(PARTIE, Partie.SEUL).setValue(ANGLE, Angle.NON).setValue(EAU, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
 		super.createBlockStateDefinition(liste);
-		liste.add(PARTIE, MOITIE);
+		liste.add(PARTIE, ANGLE);
 	}
 
 	@Override
 	protected VoxelShape volume(BlockState etat) {
-		return volumes.lire(etat.getValue(MOITIE).getSerializedName() + "_" + etat.getValue(PARTIE).getSerializedName(), Volumes.versFace(etat.getValue(FACE)));
+		Angle a = etat.getValue(ANGLE);
+		return volumes.lire(a.volume + "_" + etat.getValue(PARTIE).getSerializedName(), Volumes.versFace(etat.getValue(FACE)) + a.quart);
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext contexte) {
-		BlockState etat = super.getStateForPlacement(contexte);
-		LevelReader monde = contexte.getLevel();
-		BlockPos pos = contexte.getClickedPos();
-		Player joueur = contexte.getPlayer();
-		if (joueur == null || !joueur.isSecondaryUseActive()) etat = etat.setValue(MOITIE, choisir(etat, monde, pos));
-		return raccorder(etat, monde, pos);
-	}
-
-	/** Meme decoupe que le panneau du dessous ou du dessus, sinon on complete le voisin. */
-	private Moitie choisir(BlockState etat, LevelReader monde, BlockPos pos) {
-		for (BlockPos p : new BlockPos[] {pos.below(), pos.above()}) {
-			BlockState v = monde.getBlockState(p);
-			if (pareil(etat, v)) return v.getValue(MOITIE);
-		}
-		// vu de face, la gauche est le cote horaire de la direction regardee par le panneau
-		Direction gauche = etat.getValue(FACE).getClockWise();
-		BlockState g = monde.getBlockState(pos.relative(gauche));
-		if (pareil(etat, g) && g.getValue(MOITIE) == Moitie.GAUCHE) return Moitie.DROITE;
-		BlockState d = monde.getBlockState(pos.relative(gauche.getOpposite()));
-		if (pareil(etat, d) && d.getValue(MOITIE) == Moitie.GAUCHE) return Moitie.DROITE;
-		return Moitie.GAUCHE;
+		return raccorder(super.getStateForPlacement(contexte), contexte.getLevel(), contexte.getClickedPos());
 	}
 
 	@Override
 	protected BlockState raccorder(BlockState etat, LevelReader monde, BlockPos pos) {
-		return etat.setValue(PARTIE, Partie.selon(suite(etat, monde.getBlockState(pos.below())), suite(etat, monde.getBlockState(pos.above()))));
+		Direction dos = etat.getValue(FACE).getOpposite();
+		etat = etat.setValue(PARTIE, Partie.selon(pareil(monde.getBlockState(pos.below()), dos), pareil(monde.getBlockState(pos.above()), dos)));
+		// le lambris place devant part a angle droit : ce bloc est dans le coin de la piece
+		BlockState devant = monde.getBlockState(pos.relative(dos.getOpposite()));
+		if (pareil(devant, dos.getCounterClockWise()) && !pareil(monde.getBlockState(pos.relative(dos.getCounterClockWise())), dos)) return etat.setValue(ANGLE, Angle.OUEST);
+		if (pareil(devant, dos.getClockWise()) && !pareil(monde.getBlockState(pos.relative(dos.getClockWise())), dos)) return etat.setValue(ANGLE, Angle.EST);
+		return etat.setValue(ANGLE, Angle.NON);
 	}
 
-	private boolean pareil(BlockState etat, BlockState voisin) {
-		return voisin.is(this) && voisin.getValue(FACE) == etat.getValue(FACE);
-	}
-
-	private boolean suite(BlockState etat, BlockState voisin) {
-		return pareil(etat, voisin) && voisin.getValue(MOITIE) == etat.getValue(MOITIE);
+	private boolean pareil(BlockState voisin, Direction dos) {
+		return voisin.is(this) && voisin.getValue(FACE) == dos.getOpposite();
 	}
 
 	@Override
 	protected BlockState mirror(BlockState etat, Mirror miroir) {
 		if (miroir == Mirror.NONE) return etat;
-		Moitie m = switch (etat.getValue(MOITIE)) {
-			case GAUCHE -> Moitie.DROITE;
-			case DROITE -> Moitie.GAUCHE;
-			default -> Moitie.SEUL;
-		};
-		return super.mirror(etat, miroir).setValue(MOITIE, m);
+		Angle a = etat.getValue(ANGLE);
+		return super.mirror(etat, miroir).setValue(ANGLE, a == Angle.OUEST ? Angle.EST : a == Angle.EST ? Angle.OUEST : a);
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		if (impact.getDirection().getAxis() == Direction.Axis.Y) return tourner(etat);
+		return impact.getDirection() == etat.getValue(FACE) ? etat.cycle(PARTIE) : etat.cycle(ANGLE);
 	}
 }

@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** La base et le chapiteau apparaissent seuls aux deux bouts. */
@@ -37,5 +38,10 @@ public class Colonne extends BlocForme {
 	@Override
 	protected BlockState raccorder(BlockState etat, LevelReader monde, BlockPos pos) {
 		return etat.setValue(PARTIE, Partie.selon(monde.getBlockState(pos.below()).getBlock() instanceof Colonne, monde.getBlockState(pos.above()).getBlock() instanceof Colonne));
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		return etat.cycle(PARTIE);
 	}
 }

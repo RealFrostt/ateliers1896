@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Muret et balustrade : quatre bras, et un poteau quand la ligne n'est pas droite. */
@@ -98,5 +99,14 @@ public class Raccord extends BlocForme {
 		BlockState neuf = etat;
 		for (Direction d : Direction.Plane.HORIZONTAL) neuf = neuf.setValue(BRAS.get(miroir.mirror(d)), etat.getValue(BRAS.get(d)));
 		return neuf;
+	}
+
+	/** Au centre : le poteau. Ailleurs : le bras du cote vise. */
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		double x = impact.getLocation().x - impact.getBlockPos().getX() - 0.5, z = impact.getLocation().z - impact.getBlockPos().getZ() - 0.5;
+		if (Math.max(Math.abs(x), Math.abs(z)) < 0.26) return etat.cycle(POTEAU);
+		Direction d = Math.abs(x) > Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
+		return etat.cycle(BRAS.get(d));
 	}
 }

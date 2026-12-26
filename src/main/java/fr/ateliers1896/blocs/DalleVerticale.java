@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DalleVerticale extends BlocForme {
@@ -80,5 +81,11 @@ public class DalleVerticale extends BlocForme {
 	protected BlockState mirror(BlockState etat, Mirror miroir) {
 		Cote c = etat.getValue(COTE);
 		return c == Cote.DOUBLE ? etat : etat.setValue(COTE, Cote.de(miroir.mirror(c.direction)));
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		Cote c = etat.getValue(COTE);
+		return c == Cote.DOUBLE ? etat : etat.setValue(COTE, Cote.de(c.direction.getClockWise()));
 	}
 }

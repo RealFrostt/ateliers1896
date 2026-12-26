@@ -84,3 +84,12 @@ def rendre(fond,ors,fbm,hx):
     v=np.clip((h-.34)/.66,0,1)*(len(o)-1)+(fbm(620,48,48,2)-.5)*1.2
     im=f[b];m=h>.34;im[m]=o[np.clip(np.round(v),0,len(o)-1).astype(int)][m]
     return im
+
+def petit(fond,ors,fbm,hx,n=64):
+    """Le meme damas, reduit : n pixels pour le motif entier."""
+    h=cv2.resize(H,(n,n),interpolation=cv2.INTER_AREA).astype(float)
+    h=np.clip((h-52)/(150 if n<100 else 165),0,1)
+    f=np.array([hx(c) for c in fond]);o=np.array([hx(c) for c in ors])
+    r=np.random.default_rng(3)
+    b=np.clip(np.round(1.5+cv2.GaussianBlur(np.tile(r.normal(0,1,(n,n)),(3,3)),(0,0),1.2)[n:2*n,n:2*n]*2.2),0,len(f)-1).astype(int)
+    im=f[b];m=h>.16;im[m]=o[np.clip(np.round(h*(len(o)-1)),0,len(o)-1).astype(int)][m];return im

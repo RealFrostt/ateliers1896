@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class Pilier extends BlocForme {
@@ -46,5 +47,10 @@ public class Pilier extends BlocForme {
 		Direction.Axis axe = etat.getValue(AXE);
 		if (!quart || axe == Direction.Axis.Y) return etat;
 		return etat.setValue(AXE, axe == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		return etat.cycle(AXE);
 	}
 }

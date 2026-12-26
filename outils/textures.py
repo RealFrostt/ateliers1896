@@ -93,32 +93,49 @@ def dessin(p):
     J=J+(fbm(921,30,30,2)-.5)*[0,2,2.6,2.4,2,2][p]
     return tn,oc,D,D<J
 G=(noise(40,128,128)-.5);M1=(fbm(11,16,16,4)-.5);M2=(fbm(60,5,5,3)-.5)
+TACHE=(fbm(950,40,40,2)-.5);ECLAT=noise(960,56,56);FENTE=abs(fbm(970,20,20,3)-.5)
 def peindre(p,i):
     tn,oc,D,j=dessin(p);k=p/5
-    v=tn*(8+6*k)+M1*(26+26*k)+G*(12+5*k)+M2*(14+10*k)            # en niveaux de gris, autour de la teinte
-    v-=((D<3)&~j)*(3+5*k);v-=(noise(81,64,64)>.90)*(8+8*k)
-    v-=np.clip(warp(fbm(931,24,5,3),M1*8,0)-.60,0,1)*60*k        # coulures verticales douces
-    c=teinte(i);v[j]=(-24-14*k+G*20+M1*24)[j]
-    v=np.round(v/6)*6
-    im=c[None,None]+v[...,None]*np.array([1.0,.97,.88])
-    # quelques pierres plus rousses ou plus grises, partout les memes
-    f=(.45+.55*k);ro=(oc<.13)&~j;gr=(oc>.88)&~j
-    im[ro]+=np.array([6,0,-9])*f;im[gr]+=np.array([-11,-8,-2])*f
+    dome=np.clip((D-.8)/[6,6,5.5,5,4.5,4.5][p],0,1);dome=dome*(2-dome)
+    v=tn*(7+5*k)+M1*(20+16*k)+M2*(12+8*k)+G*(15+4*k)             # teinte de chaque pierre et grain
+    v+=(dome-.62)*(27+9*k)                                         # coeur clair, bord sombre, pareil de tous les cotes
+    v+=TACHE*(46+14*k)*np.clip(dome+.25,0,1)                       # mouchetures
+    v-=((D<3.2)&(ECLAT>.60-.10*k)&~j)*(13+7*k)                     # bords ebreches
+    v-=((FENTE<.012)&(M2>.03)&(D>2)&~j)*(16+8*k)                   # fines fentes
+    v-=np.clip(warp(fbm(931,24,5,3),M1*8,0)-.60,0,1)*50*k          # coulures
+    v[j]=(-47-7*k+G*20+TACHE*18)[j]
+    v=np.round(v*1.22/7)*7;c=teinte(i)
+    f=1+v/c.mean()*(.90 if i<6 else 1.0)
+    im=c[None,None]*f[...,None]*(1+np.array([.0,.0,-.0006])*np.abs(v)[...,None])
+    q=(.40+.55*k);ro=(oc<.13)&~j;gr=(oc>.88)&~j
+    im[ro]*=1+np.array([.035,0,-.07])*q;im[gr]*=1+np.array([-.075,-.05,-.005])*q
     save(f'pierre_{USURES[p]}_{i+1}',im)
 for p in range(6):
     for i in range(9): peindre(p,i)
 
-def fil(s,cont):
-    w=(fbm(s+30,2,3,2)-.5)*14
-    a=warp(fbm(s,20,1,2),w,0);m=warp(fbm(s+50,48,2,2),w,0);f=warp(noise(s+20,128,4),w,0)
-    return .5+((a-.5)*.9+(m-.5)*.7+(f-.5)*.18)*cont
-def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k+np.array([6,4,2])*(k>1)) for c in cs]
-for n,cs in {'brun_cire':['#41291d','#4a3022','#533727','#5d3f2d','#674733'],'noyer_dore':['#4f3521','#5b3e27','#67482d','#735235','#7f5d3e']}.items():
-    save(f'bois_{n}',ramp(np.clip(fil(800,.75),0,.999),cs));T[f'bois_{n}_h']=T[f'bois_{n}'].transpose(1,0,2)
-    save(f'bois_{n}_champ',ramp(np.clip(fil(840,.95)+.05,0,.999),cl(cs,1.12)))
+def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]
+BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
+def fil(s,douceur=1.0):
+    w=(fbm(s+30,3,2,2)-.5)*5
+    a=warp(fbm(s,24,1,2),w,0);m=warp(fbm(s+50,64,3,2),w,0);f=warp(noise(s+20,128,5),w,0)
+    return .5+((a-.5)*.45+(m-.5)*.62+(f-.5)*.42)*douceur
+def planches(s,larg):
+    v=fil(s);rr=np.random.default_rng(s)
+    for i in range(N//larg):
+        o=int(rr.integers(0,N));c=[0,int(rr.integers(100,156))]
+        for j in range(2):
+            yy=(o+np.arange(c[j],c[1] if j==0 else N))%N;bl=np.ix_(yy,range(i*larg,(i+1)*larg))
+            v[bl]=np.roll(v,int(rr.integers(0,N)),0)[bl]+rr.normal(0,.085);v[yy[0],i*larg:(i+1)*larg]=.0
+    v[:,::larg]=.0;return v
+for n,cs in BOIS.items():
+    save(f'bois_{n}',ramp(np.clip(planches(800,16),0,.999),cs))
+    save(f'bois_{n}_cadre',ramp(np.clip(fil(830,.8)-.03,0,.999),cs));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
+    save(f'bois_{n}_champ',ramp(np.clip(fil(840,1.0)+.07,0,.999),cl(cs,1.10)))
 import papier_peint
-save('papier_bleu',papier_peint.rendre(['#12303d','#153543','#183b4a','#1c4252'],['#5d5130','#80703f','#a18a4d','#bda35f','#d3bb78'],fbm,hx))
-save('papier_noir',papier_peint.rendre(['#17150f','#1d1a13','#242018','#2b271d'],['#4b4426','#6f6437','#928449','#b0a05c','#c9ba76'],fbm,hx))
+save('papier_bleu',papier_peint.petit(['#12303d','#153543','#183b4a','#1c4252'],['#5d5130','#80703f','#a18a4d','#bda35f','#d3bb78'],fbm,hx,128))
+save('papier_noir',papier_peint.petit(['#17150f','#1d1a13','#242018','#2b271d'],['#4b4426','#6f6437','#928449','#b0a05c','#c9ba76'],fbm,hx,128))
+# pixels par bloc quand ce n'est pas 32 : le damas serait illisible plus gros
+FINESSE={'papier_bleu':64,'papier_noir':64}
 # --- a partir d'ici, motifs plus petits (4 x 4 blocs)
 _n=noise
 N=128
@@ -132,8 +149,8 @@ def _demi(seed,fx,fy):
 for i in range(9):
     v=(fbm(500,16,16,3)-.5)*34+(noise(510,128,128)-.5)*12+(fbm(520,4,4,2)-.5)*16
     save(f'pierre_moulure_{i+1}',teinte(i)[None,None]+(np.round(v/6)*6)[...,None]*np.array([1.,.97,.88]))
-for n,cs in {'brun_cire':['#41291d','#4a3022','#533727','#5d3f2d','#674733'],'noyer_dore':['#4f3521','#5b3e27','#67482d','#735235','#7f5d3e']}.items():
-    save(f'bois_{n}_creux',ramp(np.clip(fil(870,.5),0,.999),cl(cs,.72)))
-    ar=ramp(np.clip(fil(890,.6)+(fbm(895,12,12,3)-.5)*.9,0,.999),cl(cs,1.42));save(f'bois_{n}_arete',ar);T[f'bois_{n}_arete_h']=T[f'bois_{n}_arete'].transpose(1,0,2)
+for n,cs in BOIS.items():
+    save(f'bois_{n}_creux',ramp(np.clip(.4+(fbm(870,32,3,2)-.5)*.6,0,.999),cl(cs,.62)))
+    ar=ramp(np.clip(.55+(fbm(890,40,3,2)-.5)*.7,0,.999),cl(cs,1.30));save(f'bois_{n}_arete',ar);T[f'bois_{n}_arete_h']=T[f'bois_{n}_arete'].transpose(1,0,2)
 save('frise_or',ramp(np.clip(.5+(fbm(630,20,20,3)-.5)*1.2,0,.999),['#80652f','#947840','#a88b4c','#b89b5a']))
 save('verre',ramp(np.clip(.5+(fbm(410,8,8,3)-.5)*.8,0,.99),['#b9cbc4','#c6d5cd','#d3dfd6']))

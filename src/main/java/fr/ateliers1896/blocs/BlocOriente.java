@@ -1,6 +1,7 @@
 package fr.ateliers1896.blocs;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -39,5 +40,10 @@ public abstract class BlocOriente extends BlocForme {
 	@Override
 	protected BlockState mirror(BlockState etat, Mirror miroir) {
 		return etat.setValue(FACE, miroir.mirror(etat.getValue(FACE)));
+	}
+
+	/** Quart de tour. */
+	protected static BlockState tourner(BlockState etat) {
+		return etat.setValue(FACE, etat.getValue(FACE).getClockWise());
 	}
 }

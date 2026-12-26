@@ -31,12 +31,12 @@ A=f'assets/{ID}/';D=f'data/{ID}/'
 import textures
 utiles={t for *_,d,_ in blocs for t in d['textures'].values()}
 for t in sorted(utiles):
-    a=textures.T[t];c=a.shape[0]//32;im=Image.fromarray(a)
+    a=textures.T[t];px=textures.FINESSE.get(t,32);c=a.shape[0]//px;im=Image.fromarray(a)
     if t=='verre': im.putalpha(95)
     else: im=im.quantize(256,dither=0) if len(im.getcolors(65536) or range(999))<=256 else im
     b=G/A/'textures/block';o=G/A/'optifine/ctm'/t;b.mkdir(parents=True,exist_ok=True);o.mkdir(parents=True,exist_ok=True)
     for k in range(c*c):
-        x,y=k%c*32,k//c*32;q=im.crop((x,y,x+32,y+32));q.save(o/f'{k}.png',optimize=False)
+        x,y=k%c*px,k//c*px;q=im.crop((x,y,x+px,y+px));q.save(o/f'{k}.png',optimize=False)
         if k==0:q.save(b/f'{t}.png')
     (o/f'{t}.properties').write_text(f'method=repeat\nmatchTiles={ID}:block/{t}\ntiles=0-{c*c-1}\nwidth={c}\nheight={c}\n')
 # --- modeles communs a tous les materiaux
@@ -47,11 +47,13 @@ for s,sous in F.M.items():
         el=[]
         for b in bs:
             fa={}
-            for c,(k,v) in FACES.items(): fa[c]={'texture':'#'+b[6],**({'cullface':c} if b[k]==v else {})}
+            for c,(k,v) in FACES.items():
+                if b[6]=='verre' and c not in('north','south'): continue
+                fa[c]={'texture':'#'+b[6],**({'cullface':c} if b[k]==v else {})}
             el.append({'from':list(b[:3]),'to':list(b[3:6]),'faces':fa})
         ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block','elements':el})
 def repli(d,k):
-    t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete'}.get(k,'p')) or t['p']
+    t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete','c':'p','ch':'ph','pi':'p'}.get(k,'p')) or t['p']
 modeles=0;loot=lambda i,s:{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'{ID}:{i}'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]}
 tags={'pioche':'pickaxe','hache':'axe'};T={'pickaxe':[],'axe':[],'stairs':[],'slabs':[],'fences':[]};liste=[]
 for i,s,f,d,n in blocs:
@@ -97,5 +99,5 @@ for s,sous in F.M.items():
     for n,bs in sous.items():
         for b in bs: assert all(0<=b[k]<b[k+3]<=16 for k in range(3)),(s,n,b)
 nf=sum(1 for p in G.rglob('*') if p.is_file())
-print(f'{len(blocs)} blocs, {total} etats, {modeles} modeles, {len(utiles)} textures, {sum((textures.T[t].shape[0]//32)**2 for t in utiles)} carreaux, {nf} fichiers generes, {len(pub)} identifiants publies')
+print(f'{len(blocs)} blocs, {total} etats, {modeles} modeles, {len(utiles)} textures, {sum((textures.T[t].shape[0]//textures.FINESSE.get(t,32))**2 for t in utiles)} carreaux, {nf} fichiers generes, {len(pub)} identifiants publies')
 print('Etats par forme :',par_forme)

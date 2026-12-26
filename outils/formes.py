@@ -14,26 +14,23 @@ BASE=[P((1,0,1),(15,4,15),'m')]+rond(4,7,7)+rond(7,9,6)
 CHAP=rond(4,6,6)+rond(6,11,5.5)+rond(11,13,7)+[P((0,13,0),(16,16,16),'m')]
 def balustre(cx,cz):
     o=[]
-    for y0,y1,r in((2,3,2.5),(3,4,1.5),(4,8,2.5),(8,10,2),(10,12,1.5),(12,13,2.5)): o.append(P((cx-r,y0,cz-r),(cx+r,y1,cz+r),'m'))
+    for y0,y1,r in((2,3,1.75),(3,4.5,1),(4.5,8,1.75),(8,10,1.25),(10,12,.75),(12,13,1.5)): o.append(P((cx-r,y0,cz-r),(cx+r,y1,cz+r),'m'))
     return o
-def lambris(h,v):
-    """h : seul, gauche, droite ; v : seul, bas, milieu, haut"""
-    g=h!='droite';d=h!='gauche';b=v in('seul','bas');t=v in('seul','haut');o=[P((0,0,0),(16,16,2),'creux')]
-    x0,x1=(2 if g else 0),(14 if d else 16);y0,y1=(3 if b else 0),(13 if t else 16)
-    if g:o.append(P((0,0,2),(2,16,5)))
-    if d:o.append(P((14,0,2),(16,16,5)))
-    if b:o.append(P((x0,0,2),(x1,3,5),'ph'))
-    if t:o.append(P((x0,13,2),(x1,16,5),'ph'))
-    if g:o.append(P((2,y0,2),(2.5,y1,4.5),'arete'))
-    if d:o.append(P((13.5,y0,2),(14,y1,4.5),'arete'))
-    a0,a1=(2.5 if g else 0),(13.5 if d else 16)
-    if b:o.append(P((a0,3,2),(a1,3.5,4.5),'arete_h'))
-    if t:o.append(P((a0,12.5,2),(a1,13,4.5),'arete_h'))
-    k=lambda n:((n if g else 0),(n if b else 0),(16-n if d else 16),(16-n if t else 16))
-    # la plinthe et la cimaise se posent devant : le champ garde la meme marge partout
-    q=[4 if g else 0,5 if b else 0,12 if d else 16,11 if t else 16]
-    o.append(P((q[0],q[1],2),(q[2],q[3],3)));o.append(P((q[0]+(1 if g else 0),q[1]+(1 if b else 0),3),(q[2]-(1 if d else 0),q[3]-(1 if t else 0),3.5),'champ'))
+def lambris(v,a=0):
+    """v : seul, bas, milieu, haut. a : debut du panneau quand un autre lambris occupe l'angle"""
+    b=v in('seul','bas');t=v in('seul','haut');o=[P((a,0,0),(16,16,2),'creux')]
+    y0,y1=(3 if b else 0),(13 if t else 16)
+    o+=[P((a,0,2),(a+2,16,5),'c'),P((14,0,2),(16,16,5),'c')]
+    if b:o+=[P((a+2,0,2),(14,3,5),'ch'),P((a+2.5,3,2),(13.5,3.5,4.4),'arete_h')]
+    if t:o+=[P((a+2,13,2),(14,16,5),'ch'),P((a+2.5,12.5,2),(13.5,13,4.4),'arete_h')]
+    o+=[P((a+2,y0,2),(a+2.5,y1,4.4),'arete'),P((13.5,y0,2),(14,y1,4.4),'arete')]
+    # champ sureleve, avec un petit gradin tout autour
+    q0,q1=(y0+1 if b else 0),(y1-1 if t else 16)
+    o+=[P((a+3.5,q0+(.5 if b else 0),2),(12.5,q1-(.5 if t else 0),2.7),'c'),P((a+4.5,q0+(1.5 if b else 0),2.7),(11.5,q1-(1.5 if t else 0),3.6),'champ')]
     return o
+def lambris_angle(v):
+    droit=lambris(v,5);ouest=[P((z0,y0,16-x1+5),(z1,y1,16-x0+5),t) for x0,y0,z0,x1,y1,z1,t in droit]
+    return [P((0,0,0),(5,16,5),'c')]+droit+ouest
 def tenture(v):
     o=[P((0,0,0),(16,16,1))]
     if v in('seul','bas'): o+=[P((0,0,1),(16,1,1.5),'frise'),P((0,3,1),(16,3.5,1.5),'frise')]
@@ -43,17 +40,17 @@ V=('seul','bas','milieu','haut')
 M={}                    # sous-modeles faits de boites
 M['dalle_v']={'demi':[P((0,0,0),(16,16,8))]}
 M['muret']={'poteau':[P((4,0,4),(12,16,12))],'cote':[P((5,0,0),(11,14,8))],'inventaire':[P((4,0,4),(12,16,12)),P((5,0,0),(11,14,4)),P((5,0,12),(11,14,16))]}
-M['pilier']={'droit':[P((2,0,2),(14,16,14))]}
+M['pilier']={'droit':[P((2,0,2),(14,16,14),'pi')]}
 M['panneau']={'mur':[P((0,0,0),(16,16,2))],'sol':[P((0,0,0),(16,2,16))],'plafond':[P((0,14,0),(16,16,16))]}
 M['couches']={str(i):[P((0,0,0),(16,2*i,16))] for i in range(1,8)}
 M['quart']={'y':[P((0,0,0),(8,16,8))],'bas':[P((0,0,0),(16,8,8),'ph')],'haut':[P((0,8,0),(16,16,8),'ph')]}
 M['corniche']=moulure(CORN);M['plinthe']=moulure(PLIN)
 M['colonne']={'seul':BASE[:1]+rond(4,6,6)+rond(6,11,5,'p')+rond(11,13,6)+CHAP[-1:],'bas':BASE+rond(9,16,5,'p'),'milieu':rond(0,16,5,'p'),'haut':rond(0,4,5,'p')+CHAP}
-M['balustrade']={'de':[P((4,0,4),(12,16,12),'m')],'bras':[P((4,0,0),(12,2,8),'m'),P((3,14,0),(13,16,8),'m'),P((4,13,0),(12,14,8),'m')]+balustre(8,4),
- 'inventaire':[P((4,0,0),(12,2,16),'m'),P((3,14,0),(13,16,16),'m'),P((4,13,0),(12,14,16),'m')]+balustre(8,4)+balustre(8,12)}
-M['lambris']={f'{h}_{v}':lambris(h,v) for h in('seul','gauche','droite') for v in V}
+RAMPE=lambda z1:[P((4.5,0,0),(11.5,2,z1),'m'),P((5.5,13,0),(10.5,14,z1),'m'),P((4,14,0),(12,16,z1),'m')]
+M['balustrade']={'de':[P((5,0,5),(11,16,11),'m')],'bras':RAMPE(8)+balustre(8,2)+balustre(8,6),'inventaire':RAMPE(16)+[b for z in(2,6,10,14) for b in balustre(8,z)]}
+M['lambris']={**{f'droit_{v}':lambris(v) for v in V},**{f'angle_{v}':lambris_angle(v) for v in V}}
 M['tenture']={v:tenture(v) for v in V}
-M['fenetre']={'droit':[P((0,0,7.5),(16,16,8.5),'verre')]+[P((x,0,7),(x+l,16,9)) for x,l in((0,.5),(7.5,1),(15.5,.5))]+[P((0,y,7),(16,y+l,9),'ph') for y,l in((0,.5),(7.5,1),(15.5,.5))]}
+M['fenetre']={'droit':[P((.5,.5,7.75),(15.5,15.5,8.25),'verre')]+[P((x,0,7),(x+l,16,9)) for x,l in((0,.5),(7.5,1),(15.5,.5))]+[P((0,y,7),(16,y+l,9),'ph') for y,l in((0,.5),(7.5,1),(15.5,.5))]}
 # meubles : le modele vient de meubles/, seule la collision est decrite ici
 SOLIDES={'banc':{'gauche':[(0,0,2,16,8,14),(0,8,2,3,12,14)],'milieu':[(0,0,2,16,8,14)],'droite':[(0,0,2,16,8,14),(13,8,2,16,12,14)]}}
 ROT={'south':0,'west':90,'north':180,'east':270}
@@ -89,7 +86,7 @@ def etats(f,m):
         return {'variants':v},m(f'{f}_droit')
     if f=='colonne': return {'variants':{f'partie={p}':a(f'colonne_{p}') for p in V}},m('colonne_seul')
     if f=='balustrade': return {'multipart':[{'when':{'up':'true'},'apply':a('balustrade_de')}]+[{'when':{c:'true'},'apply':a('balustrade_bras',CARD[c])} for c in CARD]},m('balustrade_inventaire')
-    if f=='lambris': return {'variants':{f'facing={c},moitie={h},partie={p}':a(f'lambris_{h}_{p}',ROT[c]) for c in ROT for h in('seul','gauche','droite') for p in V}},m('lambris_seul_seul')
+    if f=='lambris': return {'variants':{f'angle={k},facing={c},partie={p}':a(f'lambris_{n}_{p}',ROT[c]+q) for c in ROT for k,n,q in(('non','droit',0),('ouest','angle',0),('est','angle',90)) for p in V}},m('lambris_droit_seul')
     if f=='tenture': return {'variants':{f'facing={c},partie={p}':a(f'tenture_{p}',ROT[c]) for c in ROT for p in V}},m('tenture_seul')
     if f=='fenetre': return {'variants':{'axis=x':a('fenetre_droit'),'axis=z':a('fenetre_droit',90)}},m('fenetre_droit')
     if f=='banc': return {'variants':{f'facing={c},place={p}':{k:v for k,v in a({'seul':'milieu'}.get(p,p),ROT[c]).items() if k!='uvlock'} for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')

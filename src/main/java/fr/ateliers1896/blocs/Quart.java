@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Un quart de bloc, le long de l'une des douze aretes. */
@@ -78,5 +79,10 @@ public class Quart extends BlocForme {
 			default -> 0;
 		};
 		return etat.setValue(ARETE, etat.getValue(ARETE).tourner(q));
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		return etat.cycle(ARETE);
 	}
 }

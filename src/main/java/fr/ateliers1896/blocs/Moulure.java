@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Corniche et plinthe : elles tournent seules dans les angles. */
@@ -93,5 +94,10 @@ public class Moulure extends BlocOriente {
 			default -> Coin.DROIT;
 		};
 		return super.mirror(etat, miroir).setValue(COIN, c);
+	}
+
+	@Override
+	protected BlockState regler(BlockState etat, BlockHitResult impact) {
+		return impact.getDirection().getAxis() == Direction.Axis.Y ? tourner(etat) : etat.cycle(COIN);
 	}
 }

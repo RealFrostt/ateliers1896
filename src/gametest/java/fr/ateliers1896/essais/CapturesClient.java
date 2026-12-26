@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import fr.ateliers1896.blocs.BlocOriente;
-import fr.ateliers1896.blocs.Lambris;
 
 /** Construit de petites scenes dans le vrai jeu et les photographie. */
 public class CapturesClient implements FabricClientGameTest {
@@ -33,11 +32,14 @@ public class CapturesClient implements FabricClientGameTest {
 				mur(monde);
 				formes(monde);
 				salon(monde);
+				comparer(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			photo(jeu, solo, "1-pierre-degrade", 22, SOL + 9, 27, 180, 0);
 			photo(jeu, solo, "2-pierre-de-pres", 14, SOL + 5, 9, 160, 5);
 			photo(jeu, solo, "3-formes", 115, SOL + 4, 9, 180, 24);
+			photo(jeu, solo, "8-comparaison", 307.5, SOL + 0.6, 7, 180, 0);
+			photo(jeu, solo, "9-lambris", 211.5, SOL + 0.2, 5.5, 215, 12);
 			photo(jeu, solo, "4-salon", 209, SOL + 3, 13, 160, 0);
 			photo(jeu, solo, "6-papier-peint", 211, SOL + 3.2, 6.5, 90, 0);
 			photo(jeu, solo, "7-banc", 206.5, SOL + 0.3, 9.6, 125, 20);
@@ -71,6 +73,15 @@ public class CapturesClient implements FabricClientGameTest {
 				poser(monde, x, SOL + y, 0, bloc("pierre_" + USURES[usure] + "_" + teinte).defaultBlockState());
 			}
 			for (int z = 1; z < 10; z++) poser(monde, x, SOL - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
+		}
+	}
+
+	/** Nos pierres et la brique de pierre vanilla, cote a cote. */
+	private static void comparer(ServerLevel monde) {
+		String[] ids = {"pierre_lisse_5", "pierre_patinee_4", "pierre_usee_3", "pierre_moellons_2"};
+		for (int x = 0; x < 15; x++) for (int y = 0; y < 4; y++) {
+			poser(monde, 300 + x, SOL + y, 0, x % 6 < 3 && x < 12 || x >= 12 ? bloc(ids[x / 3 % 4]).defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
+			if (y == 0) for (int z = 1; z < 5; z++) poser(monde, 300 + x, SOL - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
 		}
 	}
 
@@ -111,18 +122,18 @@ public class CapturesClient implements FabricClientGameTest {
 			poser(monde, x0 + l, SOL + y, z, baie ? bloc("brun_cire_fenetre").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z) : pierre);
 		}
 		for (int x = 0; x < l; x++) {
-			if (x < 5 || x >= 10) lambris(monde, x0 + x, 0, Direction.SOUTH, (x < 5 ? x : x - 10) == 4 ? Lambris.Moitie.SEUL : x % 2 == (x < 5 ? 0 : 0) ? Lambris.Moitie.GAUCHE : Lambris.Moitie.DROITE);
+			if (x < 5 || x >= 10) lambris(monde, x0 + x, 0, Direction.SOUTH);
 			oriente(monde, x0 + x, SOL + h - 1, 0, "pierre_lisse_7_corniche", Direction.SOUTH);
 		}
 		for (int z = 1; z < p; z++) {
 			// mur de gauche : papier peint au-dessus du lambris
-			lambris(monde, x0, z, Direction.EAST, z % 2 == 0 ? Lambris.Moitie.GAUCHE : Lambris.Moitie.DROITE);
+			lambris(monde, x0, z, Direction.EAST);
 			for (int y = 2; y < h - 1; y++) oriente(monde, x0, SOL + y, z, "papier_bleu_tenture", Direction.EAST);
 			oriente(monde, x0, SOL + h - 1, z, "pierre_lisse_7_corniche", Direction.EAST);
 			oriente(monde, x0 + l - 1, SOL + h - 1, z, "pierre_lisse_7_corniche", Direction.WEST);
 		}
 		for (int x : new int[] {4, 10}) for (int y = 0; y < h; y++) poser(monde, x0 + x, SOL + y, 3, bloc("campan_vert_colonne").defaultBlockState());
-		for (int x : new int[] {1, 2, 3, 11, 12, 13}) poser(monde, x0 + x, SOL, 3, bloc("campan_vert_balustrade").defaultBlockState());
+		for (int x : new int[] {1, 2, 3, 11, 12, 13, 14}) poser(monde, x0 + x, SOL, 3, bloc("campan_vert_balustrade").defaultBlockState());
 		for (int x = 1; x < l; x += 3) for (int z = 1; z < p; z += 3) poser(monde, x0 + x, SOL + h - 1, z, Blocks.LIGHT.defaultBlockState());
 		// un banc de trois blocs contre le mur de gauche, un autre au milieu
 		for (int z = 7; z < 10; z++) oriente(monde, x0 + 1, SOL, z, "banc_1900", Direction.EAST);
@@ -134,8 +145,8 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 	}
 
-	private static void lambris(ServerLevel monde, int x, int z, Direction face, Lambris.Moitie moitie) {
-		for (int y = 0; y < 2; y++) poser(monde, x, SOL + y, z, bloc("brun_cire_lambris").defaultBlockState().setValue(BlocOriente.FACE, face).setValue(Lambris.MOITIE, moitie));
+	private static void lambris(ServerLevel monde, int x, int z, Direction face) {
+		for (int y = 0; y < 2; y++) poser(monde, x, SOL + y, z, bloc("brun_cire_lambris").defaultBlockState().setValue(BlocOriente.FACE, face));
 	}
 
 	private static void oriente(ServerLevel monde, int x, int y, int z, String id, Direction face) {

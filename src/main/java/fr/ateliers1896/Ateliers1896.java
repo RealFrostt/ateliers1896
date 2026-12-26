@@ -2,8 +2,6 @@ package fr.ateliers1896;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import fr.ateliers1896.blocs.Siege;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
@@ -12,8 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +23,6 @@ public class Ateliers1896 implements ModInitializer {
 	public static final Logger JOURNAL = LoggerFactory.getLogger(ID);
 	public static final List<Block> BLOCS = new ArrayList<>();
 	public static Item EQUERRE;
-	public static EntityType<Siege> SIEGE;
 
 	public static Identifier id(String chemin) {
 		return Identifier.fromNamespaceAndPath(ID, chemin);
@@ -35,9 +30,6 @@ public class Ateliers1896 implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		ResourceKey<EntityType<?>> cleSiege = ResourceKey.create(Registries.ENTITY_TYPE, id("siege"));
-		SIEGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, cleSiege, EntityType.Builder.<Siege>of(Siege::new, MobCategory.MISC).sized(0.01F, 0.01F).noSave().noSummon().build(cleSiege));
-
 		Catalogue catalogue = Catalogue.charger();
 
 		ResourceKey<Item> cleEquerre = ResourceKey.create(Registries.ITEM, id("equerre"));
