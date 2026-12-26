@@ -165,7 +165,7 @@ public class Compas extends Item {
 	/** Construit sous le bloc vise, a sa matiere, et dit ce qui a ete fait. */
 	public static String construire(Level monde, BlockPos vise, Emprise e, Dessin.Forme forme, int hauteur, BlockState autre) {
 		BlockState champ = monde.getBlockState(vise);
-		if (monde.getBlockEntity(vise) instanceof PieceEntite e) champ = e.matieres()[0];
+		if (monde.getBlockEntity(vise) instanceof PieceEntite touche) champ = touche.matieres()[0];
 		if (!champ.isCollisionShapeFullBlock(monde, vise)) return "Compas : vise un bloc plein.";
 		int lx = e.x1 - e.x0 + 1, lz = e.z1 - e.z0 + 1;
 		if (lx > TAILLE_MAX || lz > TAILLE_MAX) return "Compas : " + TAILLE_MAX + " blocs de côté au plus.";
