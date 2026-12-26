@@ -5,6 +5,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
+import fr.ateliers1896.compas.Voute;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -20,18 +21,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class Caisson extends BlocForme {
 	public Caisson(Properties proprietes, Volumes volumes) {
 		super(proprietes, volumes);
-		registerDefaultState(defaultBlockState().setValue(Courbe.TOUR, 0).setValue(EAU, false));
+		registerDefaultState(defaultBlockState().setValue(Voute.TOUR, 0).setValue(EAU, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
 		super.createBlockStateDefinition(liste);
-		liste.add(Courbe.TOUR);
+		liste.add(Voute.TOUR);
 	}
 
 	@Override
 	protected VoxelShape volume(BlockState etat) {
-		return volumes.lire("bas", etat.getValue(Courbe.TOUR));
+		return volumes.lire("bas", etat.getValue(Voute.TOUR));
 	}
 
 	/** 0 nord-ouest, 1 nord-est, 2 sud-est, 3 sud-ouest. */
@@ -51,23 +52,23 @@ public class Caisson extends BlocForme {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockState voisin = contexte.getLevel().getBlockState(pos.relative(d));
 			if (!(voisin.getBlock() instanceof Caisson)) continue;
-			int t = voisin.getValue(Courbe.TOUR);
+			int t = voisin.getValue(Voute.TOUR);
 			tour = d.getAxis() == Direction.Axis.X ? quart(!est(t), t >= 2) : quart(est(t), t < 2);
 			break;
 		}
-		return avecEau(defaultBlockState().setValue(Courbe.TOUR, tour), contexte);
+		return avecEau(defaultBlockState().setValue(Voute.TOUR, tour), contexte);
 	}
 
 	/** Decale d'un bloc tous les caissons qui se touchent. */
 	public static void decaler(Level monde, BlockPos depart) {
-		boolean surX = monde.getBlockState(depart).getValue(Courbe.TOUR) % 2 == 0;
+		boolean surX = monde.getBlockState(depart).getValue(Voute.TOUR) % 2 == 0;
 		Set<BlockPos> vus = new HashSet<>(Set.of(depart));
 		Deque<BlockPos> file = new ArrayDeque<>(vus);
 		while (!file.isEmpty()) {
 			BlockPos p = file.poll();
 			BlockState etat = monde.getBlockState(p);
-			int t = etat.getValue(Courbe.TOUR);
-			monde.setBlock(p, etat.setValue(Courbe.TOUR, surX ? quart(!est(t), t >= 2) : quart(est(t), t < 2)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			int t = etat.getValue(Voute.TOUR);
+			monde.setBlock(p, etat.setValue(Voute.TOUR, surX ? quart(!est(t), t >= 2) : quart(est(t), t < 2)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos v = p.relative(d);
 				if (vus.size() < 4096 && monde.getBlockState(v).getBlock() instanceof Caisson && vus.add(v)) file.add(v);
@@ -83,12 +84,12 @@ public class Caisson extends BlocForme {
 			case CLOCKWISE_180 -> 2;
 			case COUNTERCLOCKWISE_90 -> 3;
 		};
-		return etat.setValue(Courbe.TOUR, (etat.getValue(Courbe.TOUR) + t) % 4);
+		return etat.setValue(Voute.TOUR, (etat.getValue(Voute.TOUR) + t) % 4);
 	}
 
 	@Override
 	protected BlockState mirror(BlockState etat, Mirror miroir) {
-		int t = etat.getValue(Courbe.TOUR);
-		return miroir == Mirror.NONE ? etat : etat.setValue(Courbe.TOUR, miroir == Mirror.FRONT_BACK ? t ^ 1 : 3 - t);
+		int t = etat.getValue(Voute.TOUR);
+		return miroir == Mirror.NONE ? etat : etat.setValue(Voute.TOUR, miroir == Mirror.FRONT_BACK ? t ^ 1 : 3 - t);
 	}
 }
