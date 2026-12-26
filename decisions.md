@@ -36,10 +36,14 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Banc capitonné : validé. Pas de position assise dans le mod, Emotecraft s'en charge.
 - Un panneau de boiserie fait un bloc de large.
 
+- Balustrade : retour au dessin de la 0.1.0, demandé.
+- Réglage des blocs à main vide : retiré, demandé.
+- Boiserie : bloc plein, un panneau en creux par bloc et par côté. On peut poser des blocs devant.
+- Papier peint : la taille du motif de la 0.2.0 convient, pas son dessin.
+
 ## À revoir
-- Pierre, version 2 : texture trop plate à côté des briques John Smith Legacy.
-- Boiserie, version 2 : panneaux de deux blocs, aspect bizarre.
-- Papier peint, version 2 : motif beaucoup trop gros.
+- Pierre, version 3 (0.2.0) : refusée, trop sombre et trop contrastée. La version 2 (0.1.0) était préférée, mais trop plate.
+- Damas aux roses : refusé dans toutes ses tailles.
 - Papier peint, version 1 (tiges et palmettes) : refusé, « laid ».
 - Famille pierre, version 1 : les teintes et les appareils tranchaient trop entre eux.
 
@@ -48,20 +52,24 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Style « château de Poudlard », steampunk, médiéval sombre générique.
 - Retour à des plugins Paper.
 
-## À valider
-1. Pierre, version 3 : plus de contraste, coeur clair et bords sombres. Teintes inchangées.
-2. Boiserie, version 3 : fil du parquet, un panneau par bloc.
-3. Papier peint, version 3 : même damas, motif d'un bloc de large, en 64 pixels (exception aux 32).
-4. Réglage des blocs à main vide.
+## À valider (0.3.0)
+1. Pierre, version 4 : entre la 0.1.0 et la 0.2.0. Teintes inchangées.
+2. Nouvelles pierres : unie, grand appareil, pavés ronds, roche brute, en neuf teintes.
+3. Boiserie en bloc plein.
+4. Papiers à feuillages : bleu à rinceaux, rouge fleuri, noir à arabesques.
+5. Fenêtres reliées entre elles, avec un cadre seulement sur le pourtour.
+6. Ardoise droite et en écaille, trois teintes. Brique rouge, simple et à losanges, trois teintes.
+7. Marbre rouge du Languedoc, marbre pourpre veiné d'ocre, dallage en damier, dallage à cabochons, menuiserie bleue.
 
-## Ouvert
-- Brique rouge à losanges gris, ardoise bleu nuit, menuiseries bleues : références reçues, à dessiner.
+## Choix techniques de Claude
+- La teinte des pierres, briques et ardoises est posée par le jeu sur un seul dessin. Une teinte de plus ne coûte presque rien.
+- Les colonnes, corniches, plinthes et balustrades de pierre sont toujours en pierre unie, quel que soit l'appareil du mur.
+- La planche de textures du jeu passe de 8192 x 4096 à 4096 x 4096 pixels.
 
 ## État réel
-- Compilé par GitHub, version 0.2.0.
+- Compilé par GitHub, version 0.3.0.
 - Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
 - Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
-- Installé et essayé par toi avec John Smith Legacy et tes shaders.
-- Pas encore vérifié : réglage avec Axiom, WorldEdit, Voxy au loin, serveur dédié.
-- À surveiller : la planche de textures du jeu atteint 8192 x 4096 pixels.
+- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 et 0.2.0.
+- Pas encore vérifié : Axiom, WorldEdit, Voxy au loin, serveur dédié.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.

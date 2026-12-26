@@ -1,4 +1,4 @@
-"""Papiers peints a feuillages courants, dessines pour le mod. 4 x 4 blocs, 64 pixels par bloc."""
+"""Papiers peints a feuillages courants, dessines pour le mod. Repetition tous les 3 ou 4 blocs, 64 pixels par bloc."""
 import numpy as np,cv2
 from bruit import hx,fbm
 N=256;E=8;S=N*E                                  # dessine huit fois plus grand, puis reduit
@@ -54,11 +54,12 @@ class Papier:
             for q in(16,38):
                 for sg in(1,-1): s.feuille(P[q,0],P[q,1],an[q]+sg*.85,7.5*u,3.6*u,sg*.4,235 if sg>0 else 215,False)
             s.fleur(P[-1,0],P[-1,1],5.6*u,a) if r.random()<.5 else s.trefle(P[-1,0],P[-1,1],an[-1],8.5*u,4.4*u)
-    def rendre(s,fond,ors,seuil=.30):
-        h=cv2.resize(s.H,(N,N),interpolation=cv2.INTER_AREA).astype(float)/255;f=np.array([hx(c) for c in fond]);o=np.array([hx(c) for c in ors])
-        b=np.clip((.5+(fbm(610,20,20,4)-.5)*1.5)*len(f),0,len(f)-1).astype(int);im=f[b];m=h>seuil
-        v=np.clip((h-seuil)/(.92-seuil),0,1)*(len(o)-1)+(fbm(620,60,60,2)-.5)*1.1;im[m]=o[np.clip(np.round(v),0,len(o)-1).astype(int)][m];return im
-def rinceaux(fond,ors,gf=1.0,seed=4):
+    def rendre(s,fond,ors,seuil=.30,n=N):
+        """n : pixels pour tout le motif. 192 = trois blocs au lieu de quatre"""
+        h=cv2.resize(s.H,(n,n),interpolation=cv2.INTER_AREA).astype(float)/255;f=np.array([hx(c) for c in fond]);o=np.array([hx(c) for c in ors])
+        b=np.clip((.5+(fbm(610,20,20,4,n)-.5)*1.5)*len(f),0,len(f)-1).astype(int);im=f[b];m=h>seuil
+        v=np.clip((h-seuil)/(.92-seuil),0,1)*(len(o)-1)+(fbm(620,60,60,2,n)-.5)*1.1;im[m]=o[np.clip(np.round(v),0,len(o)-1).astype(int)][m];return im
+def rinceaux(fond,ors,gf=1.0,seed=4,n=N):
     """tiges grimpantes, petites feuilles et fleurs : tout le mur est couvert"""
     s=Papier();r=np.random.default_rng(seed);cols=3 if gf<1.2 else 2;W=N/cols;nb=6 if gf<1.2 else 4;H=N/nb
     X=lambda k,y:k*W+W/2+np.sin(2*np.pi*(y/N*(nb//2))+k*2.1)*W*.10
@@ -70,9 +71,8 @@ def rinceaux(fond,ors,gf=1.0,seed=4):
             m=1 if b%2 else -1;y=(b*H+dec);x=X(k,y%N);l=W*r.uniform(.98,1.12)
             A=lambda a:a if m>0 else np.pi-a
             P,an=s.courbe(x,y,A(-1.15),l,m*r.uniform(3.3,4.0),1.75);s.trait(P,1.7*gf**.5,1.3)
-            n=6
-            for q in range(n):
-                i=int((.20+.66*q/n)*69);L=(12-q*.9)*gf
+            for q in range(6):
+                i=int((.20+.66*q/6)*69);L=(12-q*.9)*gf
                 for sg in(1,-1): s.feuille(P[i,0],P[i,1],an[i]+sg*.85,L,L*.44,sg*-.5 if q%2 else sg*.5,255 if sg>0 else 215,False)
             tete.append((P[-1],r.uniform(0,6)))
             # rameau court oppose, termine par une feuille trilobee
@@ -84,7 +84,7 @@ def rinceaux(fond,ors,gf=1.0,seed=4):
             for q in(.2,.62):                             # folioles sur la tige
                 y3=y-H*q;s.feuille(X(k,y3%N),y3,-np.pi/2+m*.75,8*gf,3.4*gf,m*.5,235,False)
     for (x,y),a in tete: s.fleur(x,y,9.4*gf,a)
-    s.garnir(11.5*gf**.5,17*gf);return s.rendre(fond,ors)
+    s.garnir(11.5*gf**.5,17*gf);return s.rendre(fond,ors,n=n)
 def arabesques(fond,ors):
     """volutes d'acanthe qui se repondent, roses et boutons"""
     s=Papier();z=.80
@@ -100,8 +100,8 @@ def arabesques(fond,ors):
         for q in(8,24,42):
             for sg in(1,-1): s.feuille(Q[q,0],Q[q,1],an[q]+sg*.8,12,5.6,sg*.4,235)
         s.trefle(Q[-1,0],Q[-1,1],an[-1],15,8)
-    s.garnir(12.5,24);return s.rendre(fond,ors)
+    s.garnir(12.5,24);return s.rendre(fond,ors,n=192)
 def tous():
     return {'papier_bleu':rinceaux(['#12303d','#153543','#183b4a','#1c4252'],['#6d5d35','#8d7a44','#a88f50','#bda35f','#cdb36f']),
-     'papier_rouge':rinceaux(['#430f12','#4e1216','#58161a','#641b1f'],['#7a5230','#9a6f3c','#b48a4b','#c9a05c','#dab774'],1.5,9),
+     'papier_rouge':rinceaux(['#430f12','#4e1216','#58161a','#641b1f'],['#7a5230','#9a6f3c','#b48a4b','#c9a05c','#dab774'],1.5,9,192),
      'papier_noir':arabesques(['#17150f','#1d1a13','#242018','#2b271d'],['#5a5130','#7d713e','#9a8c4d','#b0a05c','#c4b56f'])}
