@@ -1,13 +1,7 @@
 package fr.ateliers1896.compas;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import fr.ateliers1896.Ateliers1896;
@@ -305,23 +299,28 @@ public class Compas extends Item {
 		return champ;
 	}
 
-	/** Tout ce que le meme clic a pose, de proche en proche. */
+	/** Tout ce que le meme clic a pose, meme en plusieurs morceaux separes : la place de chaque bloc donne celle des autres. */
 	public static int enlever(Level monde, BlockPos depart, long ouvrage) {
-		Set<BlockPos> vus = new HashSet<>(Set.of(depart));
-		Deque<BlockPos> file = new ArrayDeque<>(vus);
-		List<BlockPos> liste = new ArrayList<>();
-		while (!file.isEmpty()) {
-			BlockPos p = file.poll();
-			liste.add(p);
-			for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
-				BlockPos f = q.immutable();
-				if (!vus.contains(f) && monde.getBlockEntity(f) instanceof VouteEntite v && v.ouvrage() == ouvrage) {
-					vus.add(f);
-					file.add(f);
-				}
-			}
+		if (!(monde.getBlockEntity(depart) instanceof VouteEntite v)) return 0;
+		Morceau m = v.morceau();
+		if (m == null) {
+			monde.setBlock(depart, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			return 1;
 		}
-		for (BlockPos p : liste) monde.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		return liste.size();
+		Direction x = Direction.EAST, z = Direction.SOUTH;
+		for (int t = v.getBlockState().getValue(Voute.TOUR); t > 0; t--) {
+			x = x.getClockWise();
+			z = z.getClockWise();
+		}
+		if (v.getBlockState().getValue(Voute.MIROIR)) x = x.getOpposite();
+		BlockPos origine = depart.relative(x, -m.i).relative(z, -m.k).below(m.j);
+		int n = 0;
+		for (int i = 0; i < m.dessin.lx; i++) for (int k = 0; k < m.dessin.lz; k++) for (int j = 0; j < m.dessin.rangs; j++) {
+			BlockPos p = origine.relative(x, i).relative(z, k).above(j);
+			if (!(monde.getBlockEntity(p) instanceof VouteEntite w) || w.ouvrage() != ouvrage) continue;
+			monde.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			n++;
+		}
+		return n;
 	}
 }
