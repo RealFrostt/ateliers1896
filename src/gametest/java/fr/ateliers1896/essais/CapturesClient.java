@@ -37,11 +37,11 @@ public class CapturesClient implements FabricClientGameTest {
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			photo(jeu, solo, "1-pierre-degrade", 22, SOL + 9, 27, 180, 0);
 			photo(jeu, solo, "2-pierre-de-pres", 14, SOL + 5, 9, 160, 5);
-			photo(jeu, solo, "3-formes", 114, SOL + 6, 15, 180, 18);
+			photo(jeu, solo, "3-formes", 115, SOL + 4, 9, 180, 24);
 			photo(jeu, solo, "4-salon", 209, SOL + 3, 13, 160, 0);
 			photo(jeu, solo, "6-papier-peint", 211, SOL + 3.2, 6.5, 90, 0);
-			photo(jeu, solo, "7-banc", 209.5, SOL + 0.2, 9.5, 150, 22);
-			photo(jeu, solo, "5-boiserie-de-pres", 204, SOL + 1.2, 5, 160, 0);
+			photo(jeu, solo, "7-banc", 206.5, SOL + 0.3, 9.6, 125, 20);
+			photo(jeu, solo, "5-boiserie-de-pres", 207.5, SOL + 0.8, 5.5, 145, 0);
 		}
 	}
 

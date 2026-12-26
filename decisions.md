@@ -31,6 +31,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Muret allégé à 64 états : choisi par Claude, tu ne voyais pas la différence. Peut être rediscuté avant la première publication.
 
 ## À revoir
+- Papier peint, version 1 (tiges et palmettes) : refusé, « laid ».
 - Famille pierre, version 1 : les teintes et les appareils tranchaient trop entre eux.
 
 ## Refusé
@@ -39,16 +40,17 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Retour à des plugins Paper.
 
 ## À valider
-1. Pierre, version 2 : direction validée, rendu en jeu à juger.
-2. Papier peint bleu à palmettes, version 1.
+1. Pierre, version 2, vue en jeu.
+2. Papier peint, version 2 : damas aux roses, en bleu et en noir et or.
+3. Banc capitonné (modèle fourni par toi).
 
 ## Ouvert
-- Meuble simple du prototype : banc capitonné. Modèle peut-être fait dans un autre chat.
 - Brique rouge à losanges gris, ardoise bleu nuit, menuiseries bleues : références reçues, à dessiner.
-- Droit d'écriture de Claude sur le dépôt `RealFrostt/ateliers1896` (public).
 
 ## État réel
-- Écrit : générateur, 697 blocs, code Java, essais automatiques, compilation GitHub.
-- Vérifié : les fichiers générés sont complets et cohérents.
-- Pas encore compilé. Pas encore testé en jeu.
-- Aucun identifiant publié : tout peut encore changer.
+- Compilé par GitHub, version 0.1.0.
+- Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
+- Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
+- Pas encore testé en jeu par toi, ni avec Sodium, Iris, Voxy, Axiom et WorldEdit, ni sur un serveur dédié.
+- À surveiller : la planche de textures du jeu atteint 8192 x 4096 pixels.
+- Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.

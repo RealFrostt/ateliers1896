@@ -53,7 +53,7 @@ M['balustrade']={'de':[P((4,0,4),(12,16,12),'m')],'bras':[P((4,0,0),(12,2,8),'m'
  'inventaire':[P((4,0,0),(12,2,16),'m'),P((3,14,0),(13,16,16),'m'),P((4,13,0),(12,14,16),'m')]+balustre(8,4)+balustre(8,12)}
 M['lambris']={f'{h}_{v}':lambris(h,v) for h in('seul','gauche','droite') for v in V}
 M['tenture']={v:tenture(v) for v in V}
-M['fenetre']={'droit':[P((0,0,7.5),(16,16,8.5),'verre')]+[P((x,0,7),(x+1,16,9)) for x in(0,7.5,15)]+[P((0,y,7),(16,y+1,9),'ph') for y in(0,7.5,15)]}
+M['fenetre']={'droit':[P((0,0,7.5),(16,16,8.5),'verre')]+[P((x,0,7),(x+l,16,9)) for x,l in((0,.5),(7.5,1),(15.5,.5))]+[P((0,y,7),(16,y+l,9),'ph') for y,l in((0,.5),(7.5,1),(15.5,.5))]}
 # meubles : le modele vient de meubles/, seule la collision est decrite ici
 SOLIDES={'banc':{'gauche':[(0,0,2,16,8,14),(0,8,2,3,12,14)],'milieu':[(0,0,2,16,8,14)],'droite':[(0,0,2,16,8,14),(13,8,2,16,12,14)]}}
 ROT={'south':0,'west':90,'north':180,'east':270}
@@ -92,7 +92,7 @@ def etats(f,m):
     if f=='lambris': return {'variants':{f'facing={c},moitie={h},partie={p}':a(f'lambris_{h}_{p}',ROT[c]) for c in ROT for h in('seul','gauche','droite') for p in V}},m('lambris_seul_seul')
     if f=='tenture': return {'variants':{f'facing={c},partie={p}':a(f'tenture_{p}',ROT[c]) for c in ROT for p in V}},m('tenture_seul')
     if f=='fenetre': return {'variants':{'axis=x':a('fenetre_droit'),'axis=z':a('fenetre_droit',90)}},m('fenetre_droit')
-    if f=='banc': return {'variants':{f'facing={c},place={p}':a({'seul':'milieu'}.get(p,p),ROT[c]) for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')
+    if f=='banc': return {'variants':{f'facing={c},place={p}':{k:v for k,v in a({'seul':'milieu'}.get(p,p),ROT[c]).items() if k!='uvlock'} for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')
     raise KeyError(f)
 NOMBRE={'plein':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':8,'balustrade':64,'lambris':96,'tenture':32,'fenetre':4,'banc':32}
 NOMS={'plein':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
