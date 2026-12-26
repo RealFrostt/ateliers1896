@@ -102,6 +102,12 @@ fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']=
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr)
 im=Image.new('RGBA',(16,16));[im.putpixel((x,y),(184,150,84,255)) for x in range(2,14) for y in range(2,14) if x<5 or y>10];(G/A/'textures/item').mkdir(parents=True,exist_ok=True);im.save(G/A/'textures/item/equerre.png')
 ecrire(f'{A}models/item/equerre.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/equerre'}});ecrire(f'{A}items/equerre.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/equerre'}})
+fr[f'item.{ID}.compas']='Compas'
+im=Image.new('RGBA',(16,16))
+for t in range(12):
+    for x,c in((7-t*5//11,(184,150,84,255)),(8+t*5//11,(150,118,62,255))): im.putpixel((x,2+t),c);im.putpixel((min(15,x+1),2+t),c)
+for x in(7,8): im.putpixel((x,1),(214,184,120,255));im.putpixel((x,2),(214,184,120,255))
+im.save(G/A/'textures/item/compas.png');ecrire(f'{A}models/item/compas.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/compas'}});ecrire(f'{A}items/compas.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/compas'}})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]

@@ -1,8 +1,10 @@
 package fr.ateliers1896.essais;
 
 import fr.ateliers1896.Ateliers1896;
+import fr.ateliers1896.Compas;
 import fr.ateliers1896.Equerre;
 import fr.ateliers1896.blocs.Colonne;
+import fr.ateliers1896.blocs.Courbe;
 import fr.ateliers1896.blocs.Fenetre;
 import fr.ateliers1896.blocs.Lambris;
 import fr.ateliers1896.blocs.Partie;
@@ -96,6 +98,29 @@ public class EssaisServeur {
 		aide.setBlock(new BlockPos(5, 1, 1), cadre);
 		aide.setBlock(new BlockPos(6, 1, 1), cadre);
 		verifier(aide.getBlockState(new BlockPos(5, 1, 1)).getValue(BlockStateProperties.EAST), "cadre relie");
+		aide.succeed();
+	}
+
+	/** Le compas ajuste l'arc et la voute a l'ouverture, puis sait les enlever par le meme clic. */
+	@GameTest
+	public void compas(GameTestHelper aide) {
+		Block pierre = bloc("pierre_unie_7");
+		for (int x = 0; x < 6; x++) for (int y = 1; y < 6; y++) if (x == 0 || x == 5 || y == 5) aide.setBlock(new BlockPos(x, y, 2), pierre);
+		String m = Compas.tracer(aide.getLevel(), aide.absolutePos(new BlockPos(2, 5, 2)), Direction.NORTH, false);
+		int morceaux = 0;
+		for (int x = 1; x < 5; x++) for (int y = 1; y < 5; y++) if (aide.getBlockState(new BlockPos(x, y, 2)).getBlock() instanceof Courbe) morceaux++;
+		verifier(morceaux == 6 || morceaux == 4, "arc de quatre blocs, vu " + morceaux + " : " + m);
+		verifier(aide.getBlockState(new BlockPos(2, 2, 2)).isAir(), "le passage reste libre");
+		aide.succeed();
+	}
+
+	@GameTest
+	public void voute(GameTestHelper aide) {
+		Block pierre = bloc("pierre_unie_7");
+		for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) for (int y = 1; y < 6; y++) if (x == 0 || x == 5 || z == 0 || z == 5 || y == 5) aide.setBlock(new BlockPos(x, y, z), pierre);
+		String m = Compas.tracer(aide.getLevel(), aide.absolutePos(new BlockPos(2, 5, 3)), Direction.NORTH, true);
+		verifier(m.startsWith("Voûte d'arêtes de 4"), m);
+		for (int x = 1; x < 5; x++) for (int z = 1; z < 5; z++) verifier(aide.getBlockState(new BlockPos(x, 4, z)).getBlock() instanceof Courbe, "plafond complet " + x + " " + z);
 		aide.succeed();
 	}
 

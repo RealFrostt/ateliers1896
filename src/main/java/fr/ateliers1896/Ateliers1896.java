@@ -26,6 +26,7 @@ public class Ateliers1896 implements ModInitializer {
 	public static final List<Block> BLOCS = new ArrayList<>();
 	public static final Map<Block, Integer> TEINTES = new HashMap<>();
 	public static Item EQUERRE;
+	public static Item COMPAS;
 
 	public static Identifier id(String chemin) {
 		return Identifier.fromNamespaceAndPath(ID, chemin);
@@ -38,6 +39,9 @@ public class Ateliers1896 implements ModInitializer {
 		ResourceKey<Item> cleEquerre = ResourceKey.create(Registries.ITEM, id("equerre"));
 		EQUERRE = Registry.register(BuiltInRegistries.ITEM, cleEquerre, new Equerre(new Item.Properties().setId(cleEquerre).stacksTo(1)));
 
+		ResourceKey<Item> cleCompas = ResourceKey.create(Registries.ITEM, id("compas"));
+		COMPAS = Registry.register(BuiltInRegistries.ITEM, cleCompas, new Compas(new Item.Properties().setId(cleCompas).stacksTo(1)));
+
 		List<List<Item>> onglets = new ArrayList<>();
 		for (int i = 0; i < catalogue.groupes.size(); i++) onglets.add(new ArrayList<>());
 
@@ -49,7 +53,7 @@ public class Ateliers1896 implements ModInitializer {
 			BLOCS.add(bloc);
 			if (fiche.teinte != null) TEINTES.put(bloc, fiche.teinte);
 			Equerre.ajouter(fiche, bloc);
-			onglets.get(catalogue.groupes.indexOf(fiche.groupe)).add(objet);
+			if (!Equerre.cachee(fiche.forme)) onglets.get(catalogue.groupes.indexOf(fiche.groupe)).add(objet);
 		}
 
 		for (int i = 0; i < onglets.size(); i++) {
@@ -59,6 +63,7 @@ public class Ateliers1896 implements ModInitializer {
 					.icon(() -> new ItemStack(objets.get(0)))
 					.displayItems((contexte, sortie) -> {
 						sortie.accept(EQUERRE);
+						sortie.accept(COMPAS);
 						for (Item objet : objets) sortie.accept(objet);
 					})
 					.build());

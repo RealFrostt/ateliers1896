@@ -17,7 +17,9 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade"
+    "balustrade",
+    "arc",
+    "voute"
    ],
    "groupe": "Pierre unie",
    "suite": "pierre_unie",
@@ -64,7 +66,8 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade"
+    "balustrade",
+    "arc"
    ],
    "groupe": "Grand appareil",
    "suite": "pierre_grand_appareil",
@@ -110,7 +113,8 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade"
+    "balustrade",
+    "arc"
    ],
    "groupe": "Pierre lisse",
    "suite": "pierre_lisse",
@@ -475,7 +479,8 @@
     "plinthe",
     "colonne",
     "balustrade",
-    "colonne_b"
+    "colonne_b",
+    "arc"
    ],
    "groupe": "Grès rouge",
    "suite": "gres_rouge",

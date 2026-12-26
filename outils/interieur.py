@@ -9,6 +9,12 @@ def dorure():
 def bronze():
     v=.5+(fbm(3400,9,9,4)-.5)*.9+(noise(3410,128,128)-.5)*.2;im=ramp(np.clip(v,0,.999),['#26231c','#33302a','#433f34','#544e3f'])
     p=fbm(3420,7,12,4);c=ramp(np.clip(.5+(fbm(3430,20,20,3)-.5)*1.4,0,.999),['#35524c','#42655d','#527a70','#678f83']);im=np.where((p>.50)[...,None],c,im);return im
+def cuivre(s,cs,use=0,ombre='#3a2018'):
+    """metal en feuilles : reflets larges et doux, fines rayures, bords de feuille a peine visibles"""
+    y,x=np.mgrid[:N,:N];v=.52+(fbm(s,4,6,3)-.5)*.75+(fbm(s+10,3,60,2)-.5)*.20+(noise(s+20,128,128)-.5)*.10
+    j=(x%64==0)|((y+(x//64%2)*32)%64==0);v=np.where(j,v-.20,v);v=np.where(np.roll(j,1,1)|np.roll(j,1,0),v+.07,v);im=ramp(np.clip(v,0,.999),cs)
+    if use: u=fbm(s+30,11,14,4);m=u>.60;im[m]=im[m]*.45+hx(ombre)*.55
+    return im
 def enduit():
     """rapport de clarte : nuages, usures, craquelures fines"""
     v=(fbm(3500,5,5,5)-.5)*.75+(fbm(3510,18,18,3)-.5)*.32+(noise(3520,128,128)-.5)*.07;a=fbm(3530,9,9,4);v=v+np.clip(a-.58,0,1)*1.1

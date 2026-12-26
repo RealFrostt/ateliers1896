@@ -1,6 +1,7 @@
 package fr.ateliers1896;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import fr.ateliers1896.blocs.*;
@@ -25,7 +26,16 @@ final class Fabrique {
 		BlockBehaviour.Properties p = BlockBehaviour.Properties.of().setId(cle).strength(f.durete, f.durete * 4).sound(son(f.son));
 		Volumes v = VOLUMES.computeIfAbsent(f.forme, n -> new Volumes(catalogue.formes.getOrDefault(n, Map.of())));
 		return switch (f.forme) {
-			case "plein", "caisson", "caisson_peint" -> new Block(p);
+			case "plein" -> new Block(p);
+			case "caisson", "caisson_peint" -> new Caisson(p, v);
+			case "arc" -> {
+				Courbe.Arc.preparer(List.copyOf(catalogue.formes.get("arc").keySet()));
+				yield new Courbe.Arc(p, v);
+			}
+			case "voute", "voute_gres" -> {
+				Courbe.Voute.preparer(List.copyOf(catalogue.formes.get(f.forme).keySet()));
+				yield new Courbe.Voute(p, v);
+			}
 			case "cadre" -> new Cadre(p);
 			case "escalier" -> new Escalier(Blocks.STONE.defaultBlockState(), p);
 			case "dalle" -> new SlabBlock(p);

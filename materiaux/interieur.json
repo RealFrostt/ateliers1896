@@ -14,7 +14,9 @@
     "dalle_v",
     "couches",
     "quart",
-    "panneau"
+    "panneau",
+    "voute_gres",
+    "arc"
    ],
    "declinaisons": [
     {
@@ -81,7 +83,8 @@
     "dalle_v",
     "couches",
     "quart",
-    "panneau"
+    "panneau",
+    "voute_gres"
    ],
    "declinaisons": [
     {
@@ -139,7 +142,7 @@
    "son": "pierre",
    "durete": 2.0,
    "outil": "pioche",
-   "groupe": "Dorures et bronzes",
+   "groupe": "Cuivres et dorures",
    "formes": [
     "plein",
     "escalier",
@@ -152,7 +155,8 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade"
+    "balustrade",
+    "arc"
    ],
    "declinaisons": [
     {
@@ -167,6 +171,41 @@
      "nom": "Bronze patiné",
      "textures": {
       "p": "bronze"
+     }
+    },
+    {
+     "id": "cuivre_poli",
+     "nom": "Cuivre poli",
+     "textures": {
+      "p": "cuivre_poli"
+     }
+    },
+    {
+     "id": "cuivre_bruni",
+     "nom": "Cuivre bruni",
+     "textures": {
+      "p": "cuivre_bruni"
+     }
+    },
+    {
+     "id": "cuivre_rose",
+     "nom": "Cuivre rose",
+     "textures": {
+      "p": "cuivre_rose"
+     }
+    },
+    {
+     "id": "laiton",
+     "nom": "Laiton",
+     "textures": {
+      "p": "laiton"
+     }
+    },
+    {
+     "id": "laiton_vieilli",
+     "nom": "Laiton vieilli",
+     "textures": {
+      "p": "laiton_vieilli"
      }
     }
    ]
