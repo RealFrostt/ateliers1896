@@ -16,6 +16,7 @@ public class Ateliers1896Client implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("voute"), VouteModele.Brut.CODEC);
+		CustomUnbakedBlockStateModel.register(Ateliers1896.id("piece"), PieceModele.Brut.CODEC);
 		Compas.menu = () -> Minecraft.getInstance().setScreen(new MenuCompas());
 		Ateliers1896.TEINTES.forEach((bloc, teinte) -> ColorProviderRegistry.BLOCK.register((etat, monde, pos, indice) -> teinte, bloc));
 		for (Block bloc : Ateliers1896.BLOCS) {

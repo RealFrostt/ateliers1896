@@ -8,6 +8,7 @@ import java.util.Map;
 
 import fr.ateliers1896.blocs.Caisson;
 import fr.ateliers1896.blocs.Colonne;
+import fr.ateliers1896.pieces.Peinture;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -33,12 +34,6 @@ public class Equerre extends Item {
 		if (!suite.contains(fiche.materiau)) suite.add(fiche.materiau);
 	}
 
-	/** Le bloc plein du meme materiau, ou null. */
-	public static Block plein(Block bloc) {
-		Catalogue.Fiche fiche = FICHES.get(bloc);
-		return fiche == null ? null : PAR_MATERIAU.get(fiche.materiau).get("plein");
-	}
-
 	public static Block suivant(Block bloc, boolean changerMateriau) {
 		Catalogue.Fiche fiche = FICHES.get(bloc);
 		if (fiche == null) return null;
@@ -58,6 +53,7 @@ public class Equerre extends Item {
 		BlockState avant = monde.getBlockState(contexte.getClickedPos());
 		boolean accroupi = joueur != null && joueur.isShiftKeyDown();
 		if (joueur != null && !joueur.getAbilities().instabuild) return InteractionResult.PASS;
+		if (Peinture.cliquer(contexte)) return InteractionResult.SUCCESS;
 		if (!accroupi && avant.getBlock() instanceof Caisson) {
 			if (!monde.isClientSide()) Caisson.decaler(monde, contexte.getClickedPos());
 			return InteractionResult.SUCCESS;

@@ -1,0 +1,148 @@
+package fr.ateliers1896.pieces;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import fr.ateliers1896.compas.Voute;
+import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.forme.Piece;
+import fr.ateliers1896.forme.Voisinage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** Une piece a poser. Sa forme depend de ses voisines, ses matieres sont dans son entite. */
+public class PieceBloc extends Block implements EntityBlock {
+	private static final Map<List<Facette>, VoxelShape> VOLUMES = new ConcurrentHashMap<>();
+	private static final Direction[] SENS = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
+	public final Piece piece;
+
+	public PieceBloc(Piece piece, Properties proprietes) {
+		super(proprietes);
+		this.piece = piece;
+		registerDefaultState(defaultBlockState().setValue(Voute.TOUR, 0).setValue(Voute.MIROIR, false));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
+		liste.add(Voute.TOUR, Voute.MIROIR);
+	}
+
+	@Override
+	public BlockEntity newBlockEntity(BlockPos pos, BlockState etat) {
+		return new PieceEntite(pos, etat);
+	}
+
+	/** Regarde le monde par les entites, ou par leurs copies de rendu quand il y en a. */
+	public static Voisinage.Monde monde(BlockGetter vue) {
+		return new Voisinage.Monde() {
+			@Override
+			public Voisinage.Donnee lire(int x, int y, int z) {
+				BlockPos p = new BlockPos(x, y, z);
+				if (vue instanceof Level) return vue.getBlockEntity(p) instanceof PieceEntite e ? e.donnee() : null;
+				if (vue instanceof BlockAndTintGetter v) return v.getBlockEntityRenderData(p) instanceof PieceEntite.Rendu r ? r.donnee() : null;
+				return vue.getBlockEntity(p) instanceof PieceEntite e ? e.donnee() : null;
+			}
+
+			@Override
+			public int marche(int x, int y, int z) {
+				BlockState e = vue.getBlockState(new BlockPos(x, y, z));
+				if (!(e.getBlock() instanceof StairBlock) || e.getValue(StairBlock.HALF) != Half.BOTTOM) return -1;
+				for (int s = 0; s < 4; s++) if (SENS[s] == e.getValue(StairBlock.FACING)) return s;
+				return -1;
+			}
+
+			@Override
+			public boolean plein(int x, int y, int z) {
+				BlockPos p = new BlockPos(x, y, z);
+				return vue.getBlockState(p).isSolidRender();
+			}
+		};
+	}
+
+	public static List<Facette> facettes(BlockGetter vue, BlockPos pos) {
+		Voisinage.Site s = Voisinage.lire(monde(vue), pos.getX(), pos.getY(), pos.getZ());
+		return s == null ? List.of() : s.facettes();
+	}
+
+	private VoxelShape volume(BlockGetter monde, BlockPos pos) {
+		List<Facette> f = facettes(monde, pos);
+		if (VOLUMES.size() > 5000) VOLUMES.clear();
+		return VOLUMES.computeIfAbsent(f, Volume::autour);
+	}
+
+	@Override
+	protected VoxelShape getShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
+		if (piece.genre.plein()) return Shapes.block();
+		VoxelShape v = volume(monde, pos);
+		return v.isEmpty() ? Shapes.block() : v;
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
+		return piece.genre.plein() ? Shapes.block() : volume(monde, pos);
+	}
+
+	@Override
+	protected VoxelShape getOcclusionShape(BlockState etat) {
+		return piece.genre.plein() ? Shapes.block() : Shapes.empty();
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState etat, BlockAndTintGetter vue, BlockPos pos, Direction cote, BlockState source, BlockPos posSource) {
+		return vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r ? r.matiere(0) : etat;
+	}
+
+	@Override
+	protected void neighborChanged(BlockState etat, Level monde, BlockPos pos, Block source, Orientation sens, boolean piston) {
+		super.neighborChanged(etat, monde, pos, source, sens, piston);
+		if (source == this && !monde.isClientSide()) rafraichir(monde, pos);
+	}
+
+	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
+	public static void rafraichir(Level monde, BlockPos pos) {
+		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
+		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE;
+		if (!loin) return;
+		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
+			BlockPos p = pos.relative(d, n);
+			BlockState e = monde.getBlockState(p);
+			if (e.getBlock() != b) break;
+			monde.sendBlockUpdated(p, e, e, UPDATE_CLIENTS);
+		}
+	}
+
+	@Override
+	protected BlockState rotate(BlockState etat, Rotation tour) {
+		int t = switch (tour) {
+			case NONE -> 0;
+			case CLOCKWISE_90 -> 1;
+			case CLOCKWISE_180 -> 2;
+			case COUNTERCLOCKWISE_90 -> 3;
+		};
+		return etat.setValue(Voute.TOUR, (etat.getValue(Voute.TOUR) + t) % 4);
+	}
+
+	@Override
+	protected BlockState mirror(BlockState etat, Mirror miroir) {
+		if (miroir == Mirror.NONE) return etat;
+		int t = -etat.getValue(Voute.TOUR) + (miroir == Mirror.LEFT_RIGHT ? 2 : 0);
+		return etat.cycle(Voute.MIROIR).setValue(Voute.TOUR, Math.floorMod(t, 4));
+	}
+}

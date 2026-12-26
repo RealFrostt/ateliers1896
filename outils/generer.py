@@ -111,7 +111,13 @@ for x in(7,8): im.putpixel((x,1),(214,184,120,255));im.putpixel((x,2),(214,184,1
 im.save(G/A/'textures/item/compas.png');ecrire(f'{A}models/item/compas.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/compas'}});ecrire(f'{A}items/compas.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/compas'}})
 ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute','attente':{'model':f'{ID}:block/pierre_unie_9/plein_cube'}}}});fr[f'block.{ID}.voute']='Ouvrage du compas'
 shutil.copytree(R/'outils/icones',G/A/'textures/gui/compas')
-ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']})
+# --- pieces a poser : la liste est dans Piece.java
+PIECES=__import__('re').findall(r'\w+\("([a-z_]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'));assert len(PIECES)>30 and not {i for i,_ in PIECES}&set(ids)
+for i,n in PIECES:
+    ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:piece','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});fr[f'block.{ID}.{i}']=n
+    shutil.copy(R/f'outils/icones_pieces/{i}.png',G/A/f'textures/item/{i}.png');ecrire(f'{A}models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{ID}:item/{i}'}});ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}'}})
+fr[f'itemGroup.{ID}.pieces']='Ateliers 1896 : Pièces à poser'
+ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES]})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]

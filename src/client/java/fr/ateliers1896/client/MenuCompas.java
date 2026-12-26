@@ -27,11 +27,10 @@ public class MenuCompas extends Screen {
 	}
 
 	private static final Rang[][] RANGS = {
-			{new Rang("Arcs", 0, Forme.CINTRE, Forme.BRISE, Forme.SURBAISSE, Forme.FESTONS), new Rang("Voûtes", 4, Forme.CAISSONS, Forme.ARETES, Forme.EVENTAIL, Forme.COUPOLE)},
-			{new Rang("Plafonds et charpentes", 0, Forme.PLATS, Forme.OCTOGONES, Forme.PENDENTIFS, Forme.CHARPENTE), new Rang("Murs", 4, Forme.PANNEAUX, Forme.ARCATURE, Forme.BOISERIE)},
-			{new Rang("Verrières et portes", 0, Forme.VERRIERE_PORTE, Forme.VERRIERE, Forme.LANCETTES, Forme.CLOISON, Forme.PORTAIL)},
-			{new Rang("Escaliers", 0, Forme.RAMPE, Forme.RAMPE_PLEINE, Forme.RAMPE_LAMBRIS), new Rang("Lumières", 4, Forme.LANTERNE, Forme.LUSTRE_ROUE, Forme.LUSTRE_BRAS, Forme.APPLIQUE)}};
-	private static final int LARGE = 50, HAUT = 38, PAS_X = 53, PAS_Y = 50;
+			{new Rang("Arcs", 0, Forme.CINTRE, Forme.BRISE, Forme.SURBAISSE, Forme.FESTONS)},
+			{new Rang("Voûtes", 0, Forme.CAISSONS, Forme.ARETES, Forme.EVENTAIL, Forme.COUPOLE)},
+			{new Rang("Plafonds", 0, Forme.PLATS, Forme.OCTOGONES)}};
+	private static final int LARGE = 80, HAUT = 60, PAS_X = 84, PAS_Y = 73;
 	private static Forme forme = Forme.CINTRE;
 	private static int hauteur;
 	private final List<Case> cases = new ArrayList<>();
@@ -49,7 +48,7 @@ public class MenuCompas extends Screen {
 	protected void init() {
 		cases.clear();
 		titres.clear();
-		int x0 = width / 2 - PAS_X * 4, y0 = Math.max(2, height / 2 - 114);
+		int x0 = width / 2 - PAS_X * 2, y0 = Math.max(2, height / 2 - 120);
 		for (int r = 0; r < RANGS.length; r++) for (Rang rang : RANGS[r]) {
 			int x = x0 + rang.colonne * PAS_X, y = y0 + r * PAS_Y;
 			titres.add(new Titre(rang.titre, x + 2, y));
@@ -68,7 +67,7 @@ public class MenuCompas extends Screen {
 			hauteur = (hauteur + 1) % Compas.HAUTEURS.length;
 			b.setMessage(texteHauteur());
 			envoyer();
-		}).pos(x0, y0 + 4 * PAS_Y + 4).size(PAS_X * 4 - 3, 20).tooltip(Tooltip.create(Component.literal("Hauteur des voûtes et des charpentes. Pour les lustres : longueur de la chaîne."))).build());
+		}).pos(x0 + PAS_X * 2, y0 + 2 * PAS_Y + 30).size(PAS_X * 2 - 4, 20).tooltip(Tooltip.create(Component.literal("Hauteur des arcs et des voûtes."))).build());
 	}
 
 	private static Component texteHauteur() {

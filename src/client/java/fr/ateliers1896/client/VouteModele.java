@@ -44,6 +44,10 @@ public class VouteModele implements BlockStateModel {
 			attente.emitQuads(q, vue, pos, etat, hasard, cache);
 			return;
 		}
+		if (m.dessin.courbe()) {
+			Rendu.emettre(q, m.facettes(etat.getValue(Voute.TOUR), etat.getValue(Voute.MIROIR)), m::matiere, Dessin.VERRE, cache);
+			return;
+		}
 		TextureAtlasSprite[] textures = new TextureAtlasSprite[7];
 		int[] teintes = new int[7];
 		for (int n = 0; n < 7; n++) {

@@ -61,7 +61,7 @@ public final class Dessin {
 	private final int total;
 	/** Hauteur en blocs. */
 	public final int rangs;
-	private final int bas;
+	final int bas;
 
 	public Dessin(Forme forme, int lx, int lz, int hauteur) {
 		this(forme, lx, 0, lz, hauteur, 0);
@@ -110,6 +110,21 @@ public final class Dessin {
 		rangs = ly > 0 ? ly : Math.max(1, (total + 15) / 16);
 		bas = rangs * 16 - total;
 	}
+
+	private volatile java.util.List<fr.ateliers1896.forme.Geo.Face>[] faces;
+
+	/** Vrai pour les arcs, voutes et plafonds, dessines en vraies courbes. Les anciennes formes ajourees restent au pixel. */
+	public boolean courbe() {
+		return forme.famille == Famille.PLAFOND && !forme.volume;
+	}
+
+	/** Faces du bloc (i, j, k), calculees une fois pour tout l'ouvrage. */
+	java.util.List<fr.ateliers1896.forme.Geo.Face> faces(int i, int j, int k) {
+		if (faces == null) faces = CACHE.computeIfAbsent(forme.id + lx + "x" + lz + "x" + rangs + "h" + hauteur, q -> Voutes.faire(this));
+		return i < 0 || j < 0 || k < 0 || i >= lx || j >= rangs || k >= lz ? java.util.List.of() : faces[i + lx * (j + rangs * k)];
+	}
+
+	private static final java.util.Map<String, java.util.List<fr.ateliers1896.forme.Geo.Face>[]> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** Hauteur du dessous en pixels depuis le bas du premier rang, fois quatre, plus la matiere. */
 	public int lire(int x, int z) {

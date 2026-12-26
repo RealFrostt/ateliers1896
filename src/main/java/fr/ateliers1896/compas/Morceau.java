@@ -3,6 +3,9 @@ package fr.ateliers1896.compas;
 import java.util.ArrayList;
 import java.util.List;
 
+import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.pieces.Volume;
+
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -18,6 +21,7 @@ public final class Morceau {
 	public final int i, k, j;
 	private final BlockState[] matieres;
 	private final List<?>[] maillages = new List<?>[8];
+	private final List<?>[] courbes = new List<?>[8];
 	private final VoxelShape[] volumes = new VoxelShape[8];
 
 	/** matieres : champ, nervure, accent, filet, verre. */
@@ -71,6 +75,7 @@ public final class Morceau {
 
 	/** Rien de solide dans cette case : inutile de la poser. */
 	public boolean vide() {
+		if (dessin.courbe()) return dessin.faces(i, j, k).isEmpty();
 		if (dessin.forme.volume) {
 			// un point sur trois suffit : meme un plan d'un pixel est rencontre
 			for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = (y + z) % 3; x < 16; x += 3) if (point(x, y, z, 0, false) >= 0) return false;
@@ -78,6 +83,23 @@ public final class Morceau {
 		}
 		for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) if ((lire(x, z, 0, false) >> 2) < (j + 1) * 16) return false;
 		return true;
+	}
+
+	/** Faces du bloc tel qu'il est pose ; vide pour les anciennes formes au pixel. */
+	@SuppressWarnings("unchecked")
+	public List<Facette> facettes(int tour, boolean miroir) {
+		int n = tour + (miroir ? 4 : 0);
+		if (!dessin.courbe()) return List.of();
+		if (courbes[n] == null) courbes[n] = Facette.poser(dessin.faces(i, j, k), tour, miroir);
+		return (List<Facette>) courbes[n];
+	}
+
+	/** Le meme morceau avec une matiere changee. */
+	public Morceau peindre(int n, BlockState matiere) {
+		if (n >= matieres.length) return this;
+		BlockState[] m = matieres.clone();
+		m[n] = matiere;
+		return new Morceau(dessin, i, k, j, m);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -194,6 +216,7 @@ public final class Morceau {
 	public VoxelShape volume(int tour, boolean miroir) {
 		int n = tour + (miroir ? 4 : 0);
 		if (volumes[n] != null) return volumes[n];
+		if (dessin.courbe()) return volumes[n] = Volume.autour(facettes(tour, miroir));
 		if (dessin.forme.volume) {
 			VoxelShape[] tout = {Shapes.empty()};
 			for (int y = 0; y < 4; y++) {

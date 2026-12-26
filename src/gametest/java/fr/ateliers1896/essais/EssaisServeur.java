@@ -15,7 +15,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.phys.Vec3;
+import fr.ateliers1896.pieces.PieceObjet;
+import fr.ateliers1896.pieces.PieceEntite;
+import fr.ateliers1896.pieces.PieceBloc;
+import fr.ateliers1896.pieces.Peinture;
+import fr.ateliers1896.forme.Piece;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -113,8 +118,8 @@ public class EssaisServeur {
 		Compas.Emprise e = Compas.plafond(aide.getLevel(), vise.below());
 		verifier(e.x1() - e.x0() == 6 && e.z1() - e.z0() == 6, "emprise du plafond " + e);
 		for (Dessin.Forme forme : Dessin.Forme.values()) {
-			if (forme.famille != Dessin.Famille.PLAFOND && forme.famille != Dessin.Famille.LUMIERE) continue;
-			essayer(aide, Compas.construire(aide.getLevel(), vise, Direction.DOWN, Direction.NORTH, forme, 0, null, null), forme, coin.offset(0, -10, 0), coin.offset(6, -1, 6));
+			if (!Dessin.Forme.lire(forme.id).equals(forme) || !new Dessin(forme, 7, 7, 100).courbe()) continue;
+			essayer(aide, Compas.construire(aide.getLevel(), vise, forme, 0, null, null), forme, coin.offset(0, -10, 0), coin.offset(6, -1, 6));
 		}
 		aide.succeed();
 	}
@@ -123,46 +128,76 @@ public class EssaisServeur {
 	private static void essayer(GameTestHelper aide, String message, Dessin.Forme forme, BlockPos a, BlockPos b) {
 		verifier(message.startsWith(forme.nom + " : ") && message.contains("enlever"), message);
 		BlockPos trouve = null;
-		int blocs = 0, faces = 0, lampes = 0;
+		int blocs = 0, faces = 0;
 		for (BlockPos p : BlockPos.betweenClosed(a, b)) if (aide.getLevel().getBlockEntity(p) instanceof VouteEntite v) {
 			trouve = p.immutable();
 			blocs++;
-			faces += v.morceau().maillage(1, true).size();
-			if (v.getBlockState().getLightEmission() > 0) lampes++;
+			faces += v.morceau().facettes(1, true).size();
 			verifier(!v.morceau().volume(0, false).isEmpty() || !forme.volume, forme.nom + " : collision vide");
 			CompoundTag sauve = v.saveWithFullMetadata(aide.getLevel().registryAccess());
 			verifier(BlockEntity.loadStatic(p, v.getBlockState(), sauve, aide.getLevel().registryAccess()) instanceof VouteEntite w && w.morceau().dessin.forme == forme && w.morceau().dessin.rangs == v.morceau().dessin.rangs && w.ouvrage() == v.ouvrage(), forme.nom + " : perdu a la relecture");
 		}
 		verifier(trouve != null && faces > 0, forme.nom + " : rien a dessiner");
-		verifier((forme.famille == Dessin.Famille.LUMIERE || forme == Dessin.Forme.APPLIQUE) == lampes > 0, forme.nom + " : " + lampes + " lampes");
+		Peinture.peindre(aide.getLevel(), trouve, trouve.getCenter().add(0, -3, 0), new Vec3(0, 1, 0), Blocks.STONE.defaultBlockState(), false, false);
 		int enleves = Compas.enlever(aide.getLevel(), trouve, ((VouteEntite) aide.getLevel().getBlockEntity(trouve)).ouvrage());
 		verifier(enleves == blocs, forme.nom + " : " + enleves + " enleves sur " + blocs);
 	}
 
-	/** Ouvertures, murs et escaliers, dans les deux orientations. */
+	/** Chaque piece se pose dans les quatre sens, se dessine, se peint, se sauve et se retire. */
 	@GameTest(maxTicks = 200)
-	public void compasAutour(GameTestHelper aide) {
+	public void pieces(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState[] m = {bloc("brun_cire").defaultBlockState(), bloc("brun_cire").defaultBlockState(), bloc("dorure").defaultBlockState(), bloc("verre_ambre").defaultBlockState()};
 		Block pierre = bloc("pierre_lisse_5");
-		// un mur plein en z = 0, un mur perce de 5 x 5 en z = 6
-		for (int x = 0; x < 7; x++) for (int y = 0; y < 7; y++) {
-			aide.setBlock(new BlockPos(x, y, 0), pierre);
-			if (x == 0 || x == 6 || y == 0 || y == 6) aide.setBlock(new BlockPos(x, y, 6), pierre);
-		}
-		BlockPos a = aide.absolutePos(new BlockPos(0, 0, 0)), b = aide.absolutePos(new BlockPos(6, 6, 6));
-		for (Dessin.Forme f : Dessin.Forme.values()) {
-			if (f.famille == Dessin.Famille.OUVERTURE) essayer(aide, Compas.construire(aide.getLevel(), aide.absolutePos(new BlockPos(3, 6, 6)), Direction.DOWN, aide.getTestRotation().rotate(Direction.NORTH), f, 0, null, null), f, a, b);
-			if (f.famille == Dessin.Famille.MUR) essayer(aide, Compas.construire(aide.getLevel(), aide.absolutePos(new BlockPos(3, 3, 0)), aide.getTestRotation().rotate(Direction.SOUTH), Direction.NORTH, f, 0, null, f == Dessin.Forme.APPLIQUE ? null : aide.absolutePos(new BlockPos(1, 1, 0))), f, a, b);
-		}
-		for (Direction monte : new Direction[] {Direction.EAST, Direction.WEST}) {
-			BlockState marche = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, monte);
-			for (int i = 0; i < 4; i++) aide.setBlock(new BlockPos(monte == Direction.EAST ? 1 + i : 5 - i, 1 + i, 3), marche);
-			BlockPos vise = aide.absolutePos(new BlockPos(3, 3, 3));
-			for (Dessin.Forme f : Dessin.Forme.values()) if (f.famille == Dessin.Famille.ESCALIER) for (Direction face : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH}) {
-				if (face == Direction.UP && f == Dessin.Forme.RAMPE_LAMBRIS) continue;
-				essayer(aide, Compas.construire(aide.getLevel(), vise, face == Direction.UP ? face : aide.getTestRotation().rotate(face), Direction.NORTH, f, 0, null, null), f, a, b.above(3));
+		int max = 0;
+		for (Piece piece : Piece.values()) for (Direction regard : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
+			BlockPos a = new BlockPos(3, 1, 3);
+			if (piece.genre == Piece.Genre.ARC) {
+				Direction d = regard.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+				for (int s = -3; s <= 3; s += 6) aide.setBlock(a.relative(d, s), pierre);
+				for (int s = -1; s < 2; s += 2) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(d, 2 * s)), Direction.UP, regard, piece, m) == null, piece.id + " : demi-arc refuse");
+			} else for (int n = 0; n < 3; n++) for (int y = 0; y < 2; y++) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(regard.getClockWise(), n - 1).above(y)), Direction.UP, regard, piece, m) == null, piece.id);
+			int blocs = 0, faces = 0;
+			for (BlockPos q : BlockPos.betweenClosed(aide.absolutePos(BlockPos.ZERO), aide.absolutePos(new BlockPos(6, 6, 6)))) {
+				if (!(monde.getBlockEntity(q) instanceof PieceEntite e)) continue;
+				blocs++;
+				int n = PieceBloc.facettes(monde, q).size();
+				max = Math.max(max, n);
+				faces += n;
+				for (int s = 0; s < 4; s++) e.peindre(s, pierre.defaultBlockState());
+				CompoundTag sauve = e.saveWithFullMetadata(monde.registryAccess());
+				verifier(BlockEntity.loadStatic(q, e.getBlockState(), sauve, monde.registryAccess()) instanceof PieceEntite w && w.donnee().equals(e.donnee()) && w.matieres()[2].equals(pierre.defaultBlockState()), piece.id + " : perdu a la relecture");
+				e.getBlockState().getShape(monde, q);
 			}
-			for (int i = 0; i < 4; i++) aide.setBlock(new BlockPos(monte == Direction.EAST ? 1 + i : 5 - i, 1 + i, 3), Blocks.AIR);
+			verifier(blocs >= 5 && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
 		}
+		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", Piece.values().length, max);
+		aide.succeed();
+	}
+
+	/** L'equerre coupe et reunit les panneaux, decore l'autre cote, et peint la partie visee. */
+	@GameTest
+	public void equerrePieces(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState bois = bloc("brun_cire").defaultBlockState(), or = bloc("dorure").defaultBlockState();
+		BlockState[] m = {bois, bois, bois, bloc("verre_ambre").defaultBlockState()};
+		BlockPos a = aide.absolutePos(new BlockPos(2, 2, 2)), b = a.relative(Direction.EAST);
+		for (BlockPos p : new BlockPos[] {a, b}) PieceObjet.poser(monde, p, Direction.UP, Direction.NORTH, Piece.PANNEAU, m);
+		int unis = PieceBloc.facettes(monde, a).size();
+		PieceEntite e = (PieceEntite) monde.getBlockEntity(a);
+		Vec3 bord = new Vec3(a.getX() + 0.95, a.getY() + 0.5, a.getZ() + 1);
+		Peinture.regler(monde, a, e, Direction.SOUTH, bord, false);
+		verifier(PieceBloc.facettes(monde, a).size() > unis, "panneaux non separes");
+		Peinture.regler(monde, b, (PieceEntite) monde.getBlockEntity(b), Direction.SOUTH, new Vec3(b.getX() + 0.05, b.getY() + 0.5, b.getZ() + 1), false);
+		verifier(PieceBloc.facettes(monde, a).size() == unis, "panneaux non reunis");
+		Peinture.regler(monde, a, e, Direction.NORTH, bord, false);
+		verifier(e.donnee().cotes() == 5, "autre cote non decore : " + e.donnee().cotes());
+		// droit devant : le fond ; pres du bord : le filet
+		Peinture.peindre(monde, a, new Vec3(a.getX() + 0.9, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, true);
+		verifier(e.matieres()[1].equals(or) && ((PieceEntite) monde.getBlockEntity(b)).matieres()[1].equals(or) && e.matieres()[0].equals(bois), "fond non peint");
+		Peinture.peindre(monde, a, new Vec3(a.getX() + 2.5 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
+		verifier(e.matieres()[2].equals(or) && e.matieres()[0].equals(bois), "filet non peint");
 		aide.succeed();
 	}
 
