@@ -8,6 +8,17 @@ import formes as F
 ID='ateliers1896';R=pathlib.Path(__file__).resolve().parent.parent;G=R/'src/main/generated'
 fiches=[]
 for f in sorted((R/'materiaux').glob('*.json')): fiches+=json.loads(f.read_text('utf8'))['fiches']
+import textures
+for f in fiches:                                  # une gamme de nuances devient autant de declinaisons
+    o=[]
+    for d in f['declinaisons']:
+        for k,c in enumerate(d.get('nuances',())): o.append({**d,'id':f"{d['id']}_{k+1}",'nom':f"{d['nom']}, teinte {k+1}",'teinte':c})
+        if 'nuances' not in d: o.append(d)
+    for d in o:
+        if 'teinte' in d:
+            c=[int(d['teinte'][k:k+2],16) for k in(1,3,5)];b=textures.niveau(set(d['textures'].values()),c);d['clarte']=b
+            d['textures']={k:textures.dessiner(t,b) for k,t in d['textures'].items()}
+    f['declinaisons']=o
 ORDRE=['pierre','brique','ardoise','marbre','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
@@ -28,7 +39,6 @@ def ecrire(p,o):
     p=G/p;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
 A=f'assets/{ID}/';D=f'data/{ID}/'
 # --- textures, decoupees en carreaux de 32 pixels et etalees par Continuity
-import textures
 utiles={t for *_,d,_ in blocs for t in d['textures'].values()}
 for t in sorted(utiles):
     a=textures.T[t];px=textures.FINESSE.get(t,32);c=a.shape[0]//px;im=Image.fromarray(a)
@@ -53,8 +63,8 @@ for s,sous in F.M.items():
             el.append({'from':list(b[:3]),'to':list(b[3:6]),'faces':fa})
         ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block',**({'display':{'gui':{'rotation':[30,135,0],'translation':[0,0,0],'scale':[.625]*3}}} if s=='escalier' else {}),'elements':el})
 def teinte(d):
-    """la texture est dessinee a BASE de clarte : on compense, sans changer la couleur"""
-    c=[int(d['teinte'][k:k+2],16)/textures.pierres.BASE for k in(1,3,5)];q=min(1,255/max(c));r,g,b=(round(x*q) for x in c);return 255<<24|r<<16|g<<8|b
+    """la texture est dessinee a une clarte reduite : on compense, sans changer la couleur"""
+    c=[int(d['teinte'][k:k+2],16)/d['clarte'] for k in(1,3,5)];q=min(1,255/max(c));r,g,b=(round(x*q) for x in c);return 255<<24|r<<16|g<<8|b
 def repli(d,k):
     t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete','c':'p','ch':'ph','pi':'p','f':'p'}.get(k,'p')) or t['p']
 modeles=0;loot=lambda i,s:{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'{ID}:{i}'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]}

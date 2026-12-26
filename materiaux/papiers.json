@@ -10,28 +10,275 @@
     "plein",
     "tenture"
    ],
+   "suite": "papier_ovale",
    "declinaisons": [
     {
-     "id": "papier_bleu",
-     "nom": "Papier peint bleu à rinceaux",
+     "id": "papier_ovale_prune",
+     "nom": "Papier peint à ovales, prune",
      "textures": {
-      "p": "papier_bleu",
+      "p": "papier_ovale_prune",
       "frise": "frise_or"
      }
     },
     {
-     "id": "papier_noir",
-     "nom": "Papier peint noir à arabesques",
+     "id": "papier_ovale_bleu",
+     "nom": "Papier peint à ovales, bleu nuit",
      "textures": {
-      "p": "papier_noir",
+      "p": "papier_ovale_bleu",
       "frise": "frise_or"
      }
     },
     {
-     "id": "papier_rouge",
-     "nom": "Papier peint rouge fleuri",
+     "id": "papier_ovale_vert",
+     "nom": "Papier peint à ovales, vert",
      "textures": {
-      "p": "papier_rouge",
+      "p": "papier_ovale_vert",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_rouge",
+     "nom": "Papier peint à ovales, rouge",
+     "textures": {
+      "p": "papier_ovale_rouge",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_brun",
+     "nom": "Papier peint à ovales, brun",
+     "textures": {
+      "p": "papier_ovale_brun",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_noir",
+     "nom": "Papier peint à ovales, noir",
+     "textures": {
+      "p": "papier_ovale_noir",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_gris",
+     "nom": "Papier peint à ovales, gris perle",
+     "textures": {
+      "p": "papier_ovale_gris",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_creme",
+     "nom": "Papier peint à ovales, crème",
+     "textures": {
+      "p": "papier_ovale_creme",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_ocre",
+     "nom": "Papier peint à ovales, ocre",
+     "textures": {
+      "p": "papier_ovale_ocre",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_rose",
+     "nom": "Papier peint à ovales, rose ancien",
+     "textures": {
+      "p": "papier_ovale_rose",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_turquoise",
+     "nom": "Papier peint à ovales, turquoise",
+     "textures": {
+      "p": "papier_ovale_turquoise",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_bleu_or",
+     "nom": "Papier peint à ovales, bleu et or",
+     "textures": {
+      "p": "papier_ovale_bleu_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_vert_or",
+     "nom": "Papier peint à ovales, vert et or",
+     "textures": {
+      "p": "papier_ovale_vert_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_rouge_or",
+     "nom": "Papier peint à ovales, rouge et or",
+     "textures": {
+      "p": "papier_ovale_rouge_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_noir_or",
+     "nom": "Papier peint à ovales, noir et or",
+     "textures": {
+      "p": "papier_ovale_noir_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_ovale_creme_bleu",
+     "nom": "Papier peint à ovales, crème et bleu",
+     "textures": {
+      "p": "papier_ovale_creme_bleu",
+      "frise": "frise_or"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "papier",
+   "son": "laine",
+   "durete": 0.8,
+   "outil": "",
+   "groupe": "Papiers peints",
+   "formes": [
+    "plein",
+    "tenture"
+   ],
+   "suite": "papier_feuillage",
+   "declinaisons": [
+    {
+     "id": "papier_feuillage_prune",
+     "nom": "Papier peint à feuillage, prune",
+     "textures": {
+      "p": "papier_feuillage_prune",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_bleu",
+     "nom": "Papier peint à feuillage, bleu nuit",
+     "textures": {
+      "p": "papier_feuillage_bleu",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_vert",
+     "nom": "Papier peint à feuillage, vert",
+     "textures": {
+      "p": "papier_feuillage_vert",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_rouge",
+     "nom": "Papier peint à feuillage, rouge",
+     "textures": {
+      "p": "papier_feuillage_rouge",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_brun",
+     "nom": "Papier peint à feuillage, brun",
+     "textures": {
+      "p": "papier_feuillage_brun",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_noir",
+     "nom": "Papier peint à feuillage, noir",
+     "textures": {
+      "p": "papier_feuillage_noir",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_gris",
+     "nom": "Papier peint à feuillage, gris perle",
+     "textures": {
+      "p": "papier_feuillage_gris",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_creme",
+     "nom": "Papier peint à feuillage, crème",
+     "textures": {
+      "p": "papier_feuillage_creme",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_ocre",
+     "nom": "Papier peint à feuillage, ocre",
+     "textures": {
+      "p": "papier_feuillage_ocre",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_rose",
+     "nom": "Papier peint à feuillage, rose ancien",
+     "textures": {
+      "p": "papier_feuillage_rose",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_turquoise",
+     "nom": "Papier peint à feuillage, turquoise",
+     "textures": {
+      "p": "papier_feuillage_turquoise",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_bleu_or",
+     "nom": "Papier peint à feuillage, bleu et or",
+     "textures": {
+      "p": "papier_feuillage_bleu_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_vert_or",
+     "nom": "Papier peint à feuillage, vert et or",
+     "textures": {
+      "p": "papier_feuillage_vert_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_rouge_or",
+     "nom": "Papier peint à feuillage, rouge et or",
+     "textures": {
+      "p": "papier_feuillage_rouge_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_noir_or",
+     "nom": "Papier peint à feuillage, noir et or",
+     "textures": {
+      "p": "papier_feuillage_noir_or",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_feuillage_creme_bleu",
+     "nom": "Papier peint à feuillage, crème et bleu",
+     "textures": {
+      "p": "papier_feuillage_creme_bleu",
       "frise": "frise_or"
      }
     }

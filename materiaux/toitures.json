@@ -5,7 +5,6 @@
    "son": "pierre",
    "durete": 1.5,
    "outil": "pioche",
-   "groupe": "Ardoises",
    "formes": [
     "plein",
     "escalier",
@@ -14,51 +13,455 @@
     "couches",
     "quart"
    ],
+   "groupe": "Ardoise bleue",
+   "suite": "toit_bleue_droite",
    "declinaisons": [
     {
-     "id": "ardoise_droite_1",
-     "nom": "Ardoise bleu nuit",
-     "teinte": "#404c61",
+     "id": "toit_bleue_droite",
+     "nom": "Ardoise bleue",
+     "nuances": [
+      "#1d2532",
+      "#242c3a",
+      "#2b3443",
+      "#333d4c",
+      "#3b4656",
+      "#434f60",
+      "#4b586a",
+      "#576474",
+      "#636f7e",
+      "#6f7b88",
+      "#828d97",
+      "#969ea7",
+      "#a9b0b6"
+     ],
      "textures": {
       "p": "ardoise_droite"
      }
-    },
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Ardoise bleue",
+   "suite": "toit_bleue_ecaille",
+   "declinaisons": [
     {
-     "id": "ardoise_droite_2",
-     "nom": "Ardoise gris bleu",
-     "teinte": "#57616f",
-     "textures": {
-      "p": "ardoise_droite"
-     }
-    },
-    {
-     "id": "ardoise_droite_3",
-     "nom": "Ardoise gris patiné",
-     "teinte": "#6f7376",
-     "textures": {
-      "p": "ardoise_droite"
-     }
-    },
-    {
-     "id": "ardoise_ecaille_1",
-     "nom": "Ardoise en écaille bleu nuit",
-     "teinte": "#404c61",
+     "id": "toit_bleue_ecaille",
+     "nom": "Ardoise bleue en écaille",
+     "nuances": [
+      "#1d2532",
+      "#242c3a",
+      "#2b3443",
+      "#333d4c",
+      "#3b4656",
+      "#434f60",
+      "#4b586a",
+      "#576474",
+      "#636f7e",
+      "#6f7b88",
+      "#828d97",
+      "#969ea7",
+      "#a9b0b6"
+     ],
      "textures": {
       "p": "ardoise_ecaille"
      }
-    },
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "groupe": "Ardoise grise",
+   "suite": "toit_grise_droite",
+   "declinaisons": [
     {
-     "id": "ardoise_ecaille_2",
-     "nom": "Ardoise en écaille gris bleu",
-     "teinte": "#57616f",
+     "id": "toit_grise_droite",
+     "nom": "Ardoise grise",
+     "nuances": [
+      "#222426",
+      "#2b2d2f",
+      "#333638",
+      "#3c3e41",
+      "#44474a",
+      "#4d5053",
+      "#5a5d5f",
+      "#66696b",
+      "#727577",
+      "#818485",
+      "#929494",
+      "#a3a5a4",
+      "#b4b5b3"
+     ],
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Ardoise grise",
+   "suite": "toit_grise_ecaille",
+   "declinaisons": [
+    {
+     "id": "toit_grise_ecaille",
+     "nom": "Ardoise grise en écaille",
+     "nuances": [
+      "#222426",
+      "#2b2d2f",
+      "#333638",
+      "#3c3e41",
+      "#44474a",
+      "#4d5053",
+      "#5a5d5f",
+      "#66696b",
+      "#727577",
+      "#818485",
+      "#929494",
+      "#a3a5a4",
+      "#b4b5b3"
+     ],
      "textures": {
       "p": "ardoise_ecaille"
      }
-    },
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "groupe": "Ardoise verte",
+   "suite": "toit_verte_droite",
+   "declinaisons": [
     {
-     "id": "ardoise_ecaille_3",
-     "nom": "Ardoise en écaille gris patiné",
-     "teinte": "#6f7376",
+     "id": "toit_verte_droite",
+     "nom": "Ardoise verte",
+     "nuances": [
+      "#1d2824",
+      "#24312c",
+      "#2c3a34",
+      "#34443c",
+      "#3b4d44",
+      "#43564d",
+      "#4f6257",
+      "#5a6d62",
+      "#65786c",
+      "#748678",
+      "#859585",
+      "#96a493",
+      "#a7b3a0"
+     ],
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Ardoise verte",
+   "suite": "toit_verte_ecaille",
+   "declinaisons": [
+    {
+     "id": "toit_verte_ecaille",
+     "nom": "Ardoise verte en écaille",
+     "nuances": [
+      "#1d2824",
+      "#24312c",
+      "#2c3a34",
+      "#34443c",
+      "#3b4d44",
+      "#43564d",
+      "#4f6257",
+      "#5a6d62",
+      "#65786c",
+      "#748678",
+      "#859585",
+      "#96a493",
+      "#a7b3a0"
+     ],
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "groupe": "Ardoise prune",
+   "suite": "toit_prune_droite",
+   "declinaisons": [
+    {
+     "id": "toit_prune_droite",
+     "nom": "Ardoise prune",
+     "nuances": [
+      "#281e26",
+      "#31252e",
+      "#3a2d37",
+      "#42343f",
+      "#4b3b47",
+      "#544350",
+      "#604e5a",
+      "#6c5965",
+      "#77646f",
+      "#85727c",
+      "#94828b",
+      "#a49399",
+      "#b3a3a8"
+     ],
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Ardoise prune",
+   "suite": "toit_prune_ecaille",
+   "declinaisons": [
+    {
+     "id": "toit_prune_ecaille",
+     "nom": "Ardoise prune en écaille",
+     "nuances": [
+      "#281e26",
+      "#31252e",
+      "#3a2d37",
+      "#42343f",
+      "#4b3b47",
+      "#544350",
+      "#604e5a",
+      "#6c5965",
+      "#77646f",
+      "#85727c",
+      "#94828b",
+      "#a49399",
+      "#b3a3a8"
+     ],
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "groupe": "Tuile rouge",
+   "suite": "toit_rouge_droite",
+   "declinaisons": [
+    {
+     "id": "toit_rouge_droite",
+     "nom": "Tuile rouge",
+     "nuances": [
+      "#361b16",
+      "#43221b",
+      "#502920",
+      "#5d3024",
+      "#6a3629",
+      "#773e2e",
+      "#844936",
+      "#91533d",
+      "#9e5e44",
+      "#ab6c51",
+      "#b87e62",
+      "#c58f72",
+      "#d2a083"
+     ],
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Tuile rouge",
+   "suite": "toit_rouge_ecaille",
+   "declinaisons": [
+    {
+     "id": "toit_rouge_ecaille",
+     "nom": "Tuile rouge en écaille",
+     "nuances": [
+      "#361b16",
+      "#43221b",
+      "#502920",
+      "#5d3024",
+      "#6a3629",
+      "#773e2e",
+      "#844936",
+      "#91533d",
+      "#9e5e44",
+      "#ab6c51",
+      "#b87e62",
+      "#c58f72",
+      "#d2a083"
+     ],
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "groupe": "Tuile ocre",
+   "suite": "toit_ocre_droite",
+   "declinaisons": [
+    {
+     "id": "toit_ocre_droite",
+     "nom": "Tuile ocre",
+     "nuances": [
+      "#38291b",
+      "#453221",
+      "#513c27",
+      "#5e452d",
+      "#6b4e33",
+      "#78583a",
+      "#856542",
+      "#92714a",
+      "#9f7d53",
+      "#ac8c60",
+      "#ba9c70",
+      "#c8ad80",
+      "#d6bd90"
+     ],
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "couches"
+   ],
+   "groupe": "Tuile ocre",
+   "suite": "toit_ocre_ecaille",
+   "declinaisons": [
+    {
+     "id": "toit_ocre_ecaille",
+     "nom": "Tuile ocre en écaille",
+     "nuances": [
+      "#38291b",
+      "#453221",
+      "#513c27",
+      "#5e452d",
+      "#6b4e33",
+      "#78583a",
+      "#856542",
+      "#92714a",
+      "#9f7d53",
+      "#ac8c60",
+      "#ba9c70",
+      "#c8ad80",
+      "#d6bd90"
+     ],
      "textures": {
       "p": "ardoise_ecaille"
      }

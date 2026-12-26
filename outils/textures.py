@@ -43,12 +43,25 @@ def bois(s,col=0,larg=None):
         v[:,::larg]=.02
     return v
 save('parquet',ramp(np.clip(bois(340,larg=8)+.04,0,.999),['#3a2318','#472c1e','#543524','#613e2b','#6e4833','#7b533c']))
-import pierres,toits_sols as TS,papier_peint
-for n,im in pierres.toutes().items(): save(n,im)
-save('ardoise_droite',TS.ardoise(False));save('ardoise_ecaille',TS.ardoise(True))
-save('brique',TS.brique(False));save('brique_losange',TS.brique(True))
+import pathlib,pierres,toits_sols as TS,papier_peint,cobble_roche as CR
+from PIL import Image
+# dessins en gris, en rapport de clarte (1 = moyenne) : le jeu pose la teinte
+G={n:np.asarray(Image.open(pathlib.Path(__file__).parent/f'sources/{n}.png'),float)/150 for n in('pierre_lisse','pierre_patinee','pierre_usee','pierre_moulure')}   # moyenne exacte des pierres 0.1.0 et 0.2.0
+_p=pierres.toutes()
+for n in('grand_appareil','moellons_assises','moellons','tout_venant'): f=_p['pierre_'+n]/255/pierres.BASE;G['pierre_'+n]=1+(f-1)*1.35
+G['pierre_unie']=_p['pierre_unie']/255/pierres.BASE
+G['pierre_cobble']=CR.rapport(CR.cobble());G['pierre_roche']=CR.rapport(CR.roche())
+for n,e in(('ardoise_droite',False),('ardoise_ecaille',True)): G[n]=TS.ardoise(e)/255/TS.BASE
+def niveau(noms,c):
+    """clarte a laquelle dessiner la texture : assez basse pour garder les reflets, assez haute pour la teinte demandee"""
+    haut=max(np.percentile(G[n].max(2),99.5) for n in noms);b=min(.97,round(1/haut,2));L=[b]+[x for x in(.86,.97) if x>b+.05]
+    return next((x for x in L if x*255>=max(c)-1),L[-1])
+def dessiner(n,b):
+    t=f'{n}_n{round(b*100)}'
+    if t not in T: save(t,G[n]*b*255)
+    return t
+for i in range(13): save(f'brique_{i+1}',TS.brique_ancienne(i))
 save('languedoc',TS.languedoc());save('pourpre',TS.pourpre())
-save('dallage_damier',TS.dalles(True));save('dallage_cabochons',TS.dalles(False))
 
 def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]
 BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
@@ -69,8 +82,8 @@ for n,cs in BOIS.items():
     save(f'bois_{n}_cadre',ramp(np.clip(fil(830,.8)-.03,0,.999),cs));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
     save(f'bois_{n}_champ',ramp(np.clip(fil(840,1.0)+.07,0,.999),cl(cs,1.10)))
 for n,im in papier_peint.tous().items(): save(n,im)
-# pixels par bloc quand ce n'est pas 32 : un feuillage serait illisible plus gros
-FINESSE={'papier_bleu':64,'papier_noir':64,'papier_rouge':64}
+# pixels par bloc quand ce n'est pas 32
+FINESSE={}
 BLEU=['#22314a','#273853','#2d3f5c','#334766','#3b5071']
 save('menuiserie_bleue',ramp(np.clip(TS.peint(1200),0,.999),BLEU))
 save('menuiserie_bleue_cadre',ramp(np.clip(TS.peint(1230,.6),0,.999),BLEU));T['menuiserie_bleue_cadre_h']=T['menuiserie_bleue_cadre'].transpose(1,0,2)

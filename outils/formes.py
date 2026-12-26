@@ -14,7 +14,7 @@ BASE=[P((1,0,1),(15,4,15),'m')]+rond(4,7,7)+rond(7,9,6)
 CHAP=rond(4,6,6)+rond(6,11,5.5)+rond(11,13,7)+[P((0,13,0),(16,16,16),'m')]
 def balustre(cx,cz):
     o=[]
-    for y0,y1,r in((2,3,2.5),(3,4,1.5),(4,8,2.5),(8,10,2),(10,12,1.5),(12,13,2.5)): o.append(P((cx-r,y0,cz-r),(cx+r,y1,cz+r),'m'))
+    for y0,y1,r in((2,3,1.75),(3,4.5,1),(4.5,8,1.75),(8,10,1.25),(10,12,.75),(12,13,1.5)): o.append(P((cx-r,y0,cz-r),(cx+r,y1,cz+r),'m'))
     return o
 COTES=('south','west','north','east')
 def tour(b,q):

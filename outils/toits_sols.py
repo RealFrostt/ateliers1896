@@ -33,30 +33,17 @@ def ardoise(ecaille):
     v[ID>=10000]-=.10
     v[bord]=(-.27+GR*.08+M3*.12)[bord];h=np.roll(bord,1,0)&~bord;v[h]+=.045
     im=gris(v);c=o[ID];im[(c<.10)&~bord]*=[1.06,1.0,.92];im[(c>.90)&~bord]*=[.95,.99,1.03];return np.clip(im,0,255)
-def brique(los):
-    r=np.random.default_rng(13);ID=np.zeros((N,N),int);j=np.zeros((N,N),bool);n=0;L=np.zeros((N,N),bool)
-    for row in range(N//4):
-        x=(row%2)*4 if not los else 0
-        larg=[8]*(N//8) if not los else [4]*(N//4)
-        x+=0 if not los else 0
-        for w in larg:
-            q=np.arange(x,x+w)%N;y=row*4+np.arange(4);ID[np.ix_(y,q)]=n;j[np.ix_(y,q[:1])]=True;j[row*4+3,q]=True
-            if los:
-                a=(x//4+row)%16;b=(x//4-row)%16;L[np.ix_(y,q)]=a==0 or b==0
-                n+=1
-            else: n+=1
-            x+=w
-        if los:  # deux boutisses voisines forment une panneresse quand elles ne sont pas dans le losange
-            for k in range(N//4):
-                x=k*4;y=row*4
-                if (k+row)%2==0 and not L[y,x] and not L[y,(x+4)%N]: ID[y:y+4,(x+4)%N:(x+4)%N+4]=ID[y,x];j[y:y+3,(x+4)%N]=False
-    t=np.clip(r.normal(0,1,n+1),-1.8,1.8);o=r.random(n+1)
-    v=t[ID]*.085+M1*.10+M3*.13+GR*.07+M2*.08;im=np.round(v/.03)*.03
-    rouge=np.array([1.,.545,.44])*.84*255                       # teinte posee par le jeu autour de ce rouge
-    im=(1+im)[...,None]*rouge;c=o[ID]
-    im[(c<.09)&~j]*=[.80,.82,.92];im[(c>.92)&~j]*=[1.06,1.16,1.14]
-    gl=(1+np.round((v*.9)/.03)*.03)[...,None]*np.array([146,146,142.]);im=np.where(L[...,None],gl,im)
-    jo=(1+GR*.10+M3*.16)[...,None]*np.array([192,162,136.]);im=np.where(j[...,None],jo,im);return np.clip(im,0,255)
+def brique_ancienne(i,h=8,w=16):
+    """briques de 8 pixels, usees aux aretes ; i de 0 (sombre) a 12 (claire), 6 = la teinte choisie. 4 x 4 blocs"""
+    P=128;q=(i-6)/4;f=1+q*(.36 if q>0 else .36);g=max(0,q)*.16;r=np.random.default_rng(7);im=np.zeros((P,P,3))
+    C=[];
+    for c in('#7d473a','#854f41','#744035','#8c5748','#6b3a31','#7a4b40'): c=hx(c);C.append((c*(1-g)+c.mean()*g*1.05)*f)
+    fb=lambda s,k,o:fbm(s,k,k,o,P)
+    for row in range(P//h):
+        for k in range(P//w): im[np.ix_(row*h+np.arange(h),((row%2)*(w//2)+k*w+np.arange(w))%P)]=C[r.integers(0,6)]*(1+r.normal(0,.045))
+    Y,X=np.mgrid[:P,:P];xx=(X-(Y//h%2)*(w//2))%w;yy=Y%h;j=(yy==h-1)|(xx==w-1);px=r.normal(0,1,(P,P))
+    d=np.minimum(np.minimum(yy,h-2-yy),np.minimum(xx,w-2-xx));im*=(1+np.interp(d,[0,1,2],[-.10,.02,.05])+px*.035+(fb(121,30,3)-.5)*.35)[...,None]
+    e=(fb(125,48,2)>.68)&(d<=0);jo=(hx('#a19380')*(1+q*.24))*(1+px*.04+(fb(127,20,2)-.5)*.3)[...,None];im[j|e]=jo[j|e];return np.clip(im,0,255)
 def nrm(a): r=a.ravel().argsort().argsort().reshape(a.shape);return r/(a.size-1)
 def warp(a,dx,dy): return a[(yg+np.round(dy).astype(int))%N,(xg+np.round(dx).astype(int))%N]
 def ramp(v,cs): c=np.array([hx(s) for s in cs]);return c[np.clip((v*len(cs)).astype(int),0,len(cs)-1)]

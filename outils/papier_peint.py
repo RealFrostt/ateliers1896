@@ -1,107 +1,73 @@
-"""Papiers peints a feuillages courants, dessines pour le mod. Repetition tous les 3 ou 4 blocs, 64 pixels par bloc."""
+"""Papiers peints en 32 pixels : dessin serre, presque ton sur ton, un motif par bloc en quinconce."""
 import numpy as np,cv2
-from bruit import hx,fbm
-N=256;E=8;S=N*E                                  # dessine huit fois plus grand, puis reduit
-class Papier:
-    def __init__(s): s.H=np.zeros((S,S),np.uint8)
-    def poly(s,P,v):
-        P=np.asarray(P,float)*E
-        for ox in(-S,0,S):
-            for oy in(-S,0,S):
-                q=P+[ox,oy]
-                if q[:,0].max()<0 or q[:,0].min()>S or q[:,1].max()<0 or q[:,1].min()>S: continue
-                cv2.fillPoly(s.H,[np.round(q*16).astype(np.int32)],int(v),cv2.LINE_AA,4)
-    def trait(s,P,e0,e1,v=255):
-        """tige dont l'epaisseur va de e0 a e1 (en pixels du jeu)"""
-        P=np.asarray(P,float);d=np.gradient(P,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;n=np.c_[-d[:,1],d[:,0]]
-        e=np.linspace(e0,e1,len(P))[:,None]/2;s.poly(np.r_[P+n*e,(P-n*e)[::-1]],v)
-    def feuille(s,x,y,a,l,w,c=.4,v=255,nerf=True):
-        t=np.linspace(0,1,22);an=a+c*t**1.6;px=x+np.cumsum(np.cos(an))*l/22;py=y+np.cumsum(np.sin(an))*l/22
-        p=w*np.sin(np.pi*t**.72)**.9*.5;nx,ny=-np.sin(an),np.cos(an);s.poly(np.r_[np.c_[px+nx*p,py+ny*p],np.c_[px-nx*p,py-ny*p][::-1]],v)
-        if nerf and l>8: s.trait(np.c_[px,py][3:-6],.9,.4,120)
-        return px[-1],py[-1]
-    def trefle(s,x,y,a,l,w):
-        """feuille a trois lobes"""
-        s.feuille(x+np.cos(a)*l*.12,y+np.sin(a)*l*.12,a-.85,l*.62,w*.8,-.35,215,False);s.feuille(x+np.cos(a)*l*.12,y+np.sin(a)*l*.12,a+.85,l*.62,w*.8,.35,215,False)
-        s.feuille(x,y,a,l,w,.05)
-    def courbe(s,x,y,a,l,c,p=1.3,n=70):
-        t=np.linspace(0,1,n);an=a+c*t**p;return np.c_[x+np.cumsum(np.cos(an))*l/n,y+np.cumsum(np.sin(an))*l/n],an
-    def fleur(s,x,y,r,rot=0,n=5):
+from bruit import hx
+def eventail(g,x0,y0,n,a0,a1,L,c,v,bout=1.):
+    """feuilles en eventail : traits d'un pixel qui partent du pied, se courbent et s'epanouissent au bout"""
+    for k in range(n):
+        q=k/max(1,n-1);a=a0+(a1-a0)*q;l=L(q);x,y=x0,y0;pas=int(l*2)
+        for i in range(pas):
+            u=i/pas;an=a+c*q*u*u;x+=np.sin(an)*.5;y-=np.cos(an)*.5;X,Y=int(np.floor(x)),int(np.floor(y))
+            if X<0: continue
+            w=v*(.55+.45*u)*(1 if (int(i/2)+k)%4 else .62);g[Y%32,X%16]=max(g[Y%32,X%16],w)
+            if u>.72 and bout: 
+                X2=min(15,X+1);g[Y%32,X2]=max(g[Y%32,X2],w*.72*bout)
+def medaillon(var,ferme=False):
+    """moitie droite d'un bouquet en amande, centre en y=16 : corolle vers le haut, calice vers le bas, coeur double"""
+    g=np.zeros((32,16));e=eventail;R=10.6-.6*var;V=15.0-1.0*var;P=1.55
+    if ferme: R,V,P=9.0-.5*var,14.8-.4*var,1.6
+    def bord(y0):                                       # chaque feuille s'arrete sur le contour en amande
+        def f(a,sens):
+            for r in np.arange(1,18,.25):
+                x=r*np.sin(a);y=y0-sens*r*np.cos(a)-16
+                if (x/R)**P+(abs(y)/V)**P>1: return r
+            return 17
+        return f
+    for sens,y0,n,v in((1,21,6,.92),(-1,14,5,.80)):
+        f=bord(y0)
         for k in range(n):
-            a=rot+k*2*np.pi/n;s.poly([(x+np.cos(a)*r*.12+r*(np.cos(a)*(.12+.88*u)-np.sin(a)*w),y+np.sin(a)*r*.12+r*(np.sin(a)*(.12+.88*u)+np.cos(a)*w)) for u,w in [(0,-.08),(.35,-.36),(.72,-.38),(.92,-.18),(1.04,0),(.92,.18),(.72,.38),(.35,.36),(0,.08)]],0)
-            s.poly([(x+r*(np.cos(a)*(.10+.84*u)-np.sin(a)*w),y+r*(np.sin(a)*(.10+.84*u)+np.cos(a)*w)) for u,w in [(0,-.05),(.35,-.26),(.72,-.29),(.92,-.14),(1.04,0),(.92,.14),(.72,.29),(.35,.26),(0,.05)]],255)
-        for q,v in((.34,0),(.24,255)): s.poly([(x+np.cos(b)*r*q,y+np.sin(b)*r*q) for b in np.linspace(0,6.283,24)],v)
-    def rose(s,x,y,r,rot=0):
-        f=lambda R,fr,ph,v:s.poly([(x+np.cos(q)*R*(1+.10*np.cos(fr*q+ph)),y+np.sin(q)*R*(1+.10*np.cos(fr*q+ph))) for q in np.linspace(0,6.283,80)],v)
-        for R,fr,ph,v in((1.12,6,0,0),(1.0,6,0,255),(.76,5,.9,60),(.66,5,.9,235),(.46,4,.3,60),(.37,4,.3,255),(.18,3,0,70)): f(r*R,fr,ph+rot,v)
-    def acanthe(s,x,y,a,l,c,ep,lf,nb=9,p=1.5):
-        """grande volute garnie de feuilles recourbees"""
-        P,an=s.courbe(x,y,a,l,c,p,120);sg=np.sign(c)
-        for k in range(nb,-1,-1):
-            q=.06+.80*k/nb;i=int(q*119);L=lf*np.sin(np.pi*min(1,.22+q*.80))**.8
-            s.feuille(P[i,0],P[i,1],an[i]-sg*.35,L*1.05,L*.31,-sg*1.9,255,False)
-            if k%2==0: s.feuille(P[i,0],P[i,1],an[i]+sg*.45,L*.62,L*.26,sg*1.5,215,False)
-        s.trait(P,ep+1.6,1.6,0);s.trait(P,ep,1.0,255);x,y=P[-1];s.poly([(x+np.cos(b)*ep*.62,y+np.sin(b)*ep*.62) for b in np.linspace(0,6.283,20)],255);return P,an
-    def garnir(s,vide,taille,seed=3):
-        """un petit brin fleuri dans chaque vide, du plus grand au plus petit"""
-        r=np.random.default_rng(seed)
-        for _ in range(60):
-            t=np.tile((cv2.resize(s.H,(N,N),interpolation=cv2.INTER_AREA)<70).astype(np.uint8),(3,3));d=cv2.distanceTransform(t,cv2.DIST_L2,5)[N:2*N,N:2*N]
-            i=int(d.argmax());y,x=divmod(i,N);m=d[y,x]
-            if m<vide: break
-            l=min(m*1.35,taille);a=-1.57+r.uniform(-.7,.7);c=r.choice([-1,1])*1.1
-            P,an=s.courbe(x-np.cos(a+c*.4)*l*.62,y-np.sin(a+c*.4)*l*.62,a,l,c,1.2);s.trait(P,1.4,1.2);u=l/16
-            for q in(16,38):
-                for sg in(1,-1): s.feuille(P[q,0],P[q,1],an[q]+sg*.85,7.5*u,3.6*u,sg*.4,235 if sg>0 else 215,False)
-            s.fleur(P[-1,0],P[-1,1],5.6*u,a) if r.random()<.5 else s.trefle(P[-1,0],P[-1,1],an[-1],8.5*u,4.4*u)
-    def rendre(s,fond,ors,seuil=.30,n=N):
-        """n : pixels pour tout le motif. 192 = trois blocs au lieu de quatre"""
-        h=cv2.resize(s.H,(n,n),interpolation=cv2.INTER_AREA).astype(float)/255;f=np.array([hx(c) for c in fond]);o=np.array([hx(c) for c in ors])
-        b=np.clip((.5+(fbm(610,20,20,4,n)-.5)*1.5)*len(f),0,len(f)-1).astype(int);im=f[b];m=h>seuil
-        v=np.clip((h-seuil)/(.92-seuil),0,1)*(len(o)-1)+(fbm(620,60,60,2,n)-.5)*1.1;im[m]=o[np.clip(np.round(v),0,len(o)-1).astype(int)][m];return im
-def rinceaux(fond,ors,gf=1.0,seed=4,n=N):
-    """tiges grimpantes, petites feuilles et fleurs : tout le mur est couvert"""
-    s=Papier();r=np.random.default_rng(seed);cols=3 if gf<1.2 else 2;W=N/cols;nb=6 if gf<1.2 else 4;H=N/nb
-    X=lambda k,y:k*W+W/2+np.sin(2*np.pi*(y/N*(nb//2))+k*2.1)*W*.10
-    tete=[]
-    for k in range(cols):
-        yy=np.linspace(0,N,400);s.trait(np.c_[X(k,yy),yy],1.7*gf**.5,1.7*gf**.5)
-        dec=k*H*.47
-        for b in range(nb):
-            m=1 if b%2 else -1;y=(b*H+dec);x=X(k,y%N);l=W*r.uniform(.98,1.12)
-            A=lambda a:a if m>0 else np.pi-a
-            P,an=s.courbe(x,y,A(-1.15),l,m*r.uniform(3.3,4.0),1.75);s.trait(P,1.7*gf**.5,1.3)
-            for q in range(6):
-                i=int((.20+.66*q/6)*69);L=(12-q*.9)*gf
-                for sg in(1,-1): s.feuille(P[i,0],P[i,1],an[i]+sg*.85,L,L*.44,sg*-.5 if q%2 else sg*.5,255 if sg>0 else 215,False)
-            tete.append((P[-1],r.uniform(0,6)))
-            # rameau court oppose, termine par une feuille trilobee
-            y2=y-H*.42;x2=X(k,y2%N);P,an=s.courbe(x2,y2,np.pi+1.0 if m>0 else -1.0,W*.34,-m*.9,1.2);s.trait(P,1.5,1.2)
-            for q in range(2):
-                i=int((.35+.3*q)*69)
-                for sg in(1,-1): s.feuille(P[i,0],P[i,1],an[i]+sg*.8,7*gf,3.1*gf,sg*.4,235,False)
-            s.trefle(P[-1,0],P[-1,1],an[-1],14*gf,6.6*gf)
-            for q in(.2,.62):                             # folioles sur la tige
-                y3=y-H*q;s.feuille(X(k,y3%N),y3,-np.pi/2+m*.75,8*gf,3.4*gf,m*.5,235,False)
-    for (x,y),a in tete: s.fleur(x,y,9.4*gf,a)
-    s.garnir(11.5*gf**.5,17*gf);return s.rendre(fond,ors,n=n)
-def arabesques(fond,ors):
-    """volutes d'acanthe qui se repondent, roses et boutons"""
-    s=Papier();z=.80
-    for ox,oy,m in((58,0,1),(58,128,1),(186,64,-1),(186,192,-1)):
-        A=lambda a:a if m>0 else np.pi-a
-        x0,y0=ox-m*30,oy+92
-        s.acanthe(x0,y0,A(1.75),92*z,m*4.4,3.6,21*z,9,1.3)                     # volute basse
-        P,an=s.acanthe(x0,y0,A(-1.25),205*z,m*5.7,4.6,34*z,13,1.75)             # grande volute
-        i=46;s.acanthe(P[i,0],P[i,1],an[i]-m*.55,112*z,-m*5.0,3.4,23*z,9,1.4)
-        i=18;s.acanthe(P[i,0],P[i,1],an[i]-m*.75,74*z,-m*4.6,3.0,18*z,7,1.3)
-        x,y=P[-1];s.rose(x,y,11.5,.4)                                           # rose au coeur
-        x,y=ox+m*56,oy+112;Q,an=s.courbe(x,y,A(-1.9),40,m*.9,1.1);s.trait(Q,1.6,1.4)
-        for q in(8,24,42):
-            for sg in(1,-1): s.feuille(Q[q,0],Q[q,1],an[q]+sg*.8,12,5.6,sg*.4,235)
-        s.trefle(Q[-1,0],Q[-1,1],an[-1],15,8)
-    s.garnir(12.5,24);return s.rendre(fond,ors,n=192)
+            a=.10+1.42*k/(n-1);a=a-.10*(k%2)*sens;l=f(a,sens)-(.4 if k%2 else 1.9);q=k/(n-1);x,y=.3,y0;pas=int(l*2)
+            for i in range(pas):
+                u=i/pas;an=a+.55*q*u*u-.22*np.sin(np.pi*u);x+=np.sin(an)*.5;y-=sens*np.cos(an)*.5;X,Y=int(x),int(np.floor(y))
+                if 0<=X<16:
+                    w=v*(.50+.50*u)*(1 if (i//3+k)%3 else .30);g[Y%32,X]=max(g[Y%32,X],w)
+                    if u>.70: Z=min(15,X+1);g[Y%32,Z]=max(g[Y%32,Z],w*.7)
+    # coeur : un petit bouton cerne, puis perles et jours
+    for y,x,w in((13,0,1),(14,0,.9),(14,1,.95),(15,0,.35),(15,1,1.),(16,0,.25),(16,1,.35),(16,2,1.),(17,0,.9),(17,1,1.),(17,2,.4),(18,0,1.),(19,0,.4),(20,0,.85),(20,1,.3),(8,0,.9),(9,0,.3),(10,0,.85),(10,1,.3),(6,0,.3),(4,0,.9),(3,0,.8),(24,0,.9),(26,0,.35),(28,0,.85),(29,0,.7),(16,5,.15),(15,6,.95),(17,6,.9),(16,8,.9),(12,3,.15),(21,3,.15)): g[y,x]=w
+    halo=np.array([[max(0,1-(x/R)**P-(abs(y-16)/V)**P) for x in range(16)] for y in range(32)])
+    if ferme:                              # amande nette : rien ne deborde, le bord est fait de petites feuilles
+        yy,xx=np.mgrid[:32,:16];w=(9.4-.5*var)*np.cos(np.clip(abs(yy-16)/15.4,0,1)*np.pi/2)**.82;m=xx+.5<w;f=m&(xx+.5>w-1.5)
+        g=np.where(m,np.maximum(g*.95,.10),0);g=np.where(f,np.where((yy+var)%3==0,.25,.80),g)
+        dent=(xx+.5>=w)&(xx+.5<w+1)&((yy+2*var)%4==1);g=np.where(dent,.55,g);return g
+    return g*(.80+.20*np.clip(halo*3,0,1))
+def motif(ferme=False):
+    h=np.zeros((32,32));Y=np.arange(32)
+    for var,cx,dy in((0,16,0),(1,0,16)):
+        g=np.roll(medaillon(var,ferme),dy,0)
+        for x in range(11):
+            for X in(cx+x,cx-1-x): h[:,X%32]=np.maximum(h[:,X%32],g[:,x]*1)
+    if ferme:
+        # petit bouton dans chaque croisement sombre
+        for X,y in((7,0),(8,0),(23,0),(24,0),(7,16),(8,16),(23,16),(24,16),(7,31),(8,31),(23,31),(24,31),(7,15),(8,15),(23,15),(24,15)): h[y,X]=max(h[y,X],.45)
+        return h
+    # guirlande : folioles par paires et boutons, tout le long de l'ogive sombre
+    for y in range(32):
+        c=8.2+2.3*np.cos((y-15.5)*2*np.pi/32)
+        for dx,v in(((0,.62),) if y%4==0 else ((-1,.8),(1,.5)) if y%4==1 else ((-2,.62),(2,.8)) if y%4==2 else ((0,.35),)):
+            x=int(round(c+dx))
+            for X in(16+x-1,16-x): h[y,X%32]=max(h[y,X%32],v*.80)
+    return h
+def tissu(h,f0,f1,blocs=2,seed=4,halo=.10):
+    """detail net, halo clair tres leger derriere chaque medaillon, trame irreguliere"""
+    n=32*blocs;fl=cv2.GaussianBlur(np.tile(h,(3,3)),(0,0),2.4)[32:64,32:64];h=(h-h.mean())/h.std()*1.0+(fl-fl.mean())/h.std()*halo
+    h=np.tile(h,(blocs,blocs));r=np.random.default_rng(seed);h=h+r.normal(0,.22,(n,n))
+    k=h.ravel().argsort().argsort().reshape(n,n)/(n*n-1);t=np.interp(k,[0,.10,.25,.5,.75,.9,1],[0,.08,.18,.36,.59,.77,1])
+    a=hx(f0)*(1-t[...,None])+hx(f1)*t[...,None];a*=1+r.normal(0,.013,(n,n,3));return np.clip(a,0,255)
+COULEURS={'prune':('Prune','#372230','#55344d'),'bleu':('Bleu nuit','#1c3240','#335464'),'vert':('Vert','#22352b','#3d5a48'),'rouge':('Rouge','#451a1d','#6b3032'),'brun':('Brun','#33241c','#574030'),
+ 'noir':('Noir','#1a1918','#33302d'),'gris':('Gris perle','#6d6f70','#8b8d8b'),'creme':('Crème','#a8997c','#c6b99b'),'ocre':('Ocre','#7a5c2e','#a17f48'),'rose':('Rose ancien','#7b5251','#9d7470'),'turquoise':('Turquoise','#27504f','#46756f'),
+ 'bleu_or':('Bleu et or','#1c2f3d','#8a7340'),'vert_or':('Vert et or','#1f3128','#84743f'),'rouge_or':('Rouge et or','#43171a','#94703d'),'noir_or':('Noir et or','#191714','#7a663a'),'creme_bleu':('Crème et bleu','#b3a68a','#5f7684')}
 def tous():
-    return {'papier_bleu':rinceaux(['#12303d','#153543','#183b4a','#1c4252'],['#6d5d35','#8d7a44','#a88f50','#bda35f','#cdb36f']),
-     'papier_rouge':rinceaux(['#430f12','#4e1216','#58161a','#641b1f'],['#7a5230','#9a6f3c','#b48a4b','#c9a05c','#dab774'],1.5,9,192),
-     'papier_noir':arabesques(['#17150f','#1d1a13','#242018','#2b271d'],['#5a5130','#7d713e','#9a8c4d','#b0a05c','#c4b56f'])}
+    o={}
+    for m,f,h in(('feuillage',False,.10),('ovale',True,.20)):
+        g=motif(f)
+        for c,(_,a,b) in COULEURS.items(): o[f'papier_{m}_{c}']=tissu(g,a,b,halo=h)
+    return o

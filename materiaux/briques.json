@@ -5,7 +5,6 @@
    "son": "pierre",
    "durete": 1.5,
    "outil": "pioche",
-   "groupe": "Briques",
    "formes": [
     "plein",
     "escalier",
@@ -16,53 +15,97 @@
     "couches",
     "quart"
    ],
+   "groupe": "Briques",
    "declinaisons": [
     {
      "id": "brique_1",
-     "nom": "Brique rouge sombre",
-     "teinte": "#83797a",
+     "nom": "Brique, teinte 1",
      "textures": {
-      "p": "brique"
+      "p": "brique_1"
      }
     },
     {
      "id": "brique_2",
-     "nom": "Brique rouge",
-     "teinte": "#9d9290",
+     "nom": "Brique, teinte 2",
      "textures": {
-      "p": "brique"
+      "p": "brique_2"
      }
     },
     {
      "id": "brique_3",
-     "nom": "Brique rouge claire",
-     "teinte": "#b9ada7",
+     "nom": "Brique, teinte 3",
      "textures": {
-      "p": "brique"
+      "p": "brique_3"
      }
     },
     {
-     "id": "brique_losange_1",
-     "nom": "Brique rouge à losanges, sombre",
-     "teinte": "#83797a",
+     "id": "brique_4",
+     "nom": "Brique, teinte 4",
      "textures": {
-      "p": "brique_losange"
+      "p": "brique_4"
      }
     },
     {
-     "id": "brique_losange_2",
-     "nom": "Brique rouge à losanges",
-     "teinte": "#9d9290",
+     "id": "brique_5",
+     "nom": "Brique, teinte 5",
      "textures": {
-      "p": "brique_losange"
+      "p": "brique_5"
      }
     },
     {
-     "id": "brique_losange_3",
-     "nom": "Brique rouge à losanges, claire",
-     "teinte": "#b9ada7",
+     "id": "brique_6",
+     "nom": "Brique, teinte 6",
      "textures": {
-      "p": "brique_losange"
+      "p": "brique_6"
+     }
+    },
+    {
+     "id": "brique_7",
+     "nom": "Brique, teinte 7",
+     "textures": {
+      "p": "brique_7"
+     }
+    },
+    {
+     "id": "brique_8",
+     "nom": "Brique, teinte 8",
+     "textures": {
+      "p": "brique_8"
+     }
+    },
+    {
+     "id": "brique_9",
+     "nom": "Brique, teinte 9",
+     "textures": {
+      "p": "brique_9"
+     }
+    },
+    {
+     "id": "brique_10",
+     "nom": "Brique, teinte 10",
+     "textures": {
+      "p": "brique_10"
+     }
+    },
+    {
+     "id": "brique_11",
+     "nom": "Brique, teinte 11",
+     "textures": {
+      "p": "brique_11"
+     }
+    },
+    {
+     "id": "brique_12",
+     "nom": "Brique, teinte 12",
+     "textures": {
+      "p": "brique_12"
+     }
+    },
+    {
+     "id": "brique_13",
+     "nom": "Brique, teinte 13",
+     "textures": {
+      "p": "brique_13"
      }
     }
    ]

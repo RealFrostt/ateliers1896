@@ -20,96 +20,29 @@
     "balustrade"
    ],
    "groupe": "Pierre unie",
-   "suite": "pierre",
+   "suite": "pierre_unie",
    "declinaisons": [
     {
-     "id": "pierre_unie_1",
-     "nom": "Pierre unie, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_unie",
+     "nom": "Pierre unie",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
       "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_2",
-     "nom": "Pierre unie, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_3",
-     "nom": "Pierre unie, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_4",
-     "nom": "Pierre unie, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_5",
-     "nom": "Pierre unie, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_6",
-     "nom": "Pierre unie, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_7",
-     "nom": "Pierre unie, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_8",
-     "nom": "Pierre unie, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_unie_9",
-     "nom": "Pierre unie, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_unie",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "m": "pierre_moulure"
      }
     }
    ]
@@ -130,96 +63,28 @@
     "quart"
    ],
    "groupe": "Grand appareil",
-   "suite": "pierre",
+   "suite": "pierre_grand_appareil",
    "declinaisons": [
     {
-     "id": "pierre_grand_appareil_1",
-     "nom": "Grand appareil, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_grand_appareil",
+     "nom": "Grand appareil",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_2",
-     "nom": "Grand appareil, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_3",
-     "nom": "Grand appareil, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_4",
-     "nom": "Grand appareil, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_5",
-     "nom": "Grand appareil, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_6",
-     "nom": "Grand appareil, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_7",
-     "nom": "Grand appareil, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_8",
-     "nom": "Grand appareil, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_grand_appareil_9",
-     "nom": "Grand appareil, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_grand_appareil",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_grand_appareil"
      }
     }
    ]
@@ -244,96 +109,29 @@
     "balustrade"
    ],
    "groupe": "Pierre lisse",
-   "suite": "pierre",
+   "suite": "pierre_lisse",
    "declinaisons": [
     {
-     "id": "pierre_lisse_1",
-     "nom": "Pierre lisse, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_lisse",
+     "nom": "Pierre lisse",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
       "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_2",
-     "nom": "Pierre lisse, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_3",
-     "nom": "Pierre lisse, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_4",
-     "nom": "Pierre lisse, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_5",
-     "nom": "Pierre lisse, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_6",
-     "nom": "Pierre lisse, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_7",
-     "nom": "Pierre lisse, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_8",
-     "nom": "Pierre lisse, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_lisse_9",
-     "nom": "Pierre lisse, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_lisse",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "m": "pierre_moulure"
      }
     }
    ]
@@ -358,96 +156,29 @@
     "balustrade"
    ],
    "groupe": "Pierre patinée",
-   "suite": "pierre",
+   "suite": "pierre_patinee",
    "declinaisons": [
     {
-     "id": "pierre_patinee_1",
-     "nom": "Pierre patinée, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_patinee",
+     "nom": "Pierre patinée",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
       "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_2",
-     "nom": "Pierre patinée, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_3",
-     "nom": "Pierre patinée, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_4",
-     "nom": "Pierre patinée, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_5",
-     "nom": "Pierre patinée, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_6",
-     "nom": "Pierre patinée, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_7",
-     "nom": "Pierre patinée, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_8",
-     "nom": "Pierre patinée, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_patinee_9",
-     "nom": "Pierre patinée, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_patinee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "m": "pierre_moulure"
      }
     }
    ]
@@ -472,96 +203,28 @@
     "balustrade"
    ],
    "groupe": "Pierre usée",
-   "suite": "pierre",
+   "suite": "pierre_usee",
    "declinaisons": [
     {
-     "id": "pierre_usee_1",
-     "nom": "Pierre usée, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_usee",
+     "nom": "Pierre usée",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_2",
-     "nom": "Pierre usée, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_3",
-     "nom": "Pierre usée, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_4",
-     "nom": "Pierre usée, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_5",
-     "nom": "Pierre usée, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_6",
-     "nom": "Pierre usée, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_7",
-     "nom": "Pierre usée, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_8",
-     "nom": "Pierre usée, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_usee_9",
-     "nom": "Pierre usée, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_usee",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_usee"
      }
     }
    ]
@@ -585,97 +248,29 @@
     "colonne",
     "balustrade"
    ],
-   "groupe": "Pierre en moellons assisés",
-   "suite": "pierre",
+   "groupe": "Moellons en assises",
+   "suite": "pierre_moellons_assises",
    "declinaisons": [
     {
-     "id": "pierre_moellons_assises_1",
-     "nom": "Pierre en moellons assisés, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_moellons_assises",
+     "nom": "Moellons en assises",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_2",
-     "nom": "Pierre en moellons assisés, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_3",
-     "nom": "Pierre en moellons assisés, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_4",
-     "nom": "Pierre en moellons assisés, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_5",
-     "nom": "Pierre en moellons assisés, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_6",
-     "nom": "Pierre en moellons assisés, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_7",
-     "nom": "Pierre en moellons assisés, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_8",
-     "nom": "Pierre en moellons assisés, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_assises_9",
-     "nom": "Pierre en moellons assisés, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_moellons_assises",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_moellons_assises"
      }
     }
    ]
@@ -699,97 +294,29 @@
     "colonne",
     "balustrade"
    ],
-   "groupe": "Pierre en moellons",
-   "suite": "pierre",
+   "groupe": "Moellons",
+   "suite": "pierre_moellons",
    "declinaisons": [
     {
-     "id": "pierre_moellons_1",
-     "nom": "Pierre en moellons, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_moellons",
+     "nom": "Moellons",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_2",
-     "nom": "Pierre en moellons, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_3",
-     "nom": "Pierre en moellons, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_4",
-     "nom": "Pierre en moellons, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_5",
-     "nom": "Pierre en moellons, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_6",
-     "nom": "Pierre en moellons, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_7",
-     "nom": "Pierre en moellons, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_8",
-     "nom": "Pierre en moellons, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_moellons_9",
-     "nom": "Pierre en moellons, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_moellons",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_moellons"
      }
     }
    ]
@@ -813,97 +340,75 @@
     "colonne",
     "balustrade"
    ],
-   "groupe": "Pierre en tout-venant",
-   "suite": "pierre",
+   "groupe": "Tout-venant",
+   "suite": "pierre_tout_venant",
    "declinaisons": [
     {
-     "id": "pierre_tout_venant_1",
-     "nom": "Pierre en tout-venant, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_tout_venant",
+     "nom": "Tout-venant",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_tout_venant"
      }
-    },
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "groupe": "Cobble",
+   "suite": "pierre_cobble",
+   "declinaisons": [
     {
-     "id": "pierre_tout_venant_2",
-     "nom": "Pierre en tout-venant, teinte 2",
-     "teinte": "#8c7e69",
+     "id": "pierre_cobble",
+     "nom": "Cobble",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_3",
-     "nom": "Pierre en tout-venant, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_4",
-     "nom": "Pierre en tout-venant, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_5",
-     "nom": "Pierre en tout-venant, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_6",
-     "nom": "Pierre en tout-venant, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_7",
-     "nom": "Pierre en tout-venant, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_8",
-     "nom": "Pierre en tout-venant, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_tout_venant_9",
-     "nom": "Pierre en tout-venant, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_tout_venant",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_cobble"
      }
     }
    ]
@@ -923,207 +428,29 @@
     "couches",
     "quart"
    ],
-   "groupe": "Pavés ronds",
-   "suite": "pierre",
+   "groupe": "Pierre brute",
+   "suite": "pierre_roche",
    "declinaisons": [
     {
-     "id": "pierre_galets_1",
-     "nom": "Pavés ronds, teinte 1",
-     "teinte": "#7d7160",
+     "id": "pierre_roche",
+     "nom": "Pierre brute",
+     "nuances": [
+      "#4a4238",
+      "#625749",
+      "#7d7160",
+      "#8c7e69",
+      "#9b8b72",
+      "#ab997b",
+      "#baa683",
+      "#c5b290",
+      "#cebea0",
+      "#d7c9af",
+      "#e0d5bf",
+      "#ebe3d1",
+      "#f5efe3"
+     ],
      "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_2",
-     "nom": "Pavés ronds, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_3",
-     "nom": "Pavés ronds, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_4",
-     "nom": "Pavés ronds, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_5",
-     "nom": "Pavés ronds, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_6",
-     "nom": "Pavés ronds, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_7",
-     "nom": "Pavés ronds, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_8",
-     "nom": "Pavés ronds, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_galets_9",
-     "nom": "Pavés ronds, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_galets",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    }
-   ]
-  },
-  {
-   "famille": "pierre",
-   "son": "pierre",
-   "durete": 1.5,
-   "outil": "pioche",
-   "formes": [
-    "plein",
-    "escalier",
-    "dalle",
-    "dalle_v",
-    "muret",
-    "pilier",
-    "couches",
-    "quart"
-   ],
-   "groupe": "Roche brute",
-   "suite": "pierre",
-   "declinaisons": [
-    {
-     "id": "pierre_roche_1",
-     "nom": "Roche brute, teinte 1",
-     "teinte": "#7d7160",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_2",
-     "nom": "Roche brute, teinte 2",
-     "teinte": "#8c7e69",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_3",
-     "nom": "Roche brute, teinte 3",
-     "teinte": "#9b8b72",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_4",
-     "nom": "Roche brute, teinte 4",
-     "teinte": "#ab997b",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_5",
-     "nom": "Roche brute, teinte 5",
-     "teinte": "#baa683",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_6",
-     "nom": "Roche brute, teinte 6",
-     "teinte": "#c5b290",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_7",
-     "nom": "Roche brute, teinte 7",
-     "teinte": "#cebea0",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_8",
-     "nom": "Roche brute, teinte 8",
-     "teinte": "#d7c9af",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
-     }
-    },
-    {
-     "id": "pierre_roche_9",
-     "nom": "Roche brute, teinte 9",
-     "teinte": "#e0d5bf",
-     "textures": {
-      "p": "pierre_roche",
-      "m": "pierre_unie",
-      "f": "pierre_unie"
+      "p": "pierre_roche"
      }
     }
    ]
