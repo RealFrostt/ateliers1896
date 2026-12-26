@@ -24,6 +24,8 @@ public class Catalogue {
 		public String groupe;
 		public String son;
 		public float durete;
+		/** Couleur posee par le jeu sur un dessin gris ; absente si la texture est deja en couleur. */
+		public Integer teinte;
 	}
 
 	static Catalogue charger() {

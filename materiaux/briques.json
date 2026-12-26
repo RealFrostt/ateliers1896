@@ -1,0 +1,71 @@
+{
+ "fiches": [
+  {
+   "famille": "brique",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "groupe": "Briques",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart"
+   ],
+   "declinaisons": [
+    {
+     "id": "brique_1",
+     "nom": "Brique rouge sombre",
+     "teinte": "#83797a",
+     "textures": {
+      "p": "brique"
+     }
+    },
+    {
+     "id": "brique_2",
+     "nom": "Brique rouge",
+     "teinte": "#9d9290",
+     "textures": {
+      "p": "brique"
+     }
+    },
+    {
+     "id": "brique_3",
+     "nom": "Brique rouge claire",
+     "teinte": "#b9ada7",
+     "textures": {
+      "p": "brique"
+     }
+    },
+    {
+     "id": "brique_losange_1",
+     "nom": "Brique rouge à losanges, sombre",
+     "teinte": "#83797a",
+     "textures": {
+      "p": "brique_losange"
+     }
+    },
+    {
+     "id": "brique_losange_2",
+     "nom": "Brique rouge à losanges",
+     "teinte": "#9d9290",
+     "textures": {
+      "p": "brique_losange"
+     }
+    },
+    {
+     "id": "brique_losange_3",
+     "nom": "Brique rouge à losanges, claire",
+     "teinte": "#b9ada7",
+     "textures": {
+      "p": "brique_losange"
+     }
+    }
+   ]
+  }
+ ]
+}

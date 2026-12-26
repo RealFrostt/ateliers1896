@@ -2,13 +2,16 @@ package fr.ateliers1896.essais;
 
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.Equerre;
+import fr.ateliers1896.blocs.Fenetre;
+import fr.ateliers1896.blocs.Lambris;
+import fr.ateliers1896.blocs.Partie;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -51,18 +54,28 @@ public class EssaisServeur {
 		aide.succeed();
 	}
 
-	/** Clic droit main vide en creatif : la forme change. En survie : rien ne bouge. */
+	/** Les fenetres voisines se relient, la boiserie s'allonge en hauteur et reste un bloc plein. */
 	@GameTest
-	public void reglage(GameTestHelper aide) {
-		for (String id : new String[] {"campan_vert_colonne", "campan_vert_muret", "campan_vert_corniche", "campan_vert_quart", "brun_cire_lambris", "banc_1900"}) {
-			BlockPos pos = new BlockPos(1, 2, 1);
-			aide.setBlock(pos, BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(id)));
-			BlockState avant = aide.getBlockState(pos);
-			aide.useBlock(pos, aide.makeMockPlayer(GameType.SURVIVAL));
-			if (aide.getBlockState(pos) != avant) throw new IllegalStateException("Regle en survie : " + id);
-			aide.useBlock(pos, aide.makeMockPlayer(GameType.CREATIVE));
-			if (aide.getBlockState(pos) == avant) throw new IllegalStateException("Ne se regle pas : " + id);
-		}
+	public void raccords(GameTestHelper aide) {
+		Block fenetre = bloc("menuiserie_bleue_fenetre"), boiserie = bloc("brun_cire_lambris");
+		BlockPos a = new BlockPos(1, 1, 1);
+		aide.setBlock(a, fenetre);
+		aide.setBlock(a.east(), fenetre);
+		verifier(aide.getBlockState(a).getValue(Fenetre.DROITE) && !aide.getBlockState(a).getValue(Fenetre.GAUCHE), "fenetre de gauche");
+		verifier(aide.getBlockState(a.east()).getValue(Fenetre.GAUCHE), "fenetre de droite");
+		BlockPos b = new BlockPos(1, 1, 4);
+		aide.setBlock(b, boiserie);
+		aide.setBlock(b.above(), boiserie);
+		verifier(aide.getBlockState(b).getValue(Lambris.PARTIE) == Partie.BAS && aide.getBlockState(b.above()).getValue(Lambris.PARTIE) == Partie.HAUT, "boiserie en hauteur");
+		for (Direction d : Direction.values()) verifier(aide.getBlockState(b).isFaceSturdy(aide.getLevel(), aide.absolutePos(b), d), "boiserie pleine");
 		aide.succeed();
+	}
+
+	private static Block bloc(String id) {
+		return BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(id));
+	}
+
+	private static void verifier(boolean juste, String quoi) {
+		if (!juste) throw new IllegalStateException("Faux : " + quoi);
 	}
 }

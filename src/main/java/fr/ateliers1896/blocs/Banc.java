@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Banc qui s'allonge tout seul : les accoudoirs restent aux deux bouts. */
@@ -64,11 +63,6 @@ public class Banc extends BlocOriente {
 
 	private boolean pareil(BlockState etat, BlockState voisin) {
 		return voisin.is(this) && voisin.getValue(FACE) == etat.getValue(FACE);
-	}
-
-	@Override
-	protected BlockState regler(BlockState etat, BlockHitResult impact) {
-		return impact.getDirection().getAxis() == etat.getValue(FACE).getAxis() ? etat.cycle(PLACE) : tourner(etat);
 	}
 
 	@Override

@@ -20,7 +20,7 @@ import fr.ateliers1896.blocs.BlocOriente;
 /** Construit de petites scenes dans le vrai jeu et les photographie. */
 public class CapturesClient implements FabricClientGameTest {
 	private static final int SOL = 100;
-	private static final String[] USURES = {"lisse", "patinee", "usee", "moellons_assises", "moellons", "tout_venant"};
+	private static final String[] USURES = {"lisse", "patinee", "usee", "moellons_assises", "moellons", "tout_venant", "galets", "roche"};
 
 	@Override
 	public void runTest(ClientGameTestContext jeu) {
@@ -33,16 +33,20 @@ public class CapturesClient implements FabricClientGameTest {
 				formes(monde);
 				salon(monde);
 				comparer(monde);
+				pavillon(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			photo(jeu, solo, "1-pierre-degrade", 22, SOL + 9, 27, 180, 0);
 			photo(jeu, solo, "2-pierre-de-pres", 14, SOL + 5, 9, 160, 5);
 			photo(jeu, solo, "3-formes", 115, SOL + 4, 9, 180, 24);
 			photo(jeu, solo, "8-comparaison", 307.5, SOL + 0.6, 7, 180, 0);
-			photo(jeu, solo, "9-lambris", 211.5, SOL + 0.2, 5.5, 215, 12);
+			photo(jeu, solo, "9-lambris", 211.5, SOL + 0.2, 4.5, 215, 12);
 			photo(jeu, solo, "4-salon", 209, SOL + 3, 13, 160, 0);
 			photo(jeu, solo, "6-papier-peint", 211, SOL + 3.2, 6.5, 90, 0);
 			photo(jeu, solo, "7-banc", 206.5, SOL + 0.3, 9.6, 125, 20);
+			photo(jeu, solo, "10-pavillon", 410, SOL + 4, 20, 165, 0);
+			photo(jeu, solo, "11-echantillons", 515, SOL + 1.9, 13, 180, 0);
+			photo(jeu, solo, "12-fenetre", 405.5, SOL + 1, 10.5, 150, 0);
 			photo(jeu, solo, "5-boiserie-de-pres", 207.5, SOL + 0.8, 5.5, 145, 0);
 		}
 	}
@@ -69,7 +73,7 @@ public class CapturesClient implements FabricClientGameTest {
 			for (int y = 0; y < 20; y++) {
 				double h = y / 19.0;
 				int teinte = borne(2.2 + h * 5.4 + colonne + hasard.nextGaussian() * 0.45, 1, 9);
-				int usure = borne(4.7 - h * 4.4 + hasard.nextGaussian() * 0.45, 0, 5);
+				int usure = borne(5.3 - h * 5 + hasard.nextGaussian() * 0.45, 0, 5);
 				poser(monde, x, SOL + y, 0, bloc("pierre_" + USURES[usure] + "_" + teinte).defaultBlockState());
 			}
 			for (int z = 1; z < 10; z++) poser(monde, x, SOL - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
@@ -90,7 +94,7 @@ public class CapturesClient implements FabricClientGameTest {
 	}
 
 	private static void formes(ServerLevel monde) {
-		String[] noms = {"pierre_lisse_6", "pierre_moellons_4", "campan_vert", "brun_cire", "noyer_dore"};
+		String[] noms = {"pierre_lisse_6", "pierre_moellons_4", "languedoc_rouge", "brun_cire", "menuiserie_bleue"};
 		String[] formes = {"", "_escalier", "_dalle", "_dalle_v", "_muret", "_barriere", "_pilier", "_panneau", "_couches", "_quart", "_corniche", "_plinthe", "_colonne", "_balustrade", "_lambris", "_fenetre"};
 		for (int x = 98; x < 132; x++) for (int z = -9; z < 5; z++) poser(monde, x, SOL - 1, z, Blocks.SMOOTH_STONE.defaultBlockState());
 		for (int m = 0; m < noms.length; m++) {
@@ -105,7 +109,7 @@ public class CapturesClient implements FabricClientGameTest {
 
 	private static void salon(ServerLevel monde) {
 		int x0 = 200, l = 15, p = 13, h = 9;
-		BlockState pierre = bloc("pierre_lisse_7").defaultBlockState(), parquet = bloc("parquet_brun").defaultBlockState(), bois = bloc("brun_cire").defaultBlockState();
+		BlockState pierre = bloc("pierre_lisse_7").defaultBlockState(), parquet = bloc("parquet_brun").defaultBlockState(), bois = bloc("brun_cire").defaultBlockState(), boiserie = bloc("brun_cire_lambris").defaultBlockState();
 		for (int x = -1; x <= l; x++) {
 			for (int z = -1; z <= p; z++) {
 				poser(monde, x0 + x, SOL - 1, z, parquet);
@@ -122,13 +126,13 @@ public class CapturesClient implements FabricClientGameTest {
 			poser(monde, x0 + l, SOL + y, z, baie ? bloc("brun_cire_fenetre").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z) : pierre);
 		}
 		for (int x = 0; x < l; x++) {
-			if (x < 5 || x >= 10) lambris(monde, x0 + x, 0, Direction.SOUTH);
+			for (int y = 0; y < 2 && (x < 5 || x >= 10); y++) poser(monde, x0 + x, SOL + y, -1, boiserie);
 			oriente(monde, x0 + x, SOL + h - 1, 0, "pierre_lisse_7_corniche", Direction.SOUTH);
 		}
 		for (int z = 1; z < p; z++) {
 			// mur de gauche : papier peint au-dessus du lambris
-			lambris(monde, x0, z, Direction.EAST);
-			for (int y = 2; y < h - 1; y++) oriente(monde, x0, SOL + y, z, "papier_bleu_tenture", Direction.EAST);
+			for (int y = 0; y < h; y++) poser(monde, x0 - 1, SOL + y, z, y < 2 ? boiserie : bloc(z < 5 ? "papier_bleu" : z < 9 ? "papier_rouge" : "papier_noir").defaultBlockState());
+			for (int y = 0; y < 2; y++) if (z < 2 || z > 11 || z > 4 && z < 8) poser(monde, x0 + l, SOL + y, z, boiserie);
 			oriente(monde, x0, SOL + h - 1, z, "pierre_lisse_7_corniche", Direction.EAST);
 			oriente(monde, x0 + l - 1, SOL + h - 1, z, "pierre_lisse_7_corniche", Direction.WEST);
 		}
@@ -145,8 +149,32 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 	}
 
-	private static void lambris(ServerLevel monde, int x, int z, Direction face) {
-		for (int y = 0; y < 2; y++) poser(monde, x, SOL + y, z, bloc("brun_cire_lambris").defaultBlockState().setValue(BlocOriente.FACE, face));
+	/** Un pavillon de brique, chaine de pierre, toit d'ardoise et fenetres bleues. */
+	private static void pavillon(ServerLevel monde) {
+		int x0 = 400, l = 13, p = 7, h = 7;
+		for (int x = -6; x < l + 6; x++) for (int z = -2; z < p + 9; z++) poser(monde, x0 + x, SOL - 1, z, bloc(z > p + 4 ? "pierre_galets_4" : "pierre_galets_6").defaultBlockState());
+		for (int x = 0; x < l; x++) for (int z = 0; z < p; z++) for (int y = 0; y < h; y++) {
+			if (x > 0 && x < l - 1 && z > 0 && z < p - 1) continue;
+			boolean angle = (x < 1 + y % 2 || x >= l - 1 - y % 2) && (z == p - 1 || z == 0) || (x == 0 || x == l - 1) && (z < 1 + (y + 1) % 2 || z >= p - 1 - (y + 1) % 2);
+			boolean baie = z == p - 1 && y >= 1 && y < 5 && (x >= 3 && x < 5 || x >= 8 && x < 10);
+			boolean cadre = z == p - 1 && y >= 0 && y < 6 && (x >= 2 && x < 6 || x >= 7 && x < 11);
+			String id = baie ? "menuiserie_bleue_fenetre" : y == 0 ? "pierre_grand_appareil_6" : angle || cadre ? "pierre_lisse_8" : x < 6 ? "brique_2" : "brique_losange_2";
+			poser(monde, x0 + x, SOL + y, z, bloc(id).defaultBlockState());
+		}
+		for (int x = 0; x < l; x++) oriente(monde, x0 + x, SOL + h - 1, p, "pierre_unie_8_corniche", Direction.SOUTH);
+		for (int k = 0; k < 4; k++) for (int x = -1; x <= l; x++) {
+			String id = x < 6 ? "ardoise_droite_1" : "ardoise_ecaille_1";
+			poser(monde, x0 + x, SOL + h + k * 2, p - k, bloc(id).defaultBlockState());
+			poser(monde, x0 + x, SOL + h + k * 2 + 1, p - k, bloc(id + "_escalier").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+		}
+		for (int x = 0; x < 13; x++) for (int z = p + 5; z < p + 8; z++) poser(monde, x0 + x, SOL - 1, z, bloc("pierre_roche_5").defaultBlockState());
+		// un mur echantillon par matiere
+		String[] ids = {"pierre_unie_6", "pierre_grand_appareil_6", "pierre_lisse_6", "pierre_patinee_6", "pierre_usee_6", "pierre_moellons_assises_6", "pierre_moellons_6", "pierre_tout_venant_6", "pierre_galets_6", "pierre_roche_6"};
+		String[] ids2 = {"campan_vert", "languedoc_rouge", "marbre_pourpre", "dallage_damier", "dallage_cabochons", "brique_1", "brique_2", "brique_3", "ardoise_droite_2", "menuiserie_bleue"};
+		for (int k = 0; k < 10; k++) for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) {
+			poser(monde, 500 + k * 3 + x, SOL + y + 4, 0, bloc(ids[k]).defaultBlockState());
+			poser(monde, 500 + k * 3 + x, SOL + y, 0, bloc(ids2[k]).defaultBlockState());
+		}
 	}
 
 	private static void oriente(ServerLevel monde, int x, int y, int z, String id, Direction face) {

@@ -1,0 +1,69 @@
+{
+ "fiches": [
+  {
+   "famille": "ardoise",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "groupe": "Ardoises",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart"
+   ],
+   "declinaisons": [
+    {
+     "id": "ardoise_droite_1",
+     "nom": "Ardoise bleu nuit",
+     "teinte": "#404c61",
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    },
+    {
+     "id": "ardoise_droite_2",
+     "nom": "Ardoise gris bleu",
+     "teinte": "#57616f",
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    },
+    {
+     "id": "ardoise_droite_3",
+     "nom": "Ardoise gris patiné",
+     "teinte": "#6f7376",
+     "textures": {
+      "p": "ardoise_droite"
+     }
+    },
+    {
+     "id": "ardoise_ecaille_1",
+     "nom": "Ardoise en écaille bleu nuit",
+     "teinte": "#404c61",
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    },
+    {
+     "id": "ardoise_ecaille_2",
+     "nom": "Ardoise en écaille gris bleu",
+     "teinte": "#57616f",
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    },
+    {
+     "id": "ardoise_ecaille_3",
+     "nom": "Ardoise en écaille gris patiné",
+     "teinte": "#6f7376",
+     "textures": {
+      "p": "ardoise_ecaille"
+     }
+    }
+   ]
+  }
+ ]
+}

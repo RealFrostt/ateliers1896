@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class Couches extends BlocForme {
@@ -42,10 +41,5 @@ public class Couches extends BlocForme {
 	protected boolean canBeReplaced(BlockState etat, BlockPlaceContext contexte) {
 		if (etat.getValue(COUCHES) == 8 || !contexte.getItemInHand().is(asItem())) return false;
 		return !contexte.replacingClickedOnBlock() || contexte.getClickedFace() == Direction.UP;
-	}
-
-	@Override
-	protected BlockState regler(BlockState etat, BlockHitResult impact) {
-		return etat.cycle(COUCHES);
 	}
 }

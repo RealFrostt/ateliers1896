@@ -13,7 +13,7 @@
    "declinaisons": [
     {
      "id": "papier_bleu",
-     "nom": "Papier peint bleu, damas aux roses",
+     "nom": "Papier peint bleu à rinceaux",
      "textures": {
       "p": "papier_bleu",
       "frise": "frise_or"
@@ -21,9 +21,17 @@
     },
     {
      "id": "papier_noir",
-     "nom": "Papier peint noir et or, damas aux roses",
+     "nom": "Papier peint noir à arabesques",
      "textures": {
       "p": "papier_noir",
+      "frise": "frise_or"
+     }
+    },
+    {
+     "id": "papier_rouge",
+     "nom": "Papier peint rouge fleuri",
+     "textures": {
+      "p": "papier_rouge",
       "frise": "frise_or"
      }
     }

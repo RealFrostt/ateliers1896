@@ -59,6 +59,24 @@
       "arete_h": "bois_noyer_dore_arete_h",
       "verre": "verre"
      }
+    },
+    {
+     "id": "menuiserie_bleue",
+     "nom": "Menuiserie bleue",
+     "textures": {
+      "p": "menuiserie_bleue",
+      "c": "menuiserie_bleue_cadre",
+      "ch": "menuiserie_bleue_cadre_h",
+      "m": "menuiserie_bleue_cadre",
+      "mh": "menuiserie_bleue_cadre_h",
+      "ph": "menuiserie_bleue_cadre_h",
+      "pi": "menuiserie_bleue_cadre",
+      "champ": "menuiserie_bleue_champ",
+      "creux": "menuiserie_bleue_creux",
+      "arete": "menuiserie_bleue_arete",
+      "arete_h": "menuiserie_bleue_arete_h",
+      "verre": "verre"
+     }
     }
    ]
   },

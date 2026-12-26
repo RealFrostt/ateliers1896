@@ -38,7 +38,7 @@ final class Fabrique {
 			case "quart" -> new Quart(p, v);
 			case "corniche", "plinthe" -> new Moulure(p, v);
 			case "colonne" -> new Colonne(p, v);
-			case "lambris" -> new Lambris(p, v);
+			case "lambris" -> new Lambris(p);
 			case "tenture" -> new Tenture(p, v);
 			case "banc" -> new Banc(p.noOcclusion(), v);
 			case "fenetre" -> new Fenetre(p.noOcclusion(), v);

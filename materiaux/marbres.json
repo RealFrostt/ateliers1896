@@ -28,6 +28,48 @@
      "textures": {
       "p": "campan"
      }
+    },
+    {
+     "id": "languedoc_rouge",
+     "nom": "Marbre rouge du Languedoc",
+     "textures": {
+      "p": "languedoc"
+     }
+    },
+    {
+     "id": "marbre_pourpre",
+     "nom": "Marbre pourpre veiné d’ocre",
+     "textures": {
+      "p": "pourpre"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "dallage",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "groupe": "Dallages",
+   "formes": [
+    "plein",
+    "dalle",
+    "couches"
+   ],
+   "declinaisons": [
+    {
+     "id": "dallage_damier",
+     "nom": "Dallage en damier",
+     "textures": {
+      "p": "dallage_damier"
+     }
+    },
+    {
+     "id": "dallage_cabochons",
+     "nom": "Dallage à cabochons",
+     "textures": {
+      "p": "dallage_cabochons"
+     }
     }
    ]
   }

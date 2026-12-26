@@ -8,7 +8,7 @@ import formes as F
 ID='ateliers1896';R=pathlib.Path(__file__).resolve().parent.parent;G=R/'src/main/generated'
 fiches=[]
 for f in sorted((R/'materiaux').glob('*.json')): fiches+=json.loads(f.read_text('utf8'))['fiches']
-ORDRE=['pierre','marbre','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+ORDRE=['pierre','brique','ardoise','marbre','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
     for d in f['declinaisons']:
@@ -40,7 +40,6 @@ for t in sorted(utiles):
         if k==0:q.save(b/f'{t}.png')
     (o/f'{t}.properties').write_text(f'method=repeat\nmatchTiles={ID}:block/{t}\ntiles=0-{c*c-1}\nwidth={c}\nheight={c}\n')
 # --- modeles communs a tous les materiaux
-CLES=('p','ph','m','mh','champ','creux','arete','arete_h','frise','verre')
 FACES={'north':(2,0),'south':(5,16),'west':(0,0),'east':(3,16),'down':(1,0),'up':(4,16)}
 for s,sous in F.M.items():
     for n,bs in sous.items():
@@ -48,12 +47,16 @@ for s,sous in F.M.items():
         for b in bs:
             fa={}
             for c,(k,v) in FACES.items():
-                if b[6]=='verre' and c not in('north','south'): continue
-                fa[c]={'texture':'#'+b[6],**({'cullface':c} if b[k]==v else {})}
+                if b[7] and c not in b[7]: continue
+                bord=c if b[k]==v else b[8]                 # tintindex : sans effet si le bloc n'a pas de teinte
+                fa[c]={'texture':'#'+b[6],'tintindex':0,**({'cullface':bord} if bord else {})}
             el.append({'from':list(b[:3]),'to':list(b[3:6]),'faces':fa})
-        ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block','elements':el})
+        ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block',**({'display':{'gui':{'rotation':[30,135,0],'translation':[0,0,0],'scale':[.625]*3}}} if s=='escalier' else {}),'elements':el})
+def teinte(d):
+    """la texture est dessinee a BASE de clarte : on compense, sans changer la couleur"""
+    c=[int(d['teinte'][k:k+2],16)/textures.pierres.BASE for k in(1,3,5)];q=min(1,255/max(c));r,g,b=(round(x*q) for x in c);return 255<<24|r<<16|g<<8|b
 def repli(d,k):
-    t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete','c':'p','ch':'ph','pi':'p'}.get(k,'p')) or t['p']
+    t=d['textures'];return t.get(k) or t.get({'ph':'p','mh':'m','arete_h':'arete','c':'p','ch':'ph','pi':'p','f':'p'}.get(k,'p')) or t['p']
 modeles=0;loot=lambda i,s:{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':f'{ID}:{i}'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]}
 tags={'pioche':'pickaxe','hache':'axe'};T={'pickaxe':[],'axe':[],'stairs':[],'slabs':[],'fences':[]};liste=[]
 for i,s,f,d,n in blocs:
@@ -74,11 +77,11 @@ for i,s,f,d,n in blocs:
     vus=set()
     e,inv=F.etats(s,lambda nom:(vus.add(nom),base+nom)[1])
     for v in vus: faire(v)
-    ecrire(f'{A}blockstates/{i}.json',e);ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':inv}})
+    ecrire(f'{A}blockstates/{i}.json',e);ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':inv,**({'tints':[{'type':'minecraft:constant','value':teinte(d)-(1<<32)}]} if 'teinte' in d else {})}})
     ecrire(f'{D}loot_table/blocks/{i}.json',loot(i,s));fr[f'block.{ID}.{i}']=n
     if f['outil']: T[tags[f['outil']]].append(f'{ID}:{i}')
     if s in('escalier','dalle','barriere'): T[{'escalier':'stairs','dalle':'slabs','barriere':'fences'}[s]].append(f'{ID}:{i}')
-    liste.append({'id':i,'forme':s,'materiau':d['id'],'suite':f.get('suite',f['famille']),'groupe':f['groupe'],'son':f['son'],'durete':f['durete']})
+    liste.append({'id':i,'forme':s,'materiau':d['id'],'suite':f.get('suite',f['famille']),'groupe':f['groupe'],'son':f['son'],'durete':f['durete'],**({'teinte':teinte(d)-(1<<32)} if 'teinte' in d else {})})
 for t,v in T.items():
     ecrire(f"data/minecraft/tags/block/{'mineable/' if t in('pickaxe','axe') else ''}{t}.json",{'values':v})
     if t in('stairs','slabs','fences'): ecrire(f'data/minecraft/tags/item/{t}.json',{'values':v})

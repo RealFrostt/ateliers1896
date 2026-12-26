@@ -1,7 +1,9 @@
 package fr.ateliers1896;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
@@ -22,6 +24,7 @@ public class Ateliers1896 implements ModInitializer {
 	public static final String ID = "ateliers1896";
 	public static final Logger JOURNAL = LoggerFactory.getLogger(ID);
 	public static final List<Block> BLOCS = new ArrayList<>();
+	public static final Map<Block, Integer> TEINTES = new HashMap<>();
 	public static Item EQUERRE;
 
 	public static Identifier id(String chemin) {
@@ -44,6 +47,7 @@ public class Ateliers1896 implements ModInitializer {
 			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(fiche.id));
 			Item objet = Registry.register(BuiltInRegistries.ITEM, cleObjet, new BlockItem(bloc, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()));
 			BLOCS.add(bloc);
+			if (fiche.teinte != null) TEINTES.put(bloc, fiche.teinte);
 			Equerre.ajouter(fiche, bloc);
 			onglets.get(catalogue.groupes.indexOf(fiche.groupe)).add(objet);
 		}
