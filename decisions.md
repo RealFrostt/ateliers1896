@@ -63,10 +63,13 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Style « château de Poudlard », steampunk, médiéval sombre générique.
 - Retour à des plugins Paper.
 
-## Proposé, en attente de réponse (planches papier, cobble, brique)
-- Papier peint : un seul dessin, damas en ogive ton sur ton (essais_textures/damas_ogive.py), 2 x 3 blocs, plusieurs couleurs.
-- Cobble et pierre : ne pas copier John Smith. Nos blocs affichent la cobble et la pierre du pack installé chez le joueur, teintées par le mod.
-- Brique G1 à G4 : couleurs ['#7d473a','#854f41','#744035','#8c5748','#6b3a31','#7a4b40'], rangs de 8 px, joints #a19380 (G4 : #85705f).
+## Choisi, à intégrer
+- Brique : G1 au centre, neuf teintes (fonction br dans essais_textures/planche_finale.py).
+- Cobble et pierre : dans l'esprit de John Smith (appareil et relief approuvés), mais à nous. Redessinées sans reprendre ses pixels, neuf teintes (cobble_et_roche.py).
+
+## En attente d'un oui sur planche
+- Papier peint : un seul dessin, damas fleuri ton sur ton (damas_fleuri.py). Demande : côtés très floraux, pas de simples traits. Référence aimée : wallpaper_2a_purple, dense et peu contrastée, origine inconnue, donc pas copiée.
+- Cobble et pierre redessinées.
 
 ## Méthode à respecter
 - Un seul matériau à la fois, montré en image à côté de sa référence. Rien n'entre dans le mod sans un oui.
