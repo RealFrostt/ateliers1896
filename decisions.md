@@ -107,3 +107,15 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Vérifié par test automatique : construction, relecture après sauvegarde et enlèvement des huit formes. Vu en capture automatique du jeu : éventail, coupole, caissons, arêtes.
 - Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, rotation et miroir. Avis de l'auteur du serveur : en attente.
 - Ambiances Hogwarts Legacy : dessins originaux dans le même esprit, rien n'est copié.
+
+## 0.9.0 : tout ce qui est sur les captures d'ambiance
+
+- Avis sur la 0.8.0 : « Juste incroyable. Vraiment exceptionnel. » Demande : plafonds rectangulaires, verrière avec porte, rampes d'escalier, murs, plafonds, verre.
+- Le compas sculpte maintenant dans les trois dimensions (`Sculpture.java`) : 27 formes, choisies dans un menu en images (clic droit dans le vide). Plus de défilement forme par forme.
+- Nouvelles formes : plats, octogones, pendentifs, charpente ; verriere_porte, verriere, lancettes, cloison, portail ; panneaux, arcature, boiserie, applique ; rampe, rampe_pleine, rampe_lambris ; lanterne, lustre_roue, lustre_bras.
+- Le plafond étoilé des captures est devenu un plafond à octogones et losanges : règle « pas d'étoiles ».
+- Les portes ne sont pas fournies : le vide laissé fait 1 ou 2 blocs de large sur 2 de haut, pour une porte de Minecraft.
+- Lampes : lumière 15. Bloc de l'autre main : nervures, ou vitres si c'est du verre.
+- Nouveaux blocs : 18 verres (uni, losanges, petits carreaux × 6 couleurs).
+- Avis de l'auteur du serveur : en attente. Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié.
+- Pas encore fait : cadres et tableaux, tapisseries, vraies portes assorties, canapés.

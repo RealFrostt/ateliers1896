@@ -114,7 +114,7 @@ public class EssaisServeur {
 		verifier(e.x1() - e.x0() == 6 && e.z1() - e.z0() == 6, "emprise du plafond " + e);
 		for (Dessin.Forme forme : Dessin.Forme.values()) {
 			if (forme.famille != Dessin.Famille.PLAFOND && forme.famille != Dessin.Famille.LUMIERE) continue;
-			essayer(aide, Compas.construire(aide.getLevel(), vise, Direction.DOWN, Direction.NORTH, forme, 0, null, null), forme, coin.offset(0, -6, 0), coin.offset(6, -1, 6));
+			essayer(aide, Compas.construire(aide.getLevel(), vise, Direction.DOWN, Direction.NORTH, forme, 0, null, null), forme, coin.offset(0, -10, 0), coin.offset(6, -1, 6));
 		}
 		aide.succeed();
 	}
