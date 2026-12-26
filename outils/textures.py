@@ -43,12 +43,13 @@ def bois(s,col=0,larg=None):
         v[:,::larg]=.02
     return v
 save('parquet',ramp(np.clip(bois(340,larg=8)+.04,0,.999),['#3a2318','#472c1e','#543524','#613e2b','#6e4833','#7b533c']))
-import pathlib,pierres,toits_sols as TS,papier_peint,cobble_roche as CR
+import pathlib,pierres,marbres,toits_sols as TS,papier_peint,cobble_roche as CR
 from PIL import Image
 # dessins en gris, en rapport de clarte (1 = moyenne) : le jeu pose la teinte
 G={n:np.asarray(Image.open(pathlib.Path(__file__).parent/f'sources/{n}.png'),float)/150 for n in('pierre_lisse','pierre_patinee','pierre_usee','pierre_moulure')}   # moyenne exacte des pierres 0.1.0 et 0.2.0
 _p=pierres.toutes()
 for n in('grand_appareil','moellons_assises','moellons','tout_venant'): f=_p['pierre_'+n]/255/pierres.BASE;G['pierre_'+n]=1+(f-1)*1.35
+G['pierre_moulure']=1+(G['pierre_moulure']-G['pierre_moulure'].mean())*1.7
 G['pierre_unie']=_p['pierre_unie']/255/pierres.BASE
 G['pierre_cobble']=CR.rapport(CR.cobble());G['pierre_roche']=CR.rapport(CR.roche())
 for n,e in(('ardoise_droite',False),('ardoise_ecaille',True)): G[n]=TS.ardoise(e)/255/TS.BASE
@@ -61,6 +62,7 @@ def dessiner(n,b):
     if t not in T: save(t,G[n]*b*255)
     return t
 for i in range(13): save(f'brique_{i+1}',TS.brique_ancienne(i))
+for n,im in marbres.tous().items(): save(n,im)
 save('languedoc',TS.languedoc());save('pourpre',TS.pourpre())
 
 def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]

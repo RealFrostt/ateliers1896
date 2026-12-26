@@ -42,6 +42,76 @@
      "textures": {
       "p": "pourpre"
      }
+    },
+    {
+     "id": "marbre_campan_rose",
+     "nom": "Marbre de Campan rose et vert",
+     "textures": {
+      "p": "campan_rose"
+     }
+    },
+    {
+     "id": "marbre_sarrancolin",
+     "nom": "Marbre de Sarrancolin",
+     "textures": {
+      "p": "sarrancolin"
+     }
+    },
+    {
+     "id": "marbre_griotte",
+     "nom": "Marbre griotte",
+     "textures": {
+      "p": "griotte"
+     }
+    },
+    {
+     "id": "marbre_blanc_veine",
+     "nom": "Marbre blanc veiné",
+     "textures": {
+      "p": "blanc_veine"
+     }
+    },
+    {
+     "id": "marbre_noir_veine",
+     "nom": "Marbre noir veiné",
+     "textures": {
+      "p": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_grand_antique",
+     "nom": "Marbre grand antique",
+     "textures": {
+      "p": "grand_antique"
+     }
+    },
+    {
+     "id": "marbre_bleu_turquin",
+     "nom": "Marbre bleu turquin",
+     "textures": {
+      "p": "bleu_turquin"
+     }
+    },
+    {
+     "id": "marbre_breche_violette",
+     "nom": "Marbre brèche violette",
+     "textures": {
+      "p": "breche_violette"
+     }
+    },
+    {
+     "id": "marbre_jaune_dore",
+     "nom": "Marbre jaune doré",
+     "textures": {
+      "p": "jaune_dore"
+     }
+    },
+    {
+     "id": "marbre_vert_mer",
+     "nom": "Marbre vert de mer",
+     "textures": {
+      "p": "vert_mer"
+     }
     }
    ]
   }

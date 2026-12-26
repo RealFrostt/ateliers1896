@@ -63,14 +63,14 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Style « château de Poudlard », steampunk, médiéval sombre générique.
 - Retour à des plugins Paper.
 
-## Dans la 0.4.0, à juger en jeu
-- Pierre lisse, patinée, usée : A2. Moellons : dessin de la 0.3.0 avec 35 % de contraste en plus (choix de Claude).
-- Cobble : pierres plus serrées, bords plus sombres. Pierre brute validée sur planche. Brique G1 validée.
-- Treize teintes pour les pierres, briques et toits. Les anciennes teintes 1 à 9 sont devenues 3 à 11.
-- Toits : ardoise bleue, grise, verte, prune ; tuile rouge, ocre. Droite ou en écaille.
-- Papiers : deux dessins, ovale (proche de MiniaTuria) et feuillage (aimé, gardé), seize couleurs chacun.
-- Balustrade F1. Colonnes et moulures avec les textures de la 0.2.0.
-- Retirés : pavés ronds, briques à losanges, sols, anciens papiers.
+## Validé en jeu sur la 0.4.0
+- Cobble, pierre brute, brique G1 en treize teintes, balustrade F1, toits en six couleurs, moellons (« tout est bon »).
+
+## Dans la 0.5.0, à juger en jeu
+- Dégradé des pierres et des toits : écart de clarté égal entre deux teintes, couleur sans saut. L'ancien avait de gros écarts dans le sombre. La plus sombre est un peu plus claire qu'avant.
+- Pierre lisse et patinée : moulures et balustrades avec la texture du mur. Pierre unie : plus de grain.
+- Papier peint : un seul dessin (papier_ovale), refait sur la structure de MiniaTuria sans copier ses pixels. Le dessin feuillage est retiré, jugé brouillon.
+- Dix marbres de plus : Campan rose et vert, Sarrancolin, griotte, blanc veiné, noir veiné, grand antique, bleu turquin, brèche violette, jaune doré, vert de mer.
 - Préférence : pas de rendus pour montrer ce qu'on peut voir en jeu, ne pas gaspiller de jetons.
 
 ## Méthode à respecter
@@ -82,10 +82,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - La planche de textures du jeu passe de 8192 x 4096 à 4096 x 4096 pixels.
 
 ## État réel
-- Compilé par GitHub, version 0.4.0. Pas encore photographiée ni essayée en jeu.
+- Compilé par GitHub, version 0.5.0. Pas encore essayée en jeu.
 - Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
 - Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
-- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.3.0.
+- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.4.0.
 - Pas encore vérifié : Axiom, WorldEdit, Voxy au loin, serveur dédié.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.
 - Problème ouvert : sur GitHub, le monde se bloque souvent à 16 % du chargement pendant les captures. Cause inconnue.
