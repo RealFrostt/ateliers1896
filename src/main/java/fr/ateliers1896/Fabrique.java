@@ -25,7 +25,8 @@ final class Fabrique {
 		BlockBehaviour.Properties p = BlockBehaviour.Properties.of().setId(cle).strength(f.durete, f.durete * 4).sound(son(f.son));
 		Volumes v = VOLUMES.computeIfAbsent(f.forme, n -> new Volumes(catalogue.formes.getOrDefault(n, Map.of())));
 		return switch (f.forme) {
-			case "plein" -> new Block(p);
+			case "plein", "caisson", "caisson_peint" -> new Block(p);
+			case "cadre" -> new Cadre(p);
 			case "escalier" -> new Escalier(Blocks.STONE.defaultBlockState(), p);
 			case "dalle" -> new SlabBlock(p);
 			case "barriere" -> new FenceBlock(p);
@@ -37,7 +38,7 @@ final class Fabrique {
 			case "couches" -> new Couches(p, v);
 			case "quart" -> new Quart(p, v);
 			case "corniche", "plinthe" -> new Moulure(p, v);
-			case "colonne" -> new Colonne(p, v);
+			case "colonne", "colonne_b" -> new Colonne(p, v);
 			case "lambris" -> new Lambris(p);
 			case "tenture" -> new Tenture(p, v);
 			case "banc" -> new Banc(p.noOcclusion(), v);

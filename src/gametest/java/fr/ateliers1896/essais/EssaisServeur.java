@@ -2,9 +2,11 @@ package fr.ateliers1896.essais;
 
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.Equerre;
+import fr.ateliers1896.blocs.Colonne;
 import fr.ateliers1896.blocs.Fenetre;
 import fr.ateliers1896.blocs.Lambris;
 import fr.ateliers1896.blocs.Partie;
+import fr.ateliers1896.blocs.Place;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class EssaisServeur {
 	/** Chaque etat se pose, a un volume, et survit a une sauvegarde. */
@@ -68,6 +71,31 @@ public class EssaisServeur {
 		aide.setBlock(b.above(), boiserie);
 		verifier(aide.getBlockState(b).getValue(Lambris.PARTIE) == Partie.BAS && aide.getBlockState(b.above()).getValue(Lambris.PARTIE) == Partie.HAUT, "boiserie en hauteur");
 		for (Direction d : Direction.values()) verifier(aide.getBlockState(b).isFaceSturdy(aide.getLevel(), aide.absolutePos(b), d), "boiserie pleine");
+		aide.succeed();
+	}
+
+	/** Quatre colonnes en carre fusionnent sur toute leur hauteur, se separent, et s'engagent dans un mur. */
+	@GameTest
+	public void colonnes(GameTestHelper aide) {
+		Block colonne = bloc("campan_vert_colonne");
+		for (int x = 1; x < 3; x++) for (int z = 1; z < 3; z++) for (int y = 1; y < 4; y++) aide.setBlock(new BlockPos(x, y, z), colonne);
+		BlockPos p = new BlockPos(1, 2, 1);
+		verifier(Colonne.regler(aide.getLevel(), aide.absolutePos(p)), "fusion");
+		int grosses = 0;
+		for (int x = 1; x < 3; x++) for (int z = 1; z < 3; z++) for (int y = 1; y < 4; y++) if (aide.getBlockState(new BlockPos(x, y, z)).getValue(Colonne.PLACE).getSerializedName().length() == 2) grosses++;
+		verifier(grosses == 12, "douze quarts, vu " + grosses);
+		verifier(aide.getBlockState(p).getValue(Colonne.PARTIE) == Partie.MILIEU, "milieu de grosse colonne");
+		aide.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
+		verifier(aide.getBlockState(new BlockPos(1, 2, 2)).getValue(Colonne.PLACE) == Place.CENTRE, "separation");
+		BlockPos m = new BlockPos(5, 1, 5);
+		aide.setBlock(m.north(), Blocks.STONE);
+		aide.setBlock(m, colonne);
+		Colonne.regler(aide.getLevel(), aide.absolutePos(m));
+		verifier(aide.getBlockState(m).getValue(Colonne.PLACE) == Place.NORD, "contre le mur");
+		Block cadre = bloc("campan_vert_dore_cadre");
+		aide.setBlock(new BlockPos(5, 1, 1), cadre);
+		aide.setBlock(new BlockPos(6, 1, 1), cadre);
+		verifier(aide.getBlockState(new BlockPos(5, 1, 1)).getValue(BlockStateProperties.EAST), "cadre relie");
 		aide.succeed();
 	}
 

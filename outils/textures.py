@@ -53,6 +53,9 @@ G['pierre_moulure']=1+(G['pierre_moulure']-G['pierre_moulure'].mean())*1.7
 G['pierre_unie']=_p['pierre_unie']/255/pierres.BASE
 G['pierre_cobble']=CR.rapport(CR.cobble());G['pierre_roche']=CR.rapport(CR.roche())
 for n,e in(('ardoise_droite',False),('ardoise_ecaille',True)): G[n]=TS.ardoise(e)/255/TS.BASE
+import interieur as IN
+G['enduit']=IN.enduit();G['enduit_filets']=IN.enduit_filets(G['enduit']);save('dorure',IN.dorure());save('bronze',IN.bronze())
+save('peint_canard',G['enduit']*hx('#2f5a5c'));save('moulure_claire',G['pierre_moulure']*hx('#cbbd9f'))
 def niveau(noms,c):
     """clarte a laquelle dessiner la texture : assez basse pour garder les reflets, assez haute pour la teinte demandee"""
     haut=max(np.percentile(G[n].max(2),99.5) for n in noms);b=min(.97,round(1/haut,2));L=[b]+[x for x in(.86,.97) if x>b+.05]

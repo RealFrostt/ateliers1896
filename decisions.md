@@ -66,11 +66,15 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## Validé en jeu sur la 0.4.0
 - Cobble, pierre brute, brique G1 en treize teintes, balustrade F1, toits en six couleurs, moellons (« tout est bon »).
 
-## Dans la 0.5.0, à juger en jeu
-- Dégradé des pierres et des toits : écart de clarté égal entre deux teintes, couleur sans saut. L'ancien avait de gros écarts dans le sombre. La plus sombre est un peu plus claire qu'avant.
-- Pierre lisse et patinée : moulures et balustrades avec la texture du mur. Pierre unie : plus de grain.
-- Papier peint : un seul dessin (papier_ovale), refait sur la structure de MiniaTuria sans copier ses pixels. Le dessin feuillage est retiré, jugé brouillon.
-- Dix marbres de plus : Campan rose et vert, Sarrancolin, griotte, blanc veiné, noir veiné, grand antique, bleu turquin, brèche violette, jaune doré, vert de mer.
+## Validé en jeu sur la 0.5.0
+- Dégradé des pierres. Damas ovale. Tous les marbres sauf la griotte, refusée et retirée. Fluidité parfaite chez lui.
+
+## Dans la 0.6.0, à juger en jeu
+- Papier à feuillage : de retour, nettoyé.
+- Grand appareil : toutes les formes.
+- Colonnes : à l'équerre, contre un mur ou grosse colonne quand quatre se touchent en carré.
+- Premier lot d'intérieur, d'après des captures de Hogwarts Legacy données pour l'ambiance, dessins à nous : panneaux de marbre encadrés qui se rejoignent, marbres rouge royal et brèche dorée, grès rouge, colonnes à chapiteau de bronze, enduits peints, caissons de plafond, dorure et bronze.
+- Prévu ensuite : arcs, lunettes et nervures de voûte. Puis luminaires, cadres, canapés.
 - Préférence : pas de rendus pour montrer ce qu'on peut voir en jeu, ne pas gaspiller de jetons.
 
 ## Méthode à respecter
@@ -82,10 +86,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - La planche de textures du jeu passe de 8192 x 4096 à 4096 x 4096 pixels.
 
 ## État réel
-- Compilé par GitHub, version 0.5.0. Pas encore essayée en jeu.
+- Compilé par GitHub, version 0.6.0. Pas encore essayée en jeu.
 - Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
 - Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
-- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.4.0.
+- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 à 0.5.0.
 - Pas encore vérifié : Axiom, WorldEdit, Voxy au loin, serveur dédié.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.
 - Problème ouvert : sur GitHub, le monde se bloque souvent à 16 % du chargement pendant les captures. Cause inconnue.

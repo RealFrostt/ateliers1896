@@ -18,8 +18,9 @@ for f in fiches:                                  # une gamme de nuances devient
         if 'teinte' in d:
             c=[int(d['teinte'][k:k+2],16) for k in(1,3,5)];b=textures.niveau(set(d['textures'].values()),c);d['clarte']=b
             d['textures']={k:textures.dessiner(t,b) for k,t in d['textures'].items()}
+    for d in o: d['textures']={**{k:t for k,t in F.GLOBAUX.items() if any(b[6]==k for x in f['formes'] for bs in F.M.get(x,{}).values() for b in bs)},**d['textures']}
     f['declinaisons']=o
-ORDRE=['pierre','brique','ardoise','marbre','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+ORDRE=['pierre','brique','ardoise','marbre','cadre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
     for d in f['declinaisons']:
@@ -59,7 +60,7 @@ for s,sous in F.M.items():
             for c,(k,v) in FACES.items():
                 if b[7] and c not in b[7]: continue
                 bord=c if b[k]==v else b[8]                 # tintindex : sans effet si le bloc n'a pas de teinte
-                fa[c]={'texture':'#'+b[6],'tintindex':0,**({'cullface':bord} if bord else {})}
+                fa[c]={'texture':'#'+b[6],**({} if b[6] in F.GLOBAUX else {'tintindex':0}),**({'cullface':bord} if bord else {})}
             el.append({'from':list(b[:3]),'to':list(b[3:6]),'faces':fa})
         ecrire(f'{A}models/forme/{s}_{n}.json',{'parent':'minecraft:block/block',**({'display':{'gui':{'rotation':[30,135,0],'translation':[0,0,0],'scale':[.625]*3}}} if s=='escalier' else {}),'elements':el})
 def teinte(d):
@@ -81,7 +82,7 @@ for i,s,f,d,n in blocs:
             return
         if nom in F.VANILLA: p,k=F.VANILLA[nom];o={'parent':'minecraft:block/'+p,'textures':{x:f"{ID}:block/{d['textures']['p']}" for x in k}}
         else:
-            s_=next(x for x in F.M if nom.startswith(x+'_') and nom[len(x)+1:] in F.M[x]);u={b[6] for b in F.M[s_][nom[len(s_)+1:]]}
+            s_=next(x for x in sorted(F.M,key=len,reverse=True) if nom.startswith(x+'_') and nom[len(x)+1:] in F.M[x]);u={b[6] for b in F.M[s_][nom[len(s_)+1:]]}
             o={'parent':f'{ID}:forme/{nom}','textures':{**{k:f'{ID}:block/{repli(d,k)}' for k in sorted(u)},'particle':f"{ID}:block/{d['textures']['p']}"}}
         ecrire(c,o);modeles+=1
     vus=set()
@@ -97,7 +98,7 @@ for t,v in T.items():
     if t in('stairs','slabs','fences'): ecrire(f'data/minecraft/tags/item/{t}.json',{'values':v})
 groupes=list(dict.fromkeys(f['groupe'] for f in fiches))
 for k,g in enumerate(groupes): fr[f'itemGroup.{ID}.{k}']='Ateliers 1896 : '+g
-fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']='Clic droit : forme suivante. Accroupi : matériau suivant.'
+fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']='Clic droit : forme suivante. Accroupi : matériau suivant. Sur une colonne : contre le mur, ou grosse colonne si quatre se touchent en carré.'
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr)
 im=Image.new('RGBA',(16,16));[im.putpixel((x,y),(184,150,84,255)) for x in range(2,14) for y in range(2,14) if x<5 or y>10];(G/A/'textures/item').mkdir(parents=True,exist_ok=True);im.save(G/A/'textures/item/equerre.png')
 ecrire(f'{A}models/item/equerre.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/equerre'}});ecrire(f'{A}items/equerre.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/equerre'}})

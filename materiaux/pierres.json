@@ -60,7 +60,11 @@
     "muret",
     "pilier",
     "couches",
-    "quart"
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
    ],
    "groupe": "Grand appareil",
    "suite": "pierre_grand_appareil",
@@ -449,6 +453,51 @@
      ],
      "textures": {
       "p": "pierre_roche"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "pierre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "muret",
+    "pilier",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade",
+    "colonne_b"
+   ],
+   "groupe": "Grès rouge",
+   "suite": "gres_rouge",
+   "declinaisons": [
+    {
+     "id": "gres_rouge",
+     "nom": "Grès rouge",
+     "nuances": [
+      "#4b2822",
+      "#583028",
+      "#64382e",
+      "#704035",
+      "#7d483b",
+      "#8c5646",
+      "#9b6452",
+      "#aa725d",
+      "#b98068"
+     ],
+     "textures": {
+      "p": "pierre_lisse",
+      "m": "pierre_moulure",
+      "f": "pierre_moulure"
      }
     }
    ]

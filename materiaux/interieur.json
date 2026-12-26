@@ -1,0 +1,175 @@
+{
+ "fiches": [
+  {
+   "famille": "enduit",
+   "son": "pierre",
+   "durete": 1.0,
+   "outil": "pioche",
+   "groupe": "Enduits peints",
+   "suite": "enduit",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart",
+    "panneau"
+   ],
+   "declinaisons": [
+    {
+     "id": "enduit_vert_de_gris",
+     "nom": "Enduit peint vert-de-gris",
+     "teinte": "#66796f",
+     "textures": {
+      "p": "enduit"
+     }
+    },
+    {
+     "id": "enduit_bleu_nuit",
+     "nom": "Enduit peint bleu nuit",
+     "teinte": "#3d4d60",
+     "textures": {
+      "p": "enduit"
+     }
+    },
+    {
+     "id": "enduit_canard",
+     "nom": "Enduit peint bleu canard",
+     "teinte": "#33605f",
+     "textures": {
+      "p": "enduit"
+     }
+    },
+    {
+     "id": "enduit_ocre",
+     "nom": "Enduit peint ocre",
+     "teinte": "#a98d5f",
+     "textures": {
+      "p": "enduit"
+     }
+    },
+    {
+     "id": "enduit_rouge",
+     "nom": "Enduit peint rouge sombre",
+     "teinte": "#703d35",
+     "textures": {
+      "p": "enduit"
+     }
+    },
+    {
+     "id": "enduit_creme",
+     "nom": "Enduit peint crème",
+     "teinte": "#c8bb9e",
+     "textures": {
+      "p": "enduit"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "enduit",
+   "son": "pierre",
+   "durete": 1.0,
+   "outil": "pioche",
+   "groupe": "Enduits peints",
+   "suite": "enduit_filets",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "couches",
+    "quart",
+    "panneau"
+   ],
+   "declinaisons": [
+    {
+     "id": "enduit_filets_vert_de_gris",
+     "nom": "Enduit peint à filets vert-de-gris",
+     "teinte": "#66796f",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    },
+    {
+     "id": "enduit_filets_bleu_nuit",
+     "nom": "Enduit peint à filets bleu nuit",
+     "teinte": "#3d4d60",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    },
+    {
+     "id": "enduit_filets_canard",
+     "nom": "Enduit peint à filets bleu canard",
+     "teinte": "#33605f",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    },
+    {
+     "id": "enduit_filets_ocre",
+     "nom": "Enduit peint à filets ocre",
+     "teinte": "#a98d5f",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    },
+    {
+     "id": "enduit_filets_rouge",
+     "nom": "Enduit peint à filets rouge sombre",
+     "teinte": "#703d35",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    },
+    {
+     "id": "enduit_filets_creme",
+     "nom": "Enduit peint à filets crème",
+     "teinte": "#c8bb9e",
+     "textures": {
+      "p": "enduit_filets"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "metal",
+   "son": "pierre",
+   "durete": 2.0,
+   "outil": "pioche",
+   "groupe": "Dorures et bronzes",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v",
+    "pilier",
+    "panneau",
+    "couches",
+    "quart",
+    "corniche",
+    "plinthe",
+    "colonne",
+    "balustrade"
+   ],
+   "declinaisons": [
+    {
+     "id": "dorure",
+     "nom": "Dorure ancienne",
+     "textures": {
+      "p": "dorure"
+     }
+    },
+    {
+     "id": "bronze",
+     "nom": "Bronze patiné",
+     "textures": {
+      "p": "bronze"
+     }
+    }
+   ]
+  }
+ ]
+}

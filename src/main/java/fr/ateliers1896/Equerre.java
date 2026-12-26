@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 
+import fr.ateliers1896.blocs.Colonne;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Clic droit : forme suivante. Accroupi : materiau suivant dans la meme famille. */
+/** Clic droit : forme suivante, ou place suivante pour une colonne. Accroupi : materiau suivant dans la meme famille. */
 public class Equerre extends Item {
 	private static final Map<Block, Catalogue.Fiche> FICHES = new HashMap<>();
 	private static final Map<String, Map<String, Block>> PAR_MATERIAU = new LinkedHashMap<>();
@@ -48,9 +49,15 @@ public class Equerre extends Item {
 		Level monde = contexte.getLevel();
 		Player joueur = contexte.getPlayer();
 		BlockState avant = monde.getBlockState(contexte.getClickedPos());
-		Block apres = suivant(avant.getBlock(), joueur != null && joueur.isShiftKeyDown());
-		if (apres == null || apres == avant.getBlock()) return InteractionResult.PASS;
+		boolean accroupi = joueur != null && joueur.isShiftKeyDown();
 		if (joueur != null && !joueur.getAbilities().instabuild) return InteractionResult.PASS;
+		// une colonne contre un mur ou en carre : l'equerre change d'abord sa place
+		if (!accroupi && avant.getBlock() instanceof Colonne) {
+			if (monde.isClientSide()) return InteractionResult.SUCCESS;
+			if (Colonne.regler(monde, contexte.getClickedPos())) return InteractionResult.SUCCESS;
+		}
+		Block apres = suivant(avant.getBlock(), accroupi);
+		if (apres == null || apres == avant.getBlock()) return InteractionResult.PASS;
 		if (!monde.isClientSide()) {
 			monde.setBlock(contexte.getClickedPos(), apres.withPropertiesOf(avant), Block.UPDATE_ALL);
 			if (joueur != null) joueur.displayClientMessage(apres.getName(), true);

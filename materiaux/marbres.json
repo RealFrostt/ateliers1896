@@ -19,7 +19,8 @@
     "corniche",
     "plinthe",
     "colonne",
-    "balustrade"
+    "balustrade",
+    "colonne_b"
    ],
    "declinaisons": [
     {
@@ -55,13 +56,6 @@
      "nom": "Marbre de Sarrancolin",
      "textures": {
       "p": "sarrancolin"
-     }
-    },
-    {
-     "id": "marbre_griotte",
-     "nom": "Marbre griotte",
-     "textures": {
-      "p": "griotte"
      }
     },
     {
@@ -111,6 +105,285 @@
      "nom": "Marbre vert de mer",
      "textures": {
       "p": "vert_mer"
+     }
+    },
+    {
+     "id": "marbre_rouge_royal",
+     "nom": "Marbre rouge royal veiné d’or",
+     "textures": {
+      "p": "rouge_royal"
+     }
+    },
+    {
+     "id": "marbre_breche_doree",
+     "nom": "Marbre brèche dorée",
+     "textures": {
+      "p": "breche_doree"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "cadre",
+   "son": "pierre",
+   "durete": 1.5,
+   "outil": "pioche",
+   "groupe": "Panneaux encadrés",
+   "formes": [
+    "cadre"
+   ],
+   "suite": "cadre",
+   "declinaisons": [
+    {
+     "id": "campan_vert_dore",
+     "nom": "Marbre de Campan vert, cadre doré",
+     "textures": {
+      "p": "campan",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "campan_vert_clair",
+     "nom": "Marbre de Campan vert, cadre clair",
+     "textures": {
+      "p": "campan",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "languedoc_rouge_dore",
+     "nom": "Marbre rouge du Languedoc, cadre doré",
+     "textures": {
+      "p": "languedoc",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "languedoc_rouge_clair",
+     "nom": "Marbre rouge du Languedoc, cadre clair",
+     "textures": {
+      "p": "languedoc",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_pourpre_dore",
+     "nom": "Marbre pourpre veiné d’ocre, cadre doré",
+     "textures": {
+      "p": "pourpre",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_pourpre_clair",
+     "nom": "Marbre pourpre veiné d’ocre, cadre clair",
+     "textures": {
+      "p": "pourpre",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_campan_rose_dore",
+     "nom": "Marbre de Campan rose et vert, cadre doré",
+     "textures": {
+      "p": "campan_rose",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_campan_rose_clair",
+     "nom": "Marbre de Campan rose et vert, cadre clair",
+     "textures": {
+      "p": "campan_rose",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_sarrancolin_dore",
+     "nom": "Marbre de Sarrancolin, cadre doré",
+     "textures": {
+      "p": "sarrancolin",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_sarrancolin_clair",
+     "nom": "Marbre de Sarrancolin, cadre clair",
+     "textures": {
+      "p": "sarrancolin",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_blanc_veine_dore",
+     "nom": "Marbre blanc veiné, cadre doré",
+     "textures": {
+      "p": "blanc_veine",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_blanc_veine_clair",
+     "nom": "Marbre blanc veiné, cadre clair",
+     "textures": {
+      "p": "blanc_veine",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_noir_veine_dore",
+     "nom": "Marbre noir veiné, cadre doré",
+     "textures": {
+      "p": "noir_veine",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_noir_veine_clair",
+     "nom": "Marbre noir veiné, cadre clair",
+     "textures": {
+      "p": "noir_veine",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_grand_antique_dore",
+     "nom": "Marbre grand antique, cadre doré",
+     "textures": {
+      "p": "grand_antique",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_grand_antique_clair",
+     "nom": "Marbre grand antique, cadre clair",
+     "textures": {
+      "p": "grand_antique",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_bleu_turquin_dore",
+     "nom": "Marbre bleu turquin, cadre doré",
+     "textures": {
+      "p": "bleu_turquin",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_bleu_turquin_clair",
+     "nom": "Marbre bleu turquin, cadre clair",
+     "textures": {
+      "p": "bleu_turquin",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_breche_violette_dore",
+     "nom": "Marbre brèche violette, cadre doré",
+     "textures": {
+      "p": "breche_violette",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_breche_violette_clair",
+     "nom": "Marbre brèche violette, cadre clair",
+     "textures": {
+      "p": "breche_violette",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_jaune_dore_dore",
+     "nom": "Marbre jaune doré, cadre doré",
+     "textures": {
+      "p": "jaune_dore",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_jaune_dore_clair",
+     "nom": "Marbre jaune doré, cadre clair",
+     "textures": {
+      "p": "jaune_dore",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_vert_mer_dore",
+     "nom": "Marbre vert de mer, cadre doré",
+     "textures": {
+      "p": "vert_mer",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_vert_mer_clair",
+     "nom": "Marbre vert de mer, cadre clair",
+     "textures": {
+      "p": "vert_mer",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_rouge_royal_dore",
+     "nom": "Marbre rouge royal veiné d’or, cadre doré",
+     "textures": {
+      "p": "rouge_royal",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_rouge_royal_clair",
+     "nom": "Marbre rouge royal veiné d’or, cadre clair",
+     "textures": {
+      "p": "rouge_royal",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_breche_doree_dore",
+     "nom": "Marbre brèche dorée, cadre doré",
+     "textures": {
+      "p": "breche_doree",
+      "moulure": "dorure",
+      "filet": "noir_veine"
+     }
+    },
+    {
+     "id": "marbre_breche_doree_clair",
+     "nom": "Marbre brèche dorée, cadre clair",
+     "textures": {
+      "p": "breche_doree",
+      "moulure": "moulure_claire",
+      "filet": "noir_veine"
      }
     }
    ]

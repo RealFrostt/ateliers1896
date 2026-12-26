@@ -1,5 +1,6 @@
 """Les formes : une seule description sert aux modeles, aux collisions et aux etats.
 Boites en seizemes de bloc : (x0,y0,z0,x1,y1,z1,texture,faces,cache). Le dos est au nord (z=0), la face au sud."""
+import numpy as np
 P=lambda a,b,t='p',faces=None,cache=None:(*a,*b,t,faces,cache)   # faces : seulement celles-ci ; cache : cote dont le voisin plein les masque
 CORN=((0,3,3),(3,6,5),(6,8,6),(8,12,10),(12,16,12))
 PLIN=((0,6,4),(6,8,3),(8,9,2))
@@ -55,6 +56,41 @@ def tenture(v):
     if v in('seul','bas'): o+=[P((0,0,1),(16,1,1.5),'frise'),P((0,3,1),(16,3.5,1.5),'frise')]
     if v in('seul','haut'): o+=[P((0,15,1),(16,16,1.5),'frise'),P((0,12.5,1),(16,13,1.5),'frise')]
     return o
+def coupe(bs,saute=()):
+    """garde ce qui est dans le bloc, sans les faces cachees par le mur ou par les trois autres quarts"""
+    o=[]
+    for b in bs:
+        c=[min(16,max(0,q)) for q in b[:6]]
+        if all(c[k]<c[k+3] for k in range(3)): o.append((*c,b[6],tuple(f for f in('south','west','north','east','up','down') if f not in saute),None))
+    return o
+def gros(y0,y1,r,t='m'):
+    """quart d'une colonne de deux blocs : le centre est au coin sud-est"""
+    f=lambda x:round(x*2)/2
+    return [P((16-f(r*np.cos(a)),y0,16-f(r*np.sin(a))),(16,y1,16),t) for a in np.radians((14,30,45,60,76))]
+def colonne(m='m'):
+    c={'seul':BASE[:1]+rond(4,6,6)+rond(6,11,5,'f')+rond(11,13,6)+CHAP[-1:],'bas':BASE+rond(9,16,5,'f'),'milieu':rond(0,16,5,'f'),'haut':rond(0,4,5,'f')+CHAP}
+    g={'bas':[P((1,0,1),(16,5,16),'m')]+gros(5,8,14.5)+gros(8,10,13.5)+gros(10,16,12.5,'f'),'milieu':gros(0,16,12.5,'f'),'haut':gros(0,3,12.5,'f')+gros(3,5,13.5)+gros(5,10,13)+gros(10,13,14.5)+[P((0,13,0),(16,16,16),'m')]}
+    g['seul']=[P((1,0,1),(16,4,16),'m')]+gros(4,6,13.5)+gros(6,11,12.5,'f')+gros(11,13,13.5)+[P((0,13,0),(16,16,16),'m')]
+    o=dict(c)
+    for v,bs in c.items(): o[v+'_mur']=coupe([(b[0],b[1],b[2]-8,b[3],b[4],b[5]-8,*b[6:]) for b in bs],('north',))
+    for v,bs in g.items(): o[v+'_gros']=coupe(bs,('south','east'))
+    return {k:[(*b[:6],m if b[6]=='m' else b[6],*b[7:]) for b in bs] for k,bs in o.items()}
+def cadre(h,b,o,e):
+    """face sud d'un panneau encadre ; 1 = le panneau continue de ce cote"""
+    x0,x1=0 if o else 2,16 if e else 14;f0,f1=0 if o else 3,16 if e else 13;y0,y1=0 if b else 3,16 if h else 13;l=[P((0,0,14.99),(16,16,15),'p',('south',),'south')]
+    F=lambda a,c,t,*q:l.append(P(a,c,t,('south',*q),'south'))
+    if not o:F((0,0,15),(1.25,16,16),'moulure','east');F((1.25,0,15),(2,16,15.6),'moulure','east');F((3,y0,15),(3.5,y1,15.25),'filet','east','west')
+    if not e:F((14.75,0,15),(16,16,16),'moulure','west');F((14,0,15),(14.75,16,15.6),'moulure','west');F((12.5,y0,15),(13,y1,15.25),'filet','east','west')
+    if not b:F((x0,0,15),(x1,1.25,16),'moulure','up');F((x0,1.25,15),(x1,2,15.6),'moulure','up');F((f0+(.5 if not o else 0),3,15),(f1-(.5 if not e else 0),3.5,15.25),'filet','up')
+    if not h:F((x0,14.75,15),(x1,16,16),'moulure','down');F((x0,14,15),(x1,14.75,15.6),'moulure','down');F((f0+(.5 if not o else 0),12.5,15),(f1-(.5 if not e else 0),13,15.25),'filet','down')
+    return l
+def caisson(fond):
+    """plafond a caissons : un caisson en creux par bloc, vu de dessous"""
+    B=('south','west','north','east','down');o=[P((0,3.5,0),(16,16,16),'p',('south','west','north','east','up'))]
+    for a,c in(((0,0,0),(16,3.5,2)),((0,0,14),(16,3.5,16)),((0,0,2),(2,3.5,14)),((14,0,2),(16,3.5,14))): o.append(P(a,c,'c',B))
+    for a,c in(((2,1.2,2),(14,3.5,3)),((2,1.2,13),(14,3.5,14)),((2,1.2,3),(3,3.5,13)),((13,1.2,3),(14,3.5,13))): o.append(P(a,c,'arete',B))
+    o+=[P((3,3.5,3),(13,3.51,13),fond,('down',)),P((5.5,2.7,5.5),(10.5,3.5,10.5),'arete',B),P((6.5,1.9,6.5),(9.5,2.7,9.5),'dorure',B)];return o
+GLOBAUX={'bronze':'bronze','dorure':'dorure','peint':'peint_canard'}          # matieres fixes, jamais teintees
 V=('seul','bas','milieu','haut')
 M={}                    # sous-modeles faits de boites
 H=('south','west','north','east')
@@ -68,7 +104,7 @@ M['panneau']={'mur':[P((0,0,0),(16,16,2))],'sol':[P((0,0,0),(16,2,16))],'plafond
 M['couches']={str(i):[P((0,0,0),(16,2*i,16))] for i in range(1,8)}
 M['quart']={'y':[P((0,0,0),(8,16,8))],'bas':[P((0,0,0),(16,8,8),'ph')],'haut':[P((0,8,0),(16,16,8),'ph')]}
 M['corniche']=moulure(CORN);M['plinthe']=moulure(PLIN)
-M['colonne']={'seul':BASE[:1]+rond(4,6,6)+rond(6,11,5,'f')+rond(11,13,6)+CHAP[-1:],'bas':BASE+rond(9,16,5,'f'),'milieu':rond(0,16,5,'f'),'haut':rond(0,4,5,'f')+CHAP}
+M['colonne']=colonne();M['colonne_b']=colonne('bronze')
 M['balustrade']={'de':[P((4,0,4),(12,16,12),'m')],'bras':[P((4,0,0),(12,2,8),'m'),P((3,14,0),(13,16,8),'m'),P((4,13,0),(12,14,8),'m')]+balustre(8,4),
  'inventaire':[P((4,0,0),(12,2,16),'m'),P((3,14,0),(13,16,16),'m'),P((4,13,0),(12,14,16),'m')]+balustre(8,4)+balustre(8,12)}
 M['lambris']={v:lambris(v) for v in V}
@@ -77,6 +113,9 @@ BITS=[(h,b,g,d) for h in(0,1) for b in(0,1) for g in(0,1) for d in(0,1)]
 M['fenetre']={''.join(map(str,k)):fenetre(*k) for k in BITS}
 # meubles : le modele vient de meubles/, seule la collision est decrite ici
 SOLIDES={'banc':{'gauche':[(0,0,2,16,8,14),(0,8,2,3,12,14)],'milieu':[(0,0,2,16,8,14)],'droite':[(0,0,2,16,8,14),(13,8,2,16,12,14)]}}
+M['caisson']={'bas':caisson('champ')};M['caisson_peint']={'bas':caisson('peint')}
+M['cadre']={'coeur':[P((0,0,0),(16,16,16),'p',('up','down'))],**{''.join(map(str,k)):cadre(*k) for k in BITS}}
+M['cadre']['inventaire']=M['cadre']['coeur']+[tour(b,q) for q in range(4) for b in cadre(0,0,0,0)]
 ROT={'south':0,'west':90,'north':180,'east':270}
 CARD={'north':0,'east':90,'south':180,'west':270}
 def etats(f,m):
@@ -108,14 +147,23 @@ def etats(f,m):
         for c in ROT:
             for k,n,p in(('droit','droit',0),('int_ouest','int',0),('int_est','int',90),('ext_ouest','ext',0),('ext_est','ext',90)): v[f'coin={k},facing={c}']=a(f'{f}_{n}',ROT[c]+p)
         return {'variants':v},m(f'{f}_droit')
-    if f=='colonne': return {'variants':{f'partie={p}':a(f'colonne_{p}') for p in V}},m('colonne_seul')
+    if f in('colonne','colonne_b'):
+        L=[('centre','',0)]+[(c,'_mur',CARD[d]) for c,d in(('nord','north'),('est','east'),('sud','south'),('ouest','west'))]+[(c,'_gros',90*k) for k,c in enumerate(('no','ne','se','so'))]
+        return {'variants':{f'partie={p},place={c}':a(f'{f}_{p}{q}',y) for p in V for c,q,y in L}},m(f+'_seul')
+    if f in('caisson','caisson_peint'): return {'variants':{'':a(f+'_bas')}},m(f+'_bas')
+    if f=='cadre':
+        o=[{'apply':a('cadre_coeur')}]
+        for q in range(4):
+            t=lambda d:COTES[(COTES.index(d)+q)%4]
+            for k in BITS: o.append({'when':{'up':str(bool(k[0])).lower(),'down':str(bool(k[1])).lower(),t('west'):str(bool(k[2])).lower(),t('east'):str(bool(k[3])).lower()},'apply':a('cadre_'+''.join(map(str,k)),90*q)})
+        return {'multipart':o},m('cadre_inventaire')
     if f=='balustrade': return {'multipart':[{'when':{'up':'true'},'apply':a('balustrade_de')}]+[{'when':{c:'true'},'apply':a('balustrade_bras',CARD[c])} for c in CARD]},m('balustrade_inventaire')
     if f=='lambris': return {'variants':{f'partie={p}':a(f'lambris_{p}') for p in V}},m('lambris_seul')
     if f=='tenture': return {'variants':{f'facing={c},partie={p}':a(f'tenture_{p}',ROT[c]) for c in ROT for p in V}},m('tenture_seul')
     if f=='fenetre': return {'variants':{f'axis={x},bas={B[b]},droite={B[d]},gauche={B[g]},haut={B[h]}':a(f'fenetre_{h}{b}{g}{d}',q) for x,q in(('x',0),('z',90)) for h,b,g,d in BITS for B in(('false','true'),)}},m('fenetre_0000')
     if f=='banc': return {'variants':{f'facing={c},place={p}':{k:v for k,v in a({'seul':'milieu'}.get(p,p),ROT[c]).items() if k!='uvlock'} for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')
     raise KeyError(f)
-NOMBRE={'plein':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':8,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
-NOMS={'plein':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
+NOMBRE={'plein':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':72,'colonne_b':72,'cadre':64,'caisson':1,'caisson_peint':1,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
+NOMS={'plein':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','colonne_b':'Colonne à chapiteau de bronze','cadre':'Panneau encadré','caisson':'Caisson de plafond','caisson_peint':'Caisson de plafond peint','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
 # parents vanilla : seule leur structure est utilisee
 VANILLA={'barriere_poteau':('fence_post',('texture',)),'barriere_cote':('fence_side',('texture',)),'barriere_inventaire':('fence_inventory',('texture',))}

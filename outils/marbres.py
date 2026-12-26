@@ -24,17 +24,9 @@ def breche(s,cailloux,ciment,filet,n=70,ani=1.4,ecart=2.2):
     for k,(_,cs) in enumerate(cailloux): m=(fam==k)&(e>ep);im[m]=ramp(g,cs)[m]
     b=(e>ep)&(e<ep+1.0);im[b]=im[b]*.86 if filet is None else im[b]*.45+hx(filet)*.55
     l=ligne(warp(fbm(s+8,4,5,4),wx*3,wy*3));q=fbm(s+9,6,6,2);im[(l<.6*q)&(q>.52)]=hx(ciment[-1]);return im
-def oeil(s,corps,noyau,vv):
-    """griotte : fond rouge profond seme d'yeux plus clairs, quelques eclats blancs"""
-    im=veine(s,corps,[],(4,4),nuage=.6);r=np.random.default_rng(s);wx=(fbm(s+70,16,16,2)-.5)*7;wy=(fbm(s+71,16,16,2)-.5)*7;d=np.full((N,N),9.)
-    for k in range(150):
-        cy,cx=r.random(2)*N;a=r.uniform(3.,8.5);b=a*r.uniform(.45,.8);t=r.uniform(-.7,.7);dy=(yg+wy-cy+N/2)%N-N/2;dx=(xg+wx-cx+N/2)%N-N/2;u=dx*np.cos(t)+dy*np.sin(t);w=dy*np.cos(t)-dx*np.sin(t);d=np.minimum(d,np.hypot(u/a,w/b))
-    im[(d<1.12)&(d>=.92)]=hx(corps[0]);m=d<.92;im[m]=ramp(np.clip(.95-d*.75+(fbm(s+72,30,30,2)-.5)*.6,0,.999),noyau)[m]
-    q=fbm(s+73,7,7,2);l=ligne(warp(fbm(s+74,3,5,3),wx*6,wy*6));im[(l<.7*q)&(q>.63)]=hx(vv);return im
 def tous(): return {
  'campan_rose':amandes(2100,['#7c5049','#8a5c54','#986961','#a5776d','#b1867b','#bc9589'],('#8d9079','#c8c2ab'),'#7e8a72',('#5e6f5b','#4f6150'),['#66775f','#75866c','#85957b','#97a48c'],blanc=.86),
  'sarrancolin':amandes(2203,['#6d6157','#7b6e61','#897a6b','#978775','#a5947f','#b2a18b'],('#7c3a2e','#a04e3b'),'#c9b083',('#5a2a24','#d0b98e'),['#8a3f30','#a05240','#c08a5c','#cda873'],blanc=.87),
- 'griotte':oeil(2300,['#43161a','#4f1b1e','#5b2123','#672829','#722f2e'],['#7d3330','#8f3f38','#a04d43','#ae5c4f'],'#c9b3a6'),
  'blanc_veine':veine(2400,['#b9b6b0','#c4c1ba','#cecbc4','#d7d4cd','#dfdcd5','#e6e3dc'],[('#aeaca8','#96969a',1.3,.42),('#b9b5ad','#a3a1a0',.9,.48),('#c9bfae','#bba98d',.7,.55)]),
  'noir_veine':veine(2500,['#17181b','#1c1d20','#212225','#27282b','#2d2e32'],[('#6d6c69','#c9c5bb',.95,.46),('#4b4b4b','#908d86',.7,.50),('#6b5a3c','#b0935c',.55,.58)],nuage=.6),
  'grand_antique':breche(2603,[(6,['#141518','#191a1d','#1f2023','#26272b']),(1,['#3a3b3f','#46474b','#525357'])],['#a9a7a2','#bcbab4','#cecbc5','#dedbd4'],None,95,1.3,4.6),
@@ -42,4 +34,6 @@ def tous(): return {
  'breche_violette':breche(2801,[(4,['#b6a79f','#c4b6ad','#d1c5bb','#dcd1c6']),(3,['#8d6a72','#9b7880','#a98790','#b5969c']),(2,['#a98a62','#b89a72','#c6ab84'])],['#3f2935','#4c3340','#5a3f4d','#6a4d5b'],'#8a6670',60,1.5,2.4),
  'jaune_dore':amandes(2951,['#a87f45','#b48b50','#bf985d','#c9a56b','#d2b17a','#dbbe8b'],('#c9ab77','#ead9b4'),'#8a5f3a',('#6e4540','#7f554a'),['#d9c08e','#e2cd9f','#ebdab3','#f1e4c5'],blanc=.92),
  'vert_mer':breche(2902,[(5,['#1c2e29','#233731','#2b413a','#344c44']),(3,['#33513f','#3e5f4b','#4a6d58'])],['#6f8a79','#8aa292','#a8bbab','#c4d0c3'],None,120,1.7,1.7),
+ 'rouge_royal':amandes(3100,['#371a17','#43211c','#4f2822','#5b3029','#673931','#73433a'],('#8f6a35','#c49a52'),'#a87e41',('#2b1311','#8a4a3a'),['#7d5a30','#96703c','#ad864a','#c29c5c'],blanc=.955),
+ 'breche_doree':breche(3203,[(6,['#b39a62','#c0a870','#ccb580','#d6c191']),(3,['#a1854e','#ae935b','#baa06a']),(1,['#8a6a3c','#977747','#a48553'])],['#5e4527','#6d5230','#7c603a','#8d7047'],None,110,1.35,1.5),
 }

@@ -21,7 +21,9 @@
     "colonne",
     "balustrade",
     "lambris",
-    "fenetre"
+    "fenetre",
+    "caisson",
+    "caisson_peint"
    ],
    "declinaisons": [
     {
