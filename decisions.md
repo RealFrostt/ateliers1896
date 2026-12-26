@@ -64,12 +64,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Retour à des plugins Paper.
 
 ## Choisi, à intégrer
-- Brique : G1 au centre, neuf teintes (fonction br dans essais_textures/planche_finale.py).
-- Cobble et pierre : dans l'esprit de John Smith (appareil et relief approuvés), mais à nous. Redessinées sans reprendre ses pixels, neuf teintes (cobble_et_roche.py).
+- Brique : G1 au centre, neuf teintes. Validée sur planche (fonction br dans essais_textures/planche_finale.py).
+- Pierre brute : validée sur planche, neuf teintes (fonction roche dans essais_textures/cobble_et_roche.py).
 
 ## En attente d'un oui sur planche
-- Papier peint : un seul dessin, damas fleuri ton sur ton (damas_fleuri.py). Demande : côtés très floraux, pas de simples traits. Référence aimée : wallpaper_2a_purple, dense et peu contrastée, origine inconnue, donc pas copiée.
-- Cobble et pierre redessinées.
+- Papier peint : le résultat voulu est celui de wallpaper_2a_purple (MiniaTuria). Dense, 32 pixels, un motif par bloc en quinconce, très peu contrasté. Notre version : papier_tisse.py, dessinée à part, aucune copie de pixels. Le damas fleuri en 64 pixels est refusé.
+- Cobble, deuxième version : contraste et grain calés sur ceux de John Smith, dessin à nous. La première était refusée, pas assez qualitative.
 
 ## Méthode à respecter
 - Un seul matériau à la fois, montré en image à côté de sa référence. Rien n'entre dans le mod sans un oui.
