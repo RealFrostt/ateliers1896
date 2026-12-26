@@ -119,3 +119,16 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Nouveaux blocs : 18 verres (uni, losanges, petits carreaux × 6 couleurs).
 - Avis de l'auteur du serveur : en attente. Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié.
 - Pas encore fait : cadres et tableaux, tapisseries, vraies portes assorties, canapés.
+
+## 0.10.0 : pièces à poser et courbes affinées
+
+- Avis sur la 0.9.0 : trop « modèle 3D », trop écrasant. Refusés : le niveau de détail réduit, et le voxel (marches de 2 pixels) : « Pas de voxel ». Validé sur rendu : vraies courbes, moulures biseautées, balustres tournés.
+- **Le partage** : le compas ne garde que les arcs, les voûtes et les plafonds (10 formes). Tout le reste est en pièces posées à la main (42). Les lumières sont retirées, jamais demandées. Pas de porte.
+- **Tout ce qui est au mur est un vrai bloc plein**, relief par-dessus. Même règle pour les sols et le plafond à lattes.
+- Matière : bloc de l'autre main, sinon pièce voisine, sinon mur touché, sinon dernière employée. Tout se change ensuite à l'équerre : bloc dans l'autre main, clic sur la partie visée ; accroupi pour toutes les pièces identiques qui se touchent. Vaut aussi pour les voûtes.
+- Équerre sans bloc : coupe ou réunit deux panneaux, ajoute le relief sur un autre côté, tourne une pièce.
+- Arcs, dentelle, accolade, fenêtre cintrée : une pièce = un demi-arc, largeur prise sur l'ouverture (24 blocs au plus).
+- Code : `forme/` (dessin, sans dépendance au jeu), `pieces/` (blocs), `compas/Voutes.java`. `Sculpture.java` ne sert plus qu'à afficher les anciens ouvrages déjà posés.
+- Le chapiteau suspendu a la taille de la colonne.
+- Pas repris des captures : inscriptions (sorts de Hogwarts Legacy), statues, meubles, tapisseries.
+- Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié.

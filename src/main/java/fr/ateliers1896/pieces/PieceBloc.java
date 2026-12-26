@@ -99,6 +99,12 @@ public class PieceBloc extends Block implements EntityBlock {
 		return piece.genre.plein() ? Shapes.block() : volume(monde, pos);
 	}
 
+	/** Un bloc ajoure n'assombrit pas ses voisins. */
+	@Override
+	protected float getShadeBrightness(BlockState etat, BlockGetter monde, BlockPos pos) {
+		return piece.genre.plein() ? super.getShadeBrightness(etat, monde, pos) : 1;
+	}
+
 	@Override
 	protected VoxelShape getOcclusionShape(BlockState etat) {
 		return piece.genre.plein() ? Shapes.block() : Shapes.empty();

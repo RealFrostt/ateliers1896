@@ -140,6 +140,7 @@ public final class Voisinage {
 				return new Site(d.piece, a, 0, false);
 			}
 			case SOL -> {
+				if (d.piece == Piece.PLANCHER) return new Site(d.piece, new int[] {0, 0}, d.tour % 2, false);
 				return new Site(d.piece, new int[] {Math.floorMod(x, 8), Math.floorMod(z, 8)}, 0, false);
 			}
 			case FRISE -> {

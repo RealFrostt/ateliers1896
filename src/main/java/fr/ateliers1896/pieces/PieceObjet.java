@@ -114,7 +114,7 @@ public class PieceObjet extends BlockItem {
 			BlockState[] avant = joueur == null ? null : DERNIERES.get(joueur.getUUID());
 			if (p == null) p = avant != null ? avant[0] : nomme("brun_cire", Blocks.DARK_OAK_PLANKS);
 			m = new BlockState[] {p, p, p, avant != null ? avant[3] : nomme("verre_ambre", Blocks.GLASS)};
-			if (piece.genre == Piece.Genre.SOL || piece.genre == Piece.Genre.FRISE) {
+			if (piece != Piece.PLANCHER && piece != Piece.SOL_CHEVRONS && piece != Piece.SOL_VERSAILLES && piece.genre == Piece.Genre.SOL || piece.genre == Piece.Genre.FRISE) {
 				m[1] = nomme("pierre_unie_9", Blocks.SMOOTH_STONE);
 				m[2] = nomme("pierre_unie_13", Blocks.DEEPSLATE);
 			}
@@ -136,7 +136,7 @@ public class PieceObjet extends BlockItem {
 			case PIEDROIT -> vers(contre ? face : regard.getClockWise());
 			case POUTRE -> (contre ? face : regard).getAxis() == Direction.Axis.Z ? 1 : 0;
 			case ECHARPE -> vers(regard);
-			case FRISE_ENTRELACS, FRISE_LOSANGES, FRISE_TRESSE, FRISE_GRECQUE, FRISE_FILETS -> regard.getAxis() == Direction.Axis.Z ? 1 : 0;
+			case PLANCHER, FRISE_ENTRELACS, FRISE_LOSANGES, FRISE_TRESSE, FRISE_GRECQUE, FRISE_FILETS -> regard.getAxis() == Direction.Axis.Z ? 1 : 0;
 			default -> face(regard.getOpposite());
 		};
 		mettre(monde, pos, piece, tour, m, 0, 0, 0);

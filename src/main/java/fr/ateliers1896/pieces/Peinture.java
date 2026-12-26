@@ -140,7 +140,7 @@ public final class Peinture {
 			}
 			return "Équerre : prends un bloc dans l'autre main pour changer la partie visée. Accroupi : enlève le relief.";
 		}
-		if (d.piece().genre == Piece.Genre.LIBRE || d.piece().genre == Piece.Genre.FRISE) {
+		if (d.piece().genre == Piece.Genre.LIBRE || d.piece().genre == Piece.Genre.FRISE || d.piece() == Piece.PLANCHER) {
 			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 1) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);
 			return "Équerre : pièce tournée.";
 		}

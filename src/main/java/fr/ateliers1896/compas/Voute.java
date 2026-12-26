@@ -46,6 +46,12 @@ public class Voute extends Block implements EntityBlock {
 		return forme.isEmpty() ? Shapes.block() : forme;
 	}
 
+	/** Un bloc ajoure n'assombrit pas ses voisins. */
+	@Override
+	protected float getShadeBrightness(BlockState etat, BlockGetter monde, BlockPos pos) {
+		return 1;
+	}
+
 	@Override
 	protected VoxelShape getOcclusionShape(BlockState etat) {
 		return Shapes.empty();

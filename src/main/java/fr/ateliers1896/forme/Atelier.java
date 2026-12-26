@@ -42,6 +42,13 @@ public final class Atelier {
 			}
 			case RAMPE -> rampe(g, a, piece == Piece.BALUSTRADE);
 			case SOL -> {
+				if (piece == Piece.PLANCHER) {
+					for (int k = 0; k < 4; k++) cote(g, k).plan(0, 0, 1, 1, 0, P);
+					g.sol(0, 0, 1, 1, 1, P, true);
+					g.sol(0, 0, 1, 1, 0.03, F, false);
+					for (int k = 0; k < 4; k++) g.sol(0, k / 4.0 + 0.02, 1, k / 4.0 + 0.23, 0, k % 2 == 0 ? P : D, false);
+					return g.faces;
+				}
 				g.ajouter(GRANDS.computeIfAbsent(piece.id, k -> {
 					Geo q = new Geo();
 					Sols.carrelage(q, piece);
@@ -152,7 +159,15 @@ public final class Atelier {
 
 	private static void face(Geo g, Piece piece, boolean ga, boolean dr, boolean ha, boolean ba, int haut, int bas, boolean cg, boolean cd, int ix, int iy, int l, int h) {
 		switch (piece) {
-			case PANNEAU -> g.cadre(0, 0, 1, 1, 0, ga, dr, ha, ba, D, PANNEAU);
+			case PANNEAU -> {
+				double[] r = PANNEAU;
+				if (!ga && !dr || !ha && !ba) {
+					// un seul bloc de large ou de haut : la moulure se resserre
+					r = PANNEAU.clone();
+					for (int i = 0; i < r.length; i += 3) r[i] *= 0.66;
+				}
+				g.cadre(0, 0, 1, 1, 0, ga, dr, ha, ba, D, r);
+			}
 			case PLINTHE -> {
 				g.plan(0, 0, 1, 1, 0, P);
 				moulure(g, PLINTHE, matieres(8, 3), 0, ga, dr, cg, cd);
@@ -288,7 +303,7 @@ public final class Atelier {
 					double a = Math.PI * i / n;
 					g.balayer(ligne(c + Math.cos(a) * r0, Math.sin(a) * r0, c + Math.cos(a) * (c - 0.1), Math.sin(a) * (c - 0.1)), px(-0.4, -0.8, -0.4, 0.8, 0.4, 0.8, 0.4, -0.8), L, false, false, (x, y, w) -> v(x, y, 0.5 + w));
 				}
-				for (double r = r0 + 0.5; r < c - 0.3; r += 0.5) g.balayer(arc(c, 0, r, r, Math.PI, 0, 12 + l), px(-0.4, -0.8, -0.4, 0.8, 0.4, 0.8, 0.4, -0.8), L, false, false, (x, y, w) -> v(x, y, 0.5 + w));
+				for (double r = r0 + 0.6; r < c - 0.3; r += 0.6) g.balayer(arc(c, 0, r, r, Math.PI, 0, 12 + l), px(-0.4, -0.8, -0.4, 0.8, 0.4, 0.8, 0.4, -0.8), L, false, false, (x, y, w) -> v(x, y, 0.5 + w));
 			}
 			case ACCOLADE -> {
 				double y = 0.525 * l;
@@ -510,8 +525,8 @@ public final class Atelier {
 			case PIEDROIT -> archivolte(g, ligne(0, 0, 0, 1), false);
 			case VITRAGE -> {
 				for (int s = 0; s < 2; s++) g.quad(v(0, 0, 0.5), v(1, 0, 0.5), v(1, 1, 0.5), v(0, 1, 0.5), V, v(0, 0, s == 0 ? 1 : -1));
-				for (int i = 0; i < 4; i++) {
-					double c = i / 4.0;
+				for (int i = 0; i < 2; i++) {
+					double c = i / 2.0;
 					if (i > 0) g.balayer(ligne(c, 0, c, 1), px(-0.4, -0.8, -0.4, 0.8, 0.4, 0.8, 0.4, -0.8), L, false, false, p);
 					g.balayer(ligne(0, c, 1, c), px(-0.4, -0.8, -0.4, 0.8, 0.4, 0.8, 0.4, -0.8), L, false, false, p);
 				}
@@ -573,11 +588,6 @@ public final class Atelier {
 			}
 			case CULOT -> culot(g, 0.5, 0, 0.5, 1);
 			case ECHARPE -> g.balayer(ligne(0, 0, 1, 1), px(-3.5, -2.4, -3.5, 2.4, -2.4, 3.5, 2.4, 3.5, 3.5, 2.4, 3.5, -2.4, 2.4, -3.5, -2.4, -3.5), P, false, true, p);
-			case PLANCHER -> {
-				g.sol(0, 0, 1, 1, 1, P, true);
-				for (int i = 0; i < 4; i++) g.boite(0, 14.4 / 16, i / 4.0 + 0.015, 1, 15.99 / 16, i / 4.0 + 0.235, i % 2 == 0 ? P : D);
-				g.sol(0, 0, 1, 1, 15.6 / 16, D, false);
-			}
 			case CADRE -> {
 				Geo q = g;
 				q.cadre(0, 0, 1, 1, 0, ga, dr, ha, ba, D, 0, 0, P, 0, 1.4, P, 0.8, 2.6, P, 2.2, 2.6, P, 3.2, 1.2, P, 3.8, 1.8, F, 4.4, 0.8, F);

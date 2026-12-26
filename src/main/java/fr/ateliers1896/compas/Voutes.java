@@ -241,8 +241,9 @@ final class Voutes {
 		double cx = lx / 2, cz = lz / 2, m = Math.min(cx, cz), pend = r * 0.45, cal = r * 0.75, c = 0.90;
 		int n = 32;
 		// pendentifs : de l'anneau au carre
-		for (int i = 0; i < n; i++) {
-			double a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n, e0 = carre(a0), e1 = carre(a1);
+		for (int i = 0; i < 40; i++) {
+			// plus serre pres des angles, ou la courbe plonge
+			double a0 = angle(i), a1 = angle(i + 1), e0 = carre(a0), e1 = carre(a1);
 			for (int k = 0; k < 4; k++) {
 				double u0 = k / 4.0, u1 = (k + 1) / 4.0, d00 = 1 + (e0 - 1) * u0, d01 = 1 + (e0 - 1) * u1, d10 = 1 + (e1 - 1) * u0, d11 = 1 + (e1 - 1) * u1;
 				g.quad(pd(cx, cz, y0, pend, d00, a0), pd(cx, cz, y0, pend, d01, a0), pd(cx, cz, y0, pend, d11, a1), pd(cx, cz, y0, pend, d10, a1), CHAMP, v(-Math.cos(a0), -0.6, -Math.sin(a0)));
@@ -289,6 +290,11 @@ final class Voutes {
 		}
 		double q = Math.max(3, m * 0.07 * 16);
 		g.tourner(cx, b + cal - 0.55, cz, 12, 1, NERVURE, 0, 0, -1, 0.8, q * 0.3, FILET, 2.4, q * 0.4, FILET, 3.2, q * 0.35, FILET, 4, q * 0.7, -1, 5.4, q, -1, 8.8, q * 1.15, -1);
+	}
+
+	private static double angle(int i) {
+		int c = i / 10;
+		return Math.PI / 2 * c + Math.atan(Math.sin(Math.PI / 2 * (i % 10 - 5) / 5));
 	}
 
 	private static double carre(double a) {
