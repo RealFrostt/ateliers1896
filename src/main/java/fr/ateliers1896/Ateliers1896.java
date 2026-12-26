@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import fr.ateliers1896.compas.Choix;
 import fr.ateliers1896.compas.Compas;
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.compas.VouteEntite;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,8 +55,11 @@ public class Ateliers1896 implements ModInitializer {
 		COMPAS = Registry.register(BuiltInRegistries.ITEM, cleCompas, new Compas(new Item.Properties().setId(cleCompas).stacksTo(1)));
 
 		ResourceKey<Block> cleVoute = ResourceKey.create(Registries.BLOCK, id("voute"));
-		VOUTE = Registry.register(BuiltInRegistries.BLOCK, cleVoute, new Voute(BlockBehaviour.Properties.of().setId(cleVoute).strength(1.5f, 6).sound(SoundType.STONE).noOcclusion().dynamicShape().noLootTable()));
+		VOUTE = Registry.register(BuiltInRegistries.BLOCK, cleVoute, new Voute(BlockBehaviour.Properties.of().setId(cleVoute).strength(1.5f, 6).sound(SoundType.STONE).noOcclusion().dynamicShape().noLootTable().lightLevel(e -> e.getValue(Voute.LUMIERE) ? 15 : 0)));
 		VOUTE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("voute"), FabricBlockEntityTypeBuilder.create(VouteEntite::new, VOUTE).build());
+
+		PayloadTypeRegistry.playC2S().register(Choix.TYPE, Choix.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Choix.TYPE, (choix, contexte) -> Compas.choisir(contexte.player(), choix.forme(), choix.hauteur()));
 
 		List<List<Item>> onglets = new ArrayList<>();
 		for (int i = 0; i < catalogue.groupes.size(); i++) onglets.add(new ArrayList<>());

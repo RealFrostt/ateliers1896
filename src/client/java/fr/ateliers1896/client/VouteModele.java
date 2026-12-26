@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.ateliers1896.Ateliers1896;
+import fr.ateliers1896.compas.Dessin;
 import fr.ateliers1896.compas.Morceau;
 import fr.ateliers1896.compas.Voute;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.core.BlockPos;
@@ -42,9 +44,9 @@ public class VouteModele implements BlockStateModel {
 			attente.emitQuads(q, vue, pos, etat, hasard, cache);
 			return;
 		}
-		TextureAtlasSprite[] textures = new TextureAtlasSprite[4];
-		int[] teintes = new int[4];
-		for (int n = 0; n < 4; n++) {
+		TextureAtlasSprite[] textures = new TextureAtlasSprite[7];
+		int[] teintes = new int[7];
+		for (int n = 0; n < 7; n++) {
 			textures[n] = modele(m.matiere(n)).particleIcon();
 			teintes[n] = Ateliers1896.TEINTES.getOrDefault(m.matiere(n).getBlock(), -1) | 0xFF000000;
 		}
@@ -61,6 +63,11 @@ public class VouteModele implements BlockStateModel {
 				case EAST -> q.square(d, 1 - z1, y0, 1 - z0, y1, 1 - x1);
 			}
 			int c = teintes[f.matiere()];
+			if (f.matiere() == Dessin.VERRE) q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
+			if (f.matiere() == Dessin.FLAMME) {
+				c = 0xFFFFD890;
+				q.emissive(true).diffuseShade(false);
+			}
 			q.color(c, c, c, c).spriteBake(textures[f.matiere()], MutableQuadView.BAKE_LOCK_UV).emit();
 		}
 	}

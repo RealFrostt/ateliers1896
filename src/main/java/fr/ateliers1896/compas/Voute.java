@@ -21,15 +21,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class Voute extends Block implements EntityBlock {
 	public static final IntegerProperty TOUR = IntegerProperty.create("tour", 0, 3);
 	public static final BooleanProperty MIROIR = BooleanProperty.create("miroir");
+	/** Une lampe est allumee dans ce bloc. */
+	public static final BooleanProperty LUMIERE = BooleanProperty.create("lumiere");
 
 	public Voute(Properties proprietes) {
 		super(proprietes);
-		registerDefaultState(defaultBlockState().setValue(TOUR, 0).setValue(MIROIR, false));
+		registerDefaultState(defaultBlockState().setValue(TOUR, 0).setValue(MIROIR, false).setValue(LUMIERE, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
-		liste.add(TOUR, MIROIR);
+		liste.add(TOUR, MIROIR, LUMIERE);
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package fr.ateliers1896.compas;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -19,16 +20,17 @@ public final class Morceau {
 	private final List<?>[] maillages = new List<?>[8];
 	private final VoxelShape[] volumes = new VoxelShape[8];
 
-	public Morceau(Dessin dessin, int i, int k, int j, BlockState champ, BlockState nervure, BlockState accent, BlockState filet) {
+	/** matieres : champ, nervure, accent, filet, verre. */
+	public Morceau(Dessin dessin, int i, int k, int j, BlockState[] matieres) {
 		this.dessin = dessin;
 		this.i = i;
 		this.k = k;
 		this.j = j;
-		matieres = new BlockState[] {champ, nervure, accent, filet};
+		this.matieres = matieres;
 	}
 
 	public BlockState matiere(int n) {
-		return matieres[n];
+		return n < matieres.length ? matieres[n] : n == Dessin.PLOMB ? Blocks.BLACK_CONCRETE.defaultBlockState() : Blocks.WHITE_CONCRETE.defaultBlockState();
 	}
 
 	/** Dessin au pixel (x, z) du bloc tel qu'il est pose ; -1 hors de l'emprise. x et z peuvent deborder d'un pixel. */
@@ -45,8 +47,35 @@ public final class Morceau {
 		return a < 0 || b < 0 || a >= dessin.lx * 16 || b >= dessin.lz * 16 ? -1 : dessin.lire(a, b);
 	}
 
+	/** Matiere du pixel (x, y, z) d'une forme ajouree, -1 pour le vide. */
+	private int point(int x, int y, int z, int tour, boolean miroir) {
+		int a = x, b = z;
+		for (int t = 0; t < tour; t++) {
+			int c = a;
+			a = b;
+			b = 15 - c;
+		}
+		if (miroir) a = 15 - a;
+		a += i * 16;
+		b += k * 16;
+		int h = y + j * 16;
+		return a < 0 || b < 0 || h < 0 || a >= dessin.lx * 16 || b >= dessin.lz * 16 || h >= dessin.rangs * 16 ? -1 : dessin.lire(a, h, b);
+	}
+
+	/** Contient une flamme : le bloc eclaire. */
+	public boolean eclaire() {
+		if (dessin.forme.famille != Dessin.Famille.LUMIERE && dessin.forme != Dessin.Forme.APPLIQUE) return false;
+		for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) if (point(x, y, z, 0, false) == Dessin.FLAMME) return true;
+		return false;
+	}
+
 	/** Rien de solide dans cette case : inutile de la poser. */
 	public boolean vide() {
+		if (dessin.forme.volume) {
+			// un point sur trois suffit : meme un plan d'un pixel est rencontre
+			for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = (y + z) % 3; x < 16; x += 3) if (point(x, y, z, 0, false) >= 0) return false;
+			return true;
+		}
 		for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) if ((lire(x, z, 0, false) >> 2) < (j + 1) * 16) return false;
 		return true;
 	}
@@ -54,8 +83,30 @@ public final class Morceau {
 	@SuppressWarnings("unchecked")
 	public List<Face> maillage(int tour, boolean miroir) {
 		int n = tour + (miroir ? 4 : 0);
-		if (maillages[n] == null) maillages[n] = mailler(tour, miroir);
+		if (maillages[n] == null) maillages[n] = dessin.forme.volume ? sculpter(tour, miroir) : mailler(tour, miroir);
 		return (List<Face>) maillages[n];
+	}
+
+	private List<Face> sculpter(int tour, boolean miroir) {
+		int[][][] g = new int[18][18][18];
+		for (int y = -1; y < 17; y++) for (int z = -1; z < 17; z++) for (int x = -1; x < 17; x++) {
+			int bords = (y < 0 || y > 15 ? 1 : 0) + (z < 0 || z > 15 ? 1 : 0) + (x < 0 || x > 15 ? 1 : 0);
+			g[y + 1][z + 1][x + 1] = bords > 1 ? -1 : point(x, y, z, tour, miroir);
+		}
+		int[][] pas = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
+		List<Face> faces = new ArrayList<>();
+		for (int c = 0; c < 6; c++) for (int t = 0; t < 16; t++) {
+			int[][] plan = new int[16][16];
+			for (int v = 0; v < 16; v++) for (int u = 0; u < 16; u++) {
+				int x = c > 3 ? t : u, y = c < 2 ? t : v, z = c < 2 ? v : c < 4 ? t : u;
+				int m = g[y + 1][z + 1][x + 1], n = g[y + 1 + pas[c][1]][z + 1 + pas[c][2]][x + 1 + pas[c][0]];
+				plan[v][u] = m >= 0 && (n < 0 || n == Dessin.VERRE && m != Dessin.VERRE) ? m + 1 : 0;
+			}
+			int cote = c, d = t + c % 2;
+			boolean bord = d == 0 || d == 16;
+			rectangles(plan, (u0, v0, u1, v1, m) -> faces.add(cote < 2 ? new Face(cote, u0, d, v0, u1, d, v1, m - 1, bord) : cote < 4 ? new Face(cote, u0, v0, d, u1, v1, d, m - 1, bord) : new Face(cote, d, v0, u0, d, v1, u1, m - 1, bord)));
+		}
+		return List.copyOf(faces);
 	}
 
 	private List<Face> mailler(int tour, boolean miroir) {
@@ -143,6 +194,19 @@ public final class Morceau {
 	public VoxelShape volume(int tour, boolean miroir) {
 		int n = tour + (miroir ? 4 : 0);
 		if (volumes[n] != null) return volumes[n];
+		if (dessin.forme.volume) {
+			VoxelShape[] tout = {Shapes.empty()};
+			for (int y = 0; y < 4; y++) {
+				int[][] plan = new int[16][16];
+				for (int a = 0; a < 64; a++) for (int b = 0; b < 16; b++) if (point(b, y * 4 + a / 16, a % 16, tour, miroir) >= 0) {
+					int z0 = a % 16 / 4 * 4, x0 = b / 4 * 4;
+					for (int q = 0; q < 16; q++) plan[z0 + q / 4][x0 + q % 4] = 1;
+				}
+				double bas = y / 4.0;
+				rectangles(plan, (x0, z0, x1, z1, v) -> tout[0] = Shapes.or(tout[0], Shapes.box(x0 / 16.0, bas, z0 / 16.0, x1 / 16.0, bas + 0.25, z1 / 16.0)));
+			}
+			return volumes[n] = tout[0];
+		}
 		int[][] g = new int[16][16];
 		for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
 			int h = (lire(x / 4 * 4 + 2, z / 4 * 4 + 2, tour, miroir) >> 2) - j * 16;

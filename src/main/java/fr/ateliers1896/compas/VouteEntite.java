@@ -52,11 +52,13 @@ public class VouteEntite extends BlockEntity implements RenderDataBlockEntity {
 		sortie.putString("forme", m.dessin.forme.id);
 		sortie.putInt("lx", m.dessin.lx);
 		sortie.putInt("lz", m.dessin.lz);
+		sortie.putInt("ly", m.dessin.rangs);
+		sortie.putInt("variante", m.dessin.variante);
 		sortie.putInt("hauteur", m.dessin.hauteur);
 		sortie.putInt("i", m.i);
 		sortie.putInt("k", m.k);
 		sortie.putInt("j", m.j);
-		for (int n = 0; n < 4; n++) sortie.store("matiere" + n, BlockState.CODEC, m.matiere(n));
+		for (int n = 0; n < 5; n++) sortie.store("matiere" + n, BlockState.CODEC, m.matiere(n));
 	}
 
 	@Override
@@ -65,10 +67,10 @@ public class VouteEntite extends BlockEntity implements RenderDataBlockEntity {
 		ouvrage = entree.getLongOr("ouvrage", 0);
 		int lx = entree.getIntOr("lx", 0), lz = entree.getIntOr("lz", 0);
 		if (lx > 0 && lz > 0 && lx <= Compas.TAILLE_MAX && lz <= Compas.TAILLE_MAX) {
-			BlockState[] m = new BlockState[4];
-			for (int n = 0; n < 4; n++) m[n] = entree.read("matiere" + n, BlockState.CODEC).orElse(Blocks.STONE.defaultBlockState());
+			BlockState[] m = new BlockState[5];
+			for (int n = 0; n < 5; n++) m[n] = entree.read("matiere" + n, BlockState.CODEC).orElse(Blocks.STONE.defaultBlockState());
 			int hauteur = Math.clamp(entree.getIntOr("hauteur", 100), 10, 200);
-			morceau = new Morceau(new Dessin(Dessin.Forme.lire(entree.getStringOr("forme", "")), lx, lz, hauteur), Math.clamp(entree.getIntOr("i", 0), 0, lx - 1), Math.clamp(entree.getIntOr("k", 0), 0, lz - 1), entree.getIntOr("j", 0), m[0], m[1], m[2], m[3]);
+			morceau = new Morceau(new Dessin(Dessin.Forme.lire(entree.getStringOr("forme", "")), lx, Math.clamp(entree.getIntOr("ly", 0), 0, 64), lz, hauteur, entree.getIntOr("variante", 0)), Math.clamp(entree.getIntOr("i", 0), 0, lx - 1), Math.clamp(entree.getIntOr("k", 0), 0, lz - 1), entree.getIntOr("j", 0), m);
 		}
 		// redessine le morceau de monde quand les donnees arrivent apres le bloc
 		if (level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);

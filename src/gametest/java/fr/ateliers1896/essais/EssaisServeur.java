@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -112,16 +113,55 @@ public class EssaisServeur {
 		Compas.Emprise e = Compas.plafond(aide.getLevel(), vise.below());
 		verifier(e.x1() - e.x0() == 6 && e.z1() - e.z0() == 6, "emprise du plafond " + e);
 		for (Dessin.Forme forme : Dessin.Forme.values()) {
-			String m = Compas.construire(aide.getLevel(), vise, e, forme, 100, null);
-			verifier(m.startsWith(forme.nom), m);
-			BlockPos angle = coin.below();
-			verifier(aide.getLevel().getBlockEntity(angle) instanceof VouteEntite, forme.nom + " : angle vide");
-			VouteEntite v = (VouteEntite) aide.getLevel().getBlockEntity(angle);
-			verifier(!v.morceau().maillage(0, false).isEmpty() || !v.morceau().volume(0, false).isEmpty(), forme.nom + " : rien a dessiner");
+			if (forme.famille != Dessin.Famille.PLAFOND && forme.famille != Dessin.Famille.LUMIERE) continue;
+			essayer(aide, Compas.construire(aide.getLevel(), vise, Direction.DOWN, Direction.NORTH, forme, 0, null, null), forme, coin.offset(0, -6, 0), coin.offset(6, -1, 6));
+		}
+		aide.succeed();
+	}
+
+	/** Verifie ce que le compas vient de poser dans la zone, puis l'enleve. */
+	private static void essayer(GameTestHelper aide, String message, Dessin.Forme forme, BlockPos a, BlockPos b) {
+		verifier(message.startsWith(forme.nom + " : ") && message.contains("enlever"), message);
+		BlockPos trouve = null;
+		int blocs = 0, faces = 0, lampes = 0;
+		for (BlockPos p : BlockPos.betweenClosed(a, b)) if (aide.getLevel().getBlockEntity(p) instanceof VouteEntite v) {
+			trouve = p.immutable();
+			blocs++;
+			faces += v.morceau().maillage(1, true).size();
+			if (v.getBlockState().getLightEmission() > 0) lampes++;
+			verifier(!v.morceau().volume(0, false).isEmpty() || !forme.volume, forme.nom + " : collision vide");
 			CompoundTag sauve = v.saveWithFullMetadata(aide.getLevel().registryAccess());
-			verifier(BlockEntity.loadStatic(angle, v.getBlockState(), sauve, aide.getLevel().registryAccess()) instanceof VouteEntite w && w.morceau().dessin.forme == forme && w.ouvrage() == v.ouvrage(), forme.nom + " : perdu a la relecture");
-			verifier(Compas.enlever(aide.getLevel(), angle, v.ouvrage()) > 8, forme.nom + " : mal enleve");
-			for (BlockPos p : BlockPos.betweenClosed(coin.offset(0, -6, 0), coin.offset(6, -1, 6))) verifier(!(aide.getLevel().getBlockEntity(p) instanceof VouteEntite), forme.nom + " : reste un morceau");
+			verifier(BlockEntity.loadStatic(p, v.getBlockState(), sauve, aide.getLevel().registryAccess()) instanceof VouteEntite w && w.morceau().dessin.forme == forme && w.morceau().dessin.rangs == v.morceau().dessin.rangs && w.ouvrage() == v.ouvrage(), forme.nom + " : perdu a la relecture");
+		}
+		verifier(trouve != null && faces > 0, forme.nom + " : rien a dessiner");
+		verifier((forme.famille == Dessin.Famille.LUMIERE || forme == Dessin.Forme.APPLIQUE) == lampes > 0, forme.nom + " : " + lampes + " lampes");
+		int enleves = Compas.enlever(aide.getLevel(), trouve, ((VouteEntite) aide.getLevel().getBlockEntity(trouve)).ouvrage());
+		verifier(enleves == blocs, forme.nom + " : " + enleves + " enleves sur " + blocs);
+	}
+
+	/** Ouvertures, murs et escaliers, dans les deux orientations. */
+	@GameTest(maxTicks = 200)
+	public void compasAutour(GameTestHelper aide) {
+		Block pierre = bloc("pierre_lisse_5");
+		// un mur plein en z = 0, un mur perce de 5 x 5 en z = 6
+		for (int x = 0; x < 7; x++) for (int y = 0; y < 7; y++) {
+			aide.setBlock(new BlockPos(x, y, 0), pierre);
+			if (x == 0 || x == 6 || y == 0 || y == 6) aide.setBlock(new BlockPos(x, y, 6), pierre);
+		}
+		BlockPos a = aide.absolutePos(new BlockPos(0, 0, 0)), b = aide.absolutePos(new BlockPos(6, 6, 6));
+		for (Dessin.Forme f : Dessin.Forme.values()) {
+			if (f.famille == Dessin.Famille.OUVERTURE) essayer(aide, Compas.construire(aide.getLevel(), aide.absolutePos(new BlockPos(3, 6, 6)), Direction.DOWN, aide.getTestRotation().rotate(Direction.NORTH), f, 0, null, null), f, a, b);
+			if (f.famille == Dessin.Famille.MUR) essayer(aide, Compas.construire(aide.getLevel(), aide.absolutePos(new BlockPos(3, 3, 0)), aide.getTestRotation().rotate(Direction.SOUTH), Direction.NORTH, f, 0, null, f == Dessin.Forme.APPLIQUE ? null : aide.absolutePos(new BlockPos(1, 1, 0))), f, a, b);
+		}
+		for (Direction monte : new Direction[] {Direction.EAST, Direction.WEST}) {
+			BlockState marche = Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, monte);
+			for (int i = 0; i < 4; i++) aide.setBlock(new BlockPos(monte == Direction.EAST ? 1 + i : 5 - i, 1 + i, 3), marche);
+			BlockPos vise = aide.absolutePos(new BlockPos(3, 3, 3));
+			for (Dessin.Forme f : Dessin.Forme.values()) if (f.famille == Dessin.Famille.ESCALIER) for (Direction face : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH}) {
+				if (face == Direction.UP && f == Dessin.Forme.RAMPE_LAMBRIS) continue;
+				essayer(aide, Compas.construire(aide.getLevel(), vise, face == Direction.UP ? face : aide.getTestRotation().rotate(face), Direction.NORTH, f, 0, null, null), f, a, b.above(3));
+			}
+			for (int i = 0; i < 4; i++) aide.setBlock(new BlockPos(monte == Direction.EAST ? 1 + i : 5 - i, 1 + i, 3), Blocks.AIR);
 		}
 		aide.succeed();
 	}

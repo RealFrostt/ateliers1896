@@ -5,21 +5,42 @@ package fr.ateliers1896.compas;
  * Aucune dependance au jeu. Une forme publiee ne change plus de nom.
  */
 public final class Dessin {
-	public static final int CHAMP = 0, NERVURE = 1, ACCENT = 2, FILET = 3;
+	public static final int CHAMP = 0, NERVURE = 1, ACCENT = 2, FILET = 3, VERRE = 4, PLOMB = 5, FLAMME = 6;
+
+	/** Ou l'on clique pour construire. */
+	public enum Famille {
+		PLAFOND("le dessous d'un plafond ou d'un linteau"), OUVERTURE("le dessous du linteau d'une ouverture"), MUR("la face d'un mur"), ESCALIER("un escalier"), LUMIERE("le dessous d'un plafond");
+
+		public final String cible;
+
+		Famille(String cible) {
+			this.cible = cible;
+		}
+	}
 
 	public enum Forme {
-		CINTRE("cintre", "Arc en plein cintre", false), BRISE("brise", "Arc brisé", false), SURBAISSE("surbaisse", "Arc surbaissé", false), FESTONS("festons", "Arc brisé à festons", false),
-		CAISSONS("caissons", "Berceau à caissons", false), ARETES("aretes", "Voûte d'arêtes", true), EVENTAIL("eventail", "Voûte en éventail", true), COUPOLE("coupole", "Coupole", true);
+		CINTRE("cintre", "Arc en plein cintre", Famille.PLAFOND, 0), BRISE("brise", "Arc brisé", Famille.PLAFOND, 0), SURBAISSE("surbaisse", "Arc surbaissé", Famille.PLAFOND, 0), FESTONS("festons", "Arc brisé à festons", Famille.PLAFOND, 0),
+		CAISSONS("caissons", "Berceau à caissons", Famille.PLAFOND, 0), ARETES("aretes", "Voûte d'arêtes", Famille.PLAFOND, 1), EVENTAIL("eventail", "Voûte en éventail", Famille.PLAFOND, 1), COUPOLE("coupole", "Coupole", Famille.PLAFOND, 1),
+		PLATS("plats", "Plafond à caissons rectangulaires", Famille.PLAFOND, 0), OCTOGONES("octogones", "Plafond à octogones", Famille.PLAFOND, 0), PENDENTIFS("pendentifs", "Arc de charpente à pendentifs", Famille.PLAFOND, 2), CHARPENTE("charpente", "Charpente à arcs", Famille.PLAFOND, 2),
+		VERRIERE_PORTE("verriere_porte", "Grande verrière avec porte", Famille.OUVERTURE, 2), VERRIERE("verriere", "Grande verrière", Famille.OUVERTURE, 2), LANCETTES("lancettes", "Vitrail à lancettes", Famille.OUVERTURE, 2), CLOISON("cloison", "Cloison vitrée avec porte", Famille.OUVERTURE, 2), PORTAIL("portail", "Porte encadrée", Famille.OUVERTURE, 2),
+		PANNEAUX("panneaux", "Mur à grands panneaux", Famille.MUR, 2), ARCATURE("arcature", "Mur à arcades", Famille.MUR, 2), BOISERIE("boiserie", "Haute boiserie", Famille.MUR, 2), APPLIQUE("applique", "Lanterne murale", Famille.MUR, 2),
+		RAMPE("rampe", "Rampe à balustres", Famille.ESCALIER, 2), RAMPE_PLEINE("rampe_pleine", "Rampe à panneaux", Famille.ESCALIER, 2), RAMPE_LAMBRIS("rampe_lambris", "Lambris d'escalier", Famille.ESCALIER, 2),
+		LANTERNE("lanterne", "Lanterne suspendue", Famille.LUMIERE, 2), LUSTRE_ROUE("lustre_roue", "Lustre en couronne", Famille.LUMIERE, 2), LUSTRE_BRAS("lustre_bras", "Grand lustre à bras", Famille.LUMIERE, 2);
 
 		public final String id;
 		public final String nom;
+		public final Famille famille;
 		/** Vrai si la voute se courbe dans les deux sens. */
 		public final boolean surface;
+		/** Vrai si la forme est ajouree : decrite point par point dans {@link Sculpture}. */
+		public final boolean volume;
 
-		Forme(String id, String nom, boolean surface) {
+		Forme(String id, String nom, Famille famille, int genre) {
 			this.id = id;
 			this.nom = nom;
-			this.surface = surface;
+			this.famille = famille;
+			surface = genre == 1;
+			volume = genre == 2;
 		}
 
 		public static Forme lire(String id) {
@@ -33,14 +54,22 @@ public final class Dessin {
 	public final int lx, lz;
 	/** Part de la hauteur naturelle, en pour cent. */
 	public final int hauteur;
-	private final boolean surX;
-	private final double sx, sz, montee;
+	/** Seconde version d'une meme forme : rampe sur les marches (0) ou contre leur cote (1). */
+	public final int variante;
+	final boolean surX;
+	final double sx, sz, montee;
 	private final int total;
 	/** Hauteur en blocs. */
 	public final int rangs;
 	private final int bas;
 
 	public Dessin(Forme forme, int lx, int lz, int hauteur) {
+		this(forme, lx, 0, lz, hauteur, 0);
+	}
+
+	/** ly : hauteur imposee en blocs, ou 0 pour la hauteur naturelle. */
+	public Dessin(Forme forme, int lx, int ly, int lz, int hauteur, int variante) {
+		this.variante = variante;
 		this.forme = forme;
 		this.lx = lx;
 		this.lz = lz;
@@ -64,15 +93,21 @@ public final class Dessin {
 			case ARETES -> petit / 2 * k;
 			case EVENTAIL -> petit / 2 * 0.92 * k;
 			case COUPOLE -> petit / 2 * k;
+			case PENDENTIFS -> Math.max(8, sx * 0.2 * k);
+			case CHARPENTE -> sx / 2 * k;
+			default -> 0;
 		};
 		double plus = switch (forme) {
 			case CAISSONS -> 3;
 			case EVENTAIL -> 6;
 			case COUPOLE -> petit / 2 * 0.2 * k;
+			case PLATS, OCTOGONES -> 14;
+			case PENDENTIFS -> 16;
+			case CHARPENTE -> 12;
 			default -> 0;
 		};
 		total = (int) Math.ceil(montee + plus);
-		rangs = Math.max(1, (total + 15) / 16);
+		rangs = ly > 0 ? ly : Math.max(1, (total + 15) / 16);
 		bas = rangs * 16 - total;
 	}
 
@@ -89,9 +124,18 @@ public final class Dessin {
 			case ARETES -> aretes(r, a % sx, b % sz);
 			case EVENTAIL -> eventail(r, a % sx, b % sz);
 			case COUPOLE -> coupole(r, a, b);
+			case PLATS -> plats(r, a, b);
+			case OCTOGONES -> octogones(r, a, b);
+			default -> r[0] = 0;
 		}
 		int h = Math.min(rangs * 16, bas + (int) Math.round(Math.max(0, r[0])));
 		return h * 4 + (int) r[1];
+	}
+
+	/** Matiere d'un pixel d'une forme ajouree, -1 pour le vide. y part du bas du premier rang. */
+	public int lire(int x, int y, int z) {
+		boolean tourne = forme.famille == Famille.PLAFOND && !surX;
+		return Sculpture.lire(this, (tourne ? z : x) + 0.5, y + 0.5, (tourne ? x : z) + 0.5);
 	}
 
 	private static double demiCercle(double t) {
@@ -105,7 +149,7 @@ public final class Dessin {
 		r[1] = b < 2 || b > sz - 2 ? NERVURE : CHAMP;
 	}
 
-	private double segment(double a) {
+	double segment(double a) {
 		double h = montee, rayon = (sx * sx / 4 + h * h) / (2 * h), u = a - sx / 2;
 		return h - rayon + Math.sqrt(Math.max(0, rayon * rayon - u * u));
 	}
@@ -141,7 +185,7 @@ public final class Dessin {
 	}
 
 	/** Distance au nombre entier le plus proche. */
-	private static double bord(double v) {
+	static double bord(double v) {
 		return Math.abs(v - Math.rint(v));
 	}
 
@@ -233,5 +277,38 @@ public final class Dessin {
 			r[0] -= 1;
 			r[1] = NERVURE;
 		} else if ((int) secteur % 2 == 1 && t > 0.13 && t < 0.62) r[1] = ACCENT;
+	}
+
+	/** Gradins d'un caisson plat : e est la distance a la poutre. */
+	private static void gradins(double[] r, double e, double fond, int matiere) {
+		r[0] = e < 3 ? 0 : e < 4 ? 2 : e < 6.5 ? 4 : e < 7.5 ? 6 : e < 9 ? 8 : fond;
+		r[1] = e < 3 ? NERVURE : e < 4 ? FILET : e < 6.5 ? NERVURE : e < 7.5 ? FILET : e < 9 ? NERVURE : matiere;
+	}
+
+	private void plats(double[] r, double a, double b) {
+		double pa = sx / Math.max(1, Math.round(sx / 32)), pb = sz / Math.max(1, Math.round(sz / 48));
+		double ea = bord(a / pa) * pa, eb = bord(b / pb) * pb, e = Math.min(ea, eb);
+		gradins(r, e, 13, CHAMP);
+		if (e > 11 && e < 12) {
+			r[0] = 12;
+			r[1] = FILET;
+		} else if (e >= 12) r[1] = ACCENT;
+	}
+
+	/** Octogones, et losanges dans les angles : l'entrelacs classique, sans motif d'etoile. */
+	private void octogones(double[] r, double a, double b) {
+		double pa = sx / Math.max(1, Math.round(sx / 44)), pb = sz / Math.max(1, Math.round(sz / 44)), p = Math.min(pa, pb);
+		double u = (0.5 - bord(a / pa)) * p, v = (0.5 - bord(b / pb)) * p, q = Math.max(Math.max(u, v), (u + v) / 1.4142), e = p / 2 - q;
+		if (e >= 0) {
+			gradins(r, e * 1.15, 13, ACCENT);
+			if (q < 7) {
+				r[0] = q < 2.5 ? 7 : q < 4.5 ? 9 : 11;
+				r[1] = q < 2.5 || q > 4.5 ? FILET : NERVURE;
+			}
+		} else {
+			e = -e * 1.4;
+			r[0] = e < 2 ? 0 : e < 3 ? 2 : e < 5 ? 4 : 8;
+			r[1] = e < 2 ? NERVURE : e < 3 ? FILET : e < 5 ? NERVURE : CHAMP;
+		}
 	}
 }

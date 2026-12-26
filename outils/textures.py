@@ -109,3 +109,16 @@ save('menuiserie_bleue_creux',ramp(np.clip(.45+(fbm(1270,24,4,2)-.5)*.5,0,.999),
 ar=ramp(np.clip(.5+(fbm(1290,30,4,2)-.5)*.5,0,.999),cl(BLEU,1.25));save('menuiserie_bleue_arete',ar);T['menuiserie_bleue_arete_h']=T['menuiserie_bleue_arete'].transpose(1,0,2)
 save('frise_or',ramp(np.clip(.5+(fbm(630,20,20,3)-.5)*1.2,0,.999),['#80652f','#947840','#a88b4c','#b89b5a']))
 save('verre',ramp(np.clip(.5+(fbm(410,8,8,3)-.5)*.8,0,.99),['#b9cbc4','#c6d5cd','#d3dfd6']))
+# --- vitres anciennes : verre ondule, uni, a losanges ou a petits carreaux sertis de plomb. 64 pixels = 2 blocs
+ALPHA={};VITRES={'ambre':'#d9b566','canard':'#4f8f88','nuit':'#4a6a94','bouteille':'#6d8c52','prune':'#87608a','laiteux':'#d8d6c6'}
+import bruit
+yy,xx=np.mgrid[:64,:64]
+onde=bruit.fbm(1700,4,6,3,64) if 'fbm' in dir(bruit) else np.zeros((64,64))+.5
+plomb={'':np.zeros((64,64),bool),'_losanges':((xx+yy)%16==0)|((xx-yy)%16==0),'_carreaux':(xx%16==0)|(yy%16==0)}
+for n,c in VITRES.items():
+    for k,m in plomb.items():
+        jet=np.random.default_rng(7).normal(0,.05,(4,4)).repeat(16,0).repeat(16,1) if k=='_carreaux' else 0
+        v=np.clip(1+(onde-.5)*.35+jet,.6,1.25)[...,None]*np.array([int(c[i:i+2],16) for i in(1,3,5)])
+        v=np.where(m[...,None],np.array([42,40,40])+(onde[...,None]-.5)*20,v)
+        T[f'verre_{n}{k}']=np.clip(v,0,255).astype('uint8');ALPHA[f'verre_{n}{k}']=np.where(m,255,150+(onde-.5)*60).clip(0,255).astype('uint8')
+

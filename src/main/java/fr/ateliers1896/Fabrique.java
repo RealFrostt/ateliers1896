@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -26,6 +27,7 @@ final class Fabrique {
 		Volumes v = VOLUMES.computeIfAbsent(f.forme, n -> new Volumes(catalogue.formes.getOrDefault(n, Map.of())));
 		return switch (f.forme) {
 			case "plein" -> new Block(p);
+			case "vitre" -> new Vitre(p.noOcclusion().isViewBlocking((e, m, q) -> false).isSuffocating((e, m, q) -> false));
 			case "caisson", "caisson_peint" -> new Caisson(p, v);
 			case "cadre" -> new Cadre(p);
 			case "escalier" -> new Escalier(Blocks.STONE.defaultBlockState(), p);
@@ -51,9 +53,16 @@ final class Fabrique {
 	private static SoundType son(String nom) {
 		return switch (nom) {
 			case "bois" -> SoundType.WOOD;
+			case "verre" -> SoundType.GLASS;
 			case "laine" -> SoundType.WOOL;
 			default -> SoundType.STONE;
 		};
+	}
+
+	private static class Vitre extends TransparentBlock {
+		Vitre(BlockBehaviour.Properties p) {
+			super(p);
+		}
 	}
 
 	private static class Escalier extends StairBlock {

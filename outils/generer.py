@@ -20,13 +20,13 @@ for f in fiches:                                  # une gamme de nuances devient
             d['textures']={k:textures.dessiner(t,b) for k,t in d['textures'].items()}
     for d in o: d['textures']={**{k:t for k,t in F.GLOBAUX.items() if any(b[6]==k for x in f['formes'] for bs in F.M.get(x,{}).values() for b in bs)},**d['textures']}
     f['declinaisons']=o
-ORDRE=['pierre','brique','ardoise','marbre','cadre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+ORDRE=['pierre','brique','ardoise','marbre','cadre','verre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
     for d in f['declinaisons']:
         for s in f['formes']:
-            i=d['id']+('' if s=='plein' or f.get('modeles') else '_'+s)
-            n=d['nom'] if s=='plein' or f.get('modeles') else f"{F.NOMS[s]} : {d['nom'][0].lower()+d['nom'][1:]}"
+            i=d['id']+('' if s in('plein','vitre') or f.get('modeles') else '_'+s)
+            n=d['nom'] if s in('plein','vitre') or f.get('modeles') else f"{F.NOMS[s]} : {d['nom'][0].lower()+d['nom'][1:]}"
             blocs.append((i,s,f,d,n));total+=F.NOMBRE[s];par_forme[s]=par_forme.get(s,0)+F.NOMBRE[s]
 ids=[b[0] for b in blocs];assert len(ids)==len(set(ids)),'identifiant en double'
 # --- registre : un identifiant publie ne disparait jamais
@@ -44,6 +44,7 @@ utiles={t for *_,d,_ in blocs for t in d['textures'].values()}
 for t in sorted(utiles):
     a=textures.T[t];px=textures.FINESSE.get(t,32);c=a.shape[0]//px;im=Image.fromarray(a)
     if t=='verre': im.putalpha(95)
+    elif t in textures.ALPHA: im.putalpha(Image.fromarray(textures.ALPHA[t]))
     else: im=im.quantize(256,dither=0) if len(im.getcolors(65536) or range(999))<=256 else im
     b=G/A/'textures/block';o=G/A/'optifine/ctm'/t;b.mkdir(parents=True,exist_ok=True);o.mkdir(parents=True,exist_ok=True)
     for k in range(c*c):
@@ -108,7 +109,8 @@ for t in range(12):
     for x,c in((7-t*5//11,(184,150,84,255)),(8+t*5//11,(150,118,62,255))): im.putpixel((x,2+t),c);im.putpixel((min(15,x+1),2+t),c)
 for x in(7,8): im.putpixel((x,1),(214,184,120,255));im.putpixel((x,2),(214,184,120,255))
 im.save(G/A/'textures/item/compas.png');ecrire(f'{A}models/item/compas.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/compas'}});ecrire(f'{A}items/compas.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/compas'}})
-ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute','attente':{'model':f'{ID}:block/pierre_unie_9/plein_cube'}}}});fr[f'block.{ID}.voute']='Voûte (posée au compas)'
+ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute','attente':{'model':f'{ID}:block/pierre_unie_9/plein_cube'}}}});fr[f'block.{ID}.voute']='Ouvrage du compas'
+shutil.copytree(R/'outils/icones',G/A/'textures/gui/compas')
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles

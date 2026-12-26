@@ -33,6 +33,12 @@ public class Equerre extends Item {
 		if (!suite.contains(fiche.materiau)) suite.add(fiche.materiau);
 	}
 
+	/** Le bloc plein du meme materiau, ou null. */
+	public static Block plein(Block bloc) {
+		Catalogue.Fiche fiche = FICHES.get(bloc);
+		return fiche == null ? null : PAR_MATERIAU.get(fiche.materiau).get("plein");
+	}
+
 	public static Block suivant(Block bloc, boolean changerMateriau) {
 		Catalogue.Fiche fiche = FICHES.get(bloc);
 		if (fiche == null) return null;

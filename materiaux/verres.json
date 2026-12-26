@@ -1,0 +1,169 @@
+{
+ "fiches": [
+  {
+   "famille": "verre",
+   "son": "verre",
+   "durete": 0.5,
+   "outil": "pioche",
+   "groupe": "Verres et vitraux",
+   "suite": "verre",
+   "formes": [
+    "vitre"
+   ],
+   "declinaisons": [
+    {
+     "id": "verre_ambre",
+     "nom": "Verre ancien, ambre",
+     "textures": {
+      "p": "verre_ambre"
+     }
+    },
+    {
+     "id": "verre_canard",
+     "nom": "Verre ancien, bleu canard",
+     "textures": {
+      "p": "verre_canard"
+     }
+    },
+    {
+     "id": "verre_nuit",
+     "nom": "Verre ancien, bleu nuit",
+     "textures": {
+      "p": "verre_nuit"
+     }
+    },
+    {
+     "id": "verre_bouteille",
+     "nom": "Verre ancien, vert bouteille",
+     "textures": {
+      "p": "verre_bouteille"
+     }
+    },
+    {
+     "id": "verre_prune",
+     "nom": "Verre ancien, prune",
+     "textures": {
+      "p": "verre_prune"
+     }
+    },
+    {
+     "id": "verre_laiteux",
+     "nom": "Verre ancien, laiteux",
+     "textures": {
+      "p": "verre_laiteux"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "verre",
+   "son": "verre",
+   "durete": 0.5,
+   "outil": "pioche",
+   "groupe": "Verres et vitraux",
+   "suite": "verre_losanges",
+   "formes": [
+    "vitre"
+   ],
+   "declinaisons": [
+    {
+     "id": "verre_ambre_losanges",
+     "nom": "Vitrail à losanges, ambre",
+     "textures": {
+      "p": "verre_ambre_losanges"
+     }
+    },
+    {
+     "id": "verre_canard_losanges",
+     "nom": "Vitrail à losanges, bleu canard",
+     "textures": {
+      "p": "verre_canard_losanges"
+     }
+    },
+    {
+     "id": "verre_nuit_losanges",
+     "nom": "Vitrail à losanges, bleu nuit",
+     "textures": {
+      "p": "verre_nuit_losanges"
+     }
+    },
+    {
+     "id": "verre_bouteille_losanges",
+     "nom": "Vitrail à losanges, vert bouteille",
+     "textures": {
+      "p": "verre_bouteille_losanges"
+     }
+    },
+    {
+     "id": "verre_prune_losanges",
+     "nom": "Vitrail à losanges, prune",
+     "textures": {
+      "p": "verre_prune_losanges"
+     }
+    },
+    {
+     "id": "verre_laiteux_losanges",
+     "nom": "Vitrail à losanges, laiteux",
+     "textures": {
+      "p": "verre_laiteux_losanges"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "verre",
+   "son": "verre",
+   "durete": 0.5,
+   "outil": "pioche",
+   "groupe": "Verres et vitraux",
+   "suite": "verre_carreaux",
+   "formes": [
+    "vitre"
+   ],
+   "declinaisons": [
+    {
+     "id": "verre_ambre_carreaux",
+     "nom": "Vitrail à petits carreaux, ambre",
+     "textures": {
+      "p": "verre_ambre_carreaux"
+     }
+    },
+    {
+     "id": "verre_canard_carreaux",
+     "nom": "Vitrail à petits carreaux, bleu canard",
+     "textures": {
+      "p": "verre_canard_carreaux"
+     }
+    },
+    {
+     "id": "verre_nuit_carreaux",
+     "nom": "Vitrail à petits carreaux, bleu nuit",
+     "textures": {
+      "p": "verre_nuit_carreaux"
+     }
+    },
+    {
+     "id": "verre_bouteille_carreaux",
+     "nom": "Vitrail à petits carreaux, vert bouteille",
+     "textures": {
+      "p": "verre_bouteille_carreaux"
+     }
+    },
+    {
+     "id": "verre_prune_carreaux",
+     "nom": "Vitrail à petits carreaux, prune",
+     "textures": {
+      "p": "verre_prune_carreaux"
+     }
+    },
+    {
+     "id": "verre_laiteux_carreaux",
+     "nom": "Vitrail à petits carreaux, laiteux",
+     "textures": {
+      "p": "verre_laiteux_carreaux"
+     }
+    }
+   ]
+  }
+ ]
+}

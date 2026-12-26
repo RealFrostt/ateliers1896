@@ -100,6 +100,7 @@ V=('seul','bas','milieu','haut')
 M={}                    # sous-modeles faits de boites
 H=('south','west','north','east')
 M['plein']={'cube':[P((0,0,0),(16,16,16))]}
+M['vitre']={'cube':[P((0,0,0),(16,16,16))]}
 M['escalier']={'droit':[P((0,0,0),(16,8,16)),P((8,8,0),(16,16,16),'p',H+('up',))],'int':[P((0,0,0),(16,8,16)),P((8,8,0),(16,16,16),'p',H+('up',)),P((0,8,8),(8,16,16),'p',('south','west','north','up'))],'ext':[P((0,0,0),(16,8,16)),P((8,8,8),(16,16,16),'p',H+('up',))]}
 M['dalle']={'bas':[P((0,0,0),(16,8,16))],'haut':[P((0,8,0),(16,16,16))]}
 M['dalle_v']={'demi':[P((0,0,0),(16,16,8))]}
@@ -128,6 +129,7 @@ def etats(f,m):
     a=lambda n,y=0,x=0:{'model':m(n),**({'y':y%360} if y%360 else {}),**({'x':x%360} if x%360 else {}),**({'uvlock':True} if y%360 or x%360 else {})}
     v={}
     if f=='plein': return {'variants':{'':a('plein_cube')}},m('plein_cube')
+    if f=='vitre': return {'variants':{'':a('vitre_cube')}},m('vitre_cube')
     if f=='escalier':
         for fa,y in(('east',0),('south',90),('west',180),('north',270)):
             for h in('bottom','top'):
@@ -168,7 +170,7 @@ def etats(f,m):
     if f=='fenetre': return {'variants':{f'axis={x},bas={B[b]},droite={B[d]},gauche={B[g]},haut={B[h]}':a(f'fenetre_{h}{b}{g}{d}',q) for x,q in(('x',0),('z',90)) for h,b,g,d in BITS for B in(('false','true'),)}},m('fenetre_0000')
     if f=='banc': return {'variants':{f'facing={c},place={p}':{k:v for k,v in a({'seul':'milieu'}.get(p,p),ROT[c]).items() if k!='uvlock'} for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')
     raise KeyError(f)
-NOMBRE={'plein':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':72,'colonne_b':72,'cadre':64,'caisson':8,'caisson_peint':8,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
-NOMS={'plein':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','colonne_b':'Colonne à chapiteau de bronze','cadre':'Panneau encadré','caisson':'Caisson de plafond','caisson_peint':'Caisson de plafond peint','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
+NOMBRE={'plein':1,'vitre':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':72,'colonne_b':72,'cadre':64,'caisson':8,'caisson_peint':8,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
+NOMS={'plein':'','vitre':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','colonne_b':'Colonne à chapiteau de bronze','cadre':'Panneau encadré','caisson':'Caisson de plafond','caisson_peint':'Caisson de plafond peint','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
 # parents vanilla : seule leur structure est utilisee
 VANILLA={'barriere_poteau':('fence_post',('texture',)),'barriere_cote':('fence_side',('texture',)),'barriere_inventaire':('fence_inventory',('texture',))}
