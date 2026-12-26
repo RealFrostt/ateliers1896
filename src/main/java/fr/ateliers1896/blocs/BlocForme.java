@@ -74,7 +74,7 @@ public abstract class BlocForme extends Block implements SimpleWaterloggedBlock 
 	 */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState etat, Level monde, BlockPos pos, Player joueur, BlockHitResult impact) {
-		if (!joueur.getAbilities().instabuild || joueur.isShiftKeyDown()) return InteractionResult.PASS;
+		if (!joueur.isCreative() || joueur.isShiftKeyDown()) return InteractionResult.PASS;
 		if (!joueur.getMainHandItem().isEmpty() || !joueur.getOffhandItem().isEmpty()) return InteractionResult.PASS;
 		BlockState neuf = regler(etat, impact);
 		if (neuf == etat) return InteractionResult.PASS;
