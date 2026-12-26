@@ -8,13 +8,13 @@ import formes as F
 ID='ateliers1896';R=pathlib.Path(__file__).resolve().parent.parent;G=R/'src/main/generated'
 fiches=[]
 for f in sorted((R/'materiaux').glob('*.json')): fiches+=json.loads(f.read_text('utf8'))['fiches']
-ORDRE=['pierre','marbre','bois','parquet','papier'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+ORDRE=['pierre','marbre','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
     for d in f['declinaisons']:
         for s in f['formes']:
-            i=d['id']+('' if s=='plein' else '_'+s)
-            n=d['nom'] if s=='plein' else f"{F.NOMS[s]} : {d['nom'][0].lower()+d['nom'][1:]}"
+            i=d['id']+('' if s=='plein' or f.get('modeles') else '_'+s)
+            n=d['nom'] if s=='plein' or f.get('modeles') else f"{F.NOMS[s]} : {d['nom'][0].lower()+d['nom'][1:]}"
             blocs.append((i,s,f,d,n));total+=F.NOMBRE[s];par_forme[s]=par_forme.get(s,0)+F.NOMBRE[s]
 ids=[b[0] for b in blocs];assert len(ids)==len(set(ids)),'identifiant en double'
 # --- registre : un identifiant publie ne disparait jamais
@@ -60,6 +60,10 @@ for i,s,f,d,n in blocs:
         global modeles
         c=f"{A}models/block/{d['id']}/{nom}.json"
         if (G/c).exists(): return
+        if f.get('modeles'):
+            src=R/'meubles'/f['modeles'];ecrire(c,json.loads((src/f'{nom}.json').read_text('utf8')));modeles+=1
+            for q in src.glob('*.png'): shutil.copy(q,G/A/'textures/block'/q.name)
+            return
         if nom in F.VANILLA: p,k=F.VANILLA[nom];o={'parent':'minecraft:block/'+p,'textures':{x:f"{ID}:block/{d['textures']['p']}" for x in k}}
         else:
             s_=next(x for x in F.M if nom.startswith(x+'_') and nom[len(x)+1:] in F.M[x]);u={b[6] for b in F.M[s_][nom[len(s_)+1:]]}
@@ -82,7 +86,7 @@ fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']=
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr)
 im=Image.new('RGBA',(16,16));[im.putpixel((x,y),(184,150,84,255)) for x in range(2,14) for y in range(2,14) if x<5 or y>10];(G/A/'textures/item').mkdir(parents=True,exist_ok=True);im.save(G/A/'textures/item/equerre.png')
 ecrire(f'{A}models/item/equerre.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/equerre'}});ecrire(f'{A}items/equerre.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/equerre'}})
-ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in F.M.items()}})
+ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]
 for p in (G/A/'blockstates').glob('*.json'):

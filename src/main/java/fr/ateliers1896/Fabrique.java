@@ -40,6 +40,7 @@ final class Fabrique {
 			case "colonne" -> new Colonne(p, v);
 			case "lambris" -> new Lambris(p, v);
 			case "tenture" -> new Tenture(p, v);
+			case "banc" -> new Banc(p.noOcclusion(), v);
 			case "fenetre" -> new Fenetre(p.noOcclusion(), v);
 			default -> throw new IllegalArgumentException("Forme inconnue : " + f.forme);
 		};

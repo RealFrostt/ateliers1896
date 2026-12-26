@@ -1,0 +1,22 @@
+{
+ "fiches": [
+  {
+   "famille": "meuble",
+   "son": "bois",
+   "durete": 1.5,
+   "outil": "hache",
+   "groupe": "Meubles",
+   "formes": [
+    "banc"
+   ],
+   "modeles": "banc_1900",
+   "declinaisons": [
+    {
+     "id": "banc_1900",
+     "nom": "Banc capitonné",
+     "textures": {}
+    }
+   ]
+  }
+ ]
+}

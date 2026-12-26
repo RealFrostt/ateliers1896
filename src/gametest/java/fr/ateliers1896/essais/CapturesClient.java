@@ -39,6 +39,8 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "2-pierre-de-pres", 14, SOL + 5, 9, 160, 5);
 			photo(jeu, solo, "3-formes", 114, SOL + 6, 15, 180, 18);
 			photo(jeu, solo, "4-salon", 209, SOL + 3, 13, 160, 0);
+			photo(jeu, solo, "6-papier-peint", 211, SOL + 3.2, 6.5, 90, 0);
+			photo(jeu, solo, "7-banc", 209.5, SOL + 0.2, 9.5, 150, 22);
 			photo(jeu, solo, "5-boiserie-de-pres", 204, SOL + 1.2, 5, 160, 0);
 		}
 	}
@@ -122,6 +124,9 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int x : new int[] {4, 10}) for (int y = 0; y < h; y++) poser(monde, x0 + x, SOL + y, 3, bloc("campan_vert_colonne").defaultBlockState());
 		for (int x : new int[] {1, 2, 3, 11, 12, 13}) poser(monde, x0 + x, SOL, 3, bloc("campan_vert_balustrade").defaultBlockState());
 		for (int x = 1; x < l; x += 3) for (int z = 1; z < p; z += 3) poser(monde, x0 + x, SOL + h - 1, z, Blocks.LIGHT.defaultBlockState());
+		// un banc de trois blocs contre le mur de gauche, un autre au milieu
+		for (int z = 7; z < 10; z++) oriente(monde, x0 + 1, SOL, z, "banc_1900", Direction.EAST);
+		for (int x = 6; x < 9; x++) oriente(monde, x0 + x, SOL, 6, "banc_1900", Direction.SOUTH);
 		// une mise a jour generale raccorde bases, chapiteaux et angles
 		for (BlockPos pos : BlockPos.betweenClosed(x0, SOL, 0, x0 + l - 1, SOL + h - 1, p - 1)) {
 			BlockState etat = monde.getBlockState(pos);

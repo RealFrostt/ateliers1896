@@ -116,6 +116,9 @@ def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k+np.
 for n,cs in {'brun_cire':['#41291d','#4a3022','#533727','#5d3f2d','#674733'],'noyer_dore':['#4f3521','#5b3e27','#67482d','#735235','#7f5d3e']}.items():
     save(f'bois_{n}',ramp(np.clip(fil(800,.75),0,.999),cs));T[f'bois_{n}_h']=T[f'bois_{n}'].transpose(1,0,2)
     save(f'bois_{n}_champ',ramp(np.clip(fil(840,.95)+.05,0,.999),cl(cs,1.12)))
+import papier_peint
+save('papier_bleu',papier_peint.rendre(['#12303d','#153543','#183b4a','#1c4252'],['#5d5130','#80703f','#a18a4d','#bda35f','#d3bb78'],fbm,hx))
+save('papier_noir',papier_peint.rendre(['#17150f','#1d1a13','#242018','#2b271d'],['#4b4426','#6f6437','#928449','#b0a05c','#c9ba76'],fbm,hx))
 # --- a partir d'ici, motifs plus petits (4 x 4 blocs)
 _n=noise
 N=128
@@ -132,49 +135,5 @@ for i in range(9):
 for n,cs in {'brun_cire':['#41291d','#4a3022','#533727','#5d3f2d','#674733'],'noyer_dore':['#4f3521','#5b3e27','#67482d','#735235','#7f5d3e']}.items():
     save(f'bois_{n}_creux',ramp(np.clip(fil(870,.5),0,.999),cl(cs,.72)))
     ar=ramp(np.clip(fil(890,.6)+(fbm(895,12,12,3)-.5)*.9,0,.999),cl(cs,1.42));save(f'bois_{n}_arete',ar);T[f'bois_{n}_arete_h']=T[f'bois_{n}_arete'].transpose(1,0,2)
-# --- papier peint : rinceau dessine pour le mod, se repete tous les 4 blocs
-def papier():
-    from PIL import Image,ImageDraw
-    K=8;S=N*K;im=Image.new('L',(S*3,S*3),0);d=ImageDraw.Draw(im)
-    def courbe(P,e):
-        for (a,b),(c,g) in zip(P,P[1:]): d.line((a,b,c,g),fill=255,width=e)
-        for a,b in P: d.ellipse((a-e/2,b-e/2,a+e/2,b+e/2),fill=255)
-    def feuille(x,y,an,l,w):
-        P=[];
-        for s in(1,-1):
-            r=np.linspace(0,1,14);r=r if s==1 else r[::-1]
-            for q in r:
-                e=np.sin(np.pi*q**.8)*w*s*(1+.25*np.sin(q*18));P.append((x+np.cos(an)*q*l-np.sin(an)*e,y+np.sin(an)*q*l+np.cos(an)*e))
-        d.polygon(P,fill=255)
-    def fleur(x,y,r0):
-        for k in range(5): feuille(x,y,k*2*np.pi/5-np.pi/2,r0,r0*.34)
-        d.ellipse((x-r0*.26,y-r0*.26,x+r0*.26,y+r0*.26),fill=90)
-    for ox in range(-1,4):
-        for oy in range(-1,4):
-            X=ox*S;Y=oy*S
-            for cx,cy in((.5,.75),(0,.25)):
-                x0=X+cx*S;y0=Y+cy*S
-                for sg in(1,-1):
-                    for an,l,w in((.52,.150,.020),(1.02,.135,.019),(1.52,.110,.017),(2.02,.080,.014)):
-                        g=-np.pi/2+sg*an;feuille(x0+np.cos(g)*S*.040,y0+np.sin(g)*S*.040,g,l*S,w*S)
-                feuille(x0,y0-S*.045,-np.pi/2,S*.170,S*.020);d.ellipse((x0-S*.024,y0-S*.024,x0+S*.024,y0+S*.024),fill=255)
-                courbe([(x0,y0+S*.05),(x0,y0+S*.13)],6);feuille(x0,y0+S*.12,np.pi/2,S*.06,S*.016)
-            for demi in(0,1):
-                bx=X+demi*S/2;by=Y+demi*S/2;t=np.linspace(0,1,80)
-                courbe([(bx+S*.25+np.sin(q*2*np.pi)*S*.10,by+q*S) for q in t],9)
-                for sg,q0 in((1,.12),(-1,.62)):
-                    x0=bx+S*.25+np.sin(q0*2*np.pi)*S*.10;y0=by+q0*S;sp=[]
-                    for q in np.linspace(0,1,50):
-                        an=-np.pi/2+sg*q*4.4;ray=S*.115*(1-q*.72);cx=x0+sg*S*.125;cy=y0-S*.03
-                        sp.append((cx-sg*np.cos(q*4.6)*ray,cy-np.sin(q*4.6)*ray))
-                    courbe([(x0,y0+S*.05)]+sp,7);fleur(sp[-1][0],sp[-1][1],S*.052)
-                    for q in(8,20,32):
-                        a=sp[q];b=sp[q+1];an=np.arctan2(b[1]-a[1],b[0]-a[0]);feuille(a[0],a[1],an-sg*1.0,S*.062,S*.018);feuille(a[0],a[1],an+sg*1.2,S*.04,S*.013)
-                for q in np.arange(.04,1,.125):
-                    x0=bx+S*.25+np.sin(q*2*np.pi)*S*.10;sg=1 if int(q*8)%2 else -1;feuille(x0,by+q*S,-np.pi/2+sg*1.05,S*.07,S*.02)
-    return np.asarray(im.crop((S,S,2*S,2*S)).resize((N,N),Image.LANCZOS),float)/255
-m=papier();fond=ramp(np.clip(.5+(fbm(610,16,16,4)-.5)*1.1,0,.999),['#12313f','#163847','#1a404f','#1f4857'])
-orr=ramp(np.clip(.5+(fbm(620,20,20,3)-.5)*1.2,0,.999),['#8d7138','#a08345','#b39553','#c2a562'])
-im=fond.copy();im[(m>.30)&(m<=.52)]=(fond*.55+orr*.45)[(m>.30)&(m<=.52)];im[m>.52]=orr[m>.52];save('papier_bleu',im)
 save('frise_or',ramp(np.clip(.5+(fbm(630,20,20,3)-.5)*1.2,0,.999),['#80652f','#947840','#a88b4c','#b89b5a']))
 save('verre',ramp(np.clip(.5+(fbm(410,8,8,3)-.5)*.8,0,.99),['#b9cbc4','#c6d5cd','#d3dfd6']))
