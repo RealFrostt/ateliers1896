@@ -40,36 +40,43 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Réglage des blocs à main vide : retiré, demandé.
 - Boiserie : bloc plein, un panneau en creux par bloc et par côté. On peut poser des blocs devant.
 - Papier peint : la taille du motif de la 0.2.0 convient, pas son dessin.
+- Marbres : Campan vert, rouge du Languedoc, pourpre veiné d'ocre. Validés en jeu, ne plus y toucher.
+- Grand appareil : validé. Boiserie en bloc plein : validée. Fenêtres reliées : validées. Menuiserie bleue : acceptée.
+- Pierre courante : A2, soit la moyenne exacte des textures de la 0.1.0 (commit 69cb1ab) et de la 0.2.0 (commit d840af6). Choisie sur planche (« je crois bien »), pas encore dans le mod.
+- Balustrade : F1, deux balustres fins par bloc (centres à 4 et 12, profil fin de la 0.2.0). Choisie, pas encore dans le mod.
+- Colonnes, corniches, plinthes et balustrades de pierre : pas lisses. Remettre l'attribution des textures de la 0.2.0. Pas encore fait.
 
 ## À revoir
-- Pierre, version 3 (0.2.0) : refusée, trop sombre et trop contrastée. La version 2 (0.1.0) était préférée, mais trop plate.
-- Damas aux roses : refusé dans toutes ses tailles.
-- Papier peint, version 1 (tiges et palmettes) : refusé, « laid ».
-- Famille pierre, version 1 : les teintes et les appareils tranchaient trop entre eux.
+- Brique : les briques deux fois plus grosses de la planche D sont « mieux mais pas parfait ». Celle de la 0.3.0 est refusée.
+- Papier peint : petits motifs réguliers (damas ton sur ton, rayures, semis, treillis), « une bonne piste mais pas parfait ».
+- Ardoise : trois teintes, pas assez. Neuf teintes sur planche : pas convaincu.
+- Sols (damier, cabochons) : pas convaincu.
 
 ## Refusé
+- Cobble : pavés ronds de la 0.3.0, puis les trois essais B1, B2, B3.
+- Pierre brute : celle de la 0.3.0, puis les trois essais C1, C2, C3.
+- Pierre de la 0.2.0 (trop contrastée) et de la 0.3.0 (trop proche de l'ancienne).
+- Papiers à grands feuillages, damas aux roses, tiges et palmettes.
+- Réglage des blocs à main vide.
+- Moulures et colonnes de pierre lisses.
 - Lions, lunes, soleils, étoiles.
 - Style « château de Poudlard », steampunk, médiéval sombre générique.
 - Retour à des plugins Paper.
 
-## À valider (0.3.0)
-1. Pierre, version 4 : entre la 0.1.0 et la 0.2.0. Teintes inchangées.
-2. Nouvelles pierres : unie, grand appareil, pavés ronds, roche brute, en neuf teintes.
-3. Boiserie en bloc plein.
-4. Papiers à feuillages : bleu à rinceaux, rouge fleuri, noir à arabesques.
-5. Fenêtres reliées entre elles, avec un cadre seulement sur le pourtour.
-6. Ardoise droite et en écaille, trois teintes. Brique rouge, simple et à losanges, trois teintes.
-7. Marbre rouge du Languedoc, marbre pourpre veiné d'ocre, dallage en damier, dallage à cabochons, menuiserie bleue.
+## Méthode à respecter
+- Un seul matériau à la fois, montré en image à côté de sa référence. Rien n'entre dans le mod sans un oui.
+- Les textures dessinées par calcul réussissent les marbres, les bois et les pierres taillées. Elles échouent sur la cobble, la pierre brute et les papiers peints : changer de méthode pour ceux-là.
 
 ## Choix techniques de Claude
 - La teinte des pierres, briques et ardoises est posée par le jeu sur un seul dessin. Une teinte de plus ne coûte presque rien.
-- Les colonnes, corniches, plinthes et balustrades de pierre sont toujours en pierre unie, quel que soit l'appareil du mur.
 - La planche de textures du jeu passe de 8192 x 4096 à 4096 x 4096 pixels.
 
 ## État réel
 - Compilé par GitHub, version 0.3.0.
 - Vérifié par un test automatique : chaque état se pose, a un volume, tourne et survit à une relecture.
 - Photographié dans le vrai jeu avec Continuity, sans shaders ni John Smith Legacy.
-- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0 et 0.2.0.
+- Installé et essayé par toi avec John Smith Legacy et tes shaders : versions 0.1.0, 0.2.0 et 0.3.0.
 - Pas encore vérifié : Axiom, WorldEdit, Voxy au loin, serveur dédié.
 - Aucun identifiant publié : tout peut encore changer. Ne pas utiliser dans le vrai monde.
+- Problème ouvert : sur GitHub, le monde se bloque souvent à 16 % du chargement pendant les captures. Cause inconnue.
+- Problème ouvert : compiler.yml contient un essai de diagnostic de ce blocage, à terminer ou à retirer.
