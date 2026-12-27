@@ -120,6 +120,48 @@
      "textures": {
       "p": "breche_doree"
      }
+    },
+    {
+     "id": "marbre_use",
+     "nom": "Marbre usé clair",
+     "textures": {
+      "p": "use_clair"
+     }
+    },
+    {
+     "id": "marbre_use_brun",
+     "nom": "Marbre usé brun",
+     "textures": {
+      "p": "use_brun"
+     }
+    },
+    {
+     "id": "marbre_use_fonce",
+     "nom": "Marbre usé foncé",
+     "textures": {
+      "p": "use_fonce"
+     }
+    },
+    {
+     "id": "marbre_miel",
+     "nom": "Marbre miel",
+     "textures": {
+      "p": "miel"
+     }
+    },
+    {
+     "id": "marbre_bordeaux",
+     "nom": "Marbre bordeaux",
+     "textures": {
+      "p": "bordeaux"
+     }
+    },
+    {
+     "id": "marbre_rose_brun",
+     "nom": "Marbre rose brun",
+     "textures": {
+      "p": "rose_brun"
+     }
     }
    ]
   },

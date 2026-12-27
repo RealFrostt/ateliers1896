@@ -8,6 +8,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Voisinage {
 	/** Ce qui est pose dans un bloc. cotes et coupes sont donnes avant rotation. */
 	public record Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j) {
+		/** Mur incline : il monte vers l'est de son repere. */
+		public boolean pente() {
+			return piece.genre == Piece.Genre.MUR && large == 1;
+		}
+
+		/** Piece a demi engagee dans le mur qui est derriere elle. */
+		public boolean applique() {
+			return cotes == 2 && piece.applique();
+		}
 	}
 
 	public interface Monde {
@@ -63,9 +72,16 @@ public final class Voisinage {
 		return (a.coupes >> bitCoupe(a, dirMonde) & 1) == 1 || (b.coupes >> bitCoupe(b, inverse) & 1) == 1;
 	}
 
+	/** Decalage en hauteur vers la voisine : une rangee inclinee monte d'un bloc par bloc. */
+	private static int saut(Donnee d, int dir) {
+		return dir == 4 ? 1 : dir == 5 ? -1 : !d.pente() ? 0 : dir == dir(d, 0) ? 1 : dir == dir(d, 2) ? -1 : 0;
+	}
+
 	private static boolean suite(Monde m, int x, int y, int z, int dir, int cote) {
-		Donnee a = m.lire(x, y, z), b = m.lire(x + (dir < 4 ? SENS[dir][0] : 0), y + (dir == 4 ? 1 : dir == 5 ? -1 : 0), z + (dir < 4 ? SENS[dir][1] : 0));
-		return a != null && b != null && a.piece == b.piece && decore(b, cote) && !coupe(a, b, dir);
+		Donnee a = m.lire(x, y, z);
+		if (a == null) return false;
+		Donnee b = m.lire(x + (dir < 4 ? SENS[dir][0] : 0), y + saut(a, dir), z + (dir < 4 ? SENS[dir][1] : 0));
+		return b != null && a.piece == b.piece && a.pente() == b.pente() && (!a.pente() || dir(a, 0) == dir(b, 0)) && decore(b, cote) && !coupe(a, b, dir);
 	}
 
 	private static int compter(Monde m, int x, int y, int z, int dir, int cote, int max) {
@@ -74,9 +90,80 @@ public final class Voisinage {
 		return n;
 	}
 
+	/** Cases d'un cote decore : raccords, hauteur au-dessus et au-dessous, angles. */
+	private static void cases(Monde m, Donnee d, int x, int y, int z, int s, int[] a, int o) {
+		int c = cote(d, s), droite = dir(d, new int[] {0, 3, 2, 1}[s]), gauche = (droite + 2) % 4;
+		// un miroir echange la gauche et la droite du dessin
+		boolean g = suite(m, x, y, z, gauche, c), r = suite(m, x, y, z, droite, c);
+		if (d.piece == Piece.DEMI_LUNE) {
+			int q = compter(m, x, y, z, gauche, c, 15), b = compter(m, x, y, z, 5, c, 15);
+			a[o + 8] = q;
+			a[o + 9] = b;
+			a[o + 10] = q + 1 + compter(m, x, y, z, droite, c, 15);
+			a[o + 11] = b + 1 + compter(m, x, y, z, 4, c, 15);
+			return;
+		}
+		a[o] = g ? 1 : 0;
+		a[o + 1] = r ? 1 : 0;
+		boolean panneau = d.piece == Piece.PANNEAU || d.piece == Piece.INCRUSTE || d.piece == Piece.LAMBRIS || d.piece == Piece.ENCADRE;
+		if (panneau || d.piece == Piece.PILASTRE || d.piece == Piece.GOTHIQUE) {
+			a[o + 4] = compter(m, x, y, z, 4, c, 2);
+			a[o + 5] = compter(m, x, y, z, 5, c, 2);
+			a[o + 2] = Math.min(1, a[o + 4]);
+			a[o + 3] = Math.min(1, a[o + 5]);
+			if (panneau) a[o + 4] = a[o + 5] = 0;
+			if (d.piece == Piece.PILASTRE || d.piece == Piece.LAMBRIS) a[o] = a[o + 1] = 0;
+			if (d.piece == Piece.PILASTRE) {
+				a[o + 4] = Math.min(1, a[o + 4]);
+				a[o + 5] = Math.min(1, a[o + 5]);
+			}
+		}
+		if (!panneau && d.piece != Piece.PILASTRE && !d.pente()) {
+			a[o + 6] = !g && (d.cotes >> (s + 3) % 4 & 1) == 1 ? 1 : 0;
+			a[o + 7] = !r && (d.cotes >> (s + 1) % 4 & 1) == 1 ? 1 : 0;
+		}
+	}
+
+	/** Cotes decores et visibles : contre un bloc plein, le relief n'est pas dessine. */
+	private static int visibles(Monde m, Donnee d, int x, int y, int z) {
+		int r = d.cotes;
+		for (int s = 0; s < 4; s++) {
+			int[] v = SENS[new int[] {1, 0, 3, 2}[cote(d, s)]];
+			if (m.plein(x + v[0], y, z + v[1])) r &= ~(1 << s);
+		}
+		return r;
+	}
+
+	private static Site mur(Monde m, Donnee brut, int x, int y, int z) {
+		Donnee d = new Donnee(brut.piece, brut.tour, brut.miroir, visibles(m, brut, x, y, z), brut.coupes, brut.large, brut.i, brut.j);
+		if (!d.pente()) {
+			int[] a = new int[1 + 4 * Atelier.COTE];
+			a[0] = d.cotes;
+			for (int s = 0; s < 4; s++) if ((d.cotes >> s & 1) == 1) cases(m, d, x, y, z, s, a, 1 + s * Atelier.COTE);
+			return new Site(d.piece, a, d.tour, d.miroir);
+		}
+		int[] a = new int[5 + 4 * Atelier.COTE];
+		a[0] = 16 + (d.cotes & 5);
+		Donnee h = m.lire(x, y + 1, z), b = m.lire(x, y - 1, z);
+		int e = dir(d, 0);
+		a[1] = h != null && h.pente() && dir(h, 0) == e ? 2 : h != null || m.plein(x, y + 1, z) ? 0 : 1;
+		a[2] = -1;
+		a[4] = m.plein(x + SENS[e][0], y + 1, z + SENS[e][1]) ? 0 : 1;
+		if (b != null && b.pente() && dir(b, 0) == e) {
+			a[2] = b.piece.ordinal();
+			for (int s = 0; s < 4; s += 2) for (int q = 0; q < 4; q += 2) if ((b.cotes >> q & 1) == 1 && cote(b, q) == cote(d, s)) {
+				a[3] |= 1 << s;
+				cases(m, b, x, y - 1, z, q, a, 5 + s * Atelier.COTE + Atelier.COTE);
+			}
+		}
+		for (int s = 0; s < 4; s += 2) if ((d.cotes >> s & 1) == 1) cases(m, d, x, y, z, s, a, 5 + s * Atelier.COTE);
+		return new Site(d.piece, a, d.tour, d.miroir);
+	}
+
 	private static boolean pareil(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
-		return b != null && b.piece == d.piece && (d.piece == Piece.COLONNE || d.piece.genre == Piece.Genre.MURAL ? d.piece == Piece.COLONNE || b.tour == d.tour : b.tour % 2 == d.tour % 2);
+		if (b == null || b.applique() != d.applique() || d.applique() && b.tour != d.tour) return false;
+		return b.piece == d.piece && (d.piece == Piece.COLONNE || d.piece.genre == Piece.Genre.MURAL ? d.piece == Piece.COLONNE || b.tour == d.tour : b.tour % 2 == d.tour % 2);
 	}
 
 	public static Site lire(Monde m, int x, int y, int z) {
@@ -84,39 +171,10 @@ public final class Voisinage {
 		if (d == null) return null;
 		switch (d.piece.genre) {
 			case MUR -> {
-				int[] a = new int[1 + 4 * Atelier.COTE];
-				a[0] = d.cotes;
-				for (int s = 0; s < 4; s++) {
-					if ((d.cotes >> s & 1) == 0) continue;
-					int o = 1 + s * Atelier.COTE, c = cote(d, s), droite = dir(d, new int[] {0, 3, 2, 1}[s]), gauche = (droite + 2) % 4;
-					boolean g = suite(m, x, y, z, gauche, c), r = suite(m, x, y, z, droite, c);
-					if (d.piece == Piece.DEMI_LUNE) {
-						int q = compter(m, x, y, z, gauche, c, 15), b = compter(m, x, y, z, 5, c, 15);
-						a[o + 8] = q;
-						a[o + 9] = b;
-						a[o + 10] = q + 1 + compter(m, x, y, z, droite, c, 15);
-						a[o + 11] = b + 1 + compter(m, x, y, z, 4, c, 15);
-						continue;
-					}
-					a[o] = g ? 1 : 0;
-					a[o + 1] = r ? 1 : 0;
-					if (d.piece == Piece.PANNEAU || d.piece == Piece.PILASTRE || d.piece == Piece.GOTHIQUE) {
-						a[o + 4] = compter(m, x, y, z, 4, c, 2);
-						a[o + 5] = compter(m, x, y, z, 5, c, 2);
-						a[o + 2] = Math.min(1, a[o + 4]);
-						a[o + 3] = Math.min(1, a[o + 5]);
-						if (d.piece == Piece.PANNEAU) a[o + 4] = a[o + 5] = 0;
-						if (d.piece == Piece.PILASTRE) a[o] = a[o + 1] = 0;
-					}
-					if (d.piece != Piece.PANNEAU && d.piece != Piece.PILASTRE) {
-						a[o + 6] = !g && (d.cotes >> (s + 3) % 4 & 1) == 1 ? 1 : 0;
-						a[o + 7] = !r && (d.cotes >> (s + 1) % 4 & 1) == 1 ? 1 : 0;
-					}
-				}
-				return new Site(d.piece, a, d.tour, d.miroir);
+				return mur(m, d, x, y, z);
 			}
 			case ARC -> {
-				return new Site(d.piece, new int[] {Math.max(1, d.large), Math.max(0, Math.min(d.large - 1, d.i)), Math.max(0, Math.min(d.piece.rangs(d.large) - 1, d.j))}, d.tour, d.miroir);
+				return new Site(d.piece, new int[] {Math.max(1, d.large), Math.max(0, Math.min(d.large - 1, d.i)), Math.max(0, Math.min(d.piece.rangs(d.large) - 1, d.j)), d.applique() ? 1 : 0}, d.tour, d.miroir);
 			}
 			case RAMPE -> {
 				int f = m.marche(x, y - 1, z);
@@ -156,7 +214,7 @@ public final class Voisinage {
 				return new Site(d.piece, a, 0, false);
 			}
 			default -> {
-				int[] a = new int[6];
+				int[] a = new int[7];
 				int e = dir(d, 0);
 				a[0] = pareil(m, d, x - SENS[e][0], y, z - SENS[e][1]) ? 1 : 0;
 				a[1] = pareil(m, d, x + SENS[e][0], y, z + SENS[e][1]) ? 1 : 0;
@@ -169,8 +227,9 @@ public final class Voisinage {
 					// seuls le bas, le haut et la bague du milieu changent
 					boolean bague = a[4] > 0 && a[5] > 0 && (a[4] == a[5] || a[4] == a[5] + 1) && a[4] + a[5] >= 4;
 					int h = a[4], b = a[5];
-					a = new int[] {0, 0, 0, 0, h == 0 ? 0 : bague ? 2 : 5, b == 0 ? 0 : bague ? 2 : 1};
+					a = new int[] {0, 0, 0, 0, h == 0 ? 0 : bague ? 2 : 5, b == 0 ? 0 : bague ? 2 : 1, 0};
 				}
+				if (d.applique()) a[6] = 1;
 				return new Site(d.piece, a, d.tour, d.miroir);
 			}
 		}

@@ -4,11 +4,19 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import fr.ateliers1896.blocs.Caisson;
 import fr.ateliers1896.blocs.Colonne;
+import fr.ateliers1896.forme.Piece;
 import fr.ateliers1896.pieces.Peinture;
+import fr.ateliers1896.pieces.PieceObjet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -16,6 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Clic droit : forme suivante, ou place suivante pour une colonne. Accroupi : materiau suivant dans la meme famille. */
 public class Equerre extends Item {
@@ -46,6 +55,35 @@ public class Equerre extends Item {
 		return formes.get((formes.indexOf(bloc) + 1) % formes.size());
 	}
 
+	/** Donne une autre matiere a un bloc ordinaire. tout : aussi les blocs identiques qui se touchent. */
+	public static String repeindre(Level monde, BlockPos pos, BlockState matiere, Vec3 oeil, Vec3 regard, boolean tout) {
+		Block vieux = monde.getBlockState(pos).getBlock();
+		Catalogue.Fiche f = FICHES.get(vieux);
+		if (f == null) return "Équerre : ce bloc ne se repeint pas.";
+		boolean panneau = f.forme.equals("lambris") || f.forme.equals("cadre");
+		Catalogue.Fiche g = FICHES.get(matiere.getBlock());
+		Block neuf = f.forme.equals("plein") ? matiere.getBlock() : g == null ? null : PAR_MATERIAU.get(g.materiau).get(f.forme);
+		if (panneau && !PieceObjet.matiere(monde, pos, matiere)) return "Équerre : il faut un bloc plein dans l'autre main.";
+		if (!panneau && neuf == null) return "Équerre : cette forme n'existe pas dans cette matière.";
+		List<BlockPos> zone = new ArrayList<>(List.of(pos));
+		Set<BlockPos> vus = new HashSet<>(zone);
+		for (int i = 0; tout && i < zone.size() && zone.size() < 4096; i++) for (BlockPos q : BlockPos.betweenClosed(zone.get(i).offset(-1, -1, -1), zone.get(i).offset(1, 1, 1))) {
+			BlockPos b = q.immutable();
+			if (monde.getBlockState(b).is(vieux) && vus.add(b)) zone.add(b);
+		}
+		String nom = matiere.getBlock().getName().getString();
+		if (!panneau) {
+			for (BlockPos p : zone) monde.setBlock(p, neuf.withPropertiesOf(monde.getBlockState(p)), Block.UPDATE_ALL);
+			return neuf.getName().getString() + (tout ? " (" + zone.size() + " blocs)." : ".");
+		}
+		BlockState[] m = new BlockState[4];
+		for (PieceObjet o : PieceObjet.TOUS) if (BuiltInRegistries.ITEM.getKey(o).getPath().endsWith("_incline_" + f.materiau) && (o.piece == Piece.LAMBRIS || o.piece == Piece.ENCADRE)) m = o.matieres();
+		if (m[0] == null) return "Équerre : ce bloc ne se repeint pas.";
+		for (BlockPos p : zone) Peinture.convertir(monde, p, f.forme.equals("lambris") ? Piece.LAMBRIS : Piece.ENCADRE, m);
+		String r = Peinture.peindre(monde, pos, oeil, regard, matiere, false, tout);
+		return r.isEmpty() ? nom : r;
+	}
+
 	@Override
 	public InteractionResult useOn(UseOnContext contexte) {
 		Level monde = contexte.getLevel();
@@ -54,6 +92,14 @@ public class Equerre extends Item {
 		boolean accroupi = joueur != null && joueur.isShiftKeyDown();
 		if (joueur != null && !joueur.getAbilities().instabuild) return InteractionResult.PASS;
 		if (Peinture.cliquer(contexte)) return InteractionResult.SUCCESS;
+		// un bloc dans l'autre main : on repeint, meme les blocs ordinaires du mod
+		if (joueur != null && FICHES.containsKey(avant.getBlock())) {
+			BlockState autre = PieceObjet.bloc(joueur.getItemInHand(contexte.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+			if (autre != null) {
+				if (!monde.isClientSide()) joueur.displayClientMessage(Component.literal(repeindre(monde, contexte.getClickedPos(), autre, joueur.getEyePosition(), joueur.getLookAngle(), accroupi)), true);
+				return InteractionResult.SUCCESS;
+			}
+		}
 		if (!accroupi && avant.getBlock() instanceof Caisson) {
 			if (!monde.isClientSide()) Caisson.decaler(monde, contexte.getClickedPos());
 			return InteractionResult.SUCCESS;

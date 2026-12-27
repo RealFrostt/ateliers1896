@@ -83,6 +83,61 @@
    ]
   },
   {
+   "famille": "bois",
+   "son": "bois",
+   "durete": 2.0,
+   "outil": "hache",
+   "groupe": "Boiseries",
+   "suite": "bois_uni",
+   "formes": [
+    "plein"
+   ],
+   "declinaisons": [
+    {
+     "id": "brun_cire_montant",
+     "nom": "Montant uni, brun ciré",
+     "textures": {
+      "p": "bois_brun_cire_cadre"
+     }
+    },
+    {
+     "id": "brun_cire_champ",
+     "nom": "Fond uni, brun ciré",
+     "textures": {
+      "p": "bois_brun_cire_champ"
+     }
+    },
+    {
+     "id": "noyer_dore_montant",
+     "nom": "Montant uni, noyer doré",
+     "textures": {
+      "p": "bois_noyer_dore_cadre"
+     }
+    },
+    {
+     "id": "noyer_dore_champ",
+     "nom": "Fond uni, noyer doré",
+     "textures": {
+      "p": "bois_noyer_dore_champ"
+     }
+    },
+    {
+     "id": "menuiserie_bleue_montant",
+     "nom": "Montant uni, menuiserie bleue",
+     "textures": {
+      "p": "menuiserie_bleue_cadre"
+     }
+    },
+    {
+     "id": "menuiserie_bleue_champ",
+     "nom": "Fond uni, menuiserie bleue",
+     "textures": {
+      "p": "menuiserie_bleue_champ"
+     }
+    }
+   ]
+  },
+  {
    "famille": "parquet",
    "son": "bois",
    "durete": 2.0,

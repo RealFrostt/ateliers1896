@@ -3,6 +3,7 @@ package fr.ateliers1896;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import fr.ateliers1896.compas.Choix;
@@ -65,21 +66,28 @@ public class Ateliers1896 implements ModInitializer {
 		VOUTE = Registry.register(BuiltInRegistries.BLOCK, cleVoute, new Voute(BlockBehaviour.Properties.of().setId(cleVoute).strength(1.5f, 6).sound(SoundType.STONE).noOcclusion().dynamicShape().noLootTable().lightLevel(e -> e.getValue(Voute.LUMIERE) ? 15 : 0)));
 		VOUTE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("voute"), FabricBlockEntityTypeBuilder.create(VouteEntite::new, VOUTE).build());
 
-		List<Item> pieces = new ArrayList<>();
 		for (Piece piece : Piece.values()) {
 			ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, id(piece.id));
 			BlockBehaviour.Properties p = BlockBehaviour.Properties.of().setId(cle).strength(1.5f, 6).sound(SoundType.WOOD).noLootTable();
-			PieceBloc bloc = Registry.register(BuiltInRegistries.BLOCK, cle, new PieceBloc(piece, piece.genre.plein() ? p : p.noOcclusion().dynamicShape()));
-			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(piece.id));
-			pieces.add(Registry.register(BuiltInRegistries.ITEM, cleObjet, new PieceObjet(bloc, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
-			PIECES.put(piece, bloc);
+			PIECES.put(piece, Registry.register(BuiltInRegistries.BLOCK, cle, new PieceBloc(piece, piece.genre.plein() ? p : p.noOcclusion().dynamicShape())));
 		}
 		PIECE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("piece"), FabricBlockEntityTypeBuilder.create(PieceEntite::new, PIECES.values().toArray(new Block[0])).build());
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("pieces"), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID + ".pieces")).icon(() -> new ItemStack(pieces.get(0))).displayItems((contexte, sortie) -> {
-			sortie.accept(EQUERRE);
-			sortie.accept(COMPAS);
-			for (Item objet : pieces) sortie.accept(objet);
-		}).build());
+		Map<String, List<Item>> rangements = new LinkedHashMap<>();
+		for (Catalogue.Objet o : catalogue.objets) {
+			ResourceKey<Item> cle = ResourceKey.create(Registries.ITEM, id(o.id));
+			PieceObjet objet = new PieceObjet(PIECES.get(Piece.valueOf(o.piece)), o.incline, o.matieres, new Item.Properties().setId(cle));
+			rangements.computeIfAbsent(o.onglet, k -> new ArrayList<>()).add(Registry.register(BuiltInRegistries.ITEM, cle, objet));
+			PieceObjet.TOUS.add(objet);
+		}
+		for (String nom : catalogue.onglets) {
+			List<Item> objets = rangements.get(nom);
+			String cle = "pieces_" + catalogue.onglets.indexOf(nom);
+			Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id(cle), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID + "." + cle)).icon(() -> new ItemStack(objets.get(0))).displayItems((contexte, sortie) -> {
+				sortie.accept(EQUERRE);
+				sortie.accept(COMPAS);
+				for (Item objet : objets) sortie.accept(objet);
+			}).build());
+		}
 
 		PayloadTypeRegistry.playC2S().register(Choix.TYPE, Choix.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Choix.TYPE, (choix, contexte) -> Compas.choisir(contexte.player(), choix.forme(), choix.hauteur()));

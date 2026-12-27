@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Envoie des faces libres au jeu, avec les textures et teintes des blocs choisis. */
 final class Rendu {
 	private static final Direction[] COTES = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
-	private static final int MAX = 8;
+	private static final int MAX = 18;
 
 	private Rendu() {
 	}
@@ -48,7 +48,7 @@ final class Rendu {
 			}
 			q.spriteBake(textures[m], MutableQuadView.BAKE_NORMALIZED);
 			if (f.bord() >= 0) q.cullFace(null);
-			if (m == vitre) q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
+			if (m == vitre || m == vitre + 8) q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
 			q.emit();
 		}
 	}

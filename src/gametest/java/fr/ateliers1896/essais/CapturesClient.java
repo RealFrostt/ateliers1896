@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import fr.ateliers1896.blocs.BlocOriente;
+import fr.ateliers1896.forme.Piece;
 
 /** Construit de petites scenes dans le vrai jeu et les photographie. */
 public class CapturesClient implements FabricClientGameTest {
@@ -43,11 +44,14 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "v2-coupole", 1045.5, SOL + 0.6, 10.3, 180, -48);
 			photo(jeu, solo, "v3-caissons", 1084, SOL + 0.6, 15.3, 180, -25);
 			photo(jeu, solo, "v4-aretes", 1124.5, SOL + 0.6, 17.3, 180, -25);
-			photo(jeu, solo, "p1-murs", 1213, SOL + 2, 14, 180, -4);
-			photo(jeu, solo, "p2-gothique", 1241, SOL + 2.2, 14, 180, -4);
-			photo(jeu, solo, "p3-fenetre", 1257, SOL + 2.5, 11, 180, -5);
-			photo(jeu, solo, "p4-escalier", 1285, SOL + 4, 17, 180, 12);
+			photo(jeu, solo, "p1-murs", 1210.5, SOL + 2, 14, 180, -4);
+			photo(jeu, solo, "p2-au-mur", 1242, SOL + 3, 16, 180, -4);
+			photo(jeu, solo, "p3-sols", 1234.5, SOL + 5, 20, 180, 28);
+			photo(jeu, solo, "p4-escaliers", 1270, SOL + 4, 17, 180, 2);
 			photo(jeu, solo, "p5-charpente", 1310.5, SOL + 0.5, 18.5, 180, -22);
+			String[] objets = {"panneau_mural_brun", "mur_incruste_miel", "mur_gothique_brun", "mur_plinthe_rose", "mur_cimaise_creme", "mur_corniche_brun", "mur_pilastre_rose", "mur_demi_lune_miel", "panneau_mural_incline_brun", "mur_moulure_incline_brun_cire", "mur_encadre_incline_campan_vert_dore", "colonne_en_faisceau_rose_bronze", "chapiteau_seul_rose_bronze", "dentelle_brun", "claustra_brun", "epis_brun", "crete_noyer", "rampe_brun", "balustrade_a_arcades_rose", "sol_losanges_dalles", "frise_entrelacs_frise_brune", "medaillon_frise_brune", "arc_vitre_brun", "poutre_noyer"};
+			for (int i = 0; i < objets.length; i++) solo.getServer().runCommand("summon minecraft:item_display " + (1204.5 + i % 12 * 1.2) + " " + (SOL + 11 - i / 12 * 1.4) + " 12 {item:{id:\"ateliers1896:" + objets[i] + "\"},transformation:{left_rotation:{axis:[0,1,0],angle:0.6},right_rotation:[0,0,0,1],translation:[0,0,0],scale:[0.8,0.8,0.8]},brightness:{sky:15,block:15}}");
+			photo(jeu, solo, "p7-objets", 1211.1, SOL + 9.2, 20, 180, 3);
 			jeu.setScreen(fr.ateliers1896.client.MenuCompas::new);
 			jeu.waitTicks(5);
 			jeu.takeScreenshot("p6-menu");
@@ -220,67 +224,93 @@ public class CapturesClient implements FabricClientGameTest {
 		return m;
 	}
 
-	private static void piece(ServerLevel monde, fr.ateliers1896.forme.Piece p, int x, int y, int z, Direction regard, BlockState[] m) {
+	private static void piece(ServerLevel monde, Piece p, int x, int y, int z, Direction regard, BlockState[] m) {
 		String e = fr.ateliers1896.pieces.PieceObjet.poser(monde, new BlockPos(x, SOL + y, z), Direction.UP, regard, p, m);
 		if (e != null) Ateliers1896.JOURNAL.warn("Piece refusee : {}", e);
 	}
 
-	/** Les pieces a poser : un mur, une cloison gothique, un escalier, une charpente. */
+	private static BlockState[] fini(String id) {
+		for (var o : fr.ateliers1896.pieces.PieceObjet.TOUS) if (BuiltInRegistries.ITEM.getKey(o).getPath().equals(id)) return o.matieres();
+		throw new IllegalArgumentException(id);
+	}
+
+	private static void mural(ServerLevel monde, Piece p, int x, int y, BlockState[] m) {
+		String e = fr.ateliers1896.pieces.PieceObjet.poser(monde, new BlockPos(x, SOL + y, 0), Direction.SOUTH, Direction.NORTH, p, m);
+		if (e != null) Ateliers1896.JOURNAL.warn("Piece refusee : {}", e);
+	}
+
+	private static void rampant(ServerLevel monde, Piece p, int x, int y, BlockState[] m) {
+		fr.ateliers1896.pieces.PieceObjet.poser(monde, new BlockPos(x, SOL + y, -1), Direction.UP, Direction.NORTH, p, m, true, false);
+	}
+
+	/** Les memes scenes que les rendus : murs, pieces au mur, escalier, sols, charpente. */
 	private static void ouvrages(ServerLevel monde) {
-		BlockState pierre = bloc("pierre_lisse_9").defaultBlockState(), sol = bloc("parquet_brun").defaultBlockState(), air = Blocks.AIR.defaultBlockState();
-		for (int x = 1195; x < 1330; x++) for (int z = -8; z < 18; z++) poser(monde, x, SOL - 1, z, sol);
-		BlockState[] b = mat("brun_cire", "brun_cire", "dorure"), bb = mat("brun_cire"), r = mat("pierre_lisse_3", "marbre_breche_doree", "dorure"), c = mat("pierre_unie_10", "marbre_rouge_royal", "pierre_unie_3");
+		BlockState pierre = bloc("pierre_lisse_9").defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		BlockState[] b = fini("panneau_mural_brun"), bb = fini("panneau_mural_brun_sobre"), br = fini("panneau_mural_brun_bordeaux"), r = fini("panneau_mural_rose"), mi = fini("panneau_mural_miel"), co = fini("colonne_en_faisceau_rose_bronze"), an = fini("mur_moulure_incline_brun_cire"), en = fini("mur_encadre_incline_marbre_rouge_royal_dore"), da = fini("sol_losanges_dalles"), fi = fini("frise_entrelacs_frise_brune");
 		Direction n = Direction.NORTH;
-		var P = fr.ateliers1896.forme.Piece.values();
-		for (int x = 1200; x < 1226; x++) for (int y = 0; y < 7; y++) {
-			int u = x - 1200;
-			boolean pil = u % 5 == 0;
-			fr.ateliers1896.forme.Piece p = pil ? fr.ateliers1896.forme.Piece.PILASTRE : y == 0 ? fr.ateliers1896.forme.Piece.PLINTHE : y == 6 ? fr.ateliers1896.forme.Piece.CORNICHE : u > 15 && u < 20 ? fr.ateliers1896.forme.Piece.GOTHIQUE : u > 10 && u < 15 && y > 3 ? fr.ateliers1896.forme.Piece.DEMI_LUNE : u < 5 && y == 2 ? fr.ateliers1896.forme.Piece.CIMAISE : fr.ateliers1896.forme.Piece.PANNEAU;
-			piece(monde, p, x, y, 0, n, pil ? b : u > 10 && u < 15 ? c : u > 5 && u < 10 ? mat("brun_cire", "marbre_rouge_royal", "dorure") : b);
+		for (int x = 1195; x < 1330; x++) for (int z = -8; z < 18; z++) piece(monde, Piece.SOL_LOSANGES, x, -1, z, n, da);
+		// murs
+		for (int x = 1200; x < 1221; x++) for (int y = 0; y < 7; y++) {
+			int u = x - 1200, t = u / 5;
+			var p = u % 5 == 0 ? Piece.PILASTRE : y == 0 ? Piece.PLINTHE : y == 6 ? Piece.CORNICHE : t == 0 ? y == 3 ? Piece.CIMAISE : Piece.PANNEAU : t == 1 ? Piece.GOTHIQUE : t == 2 ? y < 4 ? Piece.INCRUSTE : Piece.DEMI_LUNE : Piece.PANNEAU;
+			piece(monde, p, x, y, 0, n, t == 2 ? u % 5 == 0 || y == 0 || y == 6 || y == 1 ? r : mi : b);
 		}
-		for (int x = 1201; x < 1205; x++) piece(monde, fr.ateliers1896.forme.Piece.CRETE, x, 7, 0, n, bb);
-		for (int x : new int[] {1230, 1239, 1248}) for (int y = 0; y < 6; y++) piece(monde, fr.ateliers1896.forme.Piece.COLONNE, x, y, 0, n, x == 1248 ? mat("pierre_lisse_3", "bronze", "dorure") : bb);
-		for (int x : new int[] {1232, 1236}) piece(monde, fr.ateliers1896.forme.Piece.DENTELLE, x, 2, 0, n, bb);
-		for (int x = 1240; x < 1248; x++) {
-			piece(monde, fr.ateliers1896.forme.Piece.GOTHIQUE, x, 0, 0, n, bb);
-			for (int y = 1; y < 3; y++) piece(monde, fr.ateliers1896.forme.Piece.CLAUSTRA, x, y, 0, n, bb);
-			piece(monde, fr.ateliers1896.forme.Piece.FRISE_CERCLES, x, 5, 0, n, b);
+		for (int x = 1200; x < 1206; x++) piece(monde, Piece.EPIS, x, 7, 0, n, bb);
+		for (int x = 1215; x < 1221; x++) piece(monde, Piece.CRETE, x, 7, 0, n, bb);
+		// pieces collees au mur
+		for (int x = 1230; x < 1254; x++) for (int y = 0; y < 12; y++) poser(monde, x, SOL + y, -1, pierre);
+		for (int x : new int[] {1230, 1237, 1244, 1253}) for (int y = 0; y < 8; y++) mural(monde, Piece.COLONNE, x, y, x > 1240 ? co : b);
+		mural(monde, Piece.DENTELLE, 1233, 5, b);
+		mural(monde, Piece.ACCOLADE, 1240, 4, b);
+		mural(monde, Piece.DENTELLE, 1248, 4, co);
+		for (int x = 1238; x < 1244; x++) for (int y = 1; y < 4; y++) mural(monde, Piece.CLAUSTRA, x, y, b);
+		for (int x = 1230; x < 1254; x++) {
+			mural(monde, Piece.FRISE_CERCLES, x, 8, b);
+			mural(monde, x < 1244 ? Piece.EPIS : Piece.CRETE, x, 9, b);
 		}
-		for (int x = 1230; x < 1249; x++) {
-			piece(monde, fr.ateliers1896.forme.Piece.CORNICHE, x, 6, 0, n, bb);
-			piece(monde, fr.ateliers1896.forme.Piece.EPIS, x, 7, 0, n, b);
+		for (int x : new int[] {1232, 1235}) mural(monde, Piece.CULOT, x, 2, b);
+		for (int x : new int[] {1247, 1250}) mural(monde, Piece.CHAPITEAU_SUSPENDU, x, 2, co);
+		// deux escaliers : panneaux nouveaux, puis anciens
+		for (int e = 0; e < 2; e++) {
+			int x0 = 1264 + e * 12;
+			for (int i = -4; i < 7; i++) {
+				int h = Math.max(0, i), x = x0 + i;
+				for (int y = 0; y < 12; y++) poser(monde, x, SOL + y, -1, pierre);
+				if (i >= 0) for (int z = 0; z < 3; z++) {
+					for (int y = 0; y < i; y++) poser(monde, x, SOL + y, z, pierre);
+					poser(monde, x, SOL + i, z, bloc("pierre_lisse_9_escalier").defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
+				}
+				Piece[] l = e == 0 ? new Piece[] {Piece.PLINTHE, Piece.PANNEAU, Piece.PANNEAU, Piece.CIMAISE} : new Piece[] {Piece.PLINTHE, Piece.LAMBRIS, Piece.LAMBRIS, Piece.ENCADRE, Piece.ENCADRE};
+				for (int k = 0; k < l.length; k++) {
+					BlockState[] m = l[k] == Piece.CIMAISE ? br : l[k] == Piece.LAMBRIS ? an : l[k] == Piece.ENCADRE ? en : b;
+					if (i >= 0) rampant(monde, l[k], x, h + k, m);
+					// a plat, les vrais anciens blocs
+					else if (l[k] == Piece.LAMBRIS) poser(monde, x, SOL + k, -1, bloc("brun_cire_lambris").defaultBlockState());
+					else if (l[k] == Piece.ENCADRE) poser(monde, x, SOL + k, -1, bloc("marbre_rouge_royal_dore_cadre").defaultBlockState());
+					else piece(monde, l[k], x, k, -1, n, m);
+				}
+				if (i >= 0) piece(monde, e == 0 ? Piece.RAMPE : Piece.BALUSTRADE, x, i + 1, 2, n, e == 0 ? b : co);
+			}
 		}
-		for (int x = 1252; x < 1262; x++) for (int y = 0; y < 9; y++) if (x == 1252 || x == 1261) poser(monde, x, SOL + y, 0, pierre);
-		for (int x : new int[] {1254, 1259}) piece(monde, fr.ateliers1896.forme.Piece.ARC_VITRE, x, 4, 0, n, mat("brun_cire", "pierre_lisse_9", "dorure"));
-		for (int x = 1253; x < 1261; x++) for (int y = 0; y < 4; y++) piece(monde, fr.ateliers1896.forme.Piece.VITRAGE, x, y, 0, n, mat("brun_cire", "brun_cire", "dorure"));
-		// escalier, palier et balustrade
-		for (int i = 0; i < 4; i++) for (int z = 0; z < 4; z++) {
-			for (int y = 0; y < i; y++) poser(monde, 1284 + i, SOL + y, z, pierre);
-			poser(monde, 1284 + i, SOL + i, z, bloc("pierre_lisse_9_escalier").defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
-			if (z == 0 || z == 3) piece(monde, fr.ateliers1896.forme.Piece.RAMPE, 1284 + i, i + 1, z, n, b);
-		}
-		for (int x = 1288; x < 1296; x++) for (int z = -4; z < 4; z++) for (int y = 0; y < 4; y++) poser(monde, x, SOL + y, z, pierre);
-		for (int x = 1288; x < 1295; x++) piece(monde, fr.ateliers1896.forme.Piece.RAMPE, x, 4, 3, n, b);
-		for (int z = -4; z < 3; z++) piece(monde, fr.ateliers1896.forme.Piece.RAMPE, 1294, 4, z, n, b);
-		for (int x = 1276; x < 1284; x++) piece(monde, fr.ateliers1896.forme.Piece.BALUSTRADE, x, 0, 0, n, mat("pierre_lisse_3", "pierre_unie_10", "pierre_lisse_3"));
-		for (int z = 1; z < 9; z++) piece(monde, fr.ateliers1896.forme.Piece.BALUSTRADE, 1276, 0, z, n, mat("pierre_lisse_3", "pierre_unie_10", "pierre_lisse_3"));
-		BlockState[] d = mat("pierre_unie_10", "pierre_unie_6", "pierre_unie_2");
-		for (int x = 1274; x < 1300; x++) for (int z = -4; z < 16; z++) {
-			boolean cadre = x >= 1284 && x <= 1291 && z >= 6 && z <= 12, bord = cadre && (x == 1284 || x == 1291 || z == 6 || z == 12);
-			poser(monde, x, SOL - 1, z, air);
-			piece(monde, bord ? fr.ateliers1896.forme.Piece.FRISE_ENTRELACS : cadre ? fr.ateliers1896.forme.Piece.MEDAILLON : x < 1284 ? fr.ateliers1896.forme.Piece.SOL_OPUS : fr.ateliers1896.forme.Piece.SOL_HEXAGONES, x, -1, z, n, d);
+		// sols
+		for (int x = 1225; x < 1245; x++) for (int z = 2; z < 18; z++) {
+			int u = x - 1227, w = z - 4;
+			boolean a = u >= 0 && u < 6 && w >= 0 && w < 9, bord = a && (u == 0 || u == 5 || w == 0 || w == 8), o = u >= 8 && u < 15 && w >= 1 && w < 6;
+			if (a || o) {
+				poser(monde, x, SOL - 1, z, air);
+				piece(monde, bord ? Piece.FRISE_ENTRELACS : a ? Piece.SOL_OPUS : Piece.MEDAILLON, x, -1, z, n, a && !bord ? da : fi);
+			}
 		}
 		// charpente
 		for (int x = 0; x < 13; x++) for (int z = 0; z < 20; z++) for (int y = 0; y < 11; y++) if (x == 0 || x == 12 || z == 0) poser(monde, 1304 + x, SOL + y, z, pierre);
 		for (int x = 1305; x < 1316; x++) for (int z = 1; z < 20; z++) {
-			piece(monde, fr.ateliers1896.forme.Piece.PLANCHER, x, 10, z, n, bb);
-			if (z % 5 == 3) piece(monde, fr.ateliers1896.forme.Piece.POUTRE, x, 9, z, Direction.EAST, bb);
+			piece(monde, Piece.PLANCHER, x, 10, z, n, bb);
+			if (z % 5 == 3) piece(monde, Piece.POUTRE, x, 9, z, Direction.EAST, bb);
 		}
 		for (int z = 3; z < 20; z += 5) for (int x : new int[] {1305, 1315}) {
-			for (int y = 0; y < 9; y++) piece(monde, y == 4 || y == 8 ? fr.ateliers1896.forme.Piece.COLLIER : fr.ateliers1896.forme.Piece.POTEAU, x, y, z, n, bb);
-			piece(monde, fr.ateliers1896.forme.Piece.ARC_CHARPENTE, x == 1305 ? 1307 : 1313, 5, z, n, bb);
+			for (int y = 0; y < 9; y++) piece(monde, y == 4 || y == 8 ? Piece.COLLIER : Piece.POTEAU, x, y, z, n, bb);
+			piece(monde, Piece.ARC_CHARPENTE, x == 1305 ? 1307 : 1313, 5, z, n, bb);
 		}
-		Ateliers1896.JOURNAL.info("Pieces posees : {} sortes", P.length);
 	}
 
 	private static void oriente(ServerLevel monde, int x, int y, int z, String id, Direction face) {

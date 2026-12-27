@@ -177,7 +177,7 @@ public class EssaisServeur {
 		aide.succeed();
 	}
 
-	/** L'equerre coupe et reunit les panneaux, decore l'autre cote, et peint la partie visee. */
+	/** L'equerre coupe et reunit les panneaux, retire le relief d'un cote, et peint la partie visee. */
 	@GameTest
 	public void equerrePieces(GameTestHelper aide) {
 		var monde = aide.getLevel();
@@ -192,13 +192,86 @@ public class EssaisServeur {
 		verifier(PieceBloc.facettes(monde, a).size() > unis, "panneaux non separes");
 		Peinture.regler(monde, b, (PieceEntite) monde.getBlockEntity(b), Direction.SOUTH, new Vec3(b.getX() + 0.05, b.getY() + 0.5, b.getZ() + 1), false);
 		verifier(PieceBloc.facettes(monde, a).size() == unis, "panneaux non reunis");
-		Peinture.regler(monde, a, e, Direction.NORTH, bord, false);
-		verifier(e.donnee().cotes() == 5, "autre cote non decore : " + e.donnee().cotes());
-		// droit devant : le fond ; pres du bord : le filet
+		Peinture.regler(monde, a, e, Direction.NORTH, bord, true);
+		verifier(e.donnee().cotes() == 11, "relief non retire : " + e.donnee().cotes());
 		Peinture.peindre(monde, a, new Vec3(a.getX() + 0.9, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, true);
 		verifier(e.matieres()[1].equals(or) && ((PieceEntite) monde.getBlockEntity(b)).matieres()[1].equals(or) && e.matieres()[0].equals(bois), "fond non peint");
-		Peinture.peindre(monde, a, new Vec3(a.getX() + 1.65 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
+		Peinture.peindre(monde, a, new Vec3(a.getX() + 2.1 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
 		verifier(e.matieres()[2].equals(or) && e.matieres()[0].equals(bois), "filet non peint");
+		aide.succeed();
+	}
+
+	/** Clic sur un mur : la piece s'y colle, ne depasse pas derriere, et la suivante continue du meme cote. */
+	@GameTest(maxTicks = 100)
+	public void contreUnMur(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		int essais = 0;
+		for (Piece piece : Piece.values()) for (Direction face : Direction.Plane.HORIZONTAL) {
+			if (!piece.applique()) continue;
+			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
+			BlockPos a = new BlockPos(3, 2, 3);
+			aide.setBlock(a.relative(face.getOpposite()), bloc("pierre_lisse_5"));
+			BlockPos p = aide.absolutePos(a);
+			verifier(PieceObjet.poser(monde, p, face, face.getOpposite(), piece, m) == null, piece.id + " refusee sur un mur");
+			verifier(monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee().applique(), piece.id + " pas collee");
+			int vues = 0;
+			for (var f : PieceBloc.facettes(monde, p)) {
+				boolean devant = false;
+				for (int i = 0; i < 4; i++) devant |= (f.p()[3 * i] - 0.5) * face.getStepX() + (f.p()[3 * i + 2] - 0.5) * face.getStepZ() > -0.5001;
+				verifier(devant, piece.id + " : face cachee dans le mur");
+				vues++;
+			}
+			verifier(vues > 3, piece.id + " vide sur un mur");
+			if (piece.genre == Piece.Genre.LIBRE) {
+				verifier(PieceObjet.poser(monde, p.above(), Direction.UP, Direction.EAST, piece, m) == null && monde.getBlockEntity(p.above()) instanceof PieceEntite e && e.donnee().applique() && e.donnee().tour() == ((PieceEntite) monde.getBlockEntity(p)).donnee().tour(), piece.id + " : la suite n'est pas au mur");
+			}
+			essais++;
+		}
+		Ateliers1896.JOURNAL.info("Essai : {} poses contre un mur", essais);
+		aide.succeed();
+	}
+
+	/** Un mur incline prend le sens de l'escalier, puis de ses voisins, et se lit d'un bloc a l'autre. */
+	@GameTest
+	public void murIncline(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		Direction[] sens = {Direction.EAST, Direction.WEST};
+		for (Direction s : sens) for (Piece piece : Piece.values()) {
+			if (!piece.inclinable()) continue;
+			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
+			for (int i = 0; i < 3; i++) {
+				int x = s == Direction.EAST ? 1 + i : 5 - i;
+				aide.setBlock(new BlockPos(x, 1 + i, 3), bloc("pierre_lisse_9_escalier").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, s));
+				for (int k = 0; k < 2; k++) verifier(PieceObjet.poser(monde, aide.absolutePos(new BlockPos(x, 1 + i + k, 2)), Direction.UP, Direction.NORTH, piece, m, true, false) == null, piece.id);
+			}
+			BlockPos c = aide.absolutePos(new BlockPos(s == Direction.EAST ? 2 : 4, 2, 2));
+			PieceEntite e = (PieceEntite) monde.getBlockEntity(c);
+			verifier(e.donnee().pente() && e.donnee().tour() == (s == Direction.EAST ? 0 : 2), piece.id + " monte du mauvais cote : " + e.donnee());
+			boolean dessous = false;
+			for (var f : PieceBloc.facettes(monde, c.above())) dessous |= f.m() >= 8 && f.m() < 16;
+			verifier(dessous, piece.id + " : le rang du dessous manque");
+		}
+		aide.succeed();
+	}
+
+	/** L'equerre et un bloc dans l'autre main repeignent les blocs ordinaires et les anciens panneaux. */
+	@GameTest
+	public void repeindreOrdinaires(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockPos a = aide.absolutePos(new BlockPos(2, 2, 2));
+		BlockState rouge = bloc("marbre_rouge_royal").defaultBlockState();
+		Vec3 oeil = new Vec3(a.getX() + 0.5, a.getY() + 0.5, a.getZ() + 4), droit = new Vec3(0, 0, -1);
+		monde.setBlock(a, bloc("campan_vert_escalier").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), Block.UPDATE_ALL);
+		Equerre.repeindre(monde, a, rouge, oeil, droit, false);
+		verifier(monde.getBlockState(a).is(bloc("marbre_rouge_royal_escalier")) && monde.getBlockState(a).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.WEST, "escalier non repeint");
+		for (String id : new String[] {"brun_cire_lambris", "noyer_dore_lambris", "menuiserie_bleue_lambris", "campan_vert_dore_cadre", "marbre_breche_doree_clair_cadre"}) {
+			monde.setBlock(a, bloc(id).defaultBlockState(), Block.UPDATE_ALL);
+			monde.setBlock(a.above(), bloc(id).defaultBlockState(), Block.UPDATE_ALL);
+			String r = Equerre.repeindre(monde, a, rouge, oeil, droit, true);
+			for (BlockPos p : new BlockPos[] {a, a.above()}) verifier(monde.getBlockEntity(p) instanceof PieceEntite e && e.matieres()[1].equals(rouge) && !e.matieres()[2].equals(rouge), id + " : " + r);
+		}
 		aide.succeed();
 	}
 

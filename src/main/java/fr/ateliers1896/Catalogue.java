@@ -14,7 +14,18 @@ import com.google.gson.Gson;
 public class Catalogue {
 	public List<String> groupes;
 	public List<Fiche> blocs;
+	public List<String> onglets;
+	public List<Objet> objets;
 	public Map<String, Map<String, double[][]>> formes;
+
+	/** Une piece dans une matiere : un objet de l'inventaire. */
+	public static class Objet {
+		public String id;
+		public String piece;
+		public boolean incline;
+		public String[] matieres;
+		public String onglet;
+	}
 
 	public static class Fiche {
 		public String id;

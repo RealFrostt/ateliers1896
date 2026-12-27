@@ -49,8 +49,16 @@ public final class Peinture {
 		return true;
 	}
 
+	/** Un ancien panneau devient le meme dessin, mais a peindre : materiau d'origine partout. */
+	public static boolean convertir(Level monde, BlockPos pos, Piece piece, BlockState[] m) {
+		monde.setBlock(pos, fr.ateliers1896.Ateliers1896.PIECES.get(piece).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+		if (!(monde.getBlockEntity(pos) instanceof PieceEntite e)) return false;
+		e.definir(m, 15, 0, 0, 0, 0);
+		return true;
+	}
+
 	/** Partie touchee par le regard, autour du bloc vise : {position, numero} ou null. */
-	private static Object[] viser(Level monde, BlockPos pos, Vec3 oeil, Vec3 regard) {
+	public static Object[] viser(Level monde, BlockPos pos, Vec3 oeil, Vec3 regard) {
 		double loin = Double.POSITIVE_INFINITY;
 		Object[] r = null;
 		double[] d = {regard.x, regard.y, regard.z};
@@ -62,7 +70,8 @@ public final class Peinture {
 				double k = f.toucher(o, d);
 				if (k < loin) {
 					loin = k;
-					r = new Object[] {q.immutable(), f.m()};
+					// un mur incline montre aussi le bloc du dessous
+					r = f.m() >= 16 ? new Object[] {q.immutable(), 0} : f.m() >= 8 ? new Object[] {q.below().immutable(), f.m() - 8} : new Object[] {q.immutable(), f.m()};
 				}
 			}
 		}
@@ -112,6 +121,10 @@ public final class Peinture {
 	public static String regler(Level monde, BlockPos pos, PieceEntite e, Direction face, Vec3 point, boolean accroupi) {
 		Donnee d = e.donnee();
 		if (d == null) return "";
+		if (d.pente()) {
+			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 2) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			return "Équerre : pente inversée.";
+		}
 		if (d.piece().genre == Piece.Genre.MUR && face.getAxis().isHorizontal()) {
 			int local = -1;
 			for (int s = 0; s < 4; s++) if (COTES[Voisinage.cote(d, s)] == face) local = s;
@@ -121,7 +134,7 @@ public final class Peinture {
 				PieceBloc.rafraichir(monde, pos);
 				return decore ? "Équerre : relief retiré de ce côté." : "Équerre : relief ajouté de ce côté.";
 			}
-			if (d.piece() == Piece.PANNEAU) {
+			if (d.piece() == Piece.PANNEAU || d.piece() == Piece.INCRUSTE || d.piece() == Piece.ENCADRE) {
 				Direction droite = face.getCounterClockWise();
 				double u = (point.x - pos.getX() - 0.5) * droite.getStepX() + (point.z - pos.getZ() - 0.5) * droite.getStepZ(), v = point.y - pos.getY() - 0.5;
 				Direction vers = Math.abs(u) > Math.abs(v) ? u > 0 ? droite : droite.getOpposite() : v > 0 ? Direction.UP : Direction.DOWN;
@@ -131,7 +144,7 @@ public final class Peinture {
 					inverse = (s + 2) % 4;
 				}
 				int bit = 1 << Voisinage.bitCoupe(d, sens);
-				PieceEntite w = monde.getBlockEntity(pos.relative(vers)) instanceof PieceEntite q && q.donnee() != null && q.donnee().piece() == Piece.PANNEAU ? q : null;
+				PieceEntite w = monde.getBlockEntity(pos.relative(vers)) instanceof PieceEntite q && q.donnee() != null && q.donnee().piece() == d.piece() ? q : null;
 				int autre = w == null ? 0 : 1 << Voisinage.bitCoupe(w.donnee(), inverse);
 				boolean coupe = (d.coupes() & bit) != 0 || w != null && (w.donnee().coupes() & autre) != 0;
 				e.regler(d.cotes(), coupe ? d.coupes() & ~bit : d.coupes() | bit);

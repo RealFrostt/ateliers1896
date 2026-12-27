@@ -54,6 +54,16 @@ public final class Geo {
 		return at(x, y, z, 0, false, 1);
 	}
 
+	/** Repere incline : y monte de k par bloc vers la droite. */
+	public Geo pente(double k) {
+		double[] n = t.clone(), a = lin(1, k, 0), o = pt(new double[] {0, k < 0 ? -k : 0, 0});
+		for (int i = 0; i < 3; i++) {
+			n[i] = a[i];
+			n[9 + i] = o[i];
+		}
+		return new Geo(faces, n);
+	}
+
 	private double[] lin(double x, double y, double z) {
 		return new double[] {t[0] * x + t[3] * y + t[6] * z, t[1] * x + t[4] * y + t[7] * z, t[2] * x + t[5] * y + t[8] * z};
 	}
@@ -83,11 +93,13 @@ public final class Geo {
 	/** ref indique grossierement l'exterieur ; m negatif : face jamais vue, non dessinee. */
 	public void quad(double[] a, double[] b, double[] c, double[] d, int m, double[][] uv, double[] ref) {
 		if (m < 0) return;
+		boolean ombre = m == Atelier.S;
+		if (ombre) m = Atelier.P;
 		Face f = new Face();
 		f.p = new double[][] {pt(a), pt(b), pt(c), pt(d)};
 		f.uv = uv;
 		f.m = m;
-		f.nuance = nuance;
+		f.nuance = ombre ? nuance * 0.5f : nuance;
 		double[] n = f.normale();
 		if (scal(n, n) < 1e-12) return;
 		if (scal(n, lin(ref[0], ref[1], ref[2])) < 0) {

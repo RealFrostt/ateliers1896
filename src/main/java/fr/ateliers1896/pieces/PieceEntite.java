@@ -66,6 +66,12 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		changer();
 	}
 
+	/** Appliquee au mur : cotes vaut 2. Mur incline : large vaut 1. */
+	public void incliner(boolean pente) {
+		large = pente ? 1 : 0;
+		changer();
+	}
+
 	private void changer() {
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);

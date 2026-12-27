@@ -11,7 +11,9 @@ import fr.ateliers1896.forme.Voisinage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -124,7 +126,7 @@ public class PieceBloc extends Block implements EntityBlock {
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
 	public static void rafraichir(Level monde, BlockPos pos) {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
-		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE;
+		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS;
 		if (!loin) return;
 		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
 			BlockPos p = pos.relative(d, n);
@@ -132,6 +134,24 @@ public class PieceBloc extends Block implements EntityBlock {
 			if (e.getBlock() != b) break;
 			monde.sendBlockUpdated(p, e, e, UPDATE_CLIENTS);
 		}
+	}
+
+	/** Clic du milieu : l'objet de cette piece dans la matiere la plus proche. */
+	@Override
+	protected ItemStack getCloneItemStack(LevelReader monde, BlockPos pos, BlockState etat, boolean donnees) {
+		PieceObjet choix = null;
+		int note = -1;
+		if (monde.getBlockEntity(pos) instanceof PieceEntite e && e.donnee() != null) for (PieceObjet o : PieceObjet.TOUS) {
+			if (o.piece != piece) continue;
+			int n = o.incline == e.donnee().pente() ? 1 : 0;
+			BlockState[] a = o.matieres(), b = e.matieres();
+			for (int i = 0; i < 3; i++) if (a[i].equals(b[i])) n += i == 0 ? 8 : 2;
+			if (n > note) {
+				note = n;
+				choix = o;
+			}
+		}
+		return choix == null ? ItemStack.EMPTY : new ItemStack(choix);
 	}
 
 	@Override

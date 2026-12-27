@@ -111,14 +111,32 @@ for x in(7,8): im.putpixel((x,1),(214,184,120,255));im.putpixel((x,2),(214,184,1
 im.save(G/A/'textures/item/compas.png');ecrire(f'{A}models/item/compas.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/compas'}});ecrire(f'{A}items/compas.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/compas'}})
 ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute','attente':{'model':f'{ID}:block/pierre_unie_9/plein_cube'}}}});fr[f'block.{ID}.voute']='Ouvrage du compas'
 shutil.copytree(R/'outils/icones',G/A/'textures/gui/compas')
-# --- pieces a poser : la liste est dans Piece.java
-PIECES=__import__('re').findall(r'\w+\("([a-z_]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'));assert len(PIECES)>30 and not {i for i,_ in PIECES}&set(ids)
-for i,n in PIECES:
-    ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:piece','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});fr[f'block.{ID}.{i}']=n
-    shutil.copy(R/f'outils/icones_pieces/{i}.png',G/A/f'textures/item/{i}.png');ecrire(f'{A}models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{ID}:item/{i}'}});ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}'}})
-fr[f'itemGroup.{ID}.pieces']='Ateliers 1896 : Pièces à poser'
-ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES]})
-ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
+# --- pieces a poser : les dessins sont dans Piece.java, les matieres et les onglets dans finitions.json
+import re
+PIECES={c:(i,n) for c,i,n in re.findall(r'(\w+)\("([a-z_]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'))};assert len(PIECES)>30 and not {i for i,_ in PIECES.values()}&set(ids)
+FI=json.loads((R/'finitions.json').read_text('utf8'));FINIT={f['id']:f for f in FI['finitions']};PLEINS={i:d for i,s,f,d,n in blocs if s in('plein','vitre')};objets=[];CLES=('principale','fond','filet','vitre')
+for f,s,q in((f,s,f"{d['id']}") for i,s,f,d,n in blocs if s in('lambris','cadre') for d in(d,)):       # les anciens panneaux, chacun dans sa matiere
+    d=next(x for x in f['declinaisons'] if x['id']==q);base=re.sub('_(dore|clair)$','',q) if s=='cadre' else q
+    FINIT[q+'_'+s]={'id':q,'nom':d['nom'][0].lower()+d['nom'][1:],'ancien':s,**(dict(zip(CLES,(base+'_montant',base+'_champ',base+'_champ','verre_ambre'))) if s=='lambris' else dict(zip(CLES,(base,base,'dorure' if q.endswith('_dore') else 'pierre_unie_10','verre_ambre'))))}
+onglets=list(dict.fromkeys(o['nom'] for o in FI['onglets']))
+for i,n in PIECES.values(): ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:piece','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});fr[f'block.{ID}.{i}']=n
+for k,f in FINIT.items():
+    for c in CLES: assert f[c] in PLEINS,(k,f[c])
+    ecrire(f'{A}models/matieres/{k}.json',{'parent':'minecraft:block/block','textures':{**{x:f"{ID}:block/{PLEINS[f[c]]['textures']['p']}" for x,c in zip('pdfv',CLES)},'l':'minecraft:block/black_concrete','particle':f"{ID}:block/{PLEINS[f['principale']]['textures']['p']}"}})
+def ton(b,k=1):
+    t=teinte(PLEINS[b]) if 'teinte' in PLEINS[b] else 0xffffffff;return (255<<24|sum(int((t>>q&255)*k)<<q for q in(0,8,16)))-(1<<32)
+for o in FI['onglets']:
+    inc=o.get('incline',False);liste_f=o.get('finitions') or [k for k,f in FINIT.items() if f.get('ancien')==o['anciens']]
+    for p in o['pieces']:
+        pi,pn=PIECES[p]
+        for k in liste_f:
+            f=FINIT[k];i=f"{pi}{'_incline' if inc else ''}_{f['id']}";assert i not in ids and all(x['id']!=i for x in objets),i
+            objets.append({'id':i,'piece':p,'incline':inc,'matieres':[f[c] for c in CLES],'onglet':o['nom']});fr[f'item.{ID}.{i}']=f"{pn}{' incliné' if inc and p!='CORNICHE' else ' inclinée' if inc else ''} : {f['nom']}"
+            ecrire(f'{A}models/item/{i}.json',{'fabric:type':f'{ID}:piece','piece':p,'incline':inc,'parent':f'{ID}:matieres/{k}'})
+            ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}','tints':[{'type':'minecraft:constant','value':v} for v in(*(ton(f[c]) for c in CLES),-1,ton(f['principale'],.5))]}})
+for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
+ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
+ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]
 for p in (G/A/'blockstates').glob('*.json'):
@@ -130,4 +148,4 @@ for s,sous in F.M.items():
         for b in bs: assert all(0<=b[k]<b[k+3]<=16 for k in range(3)),(s,n,b)
 nf=sum(1 for p in G.rglob('*') if p.is_file())
 print(f'{len(blocs)} blocs, {total} etats, {modeles} modeles, {len(utiles)} textures, {sum((textures.T[t].shape[0]//textures.FINESSE.get(t,32))**2 for t in utiles)} carreaux, {nf} fichiers generes, {len(pub)} identifiants publies')
-print('Etats par forme :',par_forme)
+print(len(objets),'objets de pieces');print('Etats par forme :',par_forme)

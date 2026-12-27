@@ -31,8 +31,17 @@ public class PieceModele implements BlockStateModel {
 
 	@Override
 	public void emitQuads(QuadEmitter q, BlockAndTintGetter vue, BlockPos pos, BlockState etat, RandomSource hasard, Predicate<Direction> cache) {
-		if (vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), r::matiere, Atelier.V, cache);
+		if (vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), m -> matiere(vue, pos, r, m), Atelier.V, cache);
 		else attente.emitQuads(q, vue, pos, etat, hasard, cache);
+	}
+
+	/** Un mur incline emprunte la matiere du bloc du dessous, ou celle du mur ordinaire qui le touche. */
+	private static BlockState matiere(BlockAndTintGetter vue, BlockPos pos, PieceEntite.Rendu r, int m) {
+		if (m < Atelier.DESSOUS) return r.matiere(m);
+		BlockPos p = m == Atelier.MUR_HAUT ? pos.above() : pos.below();
+		if (vue.getBlockEntityRenderData(p) instanceof PieceEntite.Rendu q) return q.matiere(m < Atelier.MUR_HAUT ? m - Atelier.DESSOUS : 0);
+		BlockState e = vue.getBlockState(p);
+		return m >= Atelier.MUR_HAUT && e.isSolidRender() && !e.hasBlockEntity() ? e : r.matiere(0);
 	}
 
 	@Override

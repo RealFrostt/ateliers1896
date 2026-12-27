@@ -10,7 +10,7 @@ import java.util.Random;
 /** Dallages et marqueteries. P : dalles claires, D : dalles foncees, F : joints et filets. */
 final class Sols {
 	/** Largeur d'un joint ; les dalles depassent a peine du fond, pour ne jamais ouvrir de fente au bord. */
-	private static final double J = 0.032, HAUT = 1, DALLE = 1.01;
+	private static final double J = 0.03, HAUT = 1, DALLE = 1.01;
 
 	private Sols() {
 	}
@@ -33,7 +33,7 @@ final class Sols {
 			double nx = (-az / la - bz / lb) * sens, nz = (ax / la + bx / lb) * sens, k = Math.max(0.3, 1 + (ax * bx + az * bz) / la / lb);
 			q[i] = v(p[2 * i] + nx / k * joint / 2, y, p[2 * i + 1] + nz / k * joint / 2);
 		}
-		g.nuance = graine == 0 ? 1 : (float) (0.88 + 0.12 * new Random(graine * 7919).nextDouble());
+		g.nuance = graine == 0 ? 1 : (float) (0.93 + 0.09 * new Random(graine * 7919).nextDouble());
 		for (int i = 1; i + 1 < n; i += 2) g.quad(q[0], q[i], q[i + 1], q[Math.min(i + 2, n - 1)], m, v(0, 1, 0));
 		g.nuance = 1;
 	}
@@ -54,32 +54,18 @@ final class Sols {
 				}
 			}
 			case SOL_LOSANGES -> {
-				double w = 2, h = 1;
-				for (int j = 0; j <= 8; j++) for (int i = 0; i <= 4; i++) {
-					double x = i * w, z = j * h, a = 0.8 * w / 2, b = 0.8 * h / 2;
-					dalle(g, D, J, gr(i % 4, j % 8 + 40), DALLE, x - a, z, x, z - b, x + a, z, x, z + b);
-					// hexagone entre quatre losanges
-					double cx = x + w / 2, cz = z + h / 2;
-					dalle(g, P, J, gr(i % 4 + 9, j % 8 + 80), DALLE, x, z + b, x + a, z, x + w - a, z, x + w, z + b, x + w, z + h - b, x + w - a, z + h, x + a, z + h, x, z + h - b);
+				// carres sur la pointe et hexagones allonges, ton sur ton
+				double w = 1.6, h = 1, a = 0.62, b = 0.42;
+				for (int j = 0; j <= 8; j++) for (int i = 0; i <= 5; i++) {
+					double x = i * w, z = j * h;
+					dalle(g, D, J, gr(i % 5, j % 8 + 40), DALLE, x - a, z, x, z - b, x + a, z, x, z + b);
+					dalle(g, P, J, gr(i % 5 + 9, j % 8 + 80), DALLE, x, z + b, x + a, z, x + w - a, z, x + w, z + b, x + w, z + h - b, x + w - a, z + h, x + a, z + h, x, z + h - b);
 				}
 			}
 			case SOL_OPUS -> {
-				double[][] r = {{0, 0, 1.25, 1.25, P}, {1.25, 0, 0.75, 0.75, D}, {1.25, 0.75, 0.75, 1.25, P}, {0, 1.25, 0.75, 0.75, D}, {0.75, 1.25, 0.5, 0.75, P}};
-				for (int j = 0; j < 8; j += 2) for (int i = 0; i < 8; i += 2) for (double[] q : r) rect(g, (int) q[4], J, gr(i + q[0], j + q[1]), i + q[0], j + q[1], i + q[0] + q[2], j + q[1] + q[3]);
-			}
-			case SOL_ECAILLES -> {
-				// une ecaille : le bas suit son arc, le haut les arcs de ses deux voisines
-				for (int j = -1; j <= 17; j++) for (int i = -1; i <= 8; i++) {
-					double x = i + (Math.floorMod(j, 2)) * 0.5, z = j * 0.5;
-					g.nuance = (float) (0.88 + 0.12 * new Random(gr(Math.floorMod(i, 8), Math.floorMod(j, 16) + 200) * 7919).nextDouble());
-					for (int c = 0; c < 2; c++) {
-						double k = c == 0 ? 0.94 : 0.55, y = c == 0 ? DALLE : DALLE + 0.004, o = c == 0 ? 0.02 : 0.10;
-						for (int e = 0; e < 8; e++) {
-							double u0 = 0.5 * Math.sin(Math.PI * (e - 4) / 8), u1 = 0.5 * Math.sin(Math.PI * (e - 3) / 8);
-							g.quad(v(x + u0 * k, y, z + (ecaille(u0, true) + 0.5) * k - 0.5 + o), v(x + u1 * k, y, z + (ecaille(u1, true) + 0.5) * k - 0.5 + o), v(x + u1 * k, y, z + (ecaille(u1, false) + 0.5) * k - 0.5 + o), v(x + u0 * k, y, z + (ecaille(u0, false) + 0.5) * k - 0.5 + o), c == 0 ? P : D, v(0, 1, 0));
-						}
-					}
-					g.nuance = 1;
+				for (int j = 0; j < 8; j += 2) for (int i = -1; i < 4; i++) {
+					double x = i * 2 + j / 2 % 2;
+					rect(g, P, J, gr(Math.floorMod(i, 4), j), x, j, x + 2, j + 2);
 				}
 			}
 			case SOL_CHEVRONS -> {
@@ -106,23 +92,21 @@ final class Sols {
 		}
 	}
 
-	private static double ecaille(double u, boolean dessus) {
-		double t = 0.5 - Math.abs(u);
-		return dessus ? -0.5 + Math.sqrt(Math.max(0, 0.25 - t * t)) : Math.sqrt(Math.max(0, 0.25 - u * u));
-	}
-
 	private static void rect(Geo g, int m, double joint, long graine, double x0, double z0, double x1, double z1) {
 		dalle(g, m, joint, graine, DALLE, x0, z0, x1, z0, x1, z1, x0, z1);
 	}
 
-	private static final double Y1 = 1.002, Y2 = 1.004, Y3 = 1.006;
+	private static final double Y1 = 1.003, Y2 = 1.006, Y3 = 1.009;
 
 	/** Trait d'epaisseur e entre deux points. */
 	private static void trait(Geo g, int m, double e, double y, double... p) {
+		float avant = g.nuance;
+		if (m == F) g.nuance = 0.8f;
 		for (int i = 0; i + 3 < p.length; i += 2) {
 			double dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz), nx = -dz / l * e / 2, nz = dx / l * e / 2, ax = dx / l * e / 2, az = dz / l * e / 2;
 			g.quad(v(p[i] + nx - ax, y, p[i + 1] + nz - az), v(p[i + 2] + nx + ax, y, p[i + 3] + nz + az), v(p[i + 2] - nx + ax, y, p[i + 3] - nz + az), v(p[i] - nx - ax, y, p[i + 1] - nz - az), m, v(0, 1, 0));
 		}
+		g.nuance = avant;
 	}
 
 	private static void aplat(Geo g, int m, double y, double... p) {
@@ -146,111 +130,99 @@ final class Sols {
 	static void frise(Geo g, Piece piece, int[] a) {
 		g.sol(0, 0, 1, 1, HAUT, P, true);
 		boolean x = a[0] + a[2] > 0, z = a[1] + a[3] > 0;
+		double e = 0.026;
 		if (x && z) {
-			// angle ou croisement : un carre a rosace
 			for (int i = 0; i < 2; i++) {
-				trait(g, F, 0.10, Y1, 0, 0.05 + i * 0.9, 1, 0.05 + i * 0.9);
-				trait(g, F, 0.10, Y1, 0.05 + i * 0.9, 0, 0.05 + i * 0.9, 1);
-				trait(g, D, 0.05, Y1, 0.125, 0.125 + i * 0.75, 0.875, 0.125 + i * 0.75);
-				trait(g, D, 0.05, Y1, 0.125 + i * 0.75, 0.125, 0.125 + i * 0.75, 0.875);
+				double t = i == 0 ? 0.06 : 0.14;
+				trait(g, F, e, Y1, t, t, 1 - t, t, 1 - t, 1 - t, t, 1 - t, t, t);
 			}
-			rond(g, F, Y1, 0.5, 0.5, 0.30);
-			rond(g, D, Y2, 0.5, 0.5, 0.25);
-			aplat(g, F, Y3, 0.5, 0.36, 0.64, 0.5, 0.5, 0.64, 0.36, 0.5);
+			g.nuance = 1.12f;
+			aplat(g, P, Y1, 0.5, 0.2, 0.8, 0.5, 0.5, 0.8, 0.2, 0.5);
+			g.nuance = 1;
+			trait(g, F, 0.034, Y2, 0.5, 0.18, 0.82, 0.5, 0.5, 0.82, 0.18, 0.5, 0.5, 0.18);
+			cercle(g, F, 0.034, Y3, 0.5, 0.5, 0.17);
 			return;
 		}
 		Geo q = z ? g.at(1, 0, 0, 3, false, 1) : g;
 		for (int i = 0; i < 2; i++) {
-			trait2(q, F, 0, 0.9 * i, 1, 0.9 * i + 0.1);
-			trait2(q, D, 0, i == 0 ? 0.1 : 0.85, 1, i == 0 ? 0.15 : 0.9);
+			double k = i == 0 ? 0 : 1, s = 1 - 2 * k;
+			q.nuance = 0.8f;
+			trait2(q, P, 0, k + s * 0.073, 1, k + s * 0.127);
+			q.nuance = 1;
+			trait2(q, F, 0, k + s * 0.047, 1, k + s * 0.073);
+			trait2(q, F, 0, k + s * 0.127, 1, k + s * 0.153);
 		}
 		switch (piece) {
 			case FRISE_ENTRELACS -> {
-				for (int i = 0; i < 2; i++) {
-					double c = i * 0.5;
-					for (int s = 0; s < 2; s++) {
-						// deux lignes brisees decalees, coupees au bord du bloc
-						double y0 = s == 0 ? 0.5 : 0.5, h = s == 0 ? 0.27 : -0.27;
-						trait(q, F, 0.05, Y1, c + 0.03, y0 + h * 0.12, c + 0.25, y0 + h, c + 0.47, y0 + h * 0.12);
-					}
-					aplat(q, D, Y1, c + 0.25, 0.38, c + 0.34, 0.5, c + 0.25, 0.62, c + 0.16, 0.5);
+				double t = 0.235, l = 0.036;
+				q.nuance = 1.12f;
+				aplat(q, P, Y1, 0.03, 0.5, 0.25, 0.28, 0.75, 0.28, 0.97, 0.5, 0.75, 0.72, 0.25, 0.72);
+				q.nuance = 1;
+				for (int s = -1; s < 2; s += 2) {
+					trait(q, F, l, Y2, 0, 0.5, 0.224, 0.5 + s * t, 0.776, 0.5 + s * t, 1, 0.5);
+					trait(q, F, l, Y2, 0, 0.5 + s * t, 0.276, 0.5 + s * t, 0.5, 0.5, 0.724, 0.5 + s * t, 1, 0.5 + s * t);
 				}
-				aplat(q, F, Y2, 0.5, 0.42, 0.56, 0.5, 0.5, 0.58, 0.44, 0.5);
-				aplat(q, F, Y2, 0, 0.42, 0.06, 0.5, 0, 0.58);
-				aplat(q, F, Y2, 1, 0.42, 0.94, 0.5, 1, 0.58);
+				cercle(q, F, l, Y3, 0.5, 0.5, 0.115);
 			}
 			case FRISE_LOSANGES -> {
-				aplat(q, F, Y1, 0.02, 0.5, 0.5, 0.18, 0.98, 0.5, 0.5, 0.82);
-				aplat(q, D, Y2, 0.12, 0.5, 0.5, 0.245, 0.88, 0.5, 0.5, 0.755);
-				aplat(q, F, Y3, 0.33, 0.5, 0.5, 0.385, 0.67, 0.5, 0.5, 0.615);
-			}
-			case FRISE_TRESSE -> {
-				for (int s = -1; s < 2; s += 2) for (int c = 0; c < 2; c++) {
-					double[] p = new double[26];
-					for (int i = 0; i <= 12; i++) {
-						p[2 * i] = i / 12.0;
-						p[2 * i + 1] = 0.5 + s * 0.19 * Math.sin(2 * Math.PI * i / 12);
-					}
-					ruban(q, c == 0 ? F : D, c == 0 ? 0.16 : 0.095, c == 0 ? Y1 + (s > 0 ? 0.002 : 0) : Y3 + (s > 0 ? 0.002 : 0), p);
+				for (int i = 0; i < 3; i++) {
+					double u = 0.46 - 0.16 * i, w = u * 0.62;
+					trait(q, F, 0.032, Y1, 0.5 - u, 0.5, 0.5, 0.5 - w, 0.5 + u, 0.5, 0.5, 0.5 + w, 0.5 - u, 0.5);
 				}
-				for (int i = 0; i < 2; i++) rond(q, F, Y1, 0.25 + 0.5 * i, 0.5, 0.05);
 			}
-			case FRISE_GRECQUE -> trait(q, F, 0.07, Y1, 0.0, 0.76, 0.12, 0.76, 0.12, 0.24, 0.88, 0.24, 0.88, 0.62, 0.40, 0.62, 0.40, 0.46, 0.68, 0.46);
+			case FRISE_GRECQUE -> trait(q, F, 0.045, Y1, 0, 0.72, 0.12, 0.72, 0.12, 0.28, 0.88, 0.28, 0.88, 0.6, 0.38, 0.6, 0.38, 0.44, 0.7, 0.44);
 			default -> {
-				trait2(q, F, 0, 0.33, 1, 0.37);
-				trait2(q, D, 0, 0.37, 1, 0.63);
-				trait2(q, F, 0, 0.63, 1, 0.67);
 			}
 		}
-		if (piece == Piece.FRISE_GRECQUE) trait2(q, F, 0.84, 0.725, 1, 0.795);
+		if (piece == Piece.FRISE_GRECQUE) trait2(q, F, 0.12, 0.6975, 1, 0.7425);
 	}
 
 	private static void trait2(Geo g, int m, double x0, double z0, double x1, double z1) {
+		float avant = g.nuance;
+		if (m == F) g.nuance = 0.8f;
 		aplat(g, m, Y1, x0, z0, x1, z0, x1, z1, x0, z1);
+		g.nuance = avant;
 	}
 
-	private static void ruban(Geo g, int m, double e, double y, double[] p) {
-		int n = p.length / 2;
-		double[][] a = new double[n][], b = new double[n][];
-		for (int i = 0; i < n; i++) {
-			int u = Math.max(0, i - 1), w = Math.min(n - 1, i + 1);
-			double dx = p[2 * w] - p[2 * u], dz = p[2 * w + 1] - p[2 * u + 1], l = Math.hypot(dx, dz);
-			double nx = i == 0 || i == n - 1 ? 0 : -dz / l * e / 2, nz = i == 0 || i == n - 1 ? e / 2 : dx / l * e / 2;
-			a[i] = v(p[2 * i] + nx, y, p[2 * i + 1] + nz);
-			b[i] = v(p[2 * i] - nx, y, p[2 * i + 1] - nz);
+	private static void cercle(Geo g, int m, double e, double y, double x, double z, double r) {
+		float avant = g.nuance;
+		g.nuance = 0.8f;
+		for (int i = 0; i < 16; i++) {
+			double a = Math.PI * i / 8, b = Math.PI * (i + 1) / 8, p = r - e / 2, q = r + e / 2;
+			g.quad(v(x + p * Math.cos(a), y, z + p * Math.sin(a)), v(x + q * Math.cos(a), y, z + q * Math.sin(a)), v(x + q * Math.cos(b), y, z + q * Math.sin(b)), v(x + p * Math.cos(b), y, z + p * Math.sin(b)), m, v(0, 1, 0));
 		}
-		for (int i = 0; i + 1 < n; i++) g.quad(a[i], a[i + 1], b[i + 1], b[i], m, v(0, 1, 0));
+		g.nuance = avant;
 	}
 
-	/** Un rond ou un ovale inscrit dans lx x lz blocs. */
+	/** Un rond ou un ovale inscrit dans lx x lz blocs. P : l'anneau, D : le centre et les coins, F : les filets. */
 	static void medaillon(Geo g, int lx, int lz) {
 		double cx = lx / 2.0, cz = lz / 2.0;
-		g.sol(0, 0, lx, lz, HAUT, P, true);
-		if (lx < 2 || lz < 2) {
-			rond(g, F, Y1, cx, cz, 0.42);
-			rond(g, D, Y2, cx, cz, 0.36);
-			rond(g, F, Y3, cx, cz, 0.12);
-			return;
-		}
+		g.sol(0, 0, lx, lz, HAUT, D, true);
 		int n = 24 + 4 * (lx + lz);
-		double large = Math.min(1, Math.min(lx, lz) / 4.0);
-		anneau(g, F, Y1, cx, cz, 0.0, 0.10 * large, n);
-		anneau(g, D, Y1, cx, cz, 0.10 * large, 0.15 * large, n);
-		anneau(g, D, Y1, cx, cz, 0.85 * large, 0.90 * large, n);
-		anneau(g, F, Y1, cx, cz, 0.90 * large, large, n);
-		int k = Math.max(8, (int) Math.round(Math.PI * (lx + lz) / 2 / large - 3));
-		for (int i = 0; i < k; i++) {
-			double a = 2 * Math.PI * i / k, d = Math.PI / k;
-			for (int c = 0; c < 3; c++) {
-				double h = (c == 0 ? 0.32 : c == 1 ? 0.255 : 0.115) * large, w = d * (c == 0 ? 0.96 : c == 1 ? 0.76 : 0.34);
-				double[] p0 = el(cx, cz, 0.5 * large, a - w), p1 = el(cx, cz, 0.5 * large - h, a), p2 = el(cx, cz, 0.5 * large, a + w), p3 = el(cx, cz, 0.5 * large + h, a);
-				aplat(g, c == 1 ? D : F, c == 0 ? Y1 : c == 1 ? Y2 : Y3, p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
+		double w = Math.min(1, Math.min(lx, lz) / 5.0), l = 0.036 * w, e = 0.026 * w;
+		anneau(g, P, Y1, cx, cz, 0.02, w, n);
+		g.nuance = 0.8f;
+		anneau(g, P, Y2, cx, cz, 0.073 * w + 0.02, 0.127 * w + 0.02, n);
+		anneau(g, P, Y2, cx, cz, 0.873 * w, 0.927 * w, n);
+		g.nuance = 0.8f;
+		for (double t : new double[] {0.06, 0.14, 0.86, 0.94}) anneau(g, F, Y2, cx, cz, t * w + (t < 0.5 ? 0.02 : 0) - e / 2, t * w + (t < 0.5 ? 0.02 : 0) + e / 2, n);
+		g.nuance = 1;
+		int k = Math.max(8, (int) Math.round(Math.PI * (lx + lz - 2 * w) / 2 / w));
+		for (int i = 0; i < k; i++) for (int s = -1; s < 2; s += 2) for (int d = 0; d < 2; d++) {
+			double[] t = {0, 0, 0.224, 0.235, 0.5, 0.235, 0.776, 0.235, 1, 0}, p = new double[10];
+			for (int j = 0; j < 5; j++) {
+				double[] c = el(cx, cz, (0.5 + s * t[2 * j + 1]) * w, 2 * Math.PI * (i + d * 0.5 + t[2 * j]) / k);
+				p[2 * j] = c[0];
+				p[2 * j + 1] = c[1];
 			}
+			trait(g, F, l, Y3, p);
 		}
-		double[] b = el(cx, cz, large, 0), c = el(cx, cz, large, Math.PI / 2);
-		trait(g, F, J, Y1, 2 * cx - b[0], cz, b[0], cz);
-		trait(g, F, J, Y1, cx, 2 * cz - c[1], cx, c[1]);
-		if (Math.min(lx, lz) >= 4) anneau(g, F, Y2, cx, cz, 1.45 * large, 1.51 * large, n);
+		if (Math.min(lx, lz) < 3) return;
+		double[] b = el(cx, cz, w, 0), c = el(cx, cz, w, Math.PI / 2);
+		g.nuance = 0.62f;
+		trait(g, D, J, Y1, 2 * cx - b[0], cz, b[0], cz);
+		trait(g, D, J, Y1, cx, 2 * cz - c[1], cx, c[1]);
+		g.nuance = 1;
 	}
 
 	private static double[] el(double cx, double cz, double retrait, double a) {
