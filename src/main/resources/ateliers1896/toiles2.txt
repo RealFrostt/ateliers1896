@@ -15025,6 +15025,7 @@ n cheminee_4 cheminee 0,5,5,0,2,3,3,2,4,3,3,4
 n cheminee_5 cheminee 0,5,1,5,0,2,3,3,3,2,4,3,3,3,4
 n cheminee_6 cheminee 0,5,5,5,5,0,2,3,3,3,3,2,4,3,3,3,3,4
 n cheminee_7 cheminee 0,5,5,1,5,5,0,2,3,3,3,3,3,2,4,3,3,3,3,3,4
+n cheminee_milieu cheminee 6
 t cheminee 16 1 k 0
 n rideau_portiere_1_1 rideau_portiere 0
 n rideau_portiere_doublure_1_1 rideau_portiere -1

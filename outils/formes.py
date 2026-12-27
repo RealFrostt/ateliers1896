@@ -73,6 +73,7 @@ def colonne(m='m'):
     g['seul']=[P((1,0,1),(16,4,16),'m')]+gros(4,6,13.5)+gros(6,11,12.5,'f')+gros(11,13,13.5)+[P((0,13,0),(16,16,16),'m')]
     o=dict(c)
     for v,bs in c.items(): o[v+'_mur']=coupe([(b[0],b[1],b[2]-8,b[3],b[4],b[5]-8,*b[6:]) for b in bs],('north',))
+    for v,bs in c.items(): o[v+'_coin']=coupe([(b[0]-8,b[1],b[2]-8,b[3]-8,b[4],b[5]-8,*b[6:]) for b in bs],('north','west'))
     for v,bs in g.items(): o[v+'_gros']=coupe(bs,('south','east'))
     return {k:[(*b[:6],m if b[6]=='m' else b[6],*b[7:]) for b in bs] for k,bs in o.items()}
 def cadre(h,b,o,e):
@@ -155,7 +156,7 @@ def etats(f,m):
             for k,n,p in(('droit','droit',0),('int_ouest','int',0),('int_est','int',90),('ext_ouest','ext',0),('ext_est','ext',90)): v[f'coin={k},facing={c}']=a(f'{f}_{n}',ROT[c]+p)
         return {'variants':v},m(f'{f}_droit')
     if f in('colonne','colonne_b'):
-        L=[('centre','',0)]+[(c,'_mur',CARD[d]) for c,d in(('nord','north'),('est','east'),('sud','south'),('ouest','west'))]+[(c,'_gros',90*k) for k,c in enumerate(('no','ne','se','so'))]
+        L=[('centre','',0)]+[(c,'_mur',CARD[d]) for c,d in(('nord','north'),('est','east'),('sud','south'),('ouest','west'))]+[(c,'_gros',90*k) for k,c in enumerate(('no','ne','se','so'))]+[('coin_'+c,'_coin',90*k) for k,c in enumerate(('no','ne','se','so'))]
         return {'variants':{f'partie={p},place={c}':a(f'{f}_{p}{q}',y) for p in V for c,q,y in L}},m(f+'_seul')
     if f in('caisson','caisson_peint'): return {'variants':{f'tour={t}':a(f+'_bas',90*t) for t in range(4)}},m(f+'_bas')
     if f=='cadre':
@@ -170,7 +171,7 @@ def etats(f,m):
     if f=='fenetre': return {'variants':{f'axis={x},bas={B[b]},droite={B[d]},gauche={B[g]},haut={B[h]}':a(f'fenetre_{h}{b}{g}{d}',q) for x,q in(('x',0),('z',90)) for h,b,g,d in BITS for B in(('false','true'),)}},m('fenetre_0000')
     if f=='banc': return {'variants':{f'facing={c},place={p}':{k:v for k,v in a({'seul':'milieu'}.get(p,p),ROT[c]).items() if k!='uvlock'} for c in ROT for p in('seul','gauche','milieu','droite')}},m('milieu')
     raise KeyError(f)
-NOMBRE={'plein':1,'vitre':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':72,'colonne_b':72,'cadre':64,'caisson':8,'caisson_peint':8,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
+NOMBRE={'plein':1,'vitre':1,'escalier':80,'dalle':6,'dalle_v':10,'muret':64,'barriere':32,'pilier':6,'panneau':12,'couches':16,'quart':24,'corniche':40,'plinthe':40,'colonne':104,'colonne_b':104,'cadre':64,'caisson':8,'caisson_peint':8,'balustrade':64,'lambris':4,'tenture':32,'fenetre':64,'banc':32}
 NOMS={'plein':'','vitre':'','escalier':'Escalier','dalle':'Dalle','dalle_v':'Dalle verticale','muret':'Muret','barriere':'Barrière','pilier':'Pilier','panneau':'Panneau mince','couches':'Couches','quart':'Quart de bloc','corniche':'Corniche','plinthe':'Plinthe','colonne':'Colonne','colonne_b':'Colonne à chapiteau de bronze','cadre':'Panneau encadré','caisson':'Caisson de plafond','caisson_peint':'Caisson de plafond peint','balustrade':'Balustrade','lambris':'Panneau mouluré','tenture':'Tenture','fenetre':'Fenêtre à croisillons','banc':''}
 # parents vanilla : seule leur structure est utilisee
 VANILLA={'barriere_poteau':('fence_post',('texture',)),'barriere_cote':('fence_side',('texture',)),'barriere_inventaire':('fence_inventory',('texture',))}

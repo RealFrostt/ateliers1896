@@ -42,6 +42,10 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
 			photo(jeu, solo, "w3-colonnes", 1908, SOL + 3.4, 11, 180, 2);
+			photo(jeu, solo, "y1-colonnes", 2158, SOL + 3, 13, 180, 4);
+			photo(jeu, solo, "y2-tapis-plats", 2172, SOL + 3.5, 14, 180, 4);
+			photo(jeu, solo, "y3-cheminee", 1965, SOL + 1, 4.2, 180, -12);
+			photo(jeu, solo, "y4-escalier", 1936.5, SOL + 5, 4.4, 160, 24);
 			photo(jeu, solo, "x4-colonnade", 1884, SOL + 3, 12, 180, 2);
 			photo(jeu, solo, "x5-dessus", 1882.5, SOL + 8, 3.2, 180, 42);
 			photo(jeu, solo, "x6-plafond", 2047, SOL + 2.5, 6, 90, -48);
@@ -551,6 +555,21 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 		for (int k = 0; k < 2; k++) for (int y = 0; y < 4; y++) poserSur(monde, c[0], 1881 + k * 4, y, 4, Direction.UP, brun, 0);
 		for (int x = 1882; x < 1885; x++) piece(monde, Piece.BALUSTRADE_TOUPIE, x, 0, 4, n, brun);
+		// grosse colonne, colonne de matiere dans un angle, tapis en mur, panneaux plats en angle
+		for (int x = 2150; x < 2180; x++) {
+			for (int z = 0; z < 14; z++) poser(monde, x, SOL - 1, z, sol);
+			for (int y = 0; y < 9; y++) poser(monde, x, SOL + y, -1, clair);
+		}
+		for (int k = 0; k < 4; k++) for (int y = 0; y < 5; y++) poserSur(monde, c[0], 2153 + k % 2, y, 3 + k / 2, Direction.UP, k < 9 ? fini("colonne_legere_cannele_godrons_pierre_grise") : brun, 0);
+		BlockPos gr = new BlockPos(2153, SOL + 1, 3);
+		fr.ateliers1896.pieces.Peinture.regler(monde, gr, (fr.ateliers1896.pieces.PieceEntite) monde.getBlockEntity(gr), Direction.SOUTH, gr.getCenter(), true);
+		for (int y = 0; y < 5; y++) poserSur(monde, c[0], 2157, y, 3, Direction.UP, fini("colonne_legere_cannele_godrons_pierre_grise"), 1);
+		for (int y = 0; y < 5; y++) poser(monde, 2159, SOL + y, 3, bloc("pierre_unie_5_colonne").defaultBlockState());
+		for (int y = 0; y < 5; y++) poser(monde, 2161, SOL + y, 3, bloc("pierre_lisse_5_colonne").defaultBlockState());
+		for (int y = 0; y < 5; y++) for (int z = 0; z < 3; z++) poser(monde, 2164, SOL + y, z, clair);
+		for (int y = 0; y < 5; y++) poser(monde, 2163, SOL + y, 0, bloc("pierre_lisse_5_colonne").defaultBlockState().setValue(fr.ateliers1896.blocs.Colonne.PLACE, fr.ateliers1896.blocs.Place.COIN_NE));
+		for (int x = 0; x < 6; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 2; z++) piece(monde, Piece.TAPIS_BORDEAUX_PLEIN, 2166 + x, y, 1 + z, n, tapis);
+		for (int k = 0; k < 7; k++) for (int y = 0; y < 5; y++) piece(monde, y < 4 ? Piece.PLAT_CLAIRE : Piece.PLAT_PICS, k < 4 ? 2174 + k : 2177, y, k < 4 ? 6 : 6 - (k - 3), n, brun);
 		// panneaux plats
 		contre(monde, Piece.PLAT_FRISE, 1899, 4, 5, 1, brun);
 		for (int x = 0; x < 5; x++) for (int y = 1; y < 4; y++) piece(monde, Piece.PLAT_CLAIRE, 1897 + x, y, 3, n, brun);

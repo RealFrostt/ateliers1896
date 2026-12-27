@@ -256,10 +256,11 @@ public final class Toiles {
 			int[] a = SENS[s], b = SENS[(s + 1) % 4];
 			if ((c >> s & 1) == 0 && (c >> (s + 1) % 4 & 1) == 0 && m.plein(x + a[0] + b[0], y, z + a[1] + b[1]) && m.lire(x + a[0] + b[0], y, z + a[1] + b[1]) == null) o |= 1 << s;
 		}
-		if (c == 0 && o == 0) c = 1 << (3 + d.tour()) % 4;
+		int seule = c == 0 && o == 0 ? 1 : 0;
+		if (seule == 1) c = 1 << (3 + d.tour()) % 4;
 		int l = 0;
 		for (int s = 0; s < 4; s++) if (Lot2.colonne(m, x + SENS[s][0], y, z + SENS[s][1])) l |= 1 << s;
-		return new Site(d.piece(), new int[] {c, o, v, l}, 0, false);
+		return new Site(d.piece(), new int[] {c, o, v, l, seule}, 0, false);
 	}
 
 	static Site lireCadre(Monde m, Donnee d, int x, int y, int z) {
@@ -346,6 +347,8 @@ public final class Toiles {
 				if (co) latte(g, k, -0.5, 0, bas, top, p, m, 1 - top, 1 - bas, 0.5, 1, m, false, false, haut);
 				if (ce) latte(g, k, 1, 1.5, bas, top, p, m, 1 - top, 1 - bas, 0, 0.5, m, false, false, haut);
 				haut = p;
+				// sans mur derriere, on ferme le dos
+				if (a[4] == 1) g.quad(t(k, 0, bas, 0), t(k, 1, bas, 0), t(k, 1, top, 0), t(k, 0, top, 0), Atelier.P, n(k, 0, 0, -1));
 			}
 			if (ouest && de >= 0) latte(g, k, e, lg, y0, y1, e, de, 0, 1, 0, 1, m, false, true, 0);
 			if (est && de >= 0) latte(g, k, 1 - lg, 1 - e, y0, y1, e, de, 0, 1, 0, 1, m, true, false, 0);

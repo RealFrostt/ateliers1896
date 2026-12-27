@@ -286,7 +286,8 @@ public class PieceObjet extends BlockItem {
 		if (!(monde.getBlockEntity(v) instanceof PieceEntite e) || e.donnee() == null || !(Lot2.famille(piece) == null ? e.donnee().piece() == piece : Lot2.ensemble(e.donnee().piece(), piece))) return c;
 		boolean sol = Lot2.famille(piece) == Lot2.Famille.TAPIS;
 		Lot2.Famille q = Lot2.famille(piece);
-		if (q == Lot2.Famille.COLONNE || q == Lot2.Famille.TETE || q == Lot2.Famille.POTEAU || q == Lot2.Famille.BALUSTRADE) return c;
+		if (q == Lot2.Famille.COLONNE) return ColonneObjet.monter(c, p -> monde.getBlockEntity(p) instanceof PieceEntite w && w.donnee() != null && Lot2.famille(w.donnee().piece()) == Lot2.Famille.COLONNE);
+		if (q == Lot2.Famille.TETE || q == Lot2.Famille.POTEAU || q == Lot2.Famille.BALUSTRADE) return c;
 		Direction droite = SENS[e.donnee().tour()];
 		if (sol ? f != Direction.UP : f.getAxis().isVertical() || f.getAxis() == droite.getAxis()) return c;
 		Vec3 h = c.getClickLocation().subtract(Vec3.atCenterOf(v));

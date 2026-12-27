@@ -250,6 +250,7 @@ public class PieceBloc extends Block implements EntityBlock {
 			if (monde.getBlockState(p).getBlock() instanceof PieceBloc w && Lot2.famille(w.piece) == Lot2.Famille.RAMPANT) mesurer(monde, p, w);
 		}
 		if (Lot2.famille(b.piece) == Lot2.Famille.TAPIS) tapis(monde, pos, b);
+		if (Lot2.famille(b.piece) == Lot2.Famille.COLONNE && monde.getBlockEntity(pos) instanceof PieceEntite e && e.donnee().large() > 0) verifier(monde, pos, e.donnee());
 		if (!loin) return;
 		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
 			BlockPos p = pos.relative(d, n);
@@ -266,6 +267,51 @@ public class PieceBloc extends Block implements EntityBlock {
 			BlockPos p = pos.relative(d, n);
 			if (!(monde.getBlockState(p).getBlock() instanceof PieceBloc w) || !Lot2.ensemble(w.piece, b.piece)) break;
 			mesurer(monde, p);
+		}
+	}
+
+	private static boolean quart(Level monde, BlockPos p, Piece piece, int large) {
+		return monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece && e.donnee().large() == large;
+	}
+
+	/** Accroupi a l'equerre : quatre colonnes en carre n'en font plus qu'une grosse, sur toute leur hauteur ; et l'inverse. */
+	static String fusionner(Level monde, BlockPos pos, Voisinage.Donnee d) {
+		if (d.large() > 0) {
+			BlockPos c = angle(pos, d.large());
+			for (int s = -1; s < 2; s += 2) for (int y = s < 0 ? -1 : 0; Math.abs(y) < 64 && quart(monde, c.above(y), d.piece(), 4); y += s) for (int q = 0; q < 4; q++) grossir(monde, c.offset(q % 2, y, q / 2), 0);
+			return "Équerre : colonnes séparées.";
+		}
+		for (int q = 0; q < 4; q++) {
+			BlockPos c = pos.offset(-(q % 2), 0, -(q / 2));
+			if (!carre(monde, c, d.piece())) continue;
+			while (carre(monde, c.below(), d.piece())) c = c.below();
+			for (BlockPos p = c; carre(monde, p, d.piece()); p = p.above()) for (int k = 0; k < 4; k++) grossir(monde, p.offset(k % 2, 0, k / 2), 4 - k);
+			return "Équerre : une seule grosse colonne. Accroupi encore : les séparer.";
+		}
+		return "Équerre, accroupi : quatre colonnes en carré fusionnent. Sans s'accroupir : chapiteau suivant.";
+	}
+
+	/** Coin nord-ouest du carre de ce quart. Quart 4 au nord-ouest, 3 au nord-est, 2 au sud-ouest, 1 au sud-est. */
+	private static BlockPos angle(BlockPos pos, int large) {
+		int k = 4 - large;
+		return pos.offset(-(k % 2), 0, -(k / 2));
+	}
+
+	private static boolean carre(Level monde, BlockPos c, Piece p) {
+		for (int k = 0; k < 4; k++) if (!quart(monde, c.offset(k % 2, 0, k / 2), p, 0)) return false;
+		return true;
+	}
+
+	private static void grossir(Level monde, BlockPos p, int large) {
+		if (monde.getBlockEntity(p) instanceof PieceEntite e) e.grossir(large);
+	}
+
+	/** Un quart retire : les autres redeviennent des colonnes simples. */
+	private static void verifier(Level monde, BlockPos pos, Voisinage.Donnee d) {
+		BlockPos c = angle(pos, d.large());
+		for (int k = 0; k < 4; k++) if (!quart(monde, c.offset(k % 2, 0, k / 2), d.piece(), 4 - k)) {
+			grossir(monde, pos, 0);
+			return;
 		}
 	}
 

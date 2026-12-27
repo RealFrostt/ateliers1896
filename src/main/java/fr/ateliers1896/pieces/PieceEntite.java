@@ -59,6 +59,13 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		changer();
 	}
 
+	/** Quart d'une grosse colonne, 1 a 4 ; 0 : colonne simple. */
+	void grossir(int n) {
+		if (large == n) return;
+		large = n;
+		changer();
+	}
+
 	/** Longueur du prolongement d'un panneau plat. */
 	void prolonger(int n) {
 		i = n;

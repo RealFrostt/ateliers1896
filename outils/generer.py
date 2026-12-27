@@ -6,6 +6,8 @@ from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 import formes as F
 ID='ateliers1896';R=pathlib.Path(__file__).resolve().parent.parent;G=R/'src/main/generated'
+import numpy as np
+from PIL import Image
 fiches=[]
 for f in sorted((R/'materiaux').glob('*.json')): fiches+=json.loads(f.read_text('utf8'))['fiches']
 import textures
@@ -20,6 +22,14 @@ for f in fiches:                                  # une gamme de nuances devient
             d['textures']={k:textures.dessiner(t,b) for k,t in d['textures'].items()}
     for d in o: d['textures']={**{k:t for k,t in F.GLOBAUX.items() if any(b[6]==k for x in f['formes'] for bs in F.M.get(x,{}).values() for b in bs)},**d['textures']}
     f['declinaisons']=o
+# fut cannele des colonnes de matiere : le meme dessin que les colonnes a chapiteau, sur leur propre pierre
+_c=np.array(Image.open(R/'src/main/resources/assets/ateliers1896/toiles/fut_cannele.png').convert('RGBA'))[...,0]/100.
+for f in fiches:
+    if 'colonne' in f['formes']:
+        for d in f['declinaisons']:
+            t=d['textures'].get('f') or d['textures'].get('m') or d['textures']['p'];n=t+'_fut'
+            if n not in textures.T: textures.save(n,np.asarray(textures.T[t],float)[:32,:32,:3]*_c[...,None])
+            d['textures']['f']=n
 ORDRE=['pierre','brique','ardoise','marbre','cadre','verre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:

@@ -87,6 +87,8 @@ public final class Lot2 {
 
 	private static boolean meme(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
+		// un panneau plat au milieu de son bloc se raccorde dans tous les sens
+		if (b != null && b.piece() == d.piece() && famille(d.piece()) == Famille.PLAT && !mur(b) && !mur(d)) return true;
 		return b != null && ensemble(b.piece(), d.piece()) && (d.piece().genre.plein() || famille(d.piece()) == Famille.TAPIS || famille(d.piece()) == Famille.CORNICHE || b.tour() == d.tour() && mur(b) == mur(d));
 	}
 
@@ -223,8 +225,12 @@ public final class Lot2 {
 			}
 			case TAPIS -> {
 				int l = d.large(), h = d.coupes(), v = voisins(m, d, x, y, z);
-				if (l < 2 || h < 2) return new Site(p, new int[] {v, 0, 0, 0, 0, Math.floorMod(x, 6), Math.floorMod(z, 6)}, 0, false);
-				return new Site(p, new int[] {v, l, Math.min(d.i(), l - 1), h, Math.min(d.j(), h - 1), 0, 0}, 0, false);
+				// sans bordure, seulement le champ, comme un papier peint
+				int b = ferme(d) ? 1 : 0;
+				if (l < 2 || h < 2 || b == 1) l = 0;
+				int[] a = {v, l, l == 0 ? 0 : Math.min(d.i(), l - 1), l == 0 ? 0 : h, l == 0 ? 0 : Math.min(d.j(), h - 1), Math.floorMod(x, 6), Math.floorMod(z, 6), b, Math.floorMod(-y, 6), 0, 0, 0, 0};
+				if (p.genre.plein()) for (int k = 0; k < 4; k++) a[9 + k] = voisinsPan(m, d, x, y, z, k);
+				return new Site(p, a, 0, false);
 			}
 			case BALUSTRADE -> {
 				int f = m.marche(x, y - 1, z), s = suites(m, x, y, z);
@@ -243,23 +249,24 @@ public final class Lot2 {
 			}
 			case COLONNE -> {
 				Donnee a = m.lire(x, y - 1, z), b = m.lire(x, y + 1, z);
-				boolean bas = a == null || a.piece() != p || mur(a) != mur(d), haut = b == null || b.piece() != p || mur(b) != mur(d);
+				boolean bas = a == null || a.piece() != p || mur(a) != mur(d) || a.large() != d.large(), haut = b == null || b.piece() != p || mur(b) != mur(d) || b.large() != d.large();
 				int mode = 0;
-				if (mur(d)) {
+				if (d.large() > 0) mode = 3 + Math.min(4, d.large());
+				else if (mur(d)) {
 					int e = d.tour(), o = (d.tour() + 2) % 4;
 					mode = m.plein(x + SENS[o][0], y, z + SENS[o][1]) ? 2 : m.plein(x + SENS[e][0], y, z + SENS[e][1]) ? 3 : 1;
 				}
-				return new Site(p, new int[] {bas ? 1 : 0, haut && !bas ? 1 : 0, mode, Math.floorMod(d.i(), CORBEILLES.length)}, d.tour(), false);
+				return new Site(p, new int[] {bas ? 1 : 0, haut && !bas ? 1 : 0, mode, Math.floorMod(d.i(), CORBEILLES.length)}, d.large() > 0 ? 0 : d.tour(), false);
 			}
 			case ATRE -> {
 				int dx = SENS[d.tour()][0], dz = SENS[d.tour()][1], o = (d.tour() + 3) % 4;
 				Donnee b = m.lire(x, y - 1, z);
-				return new Site(p, new int[] {pareil(m, d, x - dx, y, z - dz) ? 1 : 0, pareil(m, d, x + dx, y, z + dz) ? 1 : 0, m.plein(x + SENS[o][0], y, z + SENS[o][1]) ? 1 : 0, b != null && b.piece() == p ? 1 : 0}, d.tour(), false);
+				return new Site(p, new int[] {pareil(m, d, x - dx, y, z - dz) ? 1 : 0, pareil(m, d, x + dx, y, z + dz) ? 1 : 0, m.plein(x + SENS[o][0], y, z + SENS[o][1]) ? 1 : 0, b != null && b.piece() == p ? 1 : 0, jambe(m, d, x - dx, y, z - dz) ? 1 : 0, jambe(m, d, x + dx, y, z + dz) ? 1 : 0, pareil(m, d, x, y + 1, z) ? 1 : 0}, d.tour(), false);
 			}
 			case RAMPANT -> {
 				int c = Math.max(0, d.large() - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1), dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
 				int[] q = d.large() == 0 ? new int[2] : new int[] {c % 3 - 1, c / 3 - 1};
-				return new Site(p, new int[] {(j == 0 ? 1 : 0) + (j == h - 1 ? 2 : 0), q[0], q[1], colonne(m, x - dx, y, z - dz) ? 2 : voisin(m, d, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 2 : voisin(m, d, x + dx, y, z + dz) ? 1 : 0}, d.tour(), false);
+				return new Site(p, new int[] {(j == 0 ? 1 : 0) + (j == h - 1 ? 2 : 0), q[0], q[1], colonne(m, x - dx, y, z - dz) ? 2 : voisin(m, d, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 2 : voisin(m, d, x + dx, y, z + dz) ? 1 : 0, m.plein(x + SENS[(d.tour() + 3) % 4][0], y, z + SENS[(d.tour() + 3) % 4][1]) ? 1 : 0}, d.tour(), false);
 			}
 			case PLAT -> {
 				int h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1), max = Math.min(h, 6), t = h - 1 - j, dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
@@ -267,7 +274,18 @@ public final class Lot2 {
 					max = 1;
 					t = 0;
 				} else if (h > 6) t = t < 3 ? t : j < 3 ? 5 - j : 3;
-				return new Site(p, new int[] {max, t, j == 0 ? Math.min(8, d.i()) : 0, mur(d) ? 1 : 0, colonne(m, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 1 : 0}, d.tour(), false);
+				int bas = j == 0 ? Math.min(8, d.i()) : 0;
+				if (mur(d)) return new Site(p, new int[] {max, t, bas, 1, colonne(m, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 1 : 0, 0}, d.tour(), false);
+				int bras = 0, col = 0;
+				for (int s = 0; s < 4; s++) {
+					Donnee b = m.lire(x + SENS[s][0], y, z + SENS[s][1]);
+					if (b != null && famille(b.piece()) == Famille.PLAT && !mur(b)) bras |= 1 << s;
+					if (colonne(m, x + SENS[s][0], y, z + SENS[s][1])) col |= 1 << s;
+				}
+				int tous = bras | col;
+				if ((tous & 5) != 0 && (tous & 10) != 0) return new Site(p, new int[] {max, t, bas, 0, col, 0, tous}, 0, false);
+				int u = (tous & 5) != 0 ? 0 : (tous & 10) != 0 ? 1 : d.tour() % 2;
+				return new Site(p, new int[] {max, t, bas, 0, col >> (u + 2) % 4 & 1, col >> u & 1, 0}, u, false);
 			}
 			default -> {
 				int h = Math.max(1, d.coupes());
@@ -281,6 +299,18 @@ public final class Lot2 {
 		int r = 0;
 		if (m.marche(x, y - 1, z) < 0) for (int s = 0; s < 4; s++) if (garde(m.lire(x + SENS[s][0], y + 1, z + SENS[s][1])) && m.marche(x + SENS[s][0], y, z + SENS[s][1]) == s) r |= 1 << s;
 		return r;
+	}
+
+	/** Voisins dans le plan du cote k (nord, est, sud, ouest) : droite, bas, gauche, haut, puis les coins. */
+	private static int voisinsPan(Monde m, Donnee d, int x, int y, int z, int k) {
+		int dx = SENS[k][0], dz = SENS[k][1], q = 0;
+		int[][] s = {{1, 0}, {0, -1}, {-1, 0}, {0, 1}};
+		for (int i = 0; i < 4; i++) if (meme(m, d, x + dx * s[i][0], y + s[i][1], z + dz * s[i][0])) q |= 1 << i;
+		for (int i = 0; i < 4; i++) {
+			int[] a = s[i], b = s[(i + 1) % 4];
+			if ((q >> i & 1) == 1 && (q >> (i + 1) % 4 & 1) == 1 && meme(m, d, x + dx * (a[0] + b[0]), y + a[1] + b[1], z + dz * (a[0] + b[0]))) q |= 16 << i;
+		}
+		return q;
 	}
 
 	/** Est, sud, ouest, nord, puis sud-est, sud-ouest, nord-ouest, nord-est si leurs deux cotes sont la. */
@@ -297,6 +327,12 @@ public final class Lot2 {
 	private static boolean pareil(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
 		return b != null && b.piece() == d.piece() && b.tour() == d.tour();
+	}
+
+	/** Un montant de cheminee, plus etroit que son bloc : la piece voisine va jusqu'a lui. */
+	private static boolean jambe(Monde m, Donnee d, int x, int y, int z) {
+		Donnee b = m.lire(x, y, z);
+		return b != null && b.tour() == d.tour() && (b.piece() == Piece.CHEMINEE_K_PIED || b.piece() == Piece.CHEMINEE_K_JAMBAGE || b.piece() == Piece.CHEMINEE_K_TETE);
 	}
 
 	/** Une boiserie continue a cote, au meme niveau ou d'une marche. */
@@ -509,6 +545,25 @@ public final class Lot2 {
 
 	// ---------------------------------------------------------------- tapis
 
+	/** Carreau d'un tapis de forme libre : {numero, retourne en largeur, en hauteur, transpose}. q : droite, bas, gauche, haut, puis les coins. */
+	private static int[] carreauTapis(int q, int u, int w) {
+		int[] bord = Toiles.index("tapis_bord");
+		int haut = 1 - (q >> 3 & 1), droite = 1 - (q & 1), bas = 1 - (q >> 1 & 1), gauche = 1 - (q >> 2 & 1), n = haut + droite + bas + gauche;
+		if (n >= 2 && haut + bas > 0 && droite + gauche > 0) return new int[] {bord[1], droite == 1 && gauche == 0 ? 1 : 0, bas == 1 && haut == 0 ? 1 : 0, 0};
+		if (n >= 1) return new int[] {bord[0], haut + bas + gauche == 0 ? 1 : 0, haut == 0 && bas == 1 ? 1 : 0, haut + bas == 0 ? 1 : 0};
+		for (int s = 0; s < 4; s++) if ((q >> 4 + s & 1) == 0) return new int[] {bord[2], s == 0 || s == 3 ? 1 : 0, s < 2 ? 1 : 0, 0};
+		return new int[] {Toiles.index("tapis_champ_0_0")[w * 6 + u], 0, 0, 0};
+	}
+
+	private static void cote(Geo g, int k, int base, int[] c) {
+		double[][] p = {{0, 1}, {1, 1}, {1, 0}, {0, 0}}, uv = new double[4][];
+		for (int i = 0; i < 4; i++) {
+			double u = c[1] == 1 ? 1 - p[i][0] : p[i][0], w = c[2] == 1 ? 1 - p[i][1] : p[i][1];
+			uv[i] = c[3] == 1 ? new double[] {w, u} : new double[] {u, w};
+		}
+		g.quad(Toiles.t(k, 0, 0, 0), Toiles.t(k, 1, 0, 0), Toiles.t(k, 1, 1, 0), Toiles.t(k, 0, 1, 0), base + c[0], uv, Toiles.n(k, 0, 0, -1));
+	}
+
 	private static void tapis(Geo g, int[] a, Piece p) {
 		boolean plein = p.genre.plein();
 		double y = plein ? 1 : 1 / 16.0;
@@ -516,8 +571,18 @@ public final class Lot2 {
 		int[] bord = Toiles.index("tapis_bord");
 		boolean nord = (q >> 3 & 1) == 0, est = (q & 1) == 0, sud = (q >> 1 & 1) == 0, ouest = (q >> 2 & 1) == 0;
 		int vides = (nord ? 1 : 0) + (est ? 1 : 0) + (sud ? 1 : 0) + (ouest ? 1 : 0);
-		if (plein) bloc(g, false);
-		else for (int k = 0; k < 4; k++) if ((q >> (k + 3) % 4 & 1) == 0) g.quad(Toiles.t(k, 0, 0, 0), Toiles.t(k, 1, 0, 0), Toiles.t(k, 1, y, 0), Toiles.t(k, 0, y, 0), base + bord[0], new double[][] {{0, 0.06}, {1, 0.06}, {1, 0}, {0, 0}}, Toiles.n(k, 0, 0, -1));
+		if (plein) {
+			// les quatre cotes portent aussi le tapis : on peut en faire un mur
+			for (int k = 0; k < 4; k++) {
+				int[] c = k == 0 ? new int[] {a[5], 1} : k == 1 ? new int[] {a[6], 1} : k == 2 ? new int[] {-a[5], 1} : new int[] {-a[6], 1};
+				cote(g, k, base, carreauTapis(a[7] == 1 ? 255 : a[9 + k], Math.floorMod(c[0], 6), a[8]));
+			}
+			g.sol(0, 0, 1, 1, 0, P, false);
+		} else for (int k = 0; k < 4; k++) if ((q >> (k + 3) % 4 & 1) == 0) g.quad(Toiles.t(k, 0, 0, 0), Toiles.t(k, 1, 0, 0), Toiles.t(k, 1, y, 0), Toiles.t(k, 0, y, 0), base + bord[0], new double[][] {{0, 0.06}, {1, 0.06}, {1, 0}, {0, 0}}, Toiles.n(k, 0, 0, -1));
+		if (a[7] == 1) {
+			dessus(g, y, base + Toiles.index("tapis_champ_0_0")[a[6] * 6 + a[5]], false, false, false);
+			return;
+		}
 		if (vides >= 2 && (nord || sud) && (est || ouest)) {
 			dessus(g, y, base + bord[1], est && !ouest, sud && !nord, false);
 			return;
@@ -661,12 +726,20 @@ public final class Lot2 {
 				pave(g, c, m, 32, 64, 0, 12, 10, true);
 				pave(g, c, m, 35, 61, 12, 32, 7, true);
 			}
-			case CHEMINEE_K_JAMBAGE -> pave(g, c, Toiles.carreau("cheminee_5", 5), 35, 61, -1, 33, 7, true);
-			case CHEMINEE_K_TETE -> pave(g, c, Toiles.carreau("cheminee_5", 0), 34, 62, 0, 32, 11, true);
+			case CHEMINEE_K_JAMBAGE -> pave(g, c, a[6] == 1 ? Toiles.carreau("cheminee_milieu", 0) : Toiles.carreau("cheminee_5", 5), 35, 61, -1, 33, 7, true);
+			case CHEMINEE_K_TETE -> {
+				pave(g, c, Toiles.carreau("cheminee_5", 0), 34, 62, 0, 32, 11, true);
+				g.nuance = 0.6f;
+				g.sol(2 / 32.0, 0, 30 / 32.0, 11 / 32.0, 0, P, false);
+				g.nuance = 1;
+			}
 			case CHEMINEE_K_LINTEAU, CHEMINEE_K_MILIEU -> {
 				pave(g, c, Toiles.carreau("cheminee_5", p == Piece.CHEMINEE_K_LINTEAU ? 1 : 2), 32, 64, 0, 32, 4, true);
+				double x0 = a[4] == 1 ? -0.25 : 0, x1 = a[5] == 1 ? 1.25 : 1;
+				if (a[4] == 1) g.plan(x0, 0, 0, 1, 3.9 / 32, P);
+				if (a[5] == 1) g.plan(1, 0, x1, 1, 3.9 / 32, P);
 				g.nuance = 0.6f;
-				g.sol(0, 0, 1, 4 / 32.0, 0, P, false);
+				g.sol(x0, 0, x1, 4 / 32.0, 0, P, false);
 				g.nuance = 1;
 			}
 			case CHEMINEE_K_TABLETTE -> {
@@ -676,7 +749,7 @@ public final class Lot2 {
 			default -> {
 				if (a[2] == 1) {
 					g.nuance = 0.12f;
-					g.plan(0, 0, 1, 1, 0.01, P);
+					g.plan(a[4] == 1 ? -0.25 : 0, 0, a[5] == 1 ? 1.25 : 1, 1, 0.01, P);
 					g.nuance = 1;
 				}
 				if (a[3] == 0) g.boite(0, 0, 0, 1, 0.07, 1, F);
@@ -693,6 +766,10 @@ public final class Lot2 {
 		for (int k = 0; k < n; k++) {
 			double x0 = k / 2.0, x1 = n == 1 ? 1 : x0 + 0.5, s = pied(e, f, x0), t = pied(e, f, x1);
 			g.quad(v(x0, bas + s, z), v(x1, bas + t, z), v(x1, haut + t, z), v(x0, haut + s, z), m, new double[][] {{x0, 1 - bas}, {x1, 1 - bas}, {x1, 1 - haut}, {x0, 1 - haut}}, v(0, 0, 1));
+			// derriere, si rien ne le cache
+			if (a[5] == 0) g.quad(v(x0, bas + s, 0), v(x1, bas + t, 0), v(x1, haut + t, 0), v(x0, haut + s, 0), P, v(0, 0, -1));
+			// le pied descend jusqu'au creux des marches
+			if (a[0] % 2 == 1 && !cimaise && Math.abs(t - s) > 1e-6) for (int q = 0; q < (a[5] == 0 ? 2 : 1); q++) g.quad(v(x0, s - 0.5, q == 0 ? z : 0), v(x1, t - 0.5, q == 0 ? z : 0), v(x1, t, q == 0 ? z : 0), v(x0, s, q == 0 ? z : 0), P, v(0, 0, q == 0 ? 1 : -1));
 			if (dessus) g.quad(v(x0, haut + s, 0), v(x1, haut + t, 0), v(x1, haut + t, z), v(x0, haut + s, z), P, v(0, 1, 0));
 			if (dessous) g.quad(v(x0, bas + s, 0), v(x1, bas + t, 0), v(x1, bas + t, z), v(x0, bas + s, z), P, v(0, -1, 0));
 		}
@@ -708,12 +785,33 @@ public final class Lot2 {
 
 	private static void plat(Geo g, int[] a, Piece p) {
 		double z = a[3] == 1 ? 0.06 : 0.5;
-		int m = Toiles.carreau(p.id + "_1_" + a[0], a[1]);
-		pan(g, 0, z, m);
-		if (a[4] == 1) ajoure(g, v(-0.5, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0.5, 1);
-		if (a[5] == 1) ajoure(g, v(1, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0, 0.5);
-		if (p == Piece.PLAT_CLAIRE || p == Piece.PLAT_PICS) for (int i = 1; i <= a[2]; i++) pan(g, -i, z, Toiles.carreau(p.id + "_suite", 0));
+		int m = Toiles.carreau(p.id + "_1_" + a[0], a[1]), suite = p == Piece.PLAT_CLAIRE || p == Piece.PLAT_PICS ? Toiles.carreau(p.id + "_suite", 0) : -1;
+		if (a[6] == 0) {
+			pan(g, 0, z, m);
+			if (a[4] == 1) ajoure(g, v(-0.5, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0.5, 1);
+			if (a[5] == 1) ajoure(g, v(1, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0, 0.5);
+			if (suite >= 0) for (int i = 1; i <= a[2]; i++) pan(g, -i, z, suite);
+			return;
+		}
+		// angle ou croisement : un demi-panneau vers chaque voisin, un montant au milieu
+		for (int s = 0; s < 4; s++) if ((a[6] >> s & 1) == 1) {
+			double u = s == 0 || s == 1 ? 0.5 : 0, l = (a[4] >> s & 1) == 1 ? 1 : 0.5;
+			double[] d = v(SENS[s][0], 0, SENS[s][1]);
+			for (double k = 0; k < l; k += 0.5) {
+				double c = k == 0 ? u : 0.5 - u, x = 0.5 + d[0] * k, y = 0.5 + d[2] * k;
+				// l'image court toujours vers l'est ou vers le sud
+				if (s < 2) ajoure(g, v(x, 0, y), v(d[0] / 2, 0, d[2] / 2), v(0, 1, 0), m, c, c + 0.5);
+				else ajoure(g, v(x + d[0] / 2, 0, y + d[2] / 2), v(-d[0] / 2, 0, -d[2] / 2), v(0, 1, 0), m, c, c + 0.5);
+			}
+		}
+		double e = 0.08, h = p == Piece.PLAT_PICS ? 0.36 : p == Piece.PLAT_CRETE ? 0.40 : 1;
+		g.boite(0.5 - e, suite >= 0 ? -a[2] : 0, 0.5 - e, 0.5 + e, h, 0.5 + e, P);
+		if (h < 1) {
+			g.boite(0.5 - 1.5 * e, h, 0.5 - 1.5 * e, 0.5 + 1.5 * e, h + 0.08, 0.5 + 1.5 * e, F);
+			pans(g, 0, 0.5, 0.5, h + 0.08, h + 0.42, 0.10, 0.01, F);
+		}
 	}
+
 
 	private static void tete(Geo g, double y, String id) {
 		String t = id.substring(5);
@@ -801,6 +899,10 @@ public final class Lot2 {
 	}
 
 	private static void colonne(Geo g, int[] a, String id) {
+		if (a[2] > 3) {
+			grosse(g, a, id);
+			return;
+		}
 		int mode = a[2], fut = Toiles.base("fut_" + id.substring(15));
 		double x = mode == 2 ? 0 : mode == 3 ? 1 : 0.5, z = mode == 0 ? 0.5 : 0, r = id.endsWith("faisceau") ? 0.33 : 0.30;
 		if (a[0] == 1) {
@@ -838,6 +940,64 @@ public final class Lot2 {
 		}
 		dalle(g, mode, x, z, 0.55, 0.76, 0.84, F, true, false);
 		dalle(g, mode, x, z, 0.55, 0.84, 1, P, false, true);
+	}
+
+	/** Un quart d'une grosse colonne de deux blocs ; son centre est au coin du bloc. a[2] - 4 : bit 0, le centre est a l'est ; bit 1, au sud. */
+	private static void grosse(Geo g, int[] a, String id) {
+		int q = a[2] - 4, fut = Toiles.base("fut_" + id.substring(15));
+		double r = id.endsWith("faisceau") ? 0.76 : 0.72;
+		if (a[0] == 1) {
+			quartDalle(g, q, 0.94, 0, 0.30, P, false, true);
+			quart(g, q, 0.30, 0.46, 0.90, 0.90, P);
+			quart(g, q, 0.46, 0.58, 0.90, 0.80, F);
+			quart(g, q, 0.58, 0.80, 0.80, r, P);
+			quart(g, q, 0.80, 1, r, r, fut);
+			return;
+		}
+		if (a[1] == 0) {
+			quart(g, q, 0, 1, r, r, fut);
+			return;
+		}
+		String c = CORBEILLES[a[3]];
+		quart(g, q, 0, 0.12, r + 0.08, r + 0.08, F);
+		quartDisque(g, q, 0, r + 0.08, F, false);
+		quartDisque(g, q, 0.12, r + 0.08, F, true);
+		quart(g, q, 0.12, 0.76, r + 0.01, 0.92, c.equals("menuise") ? Toiles.base("panneau_socle") : Toiles.base("corbeille_" + c));
+		double x = q % 2, z = q / 2, dx = x == 0 ? 1 : -1, dz = z == 0 ? 1 : -1, k = Math.sqrt(0.5);
+		if (!c.equals("menuise") && !c.equals("cloches")) ajoure(g, v(x + dx * k * 0.62, 0.13, z + dz * k * 0.62), v(dx * k * 0.66, 0, dz * k * 0.66), v(0, 0.64, 0), Toiles.base("volute"), 0, 1);
+		quartDalle(g, q, 0.98, 0.76, 0.84, F, true, false);
+		quartDalle(g, q, 1, 0.84, 1, P, false, true);
+	}
+
+	private static double[] coin(int q, double x, double y, double z) {
+		return v(q % 2 == 0 ? x : 1 - x, y, q / 2 == 0 ? z : 1 - z);
+	}
+
+	private static double[] dehors(int q, double x, double y, double z) {
+		return v(q % 2 == 0 ? x : -x, y, q / 2 == 0 ? z : -z);
+	}
+
+	private static void quart(Geo g, int q, double y0, double y1, double r0, double r1, int m) {
+		double a = 0.62, h = Math.min(1, Math.hypot(y1 - y0, r1 - r0)), pente = (r0 - r1) / (y1 - y0);
+		double[][] o = {{0, 1}, {a, 1}, {1, a}, {1, 0}};
+		for (int i = 0; i < 3; i++) {
+			double[] p = o[i], s = o[i + 1];
+			double l = Math.hypot(p[0] - s[0], p[1] - s[1]), l0 = l * r0, l1 = l * r1, u0 = i == 1 ? 0.5 - l0 / 2 : i == 0 ? 0.5 : 0.5 - l0, u1 = i == 1 ? 0.5 - l1 / 2 : i == 0 ? 0.5 : 0.5 - l1;
+			double[][] uv = m < Toiles.CODE && h < 0.06 ? null : new double[][] {{u0, 1}, {u0 + l0, 1}, {u1 + l1, 1 - h}, {u1, 1 - h}};
+			g.quad(coin(q, p[0] * r0, y0, p[1] * r0), coin(q, s[0] * r0, y0, s[1] * r0), coin(q, s[0] * r1, y1, s[1] * r1), coin(q, p[0] * r1, y1, p[1] * r1), m, uv, dehors(q, p[0] + s[0], 2 * pente, p[1] + s[1]));
+		}
+	}
+
+	private static void quartDisque(Geo g, int q, double y, double r, int m, boolean haut) {
+		double a = 0.62 * r;
+		g.quad(coin(q, 0, y, 0), coin(q, 0, y, r), coin(q, a, y, r), coin(q, r, y, a), m, v(0, haut ? 1 : -1, 0));
+		g.quad(coin(q, 0, y, 0), coin(q, r, y, a), coin(q, r, y, 0), coin(q, r, y, 0), m, v(0, haut ? 1 : -1, 0));
+	}
+
+	private static void quartDalle(Geo g, int q, double r, double y0, double y1, int m, boolean dessous, boolean dessus) {
+		g.quad(coin(q, 0, y0, r), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, 0, y1, r), m, dehors(q, 0, 0, 1));
+		g.quad(coin(q, r, y0, 0), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, r, y1, 0), m, dehors(q, 1, 0, 0));
+		for (int i = 0; i < 2; i++) if (i == 0 ? dessous : dessus) g.quad(coin(q, 0, i == 0 ? y0 : y1, 0), coin(q, r, i == 0 ? y0 : y1, 0), coin(q, r, i == 0 ? y0 : y1, r), coin(q, 0, i == 0 ? y0 : y1, r), m, v(0, i == 0 ? -1 : 1, 0));
 	}
 
 	private static void echelle(Geo g, int[] a) {
@@ -887,6 +1047,12 @@ public final class Lot2 {
 			}
 			case TETE -> r.add(new double[] {0.2, 0, 0.2, 0.8, 0.9, 0.8});
 			case COLONNE -> {
+				if (a[2] > 3) {
+					double w = a[0] == 1 || a[1] == 1 ? 0.95 : 0.72;
+					double[] c = coin(a[2] - 4, w, 0, w), k = coin(a[2] - 4, 0, 0, 0);
+					r.add(new double[] {Math.min(c[0], k[0]), 0, Math.min(c[2], k[2]), Math.max(c[0], k[0]), 1, Math.max(c[2], k[2])});
+					break;
+				}
 				double q = a[0] == 1 || a[1] == 1 ? 0.5 : 0.31, x = a[2] == 2 ? 0 : a[2] == 3 ? 1 : 0.5;
 				r.add(new double[] {Math.max(0, x - q), 0, a[2] == 0 ? 0.5 - q : 0, Math.min(1, x + q), 1, a[2] == 0 ? 0.5 + q : q});
 			}

@@ -150,7 +150,8 @@ def cheminees():
     import ch;P=Planche('cheminee')
     for n in range(1,6):
         k,p=ch.dessine(n);h,w=k.shape;y,x=np.mgrid[:h,:w];hz=(p==0)&((y>=84)|((x>=32)&(x<w-32))|(y<4)|((y>31)&(y<37)));P.range(bande(k,p+16*hz,np.ones(k.shape,bool)),f'cheminee_{n+2}')
-    P.fin()
+    # cannelures sans fin, pour un jambage de plusieurs blocs
+    k,p=ch.dessine(1);r=k[96-46,:32];q=np.repeat(r[None],32,0);P.range(bande(q,np.zeros((32,32),int),np.ones((32,32),bool)),'cheminee_milieu');P.fin()
 def rideaux():
     import ri;ri.TI['u']=tuple(A3)
     G=[('portiere',lambda w,h:ri.portiere(w,h,'u') if w>1 else ri.droit(w,h,'u','chevrons'),8,9),('droit',lambda w,h:ri.droit(w,h,'u','damas'),8,9),('feston',lambda w,h:ri.feston(w,'u'),8,1)]
@@ -174,8 +175,8 @@ def tournes():
         for x in noms:
             m=re.search(rf'^(def {x}\b.*?|class {x}\b.*?|{x}=.*?)(?=^\S)',s,re.S|re.M);exec(m[1],E)
     morceau('pl.py',['Pan']);morceau('eq.py',['BAL','cannel']);morceau('co.py',['ombre','base_','fut','feuillage','volute','panneauT','PR','balu','plein_','tete_'])
-    for g in('cannele','faisceau','torse'): k,p=kp(E['fut']('t_p',g));direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
-    for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));direct('corbeille_'+g,bande(k,p,np.ones((32,32),bool)))
+    for g in('cannele','faisceau','torse'): k,p=kp(E['fut']('t_p',g));k=1+(k-1)*.72;direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
+    for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));k=1+(k-1)*.82;direct('corbeille_'+g,bande(k,p,np.ones((32,32),bool)))
     k,p=kp(E['feuillage']('t_d',9,'palmes'));direct('corbeille_cloches',bande(k,p,np.ones((32,32),bool)));k,p=kp(E['panneauT']('t_p'));direct('panneau_socle',bande(k,p,np.ones((32,32),bool)))
     im,m=E['volute']('t_d');k,p=kp(im);direct('volute',bande(k,p,m))
     for g in('Poire','Double poire','Toupie','Quille','Torsadée','Arcades','Fer forgé','Entrelacs'):
@@ -263,7 +264,7 @@ def rampants():
 def plats():
     sys.path.insert(0,str(ICI.parent));import peintre
     E=dict(np=np,n=32,TX={'t_p':np.ones((256,256,3))*A3[0],'ore':np.ones((256,256,3))*A3[2]},bzz=peintre.bez);exec('from math import *',E);s=(ICI.parent/'rendu/pl.py').read_text()
-    for x in('class Pan','def claire','EP','def pics','def crete','def frise'): exec(re.search(rf'^({x}\b.*?)(?=^\S)',s,re.S|re.M)[1],E)
+    for x in('class Pan','def claire','EP','def pics','def crete','def frise'): exec(re.search(rf'^({x}\b.*?)(?=^\S)',s,re.S|re.M)[1].replace('    return p.fini()',{'def claire':'    p.boite(0,h-.075,w,h);return p.fini()','def pics':'    [p.tour(i,0,[(0,2.6),(9,2.6)]) for i in range(w+1)];p.boite(0,0,w,.075);return p.fini()'}.get(x,'    return p.fini()')).replace('p.boite(0,.02,w,.10);','')if x!='EP' else re.search(rf'^({x}=.*?)(?=^\S)',s,re.S|re.M)[1],E)
     P=Planche('plat')
     for h in range(1,7): im,m=E['claire'](1,h);k,p=kp(im);P.range(bande(k,p,m),f'plat_claire_1_{h}')
     # suite vers le bas : les montants seuls

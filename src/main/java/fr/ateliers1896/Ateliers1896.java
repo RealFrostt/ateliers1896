@@ -103,7 +103,7 @@ public class Ateliers1896 implements ModInitializer {
 			ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, id(fiche.id));
 			Block bloc = Registry.register(BuiltInRegistries.BLOCK, cle, Fabrique.creer(fiche, catalogue, cle));
 			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(fiche.id));
-			Item objet = Registry.register(BuiltInRegistries.ITEM, cleObjet, new BlockItem(bloc, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()));
+			Item objet = Registry.register(BuiltInRegistries.ITEM, cleObjet, bloc instanceof fr.ateliers1896.blocs.Colonne ? new fr.ateliers1896.pieces.ColonneObjet(bloc, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()) : new BlockItem(bloc, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()));
 			BLOCS.add(bloc);
 			if (fiche.teinte != null) TEINTES.put(bloc, fiche.teinte);
 			Equerre.ajouter(fiche, bloc);

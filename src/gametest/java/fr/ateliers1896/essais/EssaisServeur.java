@@ -102,6 +102,18 @@ public class EssaisServeur {
 		aide.setBlock(m, colonne);
 		Colonne.regler(aide.getLevel(), aide.absolutePos(m));
 		verifier(aide.getBlockState(m).getValue(Colonne.PLACE) == Place.NORD, "contre le mur");
+		aide.setBlock(m.west(), Blocks.STONE);
+		Colonne.regler(aide.getLevel(), aide.absolutePos(m));
+		Colonne.regler(aide.getLevel(), aide.absolutePos(m));
+		verifier(aide.getBlockState(m).getValue(Colonne.PLACE) == Place.COIN_NO, "dans l'angle : " + aide.getBlockState(m));
+		// colonnes a chapiteau : quatre n'en font qu'une, puis se separent quand on en retire un bloc
+		BlockState[] f = PieceObjet.TOUS.get(0).matieres();
+		for (int k = 0; k < 4; k++) for (int y = 1; y < 4; y++) PieceObjet.poser(aide.getLevel(), aide.absolutePos(new BlockPos(3 + k % 2, y, 1 + k / 2)), Direction.UP, Direction.NORTH, Piece.COLONNE_LEGERE_CANNELE, f);
+		BlockPos g = aide.absolutePos(new BlockPos(4, 2, 2));
+		Peinture.regler(aide.getLevel(), g, (PieceEntite) aide.getLevel().getBlockEntity(g), Direction.SOUTH, g.getCenter(), true);
+		for (int k = 0; k < 4; k++) for (int y = 1; y < 4; y++) verifier(((PieceEntite) aide.getLevel().getBlockEntity(aide.absolutePos(new BlockPos(3 + k % 2, y, 1 + k / 2)))).donnee().large() == 4 - k, "quart " + k + " de grosse colonne");
+		aide.setBlock(new BlockPos(3, 2, 1), Blocks.AIR);
+		verifier(((PieceEntite) aide.getLevel().getBlockEntity(aide.absolutePos(new BlockPos(4, 2, 1)))).donnee().large() == 0, "grosse colonne pas separee");
 		Block cadre = bloc("campan_vert_dore_cadre");
 		aide.setBlock(new BlockPos(5, 1, 1), cadre);
 		aide.setBlock(new BlockPos(6, 1, 1), cadre);

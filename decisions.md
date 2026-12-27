@@ -274,3 +274,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Cheminee en kit de sept pieces. Rideaux : clic droit pour ouvrir ou fermer. Boiseries d'escalier dans le nouveau style (six dessins). Claire-voie, pics, crete et frise en panneaux plats, prolongeables de 0 a 8 blocs a l'equerre.
 - Placement : les toiles se posent maintenant comme un bloc ordinaire (`getStateForPlacement`), la finition est ecrite dans l'etat du bloc, et `Mesures` reprend les pieces posees ou retirees par un outil.
 - Ajoute avant livraison (capture du plafond) : la matiere file d'un bloc a l'autre sur toutes les toiles, la corniche a un dessus, et corniche, boiserie, balustrade et panneaux plats entrent dans la colonne voisine.
+
+## 0.14.1 (27 decembre 2026, retours sur la 0.14.0)
+- Colonnes de matiere : se posent dans les coins, fut cannele comme les colonnes a chapiteau. Colonnes a chapiteau : quatre en carre fusionnent (equerre, accroupi). Les deux montent au clic. Cannelures adoucies.
+- Boiserie d'escalier : descend dans le creux des marches, dos ferme. Cheminee : montants raccordes au linteau et au foyer, cannelures continues.
+- Tapis en bloc : dessin sur les quatre cotes ; equerre : avec ou sans bordure. Panneaux plats : bras vers les voisins comme une vitre, claire-voie et pics raccordes.
+- Petits decors : gros lot demande, planche de style a valider d'abord. Pas forcement en images croisees, 3D legere possible, la texture avant tout.

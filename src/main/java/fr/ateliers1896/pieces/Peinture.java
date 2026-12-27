@@ -133,6 +133,18 @@ public final class Peinture {
 		if (d == null) return "";
 		// apres une copie d'Axiom ou de WorldEdit, un clic remet la fenetre a sa taille
 		if (Toiles.est(d.piece())) PieceBloc.rafraichir(monde, pos);
+		if (Lot2.famille(d.piece()) == Lot2.Famille.TAPIS) {
+			int f = Lot2.ferme(d) ? 0 : 4;
+			Set<BlockPos> vus = new HashSet<>(Set.of(pos));
+			Deque<BlockPos> file = new ArrayDeque<>(vus);
+			while (!file.isEmpty() && vus.size() < 4096) {
+				BlockPos a = file.poll();
+				if (monde.getBlockEntity(a) instanceof PieceEntite w) w.tirer(f);
+				for (Direction s : Direction.values()) if (monde.getBlockState(a.relative(s)).getBlock() == e.getBlockState().getBlock() && vus.add(a.relative(s))) file.add(a.relative(s));
+			}
+			return f == 0 ? "Équerre : tapis avec bordure." : "Équerre : champ seul, sans bordure, comme un papier peint.";
+		}
+		if (Lot2.famille(d.piece()) == Lot2.Famille.COLONNE && accroupi) return PieceBloc.fusionner(monde, pos, d);
 		if (Lot2.famille(d.piece()) == Lot2.Famille.PLAT) {
 			if (accroupi) {
 				monde.setBlock(pos, monde.getBlockState(pos).cycle(Voute.MIROIR), net.minecraft.world.level.block.Block.UPDATE_ALL);

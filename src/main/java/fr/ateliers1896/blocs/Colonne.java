@@ -49,7 +49,24 @@ public class Colonne extends BlocForme {
 			BlockState voisin = monde.getBlockState(p);
 			if (voisin.getBlock() instanceof Colonne && !voisin.getValue(PLACE).grosse()) etat = etat.setValue(PLACE, voisin.getValue(PLACE));
 		}
+		// contre le mur vise, ou dans l'angle si un second mur touche ; accroupi : au centre
+		Direction f = contexte.getClickedFace();
+		boolean accroupi = contexte.getPlayer() != null && contexte.getPlayer().isShiftKeyDown();
+		if (etat.getValue(PLACE) == Place.CENTRE && f.getAxis().isHorizontal() && !accroupi && mur(monde, pos, f.getOpposite())) {
+			Place p = Place.contre(f.getOpposite());
+			for (Direction d : new Direction[] {f.getClockWise(), f.getCounterClockWise()}) if (mur(monde, pos, d)) p = angle(f.getOpposite(), d);
+			etat = etat.setValue(PLACE, p);
+		}
 		return avecEau(raccorder(etat, monde, pos), contexte);
+	}
+
+	private static boolean mur(Level monde, BlockPos pos, Direction d) {
+		BlockState e = monde.getBlockState(pos.relative(d));
+		return !(e.getBlock() instanceof Colonne) && e.isFaceSturdy(monde, pos.relative(d), d.getOpposite());
+	}
+
+	private static Place angle(Direction a, Direction b) {
+		return Place.coin(a == Direction.WEST || b == Direction.WEST, a == Direction.NORTH || b == Direction.NORTH);
 	}
 
 	@Override
@@ -80,6 +97,7 @@ public class Colonne extends BlocForme {
 			BlockState mur = monde.getBlockState(p);
 			if (!(mur.getBlock() instanceof Colonne) && mur.isFaceSturdy(monde, p, d.getOpposite())) choix.add(Place.contre(d));
 		}
+		for (Direction d : new Direction[] {Direction.NORTH, Direction.SOUTH}) for (Direction e : new Direction[] {Direction.WEST, Direction.EAST}) if (mur(monde, pos, d) && mur(monde, pos, e)) choix.add(angle(d, e));
 		BlockPos coin = carre(monde, pos);
 		int suivant = choix.indexOf(ici) + 1;
 		if (suivant < choix.size()) {
