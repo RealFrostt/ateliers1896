@@ -54,6 +54,16 @@ public final class Geo {
 		return at(x, y, z, 0, false, 1);
 	}
 
+	/** Repere du dessous d'un bloc : la face avant regarde vers le bas. */
+	public Geo dessous() {
+		double[] n = t.clone(), b = lin(0, 0, 1), d = lin(0, -1, 0);
+		for (int i = 0; i < 3; i++) {
+			n[3 + i] = b[i];
+			n[6 + i] = d[i];
+		}
+		return new Geo(faces, n);
+	}
+
 	/** Repere incline : y monte de k par bloc vers la droite. */
 	public Geo pente(double k) {
 		double[] n = t.clone(), a = lin(1, k, 0), o = pt(new double[] {0, k < 0 ? -k : 0, 0});

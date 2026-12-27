@@ -43,6 +43,17 @@ public final class Atelier {
 			}
 			case RAMPE -> rampe(g, a, piece == Piece.BALUSTRADE);
 			case SOL -> {
+				if (piece == Piece.PLAFOND_CAISSONS) {
+					for (int k = 0; k < 4; k++) cote(g, k).plan(0, 0, 1, 1, 0, P);
+					g.sol(0, 0, 1, 1, 1, P, true);
+					int i = a[0], k = a[1];
+					g.dessous().cadre(0, 0, 1, 1, 0, i > 0, i < 2, k < 2, k > 0, D, 0, 3.4, P, 0.7, 3.4, S, 0.7, 4.4, S, 1.5, 4.4, P, 1.5, 3.6, S, 2.1, 3.6, S, 2.1, 4.4, S, 3, 4.4, P, 3, 2.6, P, 3.6, 2.6, P, 4.8, 1, P, 5.4, 1, P, 5.4, 0, S);
+					if (i == 0 && k == 0) {
+						g.boite(-0.24, -5.6 / 16, -0.24, 0.24, 0, 0.24, P);
+						g.tourner(0, -9.2 / 16, 0, 8, 1, P, 0, 0, -1, 0.6, 1.3, -1, 1.6, 2, F, 2.6, 1.7, F, 3, 2.9, -1, 3.6, 2.9, -1);
+					}
+					return g.faces;
+				}
 				if (piece == Piece.PLANCHER) {
 					for (int k = 0; k < 4; k++) cote(g, k).plan(0, 0, 1, 1, 0, P);
 					g.sol(0, 0, 1, 1, 1, P, true);
@@ -243,8 +254,8 @@ public final class Atelier {
 
 	/** Nervure fine, avec son ombre de chaque cote. */
 	private static void cote2(Geo g, List<double[]> c, double l, double h, double z) {
-		double e = l / 2, w = 0.3;
-		g.balayer(c, px(-e - 0.7, w, -e, w, -l * 0.22, h, l * 0.22, h, e, w, e + 0.7, w), new int[] {S, P, P, P, S, -1}, false, false, (x, y, q) -> v(x, y, z + q));
+		double e = l / 2 - 0.1, w = 0.12;
+		g.balayer(c, px(-e - 0.35, w, -e, w, e, w, e + 0.35, w), new int[] {S, P, S, -1}, false, false, (x, y, q) -> v(x, y, z + q));
 	}
 
 	/** Deux blocs de haut : tete trilobee, puis bulbe qui s'entrelace avec ses voisins. */
@@ -260,7 +271,7 @@ public final class Atelier {
 		}
 		for (int i = 0; i < 2; i++) {
 			double y = yo + (i == 0 ? 0.99 : 1.34), k = i == 0 ? 0.06 : 0.1;
-			double[] c = v(0.5, y, 0.09), a = v(0.5 - k, y, 0.003), b = v(0.5, y - k * 1.3, 0.003), d = v(0.5 + k, y, 0.003), e = v(0.5, y + k * 1.3, 0.003);
+			double[] c = v(0.5, y, 0.004), a = v(0.5 - k, y, 0.003), b = v(0.5, y - k * 1.3, 0.003), d = v(0.5 + k, y, 0.003), e = v(0.5, y + k * 1.3, 0.003);
 			g.quad(a, b, c, c, F, v(-1, -1, 1));
 			g.quad(b, d, c, c, F, v(1, -1, 1));
 			g.quad(d, e, c, c, F, v(1, 1, 1));
@@ -287,7 +298,12 @@ public final class Atelier {
 				if (!ba) g.plan(x0, a, x1, b, z + 0.003, F);
 				if (!ha) g.plan(x0, 1 - b, x1, 1 - a, z + 0.003, F);
 			}
-			case LAMBRIS -> g.cadre(0, 0, 1, 1, 0, false, false, ha, ba, D, 0, 0, P, 2, 0, P, 2, -0.6, S, 2.5, -0.6, P, 2.5, -2, S, 3.5, -2, S, 3.5, -1.3, P, 4.5, -1.3, P, 4.5, -0.4, P);
+			case LAMBRIS -> {
+				g.cadre(0, ba ? 0 : 1 / 16.0, 1, ha ? 1 : 14.8 / 16, 0, false, false, ha, ba, D, 0, 0, P, 2, 0, P, 2, -0.6, S, 2.5, -0.6, P, 2.5, -2, S, 3.5, -2, S, 3.5, -1.3, P, 4.5, -1.3, P, 4.5, -0.4, P);
+				boolean g0 = ix == 1, d0 = iy == 1;
+				if (!ha) bandes(g, g0, d0, cg, cd, 13.7, 0, P, 14, 0.8, P, 14.4, 0.8, F, 14.6, 0.4, S, 15, 1.4, P, 15.7, 1.5, P, 16, 1.1, P, 16, 0, P);
+				if (!ba) bandes(g, g0, d0, cg, cd, 0, 0, P, 0, 1.4, P, 2.2, 1.4, P, 2.6, 0.9, F, 3, 0.5, P, 3.2, 0, S);
+			}
 			case ENCADRE -> g.cadre(0, 0, 1, 1, 0, ga, dr, ha, ba, D, 0, 0, F, 0, 1, F, 1.25, 1, F, 1.25, 0.6, F, 2, 0.6, F, 2, 0, F, 3, 0, P, 3, 0.25, F, 3.5, 0.25, F, 3.5, 0, F);
 			case PLINTHE -> bandes(g, ga, dr, cg, cd, 0, 0, P, 0, 1.4, P, 8, 1.4, P, 8.4, 1, P, 8.6, 1, F, 9.4, 1, F, 9.6, 0.4, P, 11, 0, P, 11.2, -0.6, S, 12, -0.6, S, 12, 0, S, 16, 0, P);
 			case CIMAISE -> bandes(g, ga, dr, cg, cd, 0, 0, P, 1.4, 0, P, 1.4, -0.7, S, 2.2, -0.7, S, 2.2, 0.3, S, 2.4, 0.8, F, 3.1, 0.8, F, 3.4, 0.2, F, 4.2, -0.3, P, 10.6, -0.3, D, 11, 0.4, P, 11.2, 0.9, F, 11.9, 0.9, F, 12.2, 0.5, F, 13.2, 1.5, P, 15.2, 1.5, P, 16, 0.8, P, 16, 0, P);
@@ -299,8 +315,14 @@ public final class Atelier {
 			case GOTHIQUE -> {
 				g.plan(0, 0, 1, 1, 0, D);
 				boolean grand = haut + bas >= 1;
-				if (bas == 0) moulure(g, px(0, 0, 0, 1.4, 2.6, 1.4, 3, 1, 3.6, 1, 4, 0.1, 5, 0.1), new int[] {P, P, F, F, S, S, -1}, 0, ga, dr, cg, cd);
-				if (haut == 0) moulure(g, px(0, 0.1, 0.3, 1.2, 2, 1.4, 2, 0), new int[] {P, P, P, -1}, 14.0 / 16, ga, dr, cg, cd);
+				if (bas == 0) {
+					g.plan(0, 0, 1, 2.4 / 16, 0.009, P);
+					g.plan(0, 2.4 / 16, 1, 2.8 / 16, 0.009, S);
+				}
+				if (haut == 0) {
+					g.plan(0, 14.4 / 16, 1, 1, 0.011, P);
+					g.plan(0, 14 / 16.0, 1, 14.4 / 16, 0.011, S);
+				}
 				double y1 = haut == 0 && grand ? 0 : haut == 1 || !grand ? 0.12 : 1;
 				if (y1 > 0) for (int s = 0; s < 2; s++) if (s == 0 || !dr) cote2(g, ligne(s, 0, s, y1), 1.5, 1.5, 0);
 				if (grand && haut < 2) g.ajouter(GRANDS.computeIfAbsent("gothique", k -> {
@@ -682,8 +704,9 @@ public final class Atelier {
 			case COLONNE -> {
 				double y0 = bas == 0 && haut > 0 ? 14 / 16.0 : 0, y1 = haut == 0 ? 0.1 : 1;
 				if (y1 > y0) futs(g, y0, y1);
-				if (bas == 0 && haut > 0) g.tourner(0.5, 0, 0.5, 8, 1, P, 0, 9, -1, 5, 9, -1, 6, 8.2, -1, 9, 8.2, -1, 10, 7.2, -1, 11, 7.6, F, 12, 7.2, F, 13.5, 6.2, -1, 14.5, 5.4, -1);
+				if (bas == 0 && haut > 0) g.tourner(0.5, 0, 0.5, 8, 1, P, 0, 8.6, -1, 7.4, 8.6, -1, 8, 8, -1, 8.6, 7.6, -1, 9.4, 7.6, -1, 9.8, 6.8, -1, 11, 6.6, -1, 12, 6, -1, 14.5, 5.4, -1);
 				if (haut == 0) chapiteau(g, 0.5, 0, 0.5, 1);
+				else if (haut == 2 && bas > 2) g.tourner(0.5, bas == 3 ? 0.66 : 0.845, 0.5, 8, 1, F, 0, 5.8, -1, 0.6, 6.7, -1, 1.4, 6.9, -1, 2, 6.7, -1, 2.5, 5.8, -1);
 				else if (bas > 0 && (haut == bas || haut == bas + 1) && haut + bas >= 4) g.tourner(0.5, 0.4, 0.5, 8, 1, F, 0, 5.8, -1, 0.8, 7, -1, 1.8, 7.3, -1, 2.8, 7, -1, 3.6, 5.8, -1);
 			}
 			case CHAPITEAU -> chapiteau(g, 0.5, 0, 0.5, 1);

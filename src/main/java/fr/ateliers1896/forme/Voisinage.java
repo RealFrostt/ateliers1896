@@ -118,6 +118,15 @@ public final class Voisinage {
 			a[o + 3] = Math.min(1, a[o + 5]);
 			if (panneau) a[o + 4] = a[o + 5] = 0;
 			if (d.piece == Piece.PILASTRE || d.piece == Piece.LAMBRIS) a[o] = a[o + 1] = 0;
+			if (d.piece == Piece.LAMBRIS) {
+				// la plinthe et la cimaise, elles, filent d'un panneau a l'autre et tournent aux angles
+				a[o + 8] = g ? 1 : 0;
+				a[o + 9] = r ? 1 : 0;
+				if (!d.pente()) {
+					a[o + 6] = !g && (d.cotes >> (s + 3) % 4 & 1) == 1 ? 1 : 0;
+					a[o + 7] = !r && (d.cotes >> (s + 1) % 4 & 1) == 1 ? 1 : 0;
+				}
+			}
 			if (d.piece == Piece.PILASTRE) {
 				a[o + 4] = Math.min(1, a[o + 4]);
 				a[o + 5] = Math.min(1, a[o + 5]);
@@ -165,6 +174,23 @@ public final class Voisinage {
 		return new Site(d.piece, a, d.tour, d.miroir);
 	}
 
+	/** Niveau du bandeau dans un bloc de mur : 0 aucun, 3 bandeau, 4 cimaise en haut d'un lambris. */
+	private static int bandeau(Monde m, int x, int y, int z) {
+		Donnee b = m.lire(x, y, z), h = m.lire(x, y + 1, z);
+		return b == null ? 0 : b.piece == Piece.CIMAISE ? 3 : b.piece == Piece.LAMBRIS && (h == null || h.piece != Piece.LAMBRIS) ? 4 : 0;
+	}
+
+	/** Une colonne au mur porte sa bague a la hauteur du bandeau de ce mur. */
+	private static void baguer(Monde m, Donnee d, int x, int y, int z, int haut, int bas, int[] a) {
+		int[] v = SENS[dir(d, 3)];
+		int trouve = 0;
+		for (int i = -bas; i <= haut; i++) trouve = Math.max(trouve, bandeau(m, x + v[0], y + i, z + v[1]));
+		if (trouve == 0 || haut == 0 || bas == 0) return;
+		int ici = bandeau(m, x + v[0], y, z + v[1]);
+		a[4] = ici > 0 ? 2 : 5;
+		a[5] = ici > 0 ? ici : 1;
+	}
+
 	private static boolean pareil(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
 		if (b == null || b.applique() != d.applique() || d.applique() && b.tour != d.tour) return false;
@@ -203,6 +229,7 @@ public final class Voisinage {
 				return new Site(d.piece, a, 0, false);
 			}
 			case SOL -> {
+				if (d.piece == Piece.PLAFOND_CAISSONS) return new Site(d.piece, new int[] {Math.floorMod(x, 3), Math.floorMod(z, 3)}, 0, false);
 				if (d.piece == Piece.PLANCHER) return new Site(d.piece, new int[] {0, 0}, d.tour % 2, false);
 				return new Site(d.piece, new int[] {Math.floorMod(x, 8), Math.floorMod(z, 8)}, 0, false);
 			}
@@ -233,6 +260,7 @@ public final class Voisinage {
 					boolean bague = a[4] > 0 && a[5] > 0 && (a[4] == a[5] || a[4] == a[5] + 1) && a[4] + a[5] >= 4;
 					int h = a[4], b = a[5];
 					a = new int[] {0, 0, 0, 0, h == 0 ? 0 : bague ? 2 : 5, b == 0 ? 0 : bague ? 2 : 1, 0};
+					if (d.applique()) baguer(m, d, x, y, z, h, b, a);
 				}
 				if (d.applique()) a[6] = 1;
 				return new Site(d.piece, a, d.tour, d.miroir);

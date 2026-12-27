@@ -24,18 +24,22 @@ def breche(s,cailloux,ciment,filet,n=70,ani=1.4,ecart=2.2):
     for k,(_,cs) in enumerate(cailloux): m=(fam==k)&(e>ep);im[m]=ramp(g,cs)[m]
     b=(e>ep)&(e<ep+1.0);im[b]=im[b]*.86 if filet is None else im[b]*.45+hx(filet)*.55
     l=ligne(warp(fbm(s+8,4,5,4),wx*3,wy*3));q=fbm(s+9,6,6,2);im[(l<.6*q)&(q>.52)]=hx(ciment[-1]);return im
-def use(s,cs,claires=0.,sombres=.5):
-    """marbre use : grandes taches douces, grain fin, quelques veines a peine visibles"""
-    a=fbm(s,3,3,5);b=fbm(s+9,5,4,4);sh=((b-.5)*70).astype(int);w=a[(yg+sh)%N,(xg+sh.T)%N];g=noise(s+3,64,64)
-    l=np.abs(fbm(s+20,3,5,4)[(yg+sh)%N,(xg-sh)%N]-.5);v=(w-w.min())/np.ptp(w)*.75+.12+(g-.5)*.10+np.clip(.012-l,0,1)*(claires-sombres)*22
-    c=np.array([hx(q) for q in cs]);t=np.clip(v,0,.9999)*(len(cs)-1);i=t.astype(int);f=(t-i)[...,None];return c[i]*(1-f)+c[i+1]*f
+def coule(s,corps,v,etire=(2,6),tordu=26,nuage=.85):
+    """meme famille que veine(), mais les veines filent dans le sens du lit, comme sur les grands marbres rouges et jaunes. v : (bord, coeur, epaisseur, densite)"""
+    wx=(fbm(s,3,3)-.5)*tordu*1.6;wy=(fbm(s+10,2,3)-.5)*tordu*2.2
+    g=.5+(nrm(warp(fbm(s+20,2,6,4),wx,wy))-.5)*nuage+(nrm(warp(fbm(s+30,8,22,3),wx,wy))-.5)*.34+(noise(s+40,64,64)-.5)*.10
+    im=ramp(np.clip(g,0,.999),corps);e=fbm(s+50,6,6,2)
+    for k,(bord,coeur,ep,seuil) in enumerate(v):
+        l=ligne(warp(fbm(s+61+k*9,etire[0],etire[1]+k,4),wx,wy));m=np.roll(e,k*77,1)
+        im[(l<1.7*ep*m)&(m>seuil)]=hx(bord);im[(l<.8*ep*m)&(m>seuil+.03)]=hx(coeur)
+    return im
 def tous(): return {
- 'use_clair':use(31,['#6f6054','#857466','#978676','#a89987','#b6a997']),
- 'use_brun':use(77,['#65564b','#7a695c','#8c7a6b','#9c8b7a','#ab9c8a']),
- 'use_fonce':use(55,['#3a2f2a','#483b34','#564840','#65554b','#746357'],sombres=.8),
- 'miel':use(91,['#8a6a42','#9c7b4f','#ad8c5d','#bb9b6c','#c8aa7c'],sombres=.7),
- 'bordeaux':use(13,['#3f221f','#502d28','#613932','#71463d','#82554a'],1.,0),
- 'rose_brun':use(61,['#553a31','#684a3e','#79594b','#896858','#987767'],sombres=.6),
+ 'use_clair':coule(31,['#857464','#8f7f6e','#9a8a78','#a49583','#ae9f8d','#b7a997'],[('#8a7967','#7d6b58',.8,.52),('#b0a290','#bfb29e',.8,.50)],nuage=.7),
+ 'use_brun':coule(77,['#6f5f52','#7a695b','#857465','#907f6f','#9b8a7a','#a59584'],[('#6c5a49','#5b4a3a',.8,.50),('#a89a88','#b9ac98',.8,.50)],nuage=.7),
+ 'use_fonce':coule(58,['#352a25','#3e322c','#483b34','#52443c','#5d4e45','#68584e'],[('#6b5a4c','#8f7b67',.8,.47),('#6a5136','#94754a',.6,.55)]),
+ 'miel':coule(93,['#97774b','#a28256','#ad8d61','#b8986c','#c2a378','#ccae84'],[('#8a6641','#74502f',.9,.46),('#cdb288','#dfcba5',1.0,.46)]),
+ 'bordeaux':coule(16,['#421f1b','#4d2621','#582e28','#633730','#6e4038','#794a41'],[('#7d5140','#a57a55',.9,.46),('#391a16','#2d120f',.9,.48)]),
+ 'rose_brun':coule(64,['#5d4035','#694a3e','#755548','#816053','#8d6c5f','#99786b'],[('#93796a','#aa9080',.8,.48),('#523529','#432920',.8,.50)]),
  'campan_rose':amandes(2100,['#7c5049','#8a5c54','#986961','#a5776d','#b1867b','#bc9589'],('#8d9079','#c8c2ab'),'#7e8a72',('#5e6f5b','#4f6150'),['#66775f','#75866c','#85957b','#97a48c'],blanc=.86),
  'sarrancolin':amandes(2203,['#6d6157','#7b6e61','#897a6b','#978775','#a5947f','#b2a18b'],('#7c3a2e','#a04e3b'),'#c9b083',('#5a2a24','#d0b98e'),['#8a3f30','#a05240','#c08a5c','#cda873'],blanc=.87),
  'blanc_veine':veine(2400,['#b9b6b0','#c4c1ba','#cecbc4','#d7d4cd','#dfdcd5','#e6e3dc'],[('#aeaca8','#96969a',1.3,.42),('#b9b5ad','#a3a1a0',.9,.48),('#c9bfae','#bba98d',.7,.55)]),

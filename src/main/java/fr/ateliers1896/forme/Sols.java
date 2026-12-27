@@ -62,6 +62,12 @@ final class Sols {
 					dalle(g, P, J, gr(i % 5 + 9, j % 8 + 80), DALLE, x, z + b, x + a, z, x + w - a, z, x + w, z + b, x + w, z + h - b, x + w - a, z + h, x + a, z + h, x, z + h - b);
 				}
 			}
+			case SOL_CABOCHONS -> {
+				// grandes dalles a coins coupes, petit carre sombre a chaque angle
+				double c = 0.24;
+				for (int j = 0; j < 8; j += 2) for (int i = 0; i < 8; i += 2) dalle(g, P, 0.02, gr(i, j + 3), DALLE, i + c, j, i + 2 - c, j, i + 2, j + c, i + 2, j + 2 - c, i + 2 - c, j + 2, i + c, j + 2, i, j + 2 - c, i, j + c);
+				for (int j = 0; j <= 8; j += 2) for (int i = 0; i <= 8; i += 2) dalle(g, D, 0.02, 0, DALLE, i - c, j, i, j - c, i + c, j, i, j + c);
+			}
 			case SOL_OPUS -> {
 				for (int j = 0; j < 8; j += 2) for (int i = -1; i < 4; i++) {
 					double x = i * 2 + j / 2 % 2;

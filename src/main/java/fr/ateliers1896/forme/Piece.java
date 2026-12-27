@@ -11,7 +11,7 @@ public enum Piece {
 	RAMPE("rampe", "Rampe à balustres", Genre.RAMPE), BALUSTRADE("balustrade_a_arcades", "Balustrade à arcades", Genre.RAMPE),
 	POUTRE("poutre", "Poutre", Genre.LIBRE), POTEAU("poteau", "Poteau de bois", Genre.LIBRE), COLLIER("collier", "Collier de poteau", Genre.LIBRE), ECHARPE("echarpe", "Écharpe en biais", Genre.LIBRE), ARC_CHARPENTE("arc_de_charpente", "Arc de charpente", Genre.ARC), PLANCHER("lattis", "Lattis de plafond", Genre.SOL),
 	CADRE("cadre_mural", "Cadre mural", Genre.MURAL), MIROIR("miroir_ovale", "Miroir ovale", Genre.MURAL),
-	SOL_LOSANGES("sol_losanges", "Dallage à pans coupés", Genre.SOL), SOL_OPUS("sol_opus", "Grandes dalles", Genre.SOL), SOL_HEXAGONES("sol_hexagones", "Dallage à hexagones", Genre.SOL), SOL_CHEVRONS("sol_chevrons", "Parquet à chevrons", Genre.SOL), SOL_VERSAILLES("sol_versailles", "Parquet à caissons", Genre.SOL),
+	SOL_LOSANGES("sol_losanges", "Dallage à pans coupés", Genre.SOL), SOL_CABOCHONS("sol_cabochons", "Dallage à cabochons", Genre.SOL), PLAFOND_CAISSONS("plafond_caissons", "Plafond à caissons", Genre.SOL), SOL_OPUS("sol_opus", "Grandes dalles", Genre.SOL), SOL_HEXAGONES("sol_hexagones", "Dallage à hexagones", Genre.SOL), SOL_CHEVRONS("sol_chevrons", "Parquet à chevrons", Genre.SOL), SOL_VERSAILLES("sol_versailles", "Parquet à caissons", Genre.SOL),
 	FRISE_ENTRELACS("frise_entrelacs", "Frise de sol, entrelacs", Genre.FRISE), FRISE_LOSANGES("frise_losanges", "Frise de sol, losanges", Genre.FRISE), FRISE_GRECQUE("frise_grecque", "Frise de sol, grecque", Genre.FRISE), FRISE_FILETS("frise_filets", "Bordure de sol à filets", Genre.FRISE), MEDAILLON("medaillon", "Médaillon de sol", Genre.FRISE);
 
 	public enum Genre {
