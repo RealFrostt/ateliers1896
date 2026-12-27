@@ -156,3 +156,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Problème de fond : pas de pâte graphique unie et cohérente.
 - Mesuré : contraste des anciens marbres 20 à 81, des marbres usés 6,5 à 9 ; filet doré sur 14 finitions sur 26.
 - Rien n'est encore modifié. Retoucher les anciens blocs demande son accord.
+
+### Avis sur les rendus 16 et 17, et nouveaux kits (rendus 18 à 21, rien de codé dans le mod)
+- Gothique peint : validé (« on tiens un truc vraiment bien la »). Refaire tous les blocs dans cet esprit : à discuter, rien n'est décidé.
+- Règle : « tout doit absolument être en kit ».
+- Oui : tapis, encadrements et habillage des fenêtres, bord de galerie, cheminée, niches et socles, bibliothèque, rideaux, vitraux d'après ses images.
+- Non retenu : escalier complet. Laissé de côté : extérieur (risque de « spam » de modèles 3D).
+- Rendus faits par `outils/rendu/su.py`. Avis de l'auteur : en attente.
+- Constaté : un marbre très veiné (rouge royal) noie les ombres peintes ; un marbre calme les laisse lire.
+- Push : toujours pas autorisé.
