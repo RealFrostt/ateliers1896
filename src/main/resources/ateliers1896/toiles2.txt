@@ -15258,7 +15258,9 @@ n rideau_feston_8_1 rideau_feston 2,3,12,13,26,27,2,3,4,5,14,15,28,29,4,5
 z rideau_feston 8 1
 t rideau_feston 16 3 k 1
 t fut_cannele 1 1 k 0
+t fut_gros_cannele 1 1 k 0
 t fut_faisceau 1 1 k 0
+t fut_gros_faisceau 1 1 k 0
 t fut_torse 1 1 k 0
 t corbeille_godrons 1 1 k 0
 t corbeille_entrelacs 1 1 k 0
