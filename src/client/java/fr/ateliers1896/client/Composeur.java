@@ -78,12 +78,12 @@ final class Composeur {
 		BlockState[] b = {matieres.apply(0), matieres.apply(1), matieres.apply(2), matieres.apply(3)};
 		float ax = Math.abs(f.nx()), ay = Math.abs(f.ny()), az = Math.abs(f.nz());
 		// la texture d'un bloc file sur le monde, comme celle des blocs ordinaires
-		boolean arche = t.nom().startsWith("arche"), long_ = arche || t.nom().startsWith("corniche_d") || t.nom().equals("cadre_perles") && Toiles.carreau(m) == 1, haut = arche || t.nom().startsWith("fenetre") || t.nom().equals("cadre_perles") && Toiles.carreau(m) == 2;
+		boolean neuf = t.nom().startsWith("cadre_") && t.colonnes() == 3, arche = t.nom().startsWith("arche") || t.nom().equals("sol_carrelage"), long_ = arche || t.nom().startsWith("corniche_") && !t.nom().equals("corniche_de") || neuf && Toiles.carreau(m) == 1, haut = arche || t.nom().startsWith("fenetre") || neuf && Toiles.carreau(m) == 2;
 		// seul le sens ou la piece s'allonge compte : moins d'images pour le meme effet
 		int dx = !long_ || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getX() : az >= ax ? pos.getX() : pos.getZ(), 8);
 		int dy = !haut || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getZ() : -pos.getY(), 8);
 		boolean sombre = (m & Toiles.SOMBRE) != 0;
-		int teinte = sombre ? 0xFF808080 : -1;
+		int n = Math.clamp((int) (255 * (sombre ? 0.5f : 1) * Math.min(1, f.nuance())), 0, 255), teinte = 0xFF000000 | n * 0x10101;
 		int place = place(new Cle(m & ~Toiles.SOMBRE, List.of(b), dx, dy));
 		if (place < 0) {
 			// plus de place : la matiere principale, sans le dessin
@@ -97,7 +97,7 @@ final class Composeur {
 		for (int i = 0; i < 4; i++) sommet(q, f, i, (x * C + M + Math.clamp(f.uv()[2 * i] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * i + 1] * T, e, T - e)) / COTE, teinte);
 		q.spriteBake(reserve(place / (N * N)), MutableQuadView.BAKE_NORMALIZED);
 		if (f.bord() >= 0) q.cullFace(null);
-		if (!t.moyenne()) q.renderLayer(ChunkSectionLayer.CUTOUT);
+		if (!t.nom().startsWith("sol_")) q.renderLayer(ChunkSectionLayer.CUTOUT);
 		q.emit();
 	}
 
@@ -178,6 +178,13 @@ final class Composeur {
 		for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
 			int v = p[(y0 + y) * l + x0 + x], a = v >>> 24;
 			if (a == 0) continue;
+			if (t.palette() >= 0) {
+				int[] q = Toiles.PALETTES.get(t.palette());
+				int o = q[Math.min(v >> 8 & 255, q.length - 1)];
+				float k = (v >> 16 & 255) / 100f;
+				r[y * T + x] = 0xFF000000 | canal((o >> 16 & 255) * k) << 16 | canal((o >> 8 & 255) * k) << 8 | canal((o & 255) * k);
+				continue;
+			}
 			if (t.couleur() && a == 255) {
 				r[y * T + x] = v;
 				continue;

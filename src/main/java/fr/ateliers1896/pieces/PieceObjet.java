@@ -6,6 +6,7 @@ import java.util.List;
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.forme.Atelier;
+import fr.ateliers1896.forme.Lot2;
 import fr.ateliers1896.forme.Piece;
 import fr.ateliers1896.forme.Toiles;
 import net.minecraft.core.BlockPos;
@@ -115,7 +116,7 @@ public class PieceObjet extends BlockItem {
 
 	/** Pose sans joueur : renvoie null, ou la raison du refus. */
 	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean incline, boolean inverse, int variante) {
-		if (Toiles.est(piece)) return toile(monde, pos, face, regard, piece, m, inverse);
+		if (Toiles.est(piece)) return toile(monde, pos, face, regard, piece, m, inverse, variante);
 		if (piece.genre == Piece.Genre.KIT) return kit(monde, pos, face, regard, piece, m, inverse);
 		if (piece == Piece.COLONNE_MURALE || piece == Piece.COLONNE_MURALE_CARREE) m = m.clone();
 		boolean contre = face.getAxis().isHorizontal();
@@ -164,8 +165,9 @@ public class PieceObjet extends BlockItem {
 	}
 
 	/** Les toiles s'etendent bloc par bloc et prennent la bonne forme seules. Une fenetre posee accroupi remplit toute l'ouverture. */
-	private static String toile(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean accroupi) {
+	private static String toile(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean accroupi, int variante) {
 		int tour = 0;
+		if (Lot2.famille(piece) != null) return lot2(monde, pos, face, regard, piece, m, accroupi, variante);
 		switch (piece) {
 			case SOL_HONGRIE -> {
 			}
@@ -198,6 +200,86 @@ public class PieceObjet extends BlockItem {
 		return null;
 	}
 
+	/** Contre le mur vise, ou celui qui est devant soi ; dans le prolongement d'une piece semblable, on garde son mur. */
+	private static int murale(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece) {
+		int tour = face(face.getAxis().isHorizontal() ? face : regard.getOpposite());
+		if (face.getAxis().isHorizontal()) return tour;
+		if (!matiere(monde, pos.relative(regard), monde.getBlockState(pos.relative(regard)))) for (Direction d : Direction.Plane.HORIZONTAL) if (matiere(monde, pos.relative(d), monde.getBlockState(pos.relative(d)))) tour = face(d.getOpposite());
+		for (Direction d : Direction.values()) if (monde.getBlockEntity(pos.relative(d)) instanceof PieceEntite e && e.donnee() != null && Lot2.ensemble(e.donnee().piece(), piece)) tour = e.donnee().tour();
+		return tour;
+	}
+
+	private static String lot2(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean accroupi, int variante) {
+		boolean contre = face.getAxis().isHorizontal() && matiere(monde, pos.relative(face.getOpposite()), monde.getBlockState(pos.relative(face.getOpposite())));
+		int tour = 0, cotes = 1;
+		PieceEntite voisine = null;
+		for (Direction d : Direction.values()) if (monde.getBlockEntity(pos.relative(d)) instanceof PieceEntite e && e.donnee() != null && Lot2.ensemble(e.donnee().piece(), piece)) voisine = e;
+		switch (Lot2.famille(piece)) {
+			case CORNICHE -> tour = face(regard.getOpposite());
+			case ARCHE -> {
+				return arche(monde, pos, regard, piece, m);
+			}
+			case CADRE, ENTIER, MIROIR, ECHELLE -> tour = murale(monde, pos, face, regard, piece);
+			case BIBLIO -> tour = voisine != null ? voisine.donnee().tour() : face(regard.getOpposite());
+			case RIDEAU -> {
+				tour = regard.getAxis() == Direction.Axis.Z ? 0 : 1;
+				if (voisine != null) {
+					tour = voisine.donnee().tour();
+					cotes = voisine.donnee().cotes();
+				} else if (contre) {
+					tour = face(face);
+					cotes = 2;
+				}
+				if (accroupi && cotes == 1) {
+					Direction d = SENS[tour];
+					int o = OUVERTURE_MAX, g = libre(monde, pos, d.getOpposite(), o), r = libre(monde, pos, d, o), h = libre(monde, pos, Direction.UP, o), b = libre(monde, pos, Direction.DOWN, o);
+					if (g < 0 || r < 0 || h < 0 || b < 0) return piece.nom + " : pour remplir d'un coup, l'ouverture doit être fermée des quatre côtés.";
+					for (int y = piece == Piece.RIDEAU_FESTON ? h : -b; y <= h; y++) for (int x = -g; x <= r; x++) {
+						BlockPos p = pos.relative(d, x).above(y);
+						if (monde.getBlockState(p).canBeReplaced()) mettre(monde, p, piece, tour, m, 1, 0, 0, 0);
+					}
+					return null;
+				}
+			}
+			case BALUSTRADE -> tour = regard.getAxis() == Direction.Axis.Z ? 0 : 1;
+			case COLONNE -> {
+				if (contre) {
+					tour = face(face);
+					cotes = 2;
+				} else for (Direction d : new Direction[] {Direction.UP, Direction.DOWN}) if (monde.getBlockEntity(pos.relative(d)) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece) {
+					tour = e.donnee().tour();
+					cotes = e.donnee().cotes();
+				}
+				mettre(monde, pos, piece, tour, m, cotes, 0, variante, 0);
+				return null;
+			}
+			case CHEMINEE -> {
+				// cinq blocs de large, sept si on est accroupi, moins si la place manque ; trois de haut
+				tour = murale(monde, pos, face, regard, piece);
+				Direction d = SENS[tour];
+				if (monde.getBlockEntity(pos) instanceof PieceEntite) return null;
+				int g = 0, r = 0, b = Math.max(0, libre(monde, pos, Direction.DOWN, 3));
+				BlockPos bas = pos.below(b);
+				while (g < 6 && colonneLibre(monde, bas.relative(d, -g - 1))) g++;
+				while (r < 6 && colonneLibre(monde, bas.relative(d, r + 1))) r++;
+				int l = Math.min(accroupi ? 7 : 5, g + r + 1);
+				if (l < 3 || !colonneLibre(monde, bas)) return piece.nom + " : il faut au moins 3 blocs libres en largeur et en hauteur.";
+				int de = Math.clamp(l / 2, l - 1 - r, g);
+				for (int j = 0; j < 3; j++) for (int i = 0; i < l; i++) mettre(monde, bas.relative(d, i - de).above(j), piece, tour, m, 1, l, i, j);
+				return null;
+			}
+			default -> {
+			}
+		}
+		mettre(monde, pos, piece, tour, m, cotes, 0, 0, 0);
+		return null;
+	}
+
+	private static boolean colonneLibre(Level monde, BlockPos p) {
+		for (int j = 0; j < 3; j++) if (!monde.getBlockState(p.above(j)).canBeReplaced()) return false;
+		return true;
+	}
+
 	/** Une arche remplit l'ouverture visee : la tete en haut, les jambages jusqu'au sol. */
 	private static String arche(Level monde, BlockPos pos, Direction regard, Piece piece, BlockState[] m) {
 		int tour = regard.getAxis() == Direction.Axis.Z ? 0 : 1;
@@ -211,7 +293,7 @@ public class PieceObjet extends BlockItem {
 			if (!monde.getBlockState(p).canBeReplaced()) break;
 		}
 		if (g < 0 || r < 0 || l < Toiles.ARCHE_MIN || l > Toiles.ARCHE_MAX) return piece.nom + " : il faut une ouverture de " + Toiles.ARCHE_MIN + " à " + Toiles.ARCHE_MAX + " blocs entre deux murs.";
-		int haut = Toiles.rangs(l), b = Math.max(0, libre(monde, pos, Direction.DOWN)), h = libre(monde, pos, Direction.UP), n = h < 0 ? haut + 2 : b + h + 1;
+		int haut = Toiles.rangs(piece, l), b = Math.max(0, libre(monde, pos, Direction.DOWN)), h = libre(monde, pos, Direction.UP), n = h < 0 ? haut + 2 : b + h + 1;
 		if (n < haut) return piece.nom + " : il faut " + haut + " blocs de haut pour " + l + " de large.";
 		BlockPos bas = pos.relative(d, -g).below(b);
 		for (int k = 0; k < n; k++) {
@@ -219,7 +301,7 @@ public class PieceObjet extends BlockItem {
 			int j = Math.max(0, k - (n - 1 - haut));
 			for (int i = 0; i < l; i++) {
 				BlockPos p = bas.relative(d, i).above(k);
-				if (!Toiles.vide(l, i, j) && monde.getBlockState(p).canBeReplaced()) mettre(monde, p, piece, tour, m, 1, l, i, j);
+				if (!Toiles.vide(piece, l, i, j) && monde.getBlockState(p).canBeReplaced()) mettre(monde, p, piece, tour, m, 1, l, i, j);
 			}
 		}
 		return null;

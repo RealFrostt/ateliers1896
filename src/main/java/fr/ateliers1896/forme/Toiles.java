@@ -36,7 +36,7 @@ public final class Toiles {
 	public static final int ARCHE_MIN = 2, ARCHE_MAX = 16;
 
 	/** couleur : l'image porte ses propres couleurs. moyenne : la matiere n'apporte que sa teinte. */
-	public record Toile(String nom, int colonnes, int rangees, boolean couleur, boolean moyenne) {
+	public record Toile(String nom, int colonnes, int rangees, boolean couleur, boolean moyenne, int palette, String fichier) {
 	}
 
 	private static final List<Toile> TOUTES = new ArrayList<>();
@@ -50,19 +50,28 @@ public final class Toiles {
 	/** Par largeur : hauteur minimale, rangees de la tete. */
 	private static final int[][] FENETRES = new int[FENETRE_MAX + 1][];
 	/** Bandes de la corniche : bas, haut, saillie, en pixels sur 32. */
-	private static double[][] bandes;
-	private static final int[] MASQUES = new int[256];
+	private static final Map<String, double[][]> BANDES = new HashMap<>();
+	/** De d'angle : bas, haut, saillie. */
+	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {13, 24, 10.5}));
+	/** Epaisseur des cadres faits de neuf morceaux. */
+	static final Map<String, Integer> CADRES = new HashMap<>();
+	private static final Map<String, Integer> RANGS = new HashMap<>();
+	static final Map<String, int[]> PERIODES = new HashMap<>(), TAILLES = new HashMap<>(), MOTIFS = new HashMap<>();
+	/** Couleurs des tapis. */
+	public static final List<int[]> PALETTES = new ArrayList<>();
+	static final int[] MASQUES = new int[256];
 	private static final int[][] SENS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
 	static {
-		try (InputStream flux = Toiles.class.getResourceAsStream("/ateliers1896/toiles.txt")) {
-			if (flux == null) throw new IllegalStateException("toiles.txt manque");
-			for (String l : new BufferedReader(new InputStreamReader(flux, StandardCharsets.UTF_8)).lines().toList()) {
+		try (InputStream flux = Toiles.class.getResourceAsStream("/ateliers1896/toiles.txt"); InputStream suite = Toiles.class.getResourceAsStream("/ateliers1896/toiles2.txt")) {
+			List<String> lignes = new ArrayList<>(new BufferedReader(new InputStreamReader(flux, StandardCharsets.UTF_8)).lines().toList());
+			lignes.addAll(new BufferedReader(new InputStreamReader(suite, StandardCharsets.UTF_8)).lines().toList());
+			for (String l : lignes) {
 				String[] m = l.split(" ");
 				switch (m[0]) {
 					case "t" -> {
 						NUMEROS.put(m[1], TOUTES.size());
-						TOUTES.add(new Toile(m[1], Integer.parseInt(m[2]), Integer.parseInt(m[3]), m[4].equals("c"), m[5].equals("1")));
+						TOUTES.add(new Toile(m[1], Integer.parseInt(m[2]), Integer.parseInt(m[3]), m[4].equals("c"), m[5].equals("1"), m[4].startsWith("p") ? Integer.parseInt(m[4].substring(1)) : -1, m.length > 6 ? m[6] : m[1]));
 					}
 					case "s" -> SEGMENTS.put(m[1] + " " + m[2], nombres(m, 3));
 					case "b" -> GRILLES.put(m[1] + " " + m[2], Long.parseUnsignedLong(m[3], 16));
@@ -70,7 +79,14 @@ public final class Toiles {
 						PLANCHES.put(m[1], m[2]);
 						INDEX.put(m[1], Arrays.stream(m[3].split(",")).mapToInt(Integer::parseInt).toArray());
 					}
-					case "p" -> bandes = nombres(m, 2);
+					case "p" -> BANDES.put(m[1], nombres(m, 2));
+					case "d" -> DES.put(m[1], new double[] {Double.parseDouble(m[2]), Double.parseDouble(m[3]), Double.parseDouble(m[4])});
+					case "e" -> CADRES.put(m[1], Integer.parseInt(m[2]));
+					case "r" -> RANGS.put(m[1], Integer.parseInt(m[2]));
+					case "q" -> PERIODES.put(m[1], entiers(m));
+					case "z" -> TAILLES.put(m[1], entiers(m));
+					case "m" -> MOTIFS.put(m[1], entiers(m));
+					case "c" -> PALETTES.add(Arrays.stream(m[2].split(",")).mapToInt(x -> Integer.parseInt(x, 16)).toArray());
 					case "h" -> FENETRES[Integer.parseInt(m[2])] = new int[] {Integer.parseInt(m[3]), Integer.parseInt(m[4])};
 					default -> throw new IllegalStateException(l);
 				}
@@ -87,6 +103,21 @@ public final class Toiles {
 	}
 
 	private Toiles() {
+	}
+
+	private static int[] entiers(String[] m) {
+		return new int[] {Integer.parseInt(m[2]), Integer.parseInt(m[3])};
+	}
+
+	static int[] index(String nom) {
+		int[] r = INDEX.get(nom);
+		if (r == null) throw new IllegalArgumentException("Ensemble inconnu : " + nom);
+		return r;
+	}
+
+	/** Premier carreau d'une toile. */
+	static int base(String nom) {
+		return code(nom, 0, 0);
 	}
 
 	private static double[][] nombres(String[] m, int de) {
@@ -117,14 +148,17 @@ public final class Toiles {
 		return CODE | n << 16 | rangee * TOUTES.get(n).colonnes + colonne;
 	}
 
-	private static int carreau(String fenetre, int n) {
-		return code(PLANCHES.get(fenetre), 0, 0) + INDEX.get(fenetre)[n];
+	/** Carreau n d'un ensemble, ou -1 s'il est vide. */
+	static int carreau(String fenetre, int n) {
+		if (!INDEX.containsKey(fenetre)) return code(fenetre, 0, 0) + n;
+		int k = INDEX.get(fenetre)[n];
+		return k < 0 ? -1 : code(PLANCHES.get(fenetre), 0, 0) + k;
 	}
 
 	/** Pixels de la toile entiere, 32 par bloc : alpha, rouge, vert, bleu. */
 	public static int[] pixels(int m) {
 		return IMAGES.computeIfAbsent(m >> 16 & 0x1FFF, n -> {
-			try (InputStream flux = Toiles.class.getResourceAsStream("/assets/ateliers1896/toiles/" + TOUTES.get(n).nom + ".png")) {
+			try (InputStream flux = Toiles.class.getResourceAsStream("/assets/ateliers1896/toiles/" + TOUTES.get(n).fichier + ".png")) {
 				BufferedImage i = ImageIO.read(flux);
 				return i.getRGB(0, 0, i.getWidth(), i.getHeight(), null, 0, i.getWidth());
 			} catch (IOException e) {
@@ -137,14 +171,14 @@ public final class Toiles {
 	public static int partie(int m, double u, double w) {
 		Toile t = toile(m);
 		int c = carreau(m), l = t.colonnes * 32, x = c % t.colonnes * 32 + Math.clamp((int) (u * 32), 0, 31), y = c / t.colonnes * 32 + Math.clamp((int) (w * 32), 0, 31), p = pixels(m)[y * l + x];
-		return t.couleur ? 3 : p >> 8 & 15;
+		return t.palette >= 0 ? 0 : t.couleur ? 3 : p >> 8 & 15;
 	}
 
 	// ---------------------------------------------------------------- voisinage
 
 	private static boolean meme(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
-		return b != null && b.piece() == d.piece() && (d.piece() == Piece.CADRE_PERLES ? b.tour() == d.tour() : d.piece() != Piece.FENETRE_GOTHIQUE || b.tour() % 2 == d.tour() % 2);
+		return b != null && b.piece() == d.piece() && (d.piece() == Piece.CADRE_PERLES || Lot2.famille(d.piece()) == Lot2.Famille.CADRE ? b.tour() == d.tour() : d.piece() != Piece.FENETRE_GOTHIQUE || b.tour() % 2 == d.tour() % 2);
 	}
 
 	private static int suite(Monde m, Donnee d, int x, int y, int z, int dx, int dy, int dz) {
@@ -158,11 +192,13 @@ public final class Toiles {
 	 * au moment de dessiner, le jeu ne montre que les voisins immediats.
 	 */
 	public static int[] mesurer(Monde m, Donnee d, int x, int y, int z) {
+		if (Lot2.famille(d.piece()) != null) return Lot2.mesurer(m, d, x, y, z);
 		int t = d.tour() % 2, dx = SENS[t][0], dz = SENS[t][1], g = suite(m, d, x, y, z, -dx, 0, -dz), j = suite(m, d, x, y, z, 0, -1, 0);
 		return new int[] {Math.min(63, g + 1 + suite(m, d, x, y, z, dx, 0, dz)), Math.min(62, g), Math.min(63, j + 1 + suite(m, d, x, y, z, 0, 1, 0)), Math.min(62, j)};
 	}
 
 	static Site lire(Monde m, Donnee d, int x, int y, int z) {
+		if (Lot2.famille(d.piece()) != null) return Lot2.lire(m, d, x, y, z);
 		switch (d.piece()) {
 			case SOL_HONGRIE -> {
 				int q = 0;
@@ -194,43 +230,63 @@ public final class Toiles {
 				return new Site(d.piece(), new int[] {w, g, hh, jj}, t, false);
 			}
 			case CORNICHE_LEGERE -> {
-				int c = 0, v = 0, o = 0;
-				for (int s = 0; s < 4; s++) {
-					if (m.plein(x + SENS[s][0], y, z + SENS[s][1])) c |= 1 << s;
-					if (meme(m, d, x + SENS[s][0], y, z + SENS[s][1])) v |= 1 << s;
-				}
-				for (int s = 0; s < 4; s++) {
-					int[] a = SENS[s], b = SENS[(s + 1) % 4];
-					if ((c >> s & 1) == 0 && (c >> (s + 1) % 4 & 1) == 0 && m.plein(x + a[0] + b[0], y, z + a[1] + b[1]) && m.lire(x + a[0] + b[0], y, z + a[1] + b[1]) == null) o |= 1 << s;
-				}
-				if (c == 0 && o == 0) c = 1 << (3 + d.tour()) % 4;
-				return new Site(d.piece(), new int[] {c, o, v}, 0, false);
+				return lireCorniche(m, d, x, y, z);
 			}
 			case CADRE_PERLES -> {
-				int dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
-				return new Site(d.piece(), new int[] {meme(m, d, x - dx, y, z - dz) ? 1 : 0, meme(m, d, x + dx, y, z + dz) ? 1 : 0, meme(m, d, x, y + 1, z) ? 1 : 0, meme(m, d, x, y - 1, z) ? 1 : 0}, d.tour(), false);
+				return lireCadre(m, d, x, y, z);
 			}
 			default -> {
-				int l = Math.clamp(d.large(), ARCHE_MIN, ARCHE_MAX);
-				return new Site(d.piece(), new int[] {l, Math.clamp(d.i(), 0, l - 1), Math.clamp(d.j(), 0, rangs(l))}, d.tour(), d.miroir());
+				return lireArche(d);
 			}
 		}
 	}
 
+	static Site lireCorniche(Monde m, Donnee d, int x, int y, int z) {
+		int c = 0, v = 0, o = 0;
+		for (int s = 0; s < 4; s++) {
+			if (m.plein(x + SENS[s][0], y, z + SENS[s][1])) c |= 1 << s;
+			if (meme(m, d, x + SENS[s][0], y, z + SENS[s][1])) v |= 1 << s;
+		}
+		for (int s = 0; s < 4; s++) {
+			int[] a = SENS[s], b = SENS[(s + 1) % 4];
+			if ((c >> s & 1) == 0 && (c >> (s + 1) % 4 & 1) == 0 && m.plein(x + a[0] + b[0], y, z + a[1] + b[1]) && m.lire(x + a[0] + b[0], y, z + a[1] + b[1]) == null) o |= 1 << s;
+		}
+		if (c == 0 && o == 0) c = 1 << (3 + d.tour()) % 4;
+		return new Site(d.piece(), new int[] {c, o, v}, 0, false);
+	}
+
+	static Site lireCadre(Monde m, Donnee d, int x, int y, int z) {
+		int dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
+		return new Site(d.piece(), new int[] {meme(m, d, x - dx, y, z - dz) ? 1 : 0, meme(m, d, x + dx, y, z + dz) ? 1 : 0, meme(m, d, x, y + 1, z) ? 1 : 0, meme(m, d, x, y - 1, z) ? 1 : 0}, d.tour(), false);
+	}
+
+	static Site lireArche(Donnee d) {
+		int l = Math.clamp(d.large(), ARCHE_MIN, ARCHE_MAX);
+		return new Site(d.piece(), new int[] {l, Math.clamp(d.i(), 0, l - 1), Math.clamp(d.j(), 0, rangs(d.piece(), l))}, d.tour(), d.miroir());
+	}
+
 	/** Rangees de l'arche au-dessus du jambage qui se repete. */
-	public static int rangs(int l) {
-		return (l * 16 + 2 + 31) / 32;
+	public static int rangs(Piece p, int l) {
+		return rangs(arche(p), l);
+	}
+
+	static String arche(Piece p) {
+		return p == Piece.ARCHE_CINTRE ? "arche" : p.id.replace("arche_t_", "arche_");
+	}
+
+	private static int rangs(String nom, int l) {
+		return RANGS.getOrDefault(nom + "_" + l, (l * 16 + 2 + 31) / 32);
 	}
 
 	// ---------------------------------------------------------------- dessin
 
 	/** Rectangle face au sud (ou au nord si dos). u, w : place dans le carreau, w vers le bas. */
-	private static void face(Geo g, double x0, double y0, double x1, double y1, double z, boolean dos, int m, double u0, double w0, double u1, double w1) {
+	static void face(Geo g, double x0, double y0, double x1, double y1, double z, boolean dos, int m, double u0, double w0, double u1, double w1) {
 		g.quad(v(x0, y0, z), v(x1, y0, z), v(x1, y1, z), v(x0, y1, z), m, new double[][] {{u0, w1}, {u1, w1}, {u1, w0}, {u0, w0}}, v(0, 0, dos ? -1 : 1));
 	}
 
 	/** Tourne un point : la paroi nord passe a l'est, au sud, puis a l'ouest. */
-	private static double[] t(int k, double x, double y, double z) {
+	static double[] t(int k, double x, double y, double z) {
 		for (int i = 0; i < k; i++) {
 			double c = x;
 			x = 1 - z;
@@ -239,7 +295,7 @@ public final class Toiles {
 		return v(x, y, z);
 	}
 
-	private static double[] n(int k, double x, double y, double z) {
+	static double[] n(int k, double x, double y, double z) {
 		double[] a = t(k, x + 0.5, y, z + 0.5);
 		return v(a[0] - 0.5, a[1], a[2] - 0.5);
 	}
@@ -259,9 +315,16 @@ public final class Toiles {
 		return (k + 3) % 4;
 	}
 
-	private static void corniche(Geo g, int[] a) {
-		int m = code("corniche_denticules", 0, 0), de = code("corniche_de", 0, 0);
-		double e = 10.5 / 32, lg = 0.5, y0 = 13 / 32.0, y1 = 24 / 32.0;
+	static void corniche(Geo g, int[] a, String nom) {
+		int m = code(nom, 0, 0), de = code("corniche_de", 0, 0);
+		double[][] bandes = BANDES.get(nom);
+		double[] c = DES.get(nom);
+		// sans motif, pas de de d'angle
+		if (c == null) {
+			c = new double[3];
+			de = -1;
+		}
+		double e = c[2] / 32, lg = Math.max(0.5, e + 0.18), y0 = c[0] / 32, y1 = c[1] / 32;
 		for (int k = 0; k < 4; k++) {
 			if ((a[0] >> paroi(k) & 1) == 0) continue;
 			boolean ouest = (a[0] >> paroi(k + 3) & 1) == 1, est = (a[0] >> paroi(k + 1) & 1) == 1, bo = !ouest && (a[2] >> paroi(k + 3) & 1) == 0, be = !est && (a[2] >> paroi(k + 1) & 1) == 0;
@@ -269,8 +332,8 @@ public final class Toiles {
 				double p = b[2] / 32, x0 = ouest ? p : 0, x1 = est ? 1 - p : 1;
 				latte(g, k, x0, x1, b[0] / 32, b[1] / 32, p, m, 1 - b[1] / 32, 1 - b[0] / 32, x0, x1, m, bo, be);
 			}
-			if (ouest) latte(g, k, e, lg, y0, y1, e, de, 0, 1, 0, 1, m, false, true);
-			if (est) latte(g, k, 1 - lg, 1 - e, y0, y1, e, de, 0, 1, 0, 1, m, true, false);
+			if (ouest && de >= 0) latte(g, k, e, lg, y0, y1, e, de, 0, 1, 0, 1, m, false, true);
+			if (est && de >= 0) latte(g, k, 1 - lg, 1 - e, y0, y1, e, de, 0, 1, 0, 1, m, true, false);
 		}
 		// angle saillant : l'arete du mur touche ce bloc par un coin
 		for (int s = 0; s < 4; s++) {
@@ -281,7 +344,7 @@ public final class Toiles {
 				double p = b[2] / 32;
 				coin(g, k, p, b[0] / 32, b[1] / 32, m, 1 - b[1] / 32, 1 - b[0] / 32, m, 0, p);
 			}
-			coin(g, k, e, y0, y1, de, 0, 1, m, 0, 1);
+			if (de >= 0) coin(g, k, e, y0, y1, de, 0, 1, m, 0, 1);
 		}
 	}
 
@@ -293,9 +356,9 @@ public final class Toiles {
 	}
 
 	/** L'ouverture est faite de blocs entiers ; la moulure deborde autour, sans occuper les blocs voisins. */
-	private static void cadre(Geo g, int[] a) {
-		int angle = code("cadre_perles", 0, 0), hb = code("cadre_perles", 1, 0), gd = code("cadre_perles", 2, 0);
-		double e = 12 / 32.0, z = 3 / 32.0, f = 20 / 32.0, c = 0.002;
+	static void cadre(Geo g, int[] a, String nom) {
+		int angle = code(nom, 0, 0), hb = code(nom, 1, 0), gd = code(nom, 2, 0);
+		double e = CADRES.get(nom) / 32.0, z = 3 / 32.0, f = 1 - e, c = 0.002;
 		boolean gauche = a[0] == 0, droite = a[1] == 0, haut = a[2] == 0, bas = a[3] == 0;
 		if (haut) {
 			face(g, 0, 1, 1, 1 + e, z, false, hb, 0, 0, 1, e);
@@ -344,18 +407,18 @@ public final class Toiles {
 		}
 	}
 
-	private static int carreauArche(int[] a) {
-		return (rangs(a[0]) - a[2]) * a[0] + a[1];
+	private static int carreauArche(int[] a, String nom) {
+		return (rangs(nom, a[0]) - a[2]) * a[0] + a[1];
 	}
 
 	/** Case d'une arche traversee par rien : a ne pas poser. */
-	public static boolean vide(int l, int i, int j) {
-		return GRILLES.getOrDefault("arche_" + l + " " + carreauArche(new int[] {l, i, j}), 0L) == 0;
+	public static boolean vide(Piece p, int l, int i, int j) {
+		return GRILLES.getOrDefault(arche(p) + "_" + l + " " + carreauArche(new int[] {l, i, j}, arche(p)), 0L) == 0;
 	}
 
 	/** Volume d'une case d'arche : rectangles {x0, y0, x1, y1}, sur toute l'epaisseur. */
-	public static List<double[]> grille(int l, int i, int j) {
-		long g = GRILLES.getOrDefault("arche_" + l + " " + carreauArche(new int[] {l, i, j}), 0L);
+	public static List<double[]> grille(Piece p, int l, int i, int j) {
+		long g = GRILLES.getOrDefault(arche(p) + "_" + l + " " + carreauArche(new int[] {l, i, j}, arche(p)), 0L);
 		List<double[]> r = new ArrayList<>();
 		for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
 			if ((g >> 63 - y * 8 - x & 1) == 0) continue;
@@ -367,12 +430,12 @@ public final class Toiles {
 		return r;
 	}
 
-	private static void arche(Geo g, int[] a) {
-		int c = carreauArche(a), m = code("arche_" + a[0], 0, 0) + c;
+	static void arche(Geo g, int[] a, String nom) {
+		int c = carreauArche(a, nom), m = carreau(nom + "_" + a[0], c);
 		face(g, 0, 0, 1, 1, 1, false, m, 0, 0, 1, 1);
 		face(g, 0, 0, 1, 1, 0, true, m, 0, 0, 1, 1);
-		if (a[2] == rangs(a[0])) g.sol(0, 0, 1, 1, 1, Atelier.P, true);
-		double[][] l = SEGMENTS.get("arche_" + a[0] + " " + c);
+		if (a[2] == rangs(nom, a[0])) g.sol(0, 0, 1, 1, 1, Atelier.P, true);
+		double[][] l = SEGMENTS.get(nom + "_" + a[0] + " " + c);
 		if (l == null) return;
 		g.nuance = 0.84f;
 		for (double[] s : l) g.quad(v(s[0] / 32, s[1] / 32, 0), v(s[2] / 32, s[3] / 32, 0), v(s[2] / 32, s[3] / 32, 1), v(s[0] / 32, s[1] / 32, 1), Atelier.P, v(-(s[3] - s[1]), s[2] - s[0], 0));
@@ -380,6 +443,7 @@ public final class Toiles {
 	}
 
 	static List<Geo.Face> faire(Piece piece, int[] a) {
+		if (Lot2.famille(piece) != null) return Lot2.faire(piece, a);
 		Geo g = new Geo();
 		switch (piece) {
 			case SOL_HONGRIE -> {
@@ -389,9 +453,9 @@ public final class Toiles {
 				g.quad(v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1), code("sol_hongrie", 0, 0) + c, new double[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}, v(0, 1, 0));
 			}
 			case FENETRE_GOTHIQUE -> fenetre(g, a);
-			case CORNICHE_LEGERE -> corniche(g, a);
-			case CADRE_PERLES -> cadre(g, a);
-			default -> arche(g, a);
+			case CORNICHE_LEGERE -> corniche(g, a, "corniche_denticules");
+			case CADRE_PERLES -> cadre(g, a, "cadre_perles");
+			default -> arche(g, a, "arche");
 		}
 		return g.faces;
 	}

@@ -113,7 +113,7 @@ ecrire(f'{A}blockstates/voute.json',{'variants':{'':{'fabric:type':f'{ID}:voute'
 shutil.copytree(R/'outils/icones',G/A/'textures/gui/compas')
 # --- pieces a poser : les dessins sont dans Piece.java, les matieres et les onglets dans finitions.json
 import re
-PIECES={c:(i,n) for c,i,n in re.findall(r'(\w+)\("([a-z_]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'))};assert len(PIECES)>30 and not {i for i,_ in PIECES.values()}&set(ids)
+PIECES={c:(i,n) for c,i,n in re.findall(r'(\w+)\("([a-z_0-9]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'))};assert len(PIECES)>30 and not {i for i,_ in PIECES.values()}&set(ids)
 FI=json.loads((R/'finitions.json').read_text('utf8'));FINIT={f['id']:f for f in FI['finitions']};PLEINS={i:d for i,s,f,d,n in blocs if s in('plein','vitre')};objets=[];CLES=('principale','fond','filet','vitre')
 for f,s,q in((f,s,f"{d['id']}") for i,s,f,d,n in blocs if s in('lambris','cadre') for d in(d,)):       # les anciens panneaux, chacun dans sa matiere
     d=next(x for x in f['declinaisons'] if x['id']==q);base=re.sub('_(dore|clair)$','',q) if s=='cadre' else q
@@ -126,7 +126,7 @@ for k,f in FINIT.items():
     for c in CLES: assert f[c] in PLEINS,(k,f[c])
     ecrire(f'{A}models/matieres/{k}.json',{'parent':'minecraft:block/block','textures':{**{x:f"{ID}:block/{PLEINS[f[c]]['textures']['p']}" for x,c in zip('pdfv',CLES)},'l':'minecraft:block/black_concrete','particle':f"{ID}:block/{PLEINS[f['principale']]['textures']['p']}"}})
 import icones_toiles
-TOILES=('SOL_HONGRIE','FENETRE_GOTHIQUE','CORNICHE_LEGERE','CADRE_PERLES','ARCHE_CINTRE')
+TOILES={p for p,(i,n) in PIECES.items() if list(PIECES).index(p)>=list(PIECES).index('SOL_HONGRIE')}
 def ton(b,k=1):
     t=teinte(PLEINS[b]) if 'teinte' in PLEINS[b] else 0xffffffff;return (255<<24|sum(min(255,int((t>>q&255)*k))<<q for q in(0,8,16)))-(1<<32)
 for o in FI['onglets']:

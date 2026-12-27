@@ -92,6 +92,8 @@ for n,cs in BOIS.items():
     save(f'bois_{n}_cadre',ramp(np.clip(fil(830,.8)-.03,0,.999),cs));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
     save(f'bois_{n}_champ',ramp(np.clip(fil(840,1.0)+.07,0,.999),cl(cs,1.10)))
 for n,im in papier_peint.tous().items(): save(n,im)
+from PIL import Image as _I
+for f in sorted((pathlib.Path(__file__).resolve().parent/'ciels').glob('*.png')): save(f.stem,np.array(_I.open(f).convert('RGB')).astype(float))        # voir toiles/ciels2.py
 # pixels par bloc quand ce n'est pas 32
 FINESSE={}
 BLEU=['#22314a','#273853','#2d3f5c','#334766','#3b5071']

@@ -1,0 +1,47 @@
+{
+ "fiches": [
+  {
+   "famille": "papier",
+   "son": "pierre",
+   "durete": 1.2,
+   "outil": "pioche",
+   "groupe": "Ciels peints",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle"
+   ],
+   "suite": "ciel",
+   "declinaisons": [
+    {
+     "id": "ciel_etoiles",
+     "nom": "Ciel peint, étoiles héraldiques",
+     "textures": {
+      "p": "ciel_etoiles"
+     }
+    },
+    {
+     "id": "ciel_lunes",
+     "nom": "Ciel peint, lunes",
+     "textures": {
+      "p": "ciel_lunes"
+     }
+    },
+    {
+     "id": "ciel_soleils",
+     "nom": "Ciel peint, soleils",
+     "textures": {
+      "p": "ciel_soleils"
+     }
+    },
+    {
+     "id": "ciel_frise",
+     "nom": "Frise peinte, rouge et or",
+     "textures": {
+      "p": "ciel_frise"
+     }
+    }
+   ]
+  }
+ ]
+}

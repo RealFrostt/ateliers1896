@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.forme.Lot2;
 import fr.ateliers1896.forme.Piece;
 import fr.ateliers1896.forme.Toiles;
 import fr.ateliers1896.forme.Voisinage;
@@ -119,7 +120,13 @@ public class PieceBloc extends Block implements EntityBlock {
 		if (s == null) return Shapes.block();
 		int[] a = s.a();
 		VoxelShape r = Shapes.empty();
-		switch (piece) {
+		Lot2.Famille f = Lot2.famille(piece);
+		List<double[]> l = f == null || piece.genre.plein() ? null : Lot2.volume(piece, a);
+		if (l != null) {
+			for (double[] b : l) r = Shapes.or(r, boite(b[0], b[1], b[2], b[3], b[4], b[5], s.tour()));
+			return r;
+		}
+		switch (f == Lot2.Famille.CORNICHE ? Piece.CORNICHE_LEGERE : f == Lot2.Famille.CADRE ? Piece.CADRE_PERLES : f == Lot2.Famille.ARCHE ? Piece.ARCHE_CINTRE : piece) {
 			case FENETRE_GOTHIQUE -> r = boite(0, 0, 0.36, 1, 1, 0.64, s.tour());
 			case CORNICHE_LEGERE -> {
 				// parois : est, sud, ouest, nord
@@ -136,7 +143,7 @@ public class PieceBloc extends Block implements EntityBlock {
 				if (a[3] == 0) r = Shapes.or(r, boite(0, 0, 0, 1, 0.125, 0.09, s.tour()));
 			}
 			case ARCHE_CINTRE -> {
-				for (double[] b : Toiles.grille(a[0], a[1], a[2])) r = Shapes.or(r, boite(b[0], b[1], 0, b[2], b[3], 1, s.tour()));
+				for (double[] b : Toiles.grille(piece, a[0], a[1], a[2])) r = Shapes.or(r, boite(b[0], b[1], 0, b[2], b[3], 1, s.tour()));
 			}
 			default -> r = Shapes.block();
 		}
@@ -155,6 +162,8 @@ public class PieceBloc extends Block implements EntityBlock {
 	@Override
 	protected VoxelShape getCollisionShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
 		if (piece == Piece.CADRE_PERLES || piece == Piece.CORNICHE_LEGERE) return Shapes.empty();
+		Lot2.Famille f = Lot2.famille(piece);
+		if (f == Lot2.Famille.CADRE || f == Lot2.Famille.ENTIER || f == Lot2.Famille.CORNICHE || f == Lot2.Famille.RIDEAU || f == Lot2.Famille.MIROIR) return Shapes.empty();
 		if (Toiles.est(piece) && !piece.genre.plein()) return toile(monde, pos);
 		return piece.genre.plein() ? Shapes.block() : tapis() ? TAPIS : tissu() ? Shapes.empty() : volume(monde, pos);
 	}
@@ -178,14 +187,15 @@ public class PieceBloc extends Block implements EntityBlock {
 	@Override
 	protected void neighborChanged(BlockState etat, Level monde, BlockPos pos, Block source, Orientation sens, boolean piston) {
 		super.neighborChanged(etat, monde, pos, source, sens, piston);
-		if (source == this && !monde.isClientSide()) rafraichir(monde, pos);
+		if (source instanceof PieceBloc w && Lot2.ensemble(w.piece, piece) && !monde.isClientSide()) rafraichir(monde, pos);
 	}
 
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
 	public static void rafraichir(Level monde, BlockPos pos) {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
 		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU;
-		if (b.piece == Piece.FENETRE_GOTHIQUE) mesurer(monde, pos, b);
+		if (b.piece == Piece.FENETRE_GOTHIQUE || Lot2.mesure(b.piece)) mesurer(monde, pos, b);
+		if (Lot2.famille(b.piece) == Lot2.Famille.TAPIS) tapis(monde, pos, b);
 		if (!loin) return;
 		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
 			BlockPos p = pos.relative(d, n);
@@ -200,9 +210,30 @@ public class PieceBloc extends Block implements EntityBlock {
 		mesurer(monde, pos);
 		for (Direction d : Direction.values()) for (int n = 1; n < Toiles.LOIN; n++) {
 			BlockPos p = pos.relative(d, n);
-			if (monde.getBlockState(p).getBlock() != b) break;
+			if (!(monde.getBlockState(p).getBlock() instanceof PieceBloc w) || !Lot2.ensemble(w.piece, b.piece)) break;
 			mesurer(monde, p);
 		}
+	}
+
+	/** Un tapis rectangulaire prend medaillon et coins ; une autre forme garde le champ seul. */
+	private static void tapis(Level monde, BlockPos pos, PieceBloc b) {
+		java.util.Set<BlockPos> vus = new java.util.HashSet<>(java.util.Set.of(pos));
+		java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>(vus);
+		int x0 = pos.getX(), x1 = x0, z0 = pos.getZ(), z1 = z0;
+		while (!file.isEmpty() && vus.size() < 4096) {
+			BlockPos p = file.poll();
+			x0 = Math.min(x0, p.getX());
+			x1 = Math.max(x1, p.getX());
+			z0 = Math.min(z0, p.getZ());
+			z1 = Math.max(z1, p.getZ());
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				BlockPos q = p.relative(d);
+				if (monde.getBlockState(q).getBlock() == b && vus.add(q)) file.add(q);
+			}
+		}
+		int l = x1 - x0 + 1, h = z1 - z0 + 1;
+		boolean rect = file.isEmpty() && vus.size() == l * h && l < 63 && h < 63;
+		for (BlockPos p : vus) if (monde.getBlockEntity(p) instanceof PieceEntite e) e.mesurer(rect ? new int[] {l, p.getX() - x0, h, p.getZ() - z0} : new int[4]);
 	}
 
 	private static void mesurer(Level monde, BlockPos p) {

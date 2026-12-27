@@ -40,17 +40,17 @@ def sol(st,M,ox=0,oy=0):
     if st=='hongrie':
         C=24;c=X_//C;u=X_%C;s=np.where(c%2==0,1,-1);w=np.where(s>0,u,C-1-u);v=Y_+w;i=((v//8)%16)*31+(c%4)*977+5000;im=bois_l(w*1.4+((v//8)%16)*19,(v%8),i);k=joint(k,i,1.10,.60)
     elif st=='batons':
-        l,n=8,4;i,j=X_//l,Y_//l;q=(i-j)%(2*n);ho=q<n;id_=np.where(ho,(i-q+400)*911+(j+400)*7,(i+400)*577+(j-(2*n-1-q)+400)*13+3);al=np.where(ho,X_-(i-q)*l,Y_-(j-(2*n-1-q))*l);ac=np.where(ho,Y_%l,X_%l);im=bois_l(al,ac,id_);k=joint(k,id_,1.10,.60)
+        l,n=8,4;i,j=X_//l,Y_//l;q=(i-j)%(2*n);ho=q<n;id_=np.where(ho,((i-q+400)%16)*911+((j+400)%16)*7,((i+400)%16)*577+((j-(2*n-1-q)+400)%16)*13+3);al=np.where(ho,X_-(i-q)*l,Y_-(j-(2*n-1-q))*l);ac=np.where(ho,Y_%l,X_%l);im=bois_l(al,ac,id_);k=joint(k,id_,1.10,.60)
     elif st=='versailles':
         P=64;u,v=X_%P,Y_%P;e=np.minimum(np.minimum(u,P-1-u),np.minimum(v,P-1-v));bd=e<6;hz=np.minimum(v,P-1-v)<np.minimum(u,P-1-u);a,b=(u+v)-63,(u-v);A,B_=(a+800)%30,(b+800)%30;s1=A<9;s2=B_<9;na,nb=(a+800)//30,(b+800)//30;ov=(na+nb)%2==0
         id_=np.where(bd,np.where(hz,1+(v<32)*1,3+(u<32)*1),np.where(s1&(~s2|ov),10+na*3,np.where(s2,40+nb*3,90+na*17+nb*31)));al=np.where(bd,np.where(hz,u,v),np.where(s1&(~s2|ov),b/1.4,np.where(s2,a/1.4,np.where((na+nb)%2==0,a/1.4,b/1.4))))+400;ac=np.where(bd,np.where(hz,v,u),np.where(s1&(~s2|ov),A/1.4,np.where(s2,B_/1.4,np.where((na+nb)%2==0,B_,A)/1.4)))+300
-        id_=id_+((X_//P)*7+(Y_//P)*13)*101;im=bois_l(al,ac,id_);im=np.where((~bd&~s1&~s2)[...,None],im*.86,im);k=joint(k,id_,1.10,.58)
+        id_=id_+((X_//P%2)*7+(Y_//P%2)*13)*101;im=bois_l(al,ac,id_);im=np.where((~bd&~s1&~s2)[...,None],im*.86,im);k=joint(k,id_,1.10,.58)
     elif st=='panneaux':
-        P=48;c,r=X_//P,Y_//P;u,v=X_%P,Y_%P;e=np.minimum(np.minimum(u,P-1-u),np.minimum(v,P-1-v));bd=e<4;ho=(c+r)%2==0;id_=np.where(bd,1,np.where(ho,v//8,u//8)+3)+(c*7+r*13)*57;im=bois_l(np.where(ho,u,v)+200,np.where(ho,v,u)+100,id_);im=np.where(bd[...,None],bois_l(X_+200,Y_*1.+100,c*0+7,'fonce'),im);k=joint(k,np.where(bd,0,id_),1.10,.60)
+        P=48;c,r=X_//P,Y_//P;u,v=X_%P,Y_%P;e=np.minimum(np.minimum(u,P-1-u),np.minimum(v,P-1-v));bd=e<4;ho=(c+r)%2==0;id_=np.where(bd,1,np.where(ho,v//8,u//8)+3)+(c%2*7+r%2*13)*57;im=bois_l(np.where(ho,u,v)+200,np.where(ho,v,u)+100,id_);im=np.where(bd[...,None],bois_l(X_%96+200,Y_%96*1.+100,c*0+7,'fonce'),im);k=joint(k,np.where(bd,0,id_),1.10,.60)
     elif st=='planches':
         rg=np.random.default_rng(4);b=[0]
-        while b[-1]<256: b.append(b[-1]+int(rg.choice([10,12,14,16])))
-        b[-1]=256;c=np.searchsorted(b,X_%256,side='right')-1;o=(c*83)%192;s=(Y_+o)//128;id_=c*41+s%6*977+3;im=bois_l(Y_+o,X_%256,id_);k=joint(k,id_,1.08,.52);n_=((Y_+o)%128);d=np.array(b)[c];m=np.array(b)[np.minimum(c+1,len(b)-1)]-d;q=((n_==3)|(n_==124))&(((X_%256-d)==3)|((X_%256-d)==m-4));k=np.where(q,.45,k)
+        while b[-1]<128: b.append(b[-1]+int(rg.choice([10,12,14,16])))
+        b[-1]=128;c=np.searchsorted(b,X_%128,side='right')-1;o=(c*83)%192;s=(Y_+o)//128;id_=c*41+s%2*977+3;im=bois_l((Y_+o)%256,X_%128,id_);k=joint(k,id_,1.08,.52);n_=((Y_+o)%128);d=np.array(b)[c];m=np.array(b)[np.minimum(c+1,len(b)-1)]-d;q=((n_==3)|(n_==124))&(((X_%128-d)==3)|((X_%128-d)==m-4));k=np.where(q,.45,k)
     elif st in('ardoise','dalles','marbre'):
         G_=dallage(12 if st!='marbre' else 8,3 if st!='marbre' else 9);u=32 if st!='marbre' else 48;n=G_.shape[0];id_=G_[(Y_//u)%n,(X_//u)%n];gk=X.G['pierre_usee'] if st!='marbre' else None
         tex('ard',X.G['pierre_moulure']*hx('#76808a'));calme('ard',.9);tex('dal',X.G['pierre_moulure']*hx('#c0b08e'));calme('dal',.9)

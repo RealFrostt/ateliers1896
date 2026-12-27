@@ -260,3 +260,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Ciels : dessin refuse, trois images de reference donnees (etoile gravee a huit branches, soleil a rayons ondules sans visage, croissant heraldique ombre).
 - Carrelage : quatre par bloc, texture a refaire, trop loin de la direction artistique.
 - Il veut tout coder et compiler en une fois, et economiser les tokens. Suite dans une nouvelle conversation : voir PASSATION.md.
+
+## 0.13.0 : le grand lot (27 decembre 2026, accord de l'auteur pour pousser sur prototype)
+- Essai4 : « ça rend, c'est bon ». Vitres exterieures : pas convaincu, il verra a l'usage. Plus de fenetres dans cette version.
+- Codes : tapis persans (6 couleurs, minces et en blocs), 8 balustrades, poteau et 7 tetes, 3 colonnes x 5 chapiteaux, bibliotheque, casier a parchemins, echelle, cheminee, 3 rideaux, cadres et miroirs, 4 parquets, carrelage, 10 plafonds, 7 corniches, 11 arches, 3 ciels et une frise. Code dans `Lot2.java`, dessins dans `outils/toiles/lot2.py` et `ciels2.py`.
+- Ciels refaits d'apres ses trois images : etoile a huit branches hachuree, soleil a flammes sans visage, croissant epais. Lys retires. Carrelage : 4 par bloc.
+- Methode demandee : plus de rendu 3D, travail groupe, demander avant de lancer.

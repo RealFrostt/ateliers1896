@@ -30,73 +30,19 @@ public class CapturesClient implements FabricClientGameTest {
 			solo.getServer().runCommand("time set 3000");
 			solo.getServer().runOnServer(serveur -> {
 				ServerLevel monde = serveur.overworld();
-				mur(monde);
-				formes(monde);
-				salon(monde);
-				comparer(monde);
-				pavillon(monde);
-				nuancier(monde);
-				voutes(monde);
-				ouvrages(monde);
-				kits(monde);
 				toiles(monde);
+				lot2(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
-			// comme un joueur : des fenetres montees bloc par bloc, puis les autres pieces ; rien ne doit sortir sans dessin
-			for (int k = 0; k < 14; k++) {
-				int rang = k;
-				solo.getServer().runOnServer(serveur -> monter(serveur.overworld(), rang));
-				if (k == 0) photo(jeu, solo, "u0-chantier", 1716, SOL + 7, 22, 180, -4);
-				jeu.waitTicks(15);
-			}
-			jeu.waitTicks(60);
-			photo(jeu, solo, "u1-grandes", 1716, SOL + 7, 22, 180, -4);
-			photo(jeu, solo, "u2-large", 1745, SOL + 9, 22, 180, -4);
-			photo(jeu, solo, "u3-biais", 1726, SOL + 2, 6, 130, -18);
-			// deborder expres la reserve d'images : le menage doit rendre les places, et tout ce qui suit garder son dessin
-			for (int k = 0; k < 17; k++) {
-				int rang = k;
-				solo.getServer().runOnServer(serveur -> {
-					if (rang == 0) ouvrir(serveur.overworld(), 1723, 1, 12, 17);
-					for (int l = 0; l < 12; l++) piece(serveur.overworld(), Piece.FENETRE_GOTHIQUE, 1723 + l, 1 + rang, -1, Direction.NORTH, fini("fenetre_gothique_pierre"));
-				});
-				jeu.waitTicks(15);
-			}
-			jeu.waitTicks(100);
-			photo(jeu, solo, "u4-debordement", 1729, SOL + 9, 24, 180, -4);
-			photo(jeu, solo, "t1-sol", 1607, SOL + 2.2, 11.5, 180, 24);
-			photo(jeu, solo, "t2-fenetre-face", 1622.5, SOL + 2, 9, 180, -6);
-			photo(jeu, solo, "t3-fenetre-biais", 1627, SOL + 1.2, 4, 125, -12);
-			photo(jeu, solo, "t4-fenetre-haute", 1634.5, SOL + 7, 17, 180, -3);
-			photo(jeu, solo, "t5-corniche", 1649, SOL + 2.2, 7, 145, -20);
+			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
+			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
+			photo(jeu, solo, "w3-colonnes", 1914, SOL + 3, 11, 180, 2);
+			photo(jeu, solo, "w4-meubles", 1962, SOL + 3.4, 10, 180, 0);
+			photo(jeu, solo, "w5-cadres-rideaux", 1990, SOL + 3.4, 11, 180, 0);
+			photo(jeu, solo, "w6-plafonds", 2031, SOL + 0.2, 17, 180, -32);
+			photo(jeu, solo, "w7-arches", 2080, SOL + 4, 19, 180, 0);
+			photo(jeu, solo, "w8-sols", 2128, SOL + 9, 17, 180, 42);
 			photo(jeu, solo, "t6-cadres", 1660, SOL + 1.5, 8, 180, 0);
-			photo(jeu, solo, "t7-arches", 1677, SOL + 1.5, 12, 180, -5);
-			photo(jeu, solo, "t8-arche-biais", 1673, SOL + 0.6, 4, 140, -14);
-			photo(jeu, solo, "v1-eventail", 1006.5, SOL + 0.6, 12.3, 180, -38);
-			photo(jeu, solo, "v2-coupole", 1045.5, SOL + 0.6, 10.3, 180, -48);
-			photo(jeu, solo, "v3-caissons", 1084, SOL + 0.6, 15.3, 180, -25);
-			photo(jeu, solo, "v4-aretes", 1124.5, SOL + 0.6, 17.3, 180, -25);
-			photo(jeu, solo, "p1-murs", 1210.5, SOL + 2, 14, 180, -4);
-			photo(jeu, solo, "p2-au-mur", 1242, SOL + 3, 16, 180, -4);
-			photo(jeu, solo, "p3-sols", 1234.5, SOL + 5, 20, 180, 28);
-			photo(jeu, solo, "p4-escaliers", 1270, SOL + 4, 17, 180, 2);
-			photo(jeu, solo, "p5-charpente", 1310.5, SOL + 0.5, 18.5, 180, -22);
-			photo(jeu, solo, "k1-salon", 1411, SOL + 1.8, 12.5, 180, 0);
-			photo(jeu, solo, "k2-gothique", 1450.5, SOL + 0.6, 7, 180, 0);
-			photo(jeu, solo, "k3-arches", 1492, SOL + 3, 24, 180, -4);
-			photo(jeu, solo, "k4-plafonds", 1530, SOL + 0.2, 13, 180, -38);
-			photo(jeu, solo, "k5-vitrail", 1408.5, SOL + 1.6, 4.5, 180, -8);
-			photo(jeu, solo, "k6-galerie", 1551, SOL + 1.2, 11, 180, -14);
-			String[] kits = {"tapis_rouge", "tapis_motif_bleu", "rideau_bordeaux", "rideau_retenu_vert", "lambrequin_ocre", "vitrail_lancette_brun_sobre", "vitrail_rosace_creme", "bibliotheque_brun", "bibliotheque_objet_globe_brun", "cheminee_cle_rose", "niche_platre", "trumeau_noyer", "encadrement_angle_brun", "colonne_murale_rose", "colonne_cannelee_brun", "plafond_solives_brun", "plafond_platre_platre", "arche_angle_grand_brun", "arche_oeil_rose", "troncon_coude_haut_noyer", "arche_lobes_pierre", "console_galerie_noyer", "cheminee_tablette_noir", "mur_gothique_brun_sobre"};
-			for (int i = 0; i < kits.length; i++) solo.getServer().runCommand("summon minecraft:item_display " + (1304.5 + i % 8 * 1.6) + " " + (SOL + 18 - i / 8 * 1.6) + " 26 {item:{id:\"ateliers1896:" + kits[i] + "\"},transformation:{left_rotation:{axis:[0,1,0],angle:0.6f},right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]},brightness:{sky:15,block:15}}");
-			photo(jeu, solo, "k7-objets", 1310.1, SOL + 14.8, 34, 180, 0);
-			String[] objets = {"panneau_mural_brun", "mur_incruste_miel", "mur_gothique_brun", "mur_plinthe_rose", "mur_cimaise_creme", "mur_corniche_brun", "mur_pilastre_rose", "mur_demi_lune_miel", "panneau_mural_incline_brun", "mur_moulure_incline_brun_cire", "mur_encadre_incline_campan_vert_dore", "colonne_en_faisceau_rose_bronze", "chapiteau_seul_rose_bronze", "dentelle_brun", "claustra_brun", "epis_brun", "crete_noyer", "rampe_brun", "balustrade_a_arcades_rose", "sol_losanges_dalles", "frise_entrelacs_frise_brune", "medaillon_frise_brune", "arc_vitre_brun", "poutre_noyer"};
-			for (int i = 0; i < objets.length; i++) solo.getServer().runCommand("summon minecraft:item_display " + (1204.5 + i % 12 * 1.2) + " " + (SOL + 11 - i / 12 * 1.4) + " 12 {item:{id:\"ateliers1896:" + objets[i] + "\"},transformation:{left_rotation:{axis:[0,1,0],angle:0.6},right_rotation:[0,0,0,1],translation:[0,0,0],scale:[0.8,0.8,0.8]},brightness:{sky:15,block:15}}");
-			photo(jeu, solo, "p7-objets", 1211.1, SOL + 9.2, 20, 180, 3);
-			jeu.setScreen(fr.ateliers1896.client.MenuCompas::new);
-			jeu.waitTicks(5);
-			jeu.takeScreenshot("p6-menu");
-			jeu.setScreen(() -> null);
 		}
 	}
 
@@ -500,6 +446,96 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 		for (int l = 0; l < 14; l++) if (l < 5 || l > 7 && l < 17) piece(monde, Piece.FENETRE_GOTHIQUE, 1704 + l, 1 + k, -1, n, fini(l < 5 ? "fenetre_gothique_pierre" : "fenetre_gothique_brun_sobre"));
 		for (int l = 14; l < 17; l++) piece(monde, Piece.FENETRE_GOTHIQUE, 1704 + l, 1 + k, -1, n, fini("fenetre_gothique_brun_sobre"));
+	}
+
+	private static void nappe(ServerLevel monde, Piece p, int x0, int y, int z0, int l, int h, BlockState[] m) {
+		for (int x = 0; x < l; x++) for (int z = 0; z < h; z++) piece(monde, p, x0 + x, y, z0 + z, Direction.NORTH, m);
+	}
+
+	private static void contre(ServerLevel monde, Piece p, int x0, int y0, int l, int h, BlockState[] m) {
+		for (int x = 0; x < l; x++) for (int y = 0; y < h; y++) poserSur(monde, p, x0 + x, y0 + y, 0, Direction.SOUTH, m, 0);
+	}
+
+	private static void poserSur(ServerLevel monde, Piece p, int x, int y, int z, Direction face, BlockState[] m, int variante) {
+		String e = fr.ateliers1896.pieces.PieceObjet.poser(monde, new BlockPos(x, SOL + y, z), face, face.getAxis().isHorizontal() ? face.getOpposite() : Direction.NORTH, p, m, false, false, variante);
+		if (e != null) Ateliers1896.JOURNAL.warn("Piece refusee : {}", e);
+	}
+
+	/** Le lot 2, dans des salles cote a cote. */
+	private static void lot2(ServerLevel monde) {
+		Direction n = Direction.NORTH;
+		BlockState mur = bloc("papier_ovale_vert").defaultBlockState(), sol = bloc("parquet_brun").defaultBlockState(), clair = bloc("pierre_unie_9").defaultBlockState();
+		for (int x = 1800; x < 2150; x++) {
+			for (int z = 0; z < 22; z++) poser(monde, x, SOL - 1, z, sol);
+			for (int y = 0; y < 9; y++) poser(monde, x, SOL + y, -1, x < 1890 || x > 2050 && x < 2110 ? clair : mur);
+		}
+		BlockState[] brun = fini("biblio_mele_brun"), pierre = fini("arche_t_ogive_pierre"), tapis = fini("tapis_nuit_parquet"), or = fini("cadre_ovale_dore");
+		// tapis : grand, moyen, petit, couloir, en L, et en blocs
+		nappe(monde, Piece.TAPIS_BORDEAUX, 1802, 0, 2, 9, 13, tapis);
+		nappe(monde, Piece.TAPIS_NUIT, 1813, 0, 2, 9, 6, tapis);
+		nappe(monde, Piece.TAPIS_SAPIN, 1813, 0, 10, 3, 5, tapis);
+		nappe(monde, Piece.TAPIS_IVOIRE, 1818, 0, 10, 13, 4, tapis);
+		nappe(monde, Piece.TAPIS_SARCELLE, 1824, 0, 2, 7, 3, tapis);
+		nappe(monde, Piece.TAPIS_SARCELLE, 1824, 0, 5, 3, 3, tapis);
+		nappe(monde, Piece.TAPIS_TABAC_PLEIN, 1818, 0, 16, 6, 4, tapis);
+		// balustrades : huit modeles, un poteau et sa tete a chaque bout, un angle, un escalier
+		Piece[] b = {Piece.BALUSTRADE_POIRE, Piece.BALUSTRADE_DOUBLE_POIRE, Piece.BALUSTRADE_TOUPIE, Piece.BALUSTRADE_QUILLE, Piece.BALUSTRADE_TORSADEE, Piece.BALUSTRADE_ARCADES, Piece.BALUSTRADE_FER_FORGE, Piece.BALUSTRADE_ENTRELACS};
+		Piece[] t = {Piece.TETE_BOULE, Piece.TETE_FLEURON, Piece.TETE_VASE, Piece.TETE_GRADINS, Piece.TETE_TABLETTE, Piece.TETE_COUSSIN, Piece.TETE_CANNELEE, Piece.TETE_BOULE};
+		for (int k = 0; k < 8; k++) {
+			int x = 1856 + k % 4 * 5, z = k < 4 ? 1 : 5;
+			BlockState[] m = k % 2 == 0 ? brun : pierre;
+			piece(monde, Piece.POTEAU_LEGER, x, 0, z, n, m);
+			piece(monde, t[k], x, 1, z, n, m);
+			for (int i = 1; i < 5; i++) piece(monde, b[k], x + i, 0, z, n, m);
+		}
+		for (int z = 6; z < 9; z++) piece(monde, b[7], 1875, 0, z, n, pierre);
+		piece(monde, b[7], 1875, 0, 5, n, pierre);
+		for (int i = 0; i < 3; i++) {
+			for (int y = 0; y <= i; y++) poser(monde, 1877 + i, SOL + y, 3, y == i ? bloc("pierre_unie_9_escalier").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST) : clair);
+			piece(monde, b[0], 1877 + i, i + 1, 3, n, brun);
+		}
+		// colonnes : cinq chapiteaux, engagee dans le mur, dans l'angle
+		Piece[] c = {Piece.COLONNE_LEGERE_CANNELE, Piece.COLONNE_LEGERE_FAISCEAU, Piece.COLONNE_LEGERE_TORSE};
+		for (int y = 0; y < 7; y++) for (int z = 0; z < 3; z++) poser(monde, 1923, SOL + y, z, mur);
+		for (int k = 0; k < 5; k++) for (int y = 0; y < 5; y++) poserSur(monde, c[k % 3], 1906 + k * 3, y, 3, Direction.UP, k % 2 == 0 ? brun : pierre, k);
+		for (int y = 0; y < 5; y++) {
+			poserSur(monde, c[0], 1908, y, 0, Direction.SOUTH, pierre, 0);
+			poserSur(monde, c[1], 1914, y, 0, Direction.SOUTH, brun, 1);
+			poserSur(monde, c[0], 1922, y, 0, Direction.SOUTH, brun, 2);
+		}
+		// bibliotheque, echelle, cheminee
+		for (int y = 0; y < 6; y++) for (int x = 0; x < 6; x++) piece(monde, x > 3 && y > 0 && y < 3 ? Piece.BIBLIO_PARCHEMINS : Piece.BIBLIO_MELE, 1954 + x, y, 0, n, brun);
+		for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++) piece(monde, Piece.BIBLIO_CUIR, 1968 + x, y, 0, n, fini("biblio_cuir_bleu"));
+		for (int y = 0; y < 5; y++) poser(monde, 1961, SOL + y, 0, mur);
+		for (int y = 0; y < 4; y++) poserSur(monde, Piece.ECHELLE_LEGERE, 1961, y, 1, Direction.SOUTH, brun, 0);
+		poserSur(monde, Piece.CHEMINEE_LEGERE, 1965, 0, 0, Direction.UP, brun, 0);
+		// cadres, miroirs, rideaux
+		contre(monde, Piece.CADRE_OVALE, 1980, 1, 2, 3, or);
+		contre(monde, Piece.CADRE_CINTRE, 1983, 1, 3, 4, or);
+		contre(monde, Piece.CADRE_LAURIER, 1987, 1, 3, 2, or);
+		contre(monde, Piece.CADRE_RINCEAUX, 1987, 5, 2, 2, or);
+		contre(monde, Piece.MIROIR_L_OVALE, 1991, 1, 2, 3, or);
+		contre(monde, Piece.MIROIR_L_DROIT, 1994, 1, 2, 4, or);
+		ouvrir(monde, 1997, 0, 5, 7);
+		piece(monde, Piece.RIDEAU_PORTIERE, 1999, 1, -1, n, fini("rideau_portiere_rideau_bordeaux"), true);
+		contre(monde, Piece.RIDEAU_DROIT, 1974, 0, 4, 6, fini("rideau_droit_rideau_vert"));
+		contre(monde, Piece.RIDEAU_FESTON, 1980, 6, 6, 1, fini("rideau_feston_rideau_bordeaux"));
+		// plafonds et corniches
+		Piece[] pl = {Piece.PLAFOND_LEGER_GRANDS, Piece.PLAFOND_LEGER_PETITS, Piece.PLAFOND_LEGER_SOLIVES, Piece.PLAFOND_LEGER_VOLIGES, Piece.PLAFOND_LEGER_LOSANGES, Piece.PLAFOND_LEGER_OCTOGONES, Piece.PLAFOND_LEGER_ETOILES8, Piece.PLAFOND_LEGER_HEXAGONES, Piece.PLAFOND_LEGER_CHEVRONS, Piece.PLAFOND_LEGER_PEINTS};
+		for (int k = 0; k < 10; k++) nappe(monde, pl[k], 2016 + k % 5 * 6, 6, k < 5 ? 0 : 6, 6, 6, brun);
+		Piece[] co = {Piece.CORNICHE_MOULURE, Piece.CORNICHE_MODILLONS, Piece.CORNICHE_OVES, Piece.CORNICHE_FEUILLES, Piece.CORNICHE_PANNEAUX, Piece.CORNICHE_CANNELEE, Piece.CORNICHE_GOTHIQUE};
+		for (int k = 0; k < 28; k++) piece(monde, co[k / 4], 2017 + k, 5, 0, n, brun);
+		// arches
+		Piece[] ar = {Piece.ARCHE_T_SURBAISSE, Piece.ARCHE_T_ANSE, Piece.ARCHE_T_OGIVE, Piece.ARCHE_T_ACCOLADE, Piece.ARCHE_T_TRILOBE, Piece.ARCHE_T_POLYLOBE, Piece.ARCHE_T_FER, Piece.ARCHE_T_TUDOR, Piece.ARCHE_T_EPAULE, Piece.ARCHE_T_CINTREAJOURE, Piece.ARCHE_T_OGIVEAJOURE};
+		for (int k = 0; k < 11; k++) {
+			ouvrir(monde, 2054 + k * 5, 0, k == 5 ? 3 : 4, 6);
+			piece(monde, ar[k], 2055 + k * 5, 0, -1, n, k % 2 == 0 ? pierre : fini("arche_t_ogive_brun_sobre"));
+		}
+		// sols et ciels
+		Piece[] so = {Piece.SOL_LEGER_BATONS, Piece.SOL_LEGER_VERSAILLES, Piece.SOL_LEGER_PANNEAUX, Piece.SOL_LEGER_PLANCHES, Piece.SOL_LEGER_CARRELAGE};
+		for (int k = 0; k < 5; k++) nappe(monde, so[k], 2114 + k * 6, -1, 1, 5, 9, k == 4 ? fini("sol_leger_carrelage_carrelage") : fini("sol_leger_batons_parquet"));
+		String[] ci = {"ciel_etoiles", "ciel_lunes", "ciel_soleils", "ciel_frise"};
+		for (int x = 0; x < 28; x++) for (int y = 0; y < 8; y++) poser(monde, 2114 + x, SOL + y, -1, bloc(y == 7 ? ci[3] : ci[Math.min(2, x / 9)]).defaultBlockState());
 	}
 
 	private static void ouvrir(ServerLevel monde, int x0, int y0, int l, int h) {
