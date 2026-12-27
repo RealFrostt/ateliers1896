@@ -176,6 +176,8 @@ def tournes():
             m=re.search(rf'^(def {x}\b.*?|class {x}\b.*?|{x}=.*?)(?=^\S)',s,re.S|re.M);exec(m[1],E)
     morceau('pl.py',['Pan']);morceau('eq.py',['BAL','cannel']);morceau('co.py',['ombre','base_','fut','feuillage','volute','panneauT','PR','balu','plein_','tete_'])
     for g in('cannele','faisceau','torse'): k,p=kp(E['fut']('t_p',g));k=1+(k-1)*.72;direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
+        if g!='torse': # le meme dessin sur toute la largeur, pour les grosses colonnes
+            m=([1.,.64,.64,.64,1.14] if g=='cannele' else [1.19,1.19,1.01,1.01,.78,.54]);n=len(m);r=np.array([m[(x-16+n//2)%n] for x in range(32)]);direct('fut_gros_'+g,bande(np.repeat(r[None],32,0),np.zeros((32,32),int),np.ones((32,32),bool)))
     for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));k=1+(k-1)*.82;direct('corbeille_'+g,bande(k,p,np.ones((32,32),bool)))
     k,p=kp(E['feuillage']('t_d',9,'palmes'));direct('corbeille_cloches',bande(k,p,np.ones((32,32),bool)));k,p=kp(E['panneauT']('t_p'));direct('panneau_socle',bande(k,p,np.ones((32,32),bool)))
     im,m=E['volute']('t_d');k,p=kp(im);direct('volute',bande(k,p,m))

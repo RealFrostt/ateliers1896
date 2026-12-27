@@ -28,7 +28,7 @@ for f in fiches:
     if 'colonne' in f['formes']:
         for d in f['declinaisons']:
             t=d['textures'].get('f') or d['textures'].get('m') or d['textures']['p'];n=t+'_fut'
-            if n not in textures.T: textures.save(n,np.asarray(textures.T[t],float)[:32,:32,:3]*_c[...,None])
+            if n not in textures.T: b=np.asarray(textures.T[t],float)[:32,:32,:3];b=b-b.mean(1,keepdims=True)+b.mean((0,1));textures.save(n,np.clip(b,0,255)*_c[...,None])  # sans les joints horizontaux
             d['textures']['f']=n
 ORDRE=['pierre','brique','ardoise','marbre','cadre','verre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}

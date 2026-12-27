@@ -275,7 +275,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Placement : les toiles se posent maintenant comme un bloc ordinaire (`getStateForPlacement`), la finition est ecrite dans l'etat du bloc, et `Mesures` reprend les pieces posees ou retirees par un outil.
 - Ajoute avant livraison (capture du plafond) : la matiere file d'un bloc a l'autre sur toutes les toiles, la corniche a un dessus, et corniche, boiserie, balustrade et panneaux plats entrent dans la colonne voisine.
 
-## 0.14.1 (27 decembre 2026, retours sur la 0.14.0)
+## 0.14.1 et 0.14.2 (27 decembre 2026, retours sur la 0.14.0)
 - Colonnes de matiere : se posent dans les coins, fut cannele comme les colonnes a chapiteau. Colonnes a chapiteau : quatre en carre fusionnent (equerre, accroupi). Les deux montent au clic. Cannelures adoucies.
 - Boiserie d'escalier : descend dans le creux des marches, dos ferme. Cheminee : montants raccordes au linteau et au foyer, cannelures continues.
 - Tapis en bloc : dessin sur les quatre cotes ; equerre : avec ou sans bordure. Panneaux plats : bras vers les voisins comme une vitre, claire-voie et pics raccordes.

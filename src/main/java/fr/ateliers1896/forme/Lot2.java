@@ -944,7 +944,7 @@ public final class Lot2 {
 
 	/** Un quart d'une grosse colonne de deux blocs ; son centre est au coin du bloc. a[2] - 4 : bit 0, le centre est a l'est ; bit 1, au sud. */
 	private static void grosse(Geo g, int[] a, String id) {
-		int q = a[2] - 4, fut = Toiles.base("fut_" + id.substring(15));
+		int q = a[2] - 4, fut = Toiles.base((id.endsWith("torse") ? "fut_" : "fut_gros_") + id.substring(15));
 		double r = id.endsWith("faisceau") ? 0.76 : 0.72;
 		if (a[0] == 1) {
 			quartDalle(g, q, 0.94, 0, 0.30, P, false, true);
