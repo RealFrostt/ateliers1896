@@ -132,3 +132,8 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Le chapiteau suspendu a la taille de la colonne.
 - Pas repris des captures : inscriptions (sorts de Hogwarts Legacy), statues, meubles, tapisseries.
 - Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié.
+
+## Après la 0.10.0
+- **0.10.0 refusée** : l'onglet « Pièces à poser », la matière prise en main gauche, les murs trop en relief et les sols.
+- Nouvelle direction, en attente de validation sur rendu : vrais blocs pleins, un objet par matière, relief d'environ 2 pixels, décor sur 4 côtés, plus de variantes ; gothique, pics, arches et dentelle conservés ; peinture à l'équerre sur les blocs normaux ; sols redessinés d'après ses références.
+- Rien n'est compilé avant son accord.
