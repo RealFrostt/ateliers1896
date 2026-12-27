@@ -209,3 +209,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Nouveaux tapis (`outils/rendu/tb.py`) : dessin vectoriel d'un quart, réduit à 32 pixels par bloc. Trois dessins, six couleurs.
 - Colonnes : acceptées, sauf le chapiteau à feuille centrale fendue (forme malheureuse, traits penchés). Ne plus jamais dessiner de feuille ovale fendue au milieu.
 - Balustrades : « good ». Têtes boule, pomme de pin, urne, pyramide : refusées. Nouvelles : tablette, gradins, coussin, boule cannelée.
+
+### Équilibre des tapis, décors en images croisées (rendus 32 et 33, rien de codé)
+- Tapis 28 et 29 : trop détaillés cette fois. Il demande un équilibre. `tb.py` a maintenant trois niveaux (`NIV` 0 dense, 1, 2 simple) ; proposés : A = niveau 2, B = niveau 1.
+- Chapiteaux : tous gardés (godrons, palmes, entrelacs, menuiserie).
+- Têtes de poteau : il adore les versions en images croisées (boule ciselée, fleuron, vase couvert). Remises, et à faire aussi en blocs de décoration posables seuls. Huit faces chacune.
+- Remplissage du tapis par rectangle : pas de réponse, à redemander.

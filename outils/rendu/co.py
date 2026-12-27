@@ -106,6 +106,8 @@ def poteau(g,x,z,tete,T='t_p',D='t_d'):
     boite(g,x-.42,1.06,z-.42,x+.42,1.18,z+.42,T,'nsewu');y=1.18
     if tete=='Tablette':
         boite(g,x-.30,y,z-.30,x+.30,y+.07,z+.30,'ore','nsew');boite(g,x-.35,y+.07,z-.35,x+.35,y+.15,z+.35,T,'nsewud');b_,xx,yy=base_(T);d_,_,_=base_(D);e=np.minimum(16-np.abs(xx),np.minimum(yy,32-yy));k=np.where(e<4,1.,np.where(e<5.2,.45,np.where(e<6.4,1.22,1.)));A=np.where((e>=5.2)[...,None],d_,b_)*k[...,None];t=nom(A);q=.35;g.quad((x-q,y+.151,z+q),(x+q,y+.151,z+q),(x+q,y+.151,z-q),(x-q,y+.151,z-q),t,[(0,1),(1,1),(1,0),(0,0)]);return C[0]-n0
+    if tete in ND: deco(g,tete,x,y,z,D);return C[0]-n0
+    if tete=='':return C[0]-n0
     if tete=='Gradins':
         for i,(q,h) in enumerate(((.34,.10),(.25,.10),(.16,.10))): boite(g,x-q,y+i*.10,z-q,x+q,y+i*.10+h,z+q,'ore' if i==1 else T,'nsewu')
         return C[0]-n0
@@ -116,6 +118,9 @@ def poteau(g,x,z,tete,T='t_p',D='t_d'):
         return C[0]-n0
     if tete=='Boule':
         ry=lambda k0,k1:ombre(b_,gk*(k1+(k0-k1)*np.clip((32-yy)/10,0,1)));tourne(g,x,y,z,[(0,.15),(.13,.275,ombre(b_,gk*.80)),(.32,.275,ombre(b_,gk)),(.47,.05,ombre(b_,gk*1.12))],T);return C[0]-n0
+def deco(g,n_,x,y,z,D,h=1.,plans=4):
+    im=tete_(n_,D);q=h/2
+    for i in range(plans): a=i*pi/plans;trous(g,im,(x-q*cos(a),y,z-q*sin(a)),(2*q*cos(a),0,2*q*sin(a)),(0,h,0))
 def tete_(n_,D):
     p=Pan(1,1,D,'ore');H=lambda q:p.tour(.5,0,q)
     if n_=='Boule ciselée':
@@ -130,7 +135,7 @@ def tete_(n_,D):
         H([(0,5.6),(1.4,5.6),(2.4,2.6),(4,1.8)]);p.tour(.5,4/32,[(0,2),(1,3),(2,2)],1);H2=[(6,2.2),(8,4.6),(12,7),(16,7.6),(18,7.2)];H(H2);u,v=(p.X-.5)*32,p.Y*32;r=np.interp(v,[a for a,_ in H2],[b for _,b in H2],left=0,right=0);lo=np.arcsin(np.clip(u/np.maximum(r,.1),-1,1));G=(np.abs(np.sin(lo*3.5))<.25)&(np.abs(u)<r)&(v<14.5);p.k=np.where(G,p.k*.62,p.k);p.tour(.5,17/32,[(0,7.4),(.6,8.2),(2,8.2),(2.6,7)],1);p.tour(.5,19.4/32,[(0,6.6),(2,5.4),(3.6,2.4),(4.4,1.6)]);p.tour(.5,23.4/32,[(0,1.4),(1.4,2.6),(3,2.2),(4.6,.7)],1)
     return p.fini()
 def ramp(out):
-    g=G();L=['Poire','Double poire','Toupie','Quille','Torsadée','Arcades','Fer forgé','Entrelacs'];Tt=['Tablette','Gradins','Coussin','Boule'];lab=[];S=[]
+    g=G();L=['Poire','Double poire','Toupie','Quille','Torsadée','Arcades','Fer forgé','Entrelacs'];Tt=['Boule ciselée','Fleuron','Vase couvert','Tablette'];lab=[];S=[]
     for r in(0,1):
         yy=2.75*(1-r);h=G();x=0
         for k in range(4):
@@ -139,7 +144,7 @@ def ramp(out):
         g.t+=[tuple(c+yy if j in(1,4,7) else c for j,c in enumerate(t)) if True else t for t in h.t]
     # poteau libre, pose seul a l'equerre
     print(S)
-    f=2*degrees(atan(3.15/26));g.rendu(out,(6,4.2,26),(6,2.3,0),f,1700,760,sun=(-.5,.6,.65),sI=.45,amb=.9,aod=.8,ss=3)
+    f=2*degrees(atan(3.15/26));g.rendu(out,(6,4.2,26),(6,2.3,0),f,1700,760,sun=(0,1,0),sI=0,amb=1.12,aod=.01,ss=3,ao=1)
     im=Image.open(out);d=ImageDraw.Draw(im);e=np.array((6,4.2,26.));F_=np.array((6,2.3,0))-e;F_/=np.linalg.norm(F_);R_=np.cross(F_,(0,1,0));R_/=np.linalg.norm(R_);U_=np.cross(R_,F_);k=380/tan(radians(f/2))
     for x,y,t in lab: v=np.array((x,y-.22,0.2))-e;w=v@F_;d.text((850+v@R_/w*k,380-v@U_/w*k),t,font=P_(17),fill=(40,34,30),anchor='mm')
     im.save(out)
@@ -148,11 +153,31 @@ def gros_plan(out):
     for T,D,a,b in(('t_p','t_d','cannele','godrons'),('rbr','bronze','cannele','palmes'),('t_p','t_d','faisceau','entrelacs'),('creme','creme','faisceau','godrons'),('t_p','t_d','torse','menuise')): C[0]=0;print(b,col(g,x,0,0,3,lambda p:1,T,D,a,b));x+=1.7
     g.rendu(out,(3.4,2.6,9.8),(3.4,1.5,0),24,1700,760,sun=(-.5,.55,.65),sI=.45,amb=.9,aod=.8,ss=3)
 tex('rbr',AP['rose_brun'])
+ND=('Boule ciselée','Fleuron','Vase couvert')
+def etiq(out,lab,e,v,f,W_,H_):
+    im=Image.open(out);d=ImageDraw.Draw(im);e=np.array(e,float);F_=np.array(v,float)-e;F_/=np.linalg.norm(F_);R_=np.cross(F_,(0,1,0));R_/=np.linalg.norm(R_);U_=np.cross(R_,F_);k=H_/2/tan(radians(f/2))
+    for p,t in lab: w=np.array(p,float)-e;s=w@F_;d.text((W_/2+w@R_/s*k,H_/2-w@U_/s*k),t,font=P_(18),fill=(40,34,30),anchor='mm')
+    im.save(out)
 def tetes(out):
-    g=G();x=0
-    for t in('Tablette','Gradins','Coussin','Boule'): print(t,poteau(g,x,0,t));x+=1.7
-    for k,t in enumerate(('Tablette','Gradins','Coussin','Boule')): poteau(g,x,0,t,'rbr' if k%2 else 'creme','bronze' if k==1 else 'rbr' if k%2 else 'creme');x+=1.7
-    g.rendu(out,(5.95,2.9,17),(5.95,.80,0),10.6,1700,420,sun=(-.5,.55,.65),sI=.45,amb=.9,aod=.8,ss=3)
+    g=G();x=0;lab=[]
+    for M in(('t_d','t_p'),('creme','creme'),('bronze','rbr'),('ore','t_p')):
+        for t in ND:
+            poteau(g,x,0,'',M[1],M[0] if M[0]!='ore' else 't_d');deco(g,t,x,1.18,0,M[0]);
+            if M[0]=='t_d': pass
+            lab.append(((x,-.22,.4),t));x+=1.35
+    e,v,f=(7.4,2.8,22),(7.4,1.05,0),9.6;g.rendu(out,e,v,f,1900,420,sun=(0,1,0),sI=0,amb=1.12,aod=.01,ss=3,ao=1);etiq(out,lab,e,v,f,1900,420)
+def decor(out):
+    """les memes, seuls, comme blocs de decoration"""
+    import tb;tb.NIV=2
+    g=G();W,Z,H=15,6,6;tp=nom(__import__('cv2').rotate(tb.tapis(5,11,'Bordeaux et noir','rinceaux'),0));g.quad((0,0,0),(W,0,0),(W,0,Z),(0,0,Z),'parquet',[(0,0),(W,0),(W,Z),(0,Z)]);g.quad((2,.004,1),(13,.004,1),(13,.004,6),(2,.004,6),tp,[(0,0),(11,0),(11,5),(0,5)])
+    g.quad((0,0,0),(W,0,0),(W,H,0),(0,H,0),'papier_ovale_vert',[(0,H),(W,H),(W,0),(0,0)])
+    # cheminee ou buffet garni
+    g.box(4.6,0,0,10.4,1.8,.95,'v_champ');g.box(4.5,1.8,0,10.5,2,1.05,'v_cadre')
+    for x,n_,m,h in((5.1,'Vase couvert','bronze',1),(6.3,'Boule ciselée','creme',1),(7.5,'Vase couvert','ore',1.5),(8.7,'Boule ciselée','creme',1),(9.9,'Vase couvert','bronze',1)): deco(g,n_,x,2,.52,m,h)
+    dev=lambda p:1
+    for x in(1.3,13.7): col(g,x,0,1.2,3.4,dev,'rbr','bronze','cannele','godrons');deco(g,'Boule ciselée' if x<5 else 'Fleuron',x,3.4,1.2,'ore' if x<5 else 'creme')
+    for x in(2.9,12.1): poteau(g,x,1.0,'');deco(g,'Fleuron',x,1.18,1.0,'t_d')
+    g.rendu(out,(7.5,3.0,12),(7.5,2.1,0),36,1900,820,sun=(0,1,0),sI=0,amb=1.12,aod=.12,ss=3)
 def scene_tapis(out):
     """le tapis en blocs pleins : on pose les meubles dessus"""
     import ta
@@ -174,7 +199,7 @@ if __name__=='__main__':
     from math import degrees,atan
     q=sys.argv[1:] or list('tgsrp')
     if 'g' in q: gros_plan('c3.png')
-    if 'p' in q: tetes('c4.png')
+    if 'p' in q: tetes('c4.png');decor('c5.png')
     if 't' in q: scene_tapis('c0.png')
     if 's' in q: salleC('c1.png')
     if 'r' in q: ramp('c2.png')

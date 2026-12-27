@@ -2,6 +2,8 @@
 import numpy as np,cv2
 from math import pi,cos,sin,atan2,hypot
 K=8           # finesse du dessin : 8 points par pixel final
+NIV=0         # 0 tres dense, 1 equilibre, 2 plus simple
+ECH=(1,1.55,2.0);VMIN=(1.35,2.5,2.9);VMAR=(1.0,1.5,1.7);FMIN=(1.0,1.8,2.1);FMAR=(.75,.95,1.1)
 #            champ    champ+   contour  bordure  creme    or       brun     rouille  rose
 COUL={'Bordeaux et noir':'#5d1219 #6b1a1f #2a0a0c #17110f #dcc596 #b48746 #704a28 #94402c #b9835a',
 'Vert sapin et noir':'#24382c #2d4435 #101b14 #15120f #d8c598 #b18a4b #6a4d2c #8c4a30 #a8906a',
@@ -84,7 +86,7 @@ def medaillon(g,rx,ry,pend=True):
     for t in range(8): a=t*pi/4;x,y=rx*.70*cos(a),ry*.70*sin(a);b=atan2(y,x);[saz(g,rot(bz(-rx*.10,e*rx*.03,-rx*.02,e*rx*.13,rx*.06,e*rx*.05,rx*.15,e*rx*.12),x,y,b),rx*.034) for e in(-1,1)]
     k=contour(0,0,rx*.40,ry*.40,8,.13);g.f(contour(0,0,rx*.445,ry*.445,8,.13),NO);g.f(k,OR);g.f(contour(0,0,rx*.35,ry*.35,8,.13),RS)
     for t in range(8): a=t*pi/4;petale(g,0,0,a,min(rx,ry)*.34,min(rx,ry)*.085,NO);petale(g,0,0,a,min(rx,ry)*.32,min(rx,ry)*.066,CR);fleur(g,rx*.26*cos(a+pi/8),ry*.26*sin(a+pi/8),min(rx,ry)*.055,5,CR,RO,a)
-    fleur(g,0,0,min(rx,ry)*.15,8,CR,RO);remplir_forme(g,i,7,1.0,min(rx,ry)*.075,marge=.75)
+    fleur(g,0,0,min(rx,ry)*.15,8,CR,RO);remplir_forme(g,i,7,FMIN[NIV],min(rx,ry)*(.075+.02*NIV),marge=FMAR[NIV])
 def ecoin(g,X,Y,rx,ry,k=CR):
     """coin du champ en (X,Y)"""
     def arc(f): 
@@ -101,8 +103,14 @@ def ecoin(g,X,Y,rx,ry,k=CR):
         if r>3.4: p=spirale(x,y,r*.95,a,1 if j%2 else -1,1.15);tige(g,p,BR if k==CR else OR,3.4,2.8,.7,(OR,BR,RO) if k==CR else (OR,CR,RS));fleur(g,p[-1][0],p[-1][1],r*.38,6,RO if k==CR else CR,OR if k==CR else RO,a,BR if k==CR else NO)
         elif r>1.7: fleur(g,x,y,r*.8,5,(RO if j%3 else OR) if k==CR else (CR if j%3 else RS),CR if k==CR else RO,a,BR)
         else: feuil(g,x-r*cos(a),y-r*sin(a),a,r*2.1,(OR,BR,RO)[j%3])
-    vides(g,m,1.0,min(rx,ry)*.13,400,f,.7)
+    vides(g,m,FMIN[NIV]*.9,min(rx,ry)*(.13+.03*(NIV>0)),400,f,FMAR[NIV]*.85)
 def champ(w,h,c,genre,seed=1):
+    """plus le niveau est simple, plus les motifs sont grands"""
+    global K
+    e=ECH[NIV];K0=K
+    if e==1: return champ_(w,h,c,genre,seed)
+    K=int(round(K0*e));w_,h_=int(round(w/e/2))*2,int(round(h/e/2))*2;a=champ_(w_,h_,c,genre,seed);K=K0;return cv2.resize(a,(w*K0,h*K0),interpolation=cv2.INTER_AREA)
+def champ_(w,h,c,genre,seed=1):
     """w x h en pixels finaux ; dessine le quart bas droit, centre en (0,0), avec une marge pour les motifs a cheval"""
     W,H=w//2,h//2;mg=14;g=T(W+2*mg,H+2*mg,c,CH,mg,mg);rng=np.random.default_rng(seed);R=min(W,H)
     if genre=='medaillon': medaillon(g,R*.50,R*.56);ecoin(g,W,H,W*.60,H*.40)
@@ -126,7 +134,7 @@ def champ(w,h,c,genre,seed=1):
         elif r>1.9:
             q=bz(x-r*cos(a),y-r*sin(a),x-r*.3*sin(a),y+r*.3*cos(a),x+r*.4*sin(a),y-r*.4*cos(a),x+r*cos(a),y+r*sin(a));g.l(q,OR,.65);fleur(g,x+r*.55*cos(a),y+r*.55*sin(a),r*.52,5,(CR,OR,RS)[i%3],RO,a);feuil(g,x-r*.2*cos(a),y-r*.2*sin(a),a+2.4,r*.9,(OR,BR)[i%2]);feuil(g,x,y,a-2.0,r*.9,(RS,OR)[i%2])
         else: feuil(g,x-r*cos(a),y-r*sin(a),a,r*2.1,(OR,BR,RS)[i%3])
-    vides(g,m,1.35,5.0,2600,petit,1.0)
+    vides(g,m,VMIN[NIV],5.0,2600,petit,VMAR[NIV])
     q=g.a[mg*K:(mg+H)*K,mg*K:(mg+W)*K];d=np.concatenate([q[:,::-1],q],1);return np.concatenate([d[::-1],d],0)
 def bandeau(c,fin=0):
     """bordure d'un bloc, exterieur en haut : (bord, angle), 32x32"""
@@ -141,6 +149,23 @@ def bandeau(c,fin=0):
             for tr in((0,1) if ang else (0,)):
                 Q=(lambda p:[(v,u) for u,v in p]) if tr else (lambda p:p)
                 g.f(Q([(x,y),(x+1.35,y-1.05),(x+2.7,y),(x+1.35,y+1.05)]),RO,0);g.f(Q([(x+3.05,y-.55),(x+3.65,y),(x+3.05,y+.55),(x+2.6,y)]),CR,0)
+    if NIV:
+        def garde(g,y,ang):
+            for x in np.arange(-32,65,16/3):
+                if ang and x<y-.5: continue
+                for tr in((0,1) if ang else (0,)):
+                    Q=(lambda p:[(v,u) for u,v in p]) if tr else (lambda p:p)
+                    g.f(Q([(x,y),(x+2,y-1.25),(x+4,y),(x+2,y+1.25)]),RO,0)
+        g=T(96,32,c,BO,32,0);fond(g,0);garde(g,4.75,0);garde(g,27.25,0);y0=16
+        for X in(-32,0,32): g.l([(X+t,y0+5.2*sin(2*pi*t/32)) for t in np.linspace(0,32,40)],OR,1.0)
+        for X in(-32,0,32):
+            for t,e in((4.6,1),(11.2,-1),(20.8,1),(27.4,-1)): y=y0+5.2*sin(2*pi*t/32);feuil(g,X+t,y,(.9*e if t<16 else pi+.9*e),5.4,OR if e>0 else RS)
+            palm(g,X+16,y0+1.2,6.3,-pi/2,CR,OR,RO)
+        for X in(-32,0,32,64): fleur(g,X,y0,5.0,6,RS if NIV==1 else CR,RO)
+        b=g.a[:,32*K:64*K].copy();g=T(64,64,c,BO,0,0);fond(g,1);garde(g,4.75,1);garde(g,27.25,1);g.a[:32*K,32*K:64*K]=b;g.a[32*K:64*K,:32*K]=b.transpose(1,0,2)
+        for e in(0,1): p=bz(16,16,20,24,26,22,32,16);g.l(p if e==0 else p[:,::-1],OR,1.0)
+        for x,y,q in((23,20.6,-.9),(20.6,23,2.5),(26,20.3,.6),(20.3,26,.95)): feuil(g,x,y,q,5,OR)
+        palm(g,16.8,16.8,6.6,-3*pi/4,CR,OR,RO);fleur(g,32,16,5.0,6,RS if NIV==1 else CR,RO);fleur(g,16,32,5.0,6,RS if NIV==1 else CR,RO);return b,g.a[:32*K,:32*K]
     g=T(96,32,c,BO,32,0);fond(g,0);garde(g,4.75,0);garde(g,27.25,0);g.o[:]=255;g.o[16:48]=0;y0=16
     for X in(-32,0,32):
         tige(g,[(X+t,y0+5.4*sin(2*pi*t/32)) for t in np.linspace(0,32,40)],BR,3.6,3.0,.7)
@@ -170,9 +195,10 @@ def tapis(w,h,coul='Bordeaux et noir',genre='medaillon',s=32,seed=1):
     A[:n,:n]=a;A[:n,-n:]=a[:,::-1];A[-n:,:n]=a[::-1];A[-n:,-n:]=a[::-1,::-1]
     r=reduire(A,s);H,W=r.shape[:2];R=np.random.default_rng(3);y,x=np.mgrid[:H,:W];t=1+R.normal(0,.03,(H,W))+.02*np.where((x+y)%2,1,-1)+np.repeat(R.normal(0,.022,H//5+1),5)[:H][:,None];return np.clip(r*t[...,None],0,255).astype('uint8')
 if __name__=='__main__':
-    from PIL import Image
-    import time;t=time.time()
-    I=[Image.fromarray(tapis(9,13,g_,x)) for g_,x in(('Bordeaux et noir','medaillon'),('Vert sapin et noir','ecoincons noirs'),('Bordeaux et noir','rinceaux'))]
-    W=Image.new('RGB',(3*640,940),(222,217,206))
-    for k,i in enumerate(I): W.paste(i.resize((i.width*2,i.height*2),0),(k*640+30,40))
-    W.save('/tmp/e/f/U1.png');print(time.time()-t)
+    from PIL import Image,ImageDraw,ImageFont
+    P_=lambda k:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',k)
+    W=Image.new('RGB',(1900,1840),(222,217,206));d=ImageDraw.Draw(W)
+    for n in(1,2):
+        NIV=n
+        for k,(c,q) in enumerate((('Bordeaux et noir','medaillon'),('Vert sapin et noir','ecoincons noirs'),('Bordeaux et noir','rinceaux'))): i=Image.fromarray(tapis(9,13,c,q));W.paste(i.resize((576,832),0),(k*630+32,60+(n-1)*910))
+    W.save('/tmp/e/f/U3.png')
