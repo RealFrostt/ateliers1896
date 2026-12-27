@@ -42,6 +42,17 @@ public class CapturesClient implements FabricClientGameTest {
 				toiles(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
+			// comme un joueur : des fenetres montees bloc par bloc, puis les autres pieces ; rien ne doit sortir sans dessin
+			for (int k = 0; k < 14; k++) {
+				int rang = k;
+				solo.getServer().runOnServer(serveur -> monter(serveur.overworld(), rang));
+				if (k == 0) photo(jeu, solo, "u0-chantier", 1716, SOL + 7, 22, 180, -4);
+				jeu.waitTicks(15);
+			}
+			jeu.waitTicks(60);
+			photo(jeu, solo, "u1-grandes", 1716, SOL + 7, 22, 180, -4);
+			photo(jeu, solo, "u2-large", 1745, SOL + 9, 22, 180, -4);
+			photo(jeu, solo, "u3-biais", 1726, SOL + 2, 6, 130, -18);
 			photo(jeu, solo, "t1-sol", 1607, SOL + 2.2, 11.5, 180, 24);
 			photo(jeu, solo, "t2-fenetre-face", 1622.5, SOL + 2, 9, 180, -6);
 			photo(jeu, solo, "t3-fenetre-biais", 1627, SOL + 1.2, 4, 125, -12);
@@ -463,6 +474,21 @@ public class CapturesClient implements FabricClientGameTest {
 			ouvrir(monde, q[0], 0, q[1], q[2]);
 			piece(monde, Piece.ARCHE_CINTRE, q[0] + 1, 0, -1, n, q[1] == 5 ? fini("arche_cintre_brun_sobre") : pierre);
 		}
+	}
+
+	/** Deux fenetres de 5 et 9 de large montees d'une rangee a la fois, et une de 12 x 18 d'un coup. */
+	private static void monter(ServerLevel monde, int k) {
+		Direction n = Direction.NORTH;
+		if (k == 0) {
+			BlockState mur = bloc("brun_cire_lambris").defaultBlockState();
+			for (int x = 1700; x < 1760; x++) for (int y = -1; y < 21; y++) for (int z = y < 0 ? 0 : -1; z < (y < 0 ? 14 : 0); z++) poser(monde, x, SOL + y, z, mur);
+			ouvrir(monde, 1704, 1, 5, 14);
+			ouvrir(monde, 1712, 1, 9, 14);
+			ouvrir(monde, 1739, 1, 12, 18);
+			piece(monde, Piece.FENETRE_GOTHIQUE, 1744, 3, -1, n, fini("fenetre_gothique_brun_sobre"), true);
+		}
+		for (int l = 0; l < 14; l++) if (l < 5 || l > 7 && l < 17) piece(monde, Piece.FENETRE_GOTHIQUE, 1704 + l, 1 + k, -1, n, fini(l < 5 ? "fenetre_gothique_pierre" : "fenetre_gothique_brun_sobre"));
+		for (int l = 14; l < 17; l++) piece(monde, Piece.FENETRE_GOTHIQUE, 1704 + l, 1 + k, -1, n, fini("fenetre_gothique_brun_sobre"));
 	}
 
 	private static void ouvrir(ServerLevel monde, int x0, int y0, int l, int h) {

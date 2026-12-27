@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,9 @@ import static fr.ateliers1896.forme.Geo.v;
 public final class Toiles {
 	public static final int CODE = 1 << 30, SOMBRE = 1 << 29;
 	/** Longueur maximale regardee autour d'une fenetre. */
-	public static final int LOIN = 48;
+	public static final int LOIN = 62;
+	/** Plus grande fenetre d'un seul dessin ; au-dela, plusieurs cote a cote. */
+	public static final int FENETRE_MAX = 12;
 	/** Largeurs possibles d'une arche. */
 	public static final int ARCHE_MIN = 2, ARCHE_MAX = 16;
 
@@ -40,9 +43,12 @@ public final class Toiles {
 	private static final Map<String, Integer> NUMEROS = new HashMap<>();
 	private static final Map<String, double[][]> SEGMENTS = new HashMap<>();
 	private static final Map<String, Long> GRILLES = new HashMap<>();
+	/** Fenetres : planche, et numero de chaque carreau. */
+	private static final Map<String, String> PLANCHES = new HashMap<>();
+	private static final Map<String, int[]> INDEX = new HashMap<>();
 	private static final Map<Integer, int[]> IMAGES = new ConcurrentHashMap<>();
 	/** Par largeur : hauteur minimale, rangees de la tete. */
-	private static final int[][] FENETRES = new int[6][];
+	private static final int[][] FENETRES = new int[FENETRE_MAX + 1][];
 	/** Bandes de la corniche : bas, haut, saillie, en pixels sur 32. */
 	private static double[][] bandes;
 	private static final int[] MASQUES = new int[256];
@@ -60,6 +66,10 @@ public final class Toiles {
 					}
 					case "s" -> SEGMENTS.put(m[1] + " " + m[2], nombres(m, 3));
 					case "b" -> GRILLES.put(m[1] + " " + m[2], Long.parseUnsignedLong(m[3], 16));
+					case "n" -> {
+						PLANCHES.put(m[1], m[2]);
+						INDEX.put(m[1], Arrays.stream(m[3].split(",")).mapToInt(Integer::parseInt).toArray());
+					}
 					case "p" -> bandes = nombres(m, 2);
 					case "h" -> FENETRES[Integer.parseInt(m[2])] = new int[] {Integer.parseInt(m[3]), Integer.parseInt(m[4])};
 					default -> throw new IllegalStateException(l);
@@ -105,6 +115,10 @@ public final class Toiles {
 		Integer n = NUMEROS.get(nom);
 		if (n == null) throw new IllegalArgumentException("Toile inconnue : " + nom);
 		return CODE | n << 16 | rangee * TOUTES.get(n).colonnes + colonne;
+	}
+
+	private static int carreau(String fenetre, int n) {
+		return code(PLANCHES.get(fenetre), 0, 0) + INDEX.get(fenetre)[n];
 	}
 
 	/** Pixels de la toile entiere, 32 par bloc : alpha, rouge, vert, bleu. */
@@ -161,8 +175,9 @@ public final class Toiles {
 			}
 			case FENETRE_GOTHIQUE -> {
 				int t = d.tour() % 2, l = Math.max(1, d.large()), g = Math.min(d.i(), l - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1);
-				// au-dela de cinq blocs, plusieurs fenetres cote a cote
-				int n = (l + 4) / 5, w = 0;
+				// une seule grande baie si la hauteur le permet, sinon plusieurs fenetres cote a cote
+				int n = (l + FENETRE_MAX - 1) / FENETRE_MAX, w = 0;
+				while ((l + n - 1) / n > 5 && FENETRES[(l + n - 1) / n][0] > h) n++;
 				for (int k = 0; k < n; k++) {
 					w = l / n + (k < l % n ? 1 : 0);
 					if (g < w) break;
@@ -318,7 +333,7 @@ public final class Toiles {
 
 	private static void fenetre(Geo g, int[] a) {
 		String nom = "fenetre_" + a[0] + "_" + a[2];
-		int t = a[2] - 1 - a[3], m = code(nom, a[1], t), w = code(nom + "_verre", a[1], t);
+		int t = a[2] - 1 - a[3], m = carreau(nom, t * a[0] + a[1]), w = carreau(nom + "_verre", t * a[0] + a[1]);
 		for (int s = 0; s < 2; s++) {
 			boolean dos = s == 1;
 			double k = dos ? -1 : 1;

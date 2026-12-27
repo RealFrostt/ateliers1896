@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Une piece dans une matiere : se pose comme un bloc ordinaire. Les pics, arches et colonnes se collent au mur vise. */
 public class PieceObjet extends BlockItem {
 	public static final int LARGEUR_MAX = 24;
+	/** Plus grande ouverture remplie d'un coup par une fenetre, dans chaque sens. */
+	private static final int OUVERTURE_MAX = 60;
 	public static final List<PieceObjet> TOUS = new ArrayList<>();
 	private static final Direction[] SENS = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
 	public final Piece piece;
@@ -179,8 +181,8 @@ public class PieceObjet extends BlockItem {
 				for (Direction d : Direction.values()) if (monde.getBlockEntity(pos.relative(d)) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece && (d.getAxis().isVertical() || SENS[e.donnee().tour()].getAxis() == d.getAxis())) tour = e.donnee().tour();
 				if (accroupi) {
 					Direction d = SENS[tour];
-					int g = libre(monde, pos, d.getOpposite()), r = libre(monde, pos, d), h = libre(monde, pos, Direction.UP), b = libre(monde, pos, Direction.DOWN);
-					if (g < 0 || r < 0 || h < 0 || b < 0) return piece.nom + " : pour remplir d'un coup, l'ouverture doit être fermée des quatre côtés, à " + LARGEUR_MAX + " blocs au plus.";
+					int o = OUVERTURE_MAX, g = libre(monde, pos, d.getOpposite(), o), r = libre(monde, pos, d, o), h = libre(monde, pos, Direction.UP, o), b = libre(monde, pos, Direction.DOWN, o);
+					if (g < 0 || r < 0 || h < 0 || b < 0 || g + r >= o || h + b >= o) return piece.nom + " : pour remplir d'un coup, l'ouverture doit être fermée des quatre côtés, à " + o + " blocs au plus.";
 					for (int y = -b; y <= h; y++) for (int x = -g; x <= r; x++) {
 						BlockPos p = pos.relative(d, x).above(y);
 						if (monde.getBlockState(p).canBeReplaced()) mettre(monde, p, piece, tour, m, 1, 0, 0, 0);
@@ -340,7 +342,11 @@ public class PieceObjet extends BlockItem {
 	}
 
 	private static int libre(Level monde, BlockPos pos, Direction d) {
-		for (int n = 0; n < LARGEUR_MAX; n++) if (!monde.getBlockState(pos.relative(d, n + 1)).canBeReplaced()) return n;
+		return libre(monde, pos, d, LARGEUR_MAX);
+	}
+
+	private static int libre(Level monde, BlockPos pos, Direction d, int max) {
+		for (int n = 0; n < max; n++) if (!monde.getBlockState(pos.relative(d, n + 1)).canBeReplaced()) return n;
 		return -1;
 	}
 }

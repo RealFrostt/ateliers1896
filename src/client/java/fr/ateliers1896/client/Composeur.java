@@ -2,6 +2,8 @@ package fr.ateliers1896.client;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,12 +37,12 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Composeur {
 	/** Image de T pixels, entouree d'une marge M qui repete son bord : sans elle, les images voisines deborderaient au loin. */
-	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 512, N = COTE / C, RESERVES = 8, PLACES = N * N * RESERVES;
+	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 1024, N = COTE / C, RESERVES = 6, PLACES = N * N * RESERVES;
 
 	private record Cle(int m, List<BlockState> matieres, int dx, int dy) {
 	}
 
-	private record Envoi(int place, int[] pixels) {
+	private record Envoi(int place, int[] pixels, int tour) {
 	}
 
 	/** Texture d'un bloc : c x c carreaux de 32 pixels, et sa teinte moyenne. */
@@ -51,7 +53,17 @@ final class Composeur {
 	private static final Map<BlockState, Base> BASES = new ConcurrentHashMap<>();
 	private static final ConcurrentLinkedQueue<Envoi> ENVOIS = new ConcurrentLinkedQueue<>();
 	private static TextureAtlasSprite temoin;
-	private static boolean plein, panne;
+	/** Images deja faites, par contenu : deux carreaux identiques partagent une place. */
+	private static final Map<Integer, List<Image>> FAITES = new HashMap<>();
+	/** Attente entre deux menages, en millisecondes : si la vue demande vraiment trop d'images, on ne recommence pas sans arret. */
+	private static final long REPOS = 20000;
+	private static volatile boolean plein;
+	private static boolean panne;
+	private static int prises, tour;
+	private static long menage;
+
+	private record Image(int place, int[] pixels) {
+	}
 
 	private Composeur() {
 	}
@@ -66,56 +78,92 @@ final class Composeur {
 		BlockState[] b = {matieres.apply(0), matieres.apply(1), matieres.apply(2), matieres.apply(3)};
 		float ax = Math.abs(f.nx()), ay = Math.abs(f.ny()), az = Math.abs(f.nz());
 		// la texture d'un bloc file sur le monde, comme celle des blocs ordinaires
-		int dx = t.moyenne() || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getX() : az >= ax ? pos.getX() : pos.getZ(), 8);
-		int dy = t.moyenne() || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getZ() : -pos.getY(), 8);
-		int place = place(new Cle(m, List.of(b), dx, dy));
+		boolean arche = t.nom().startsWith("arche"), long_ = arche || t.nom().startsWith("corniche_d") || t.nom().equals("cadre_perles") && Toiles.carreau(m) == 1, haut = arche || t.nom().startsWith("fenetre") || t.nom().equals("cadre_perles") && Toiles.carreau(m) == 2;
+		// seul le sens ou la piece s'allonge compte : moins d'images pour le meme effet
+		int dx = !long_ || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getX() : az >= ax ? pos.getX() : pos.getZ(), 8);
+		int dy = !haut || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getZ() : -pos.getY(), 8);
+		boolean sombre = (m & Toiles.SOMBRE) != 0;
+		int teinte = sombre ? 0xFF808080 : -1;
+		int place = place(new Cle(m & ~Toiles.SOMBRE, List.of(b), dx, dy));
 		if (place < 0) {
 			// plus de place : la matiere principale, sans le dessin
-			for (int i = 0; i < 4; i++) sommet(q, f, i, f.uv()[2 * i], f.uv()[2 * i + 1]);
+			for (int i = 0; i < 4; i++) sommet(q, f, i, f.uv()[2 * i], f.uv()[2 * i + 1], teinte);
 			q.spriteBake(Rendu.texture(b[t.couleur() ? 3 : 0]), MutableQuadView.BAKE_NORMALIZED);
 			q.emit();
 			return;
 		}
 		int c = place % (N * N), x = c % N, y = c / N;
 		float e = 0.02f;
-		for (int i = 0; i < 4; i++) sommet(q, f, i, (x * C + M + Math.clamp(f.uv()[2 * i] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * i + 1] * T, e, T - e)) / COTE);
+		for (int i = 0; i < 4; i++) sommet(q, f, i, (x * C + M + Math.clamp(f.uv()[2 * i] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * i + 1] * T, e, T - e)) / COTE, teinte);
 		q.spriteBake(reserve(place / (N * N)), MutableQuadView.BAKE_NORMALIZED);
 		if (f.bord() >= 0) q.cullFace(null);
 		if (!t.moyenne()) q.renderLayer(ChunkSectionLayer.CUTOUT);
 		q.emit();
 	}
 
-	private static void sommet(QuadEmitter q, Facette f, int i, float u, float v) {
+	private static void sommet(QuadEmitter q, Facette f, int i, float u, float v, int teinte) {
 		q.pos(i, f.p()[3 * i], f.p()[3 * i + 1], f.p()[3 * i + 2]);
 		q.uv(i, u, v);
 		q.normal(i, f.nx(), f.ny(), f.nz());
-		q.color(i, -1);
+		q.color(i, teinte);
 	}
 
 	private static int place(Cle cle) {
-		int n;
+		int debut;
 		synchronized (CLES) {
 			TextureAtlasSprite s = reserve(0);
 			if (s != temoin) {
 				// la planche du jeu a ete refaite : tout est a recomposer
 				temoin = s;
-				CLES.clear();
+				vider();
 				BASES.clear();
-				ENVOIS.clear();
-				plein = false;
 			}
 			Integer deja = CLES.get(cle);
 			if (deja != null) return deja;
-			n = CLES.size();
-			if (n >= PLACES) {
-				if (!plein) Ateliers1896.JOURNAL.warn("Plus de place pour composer de nouvelles images : {} deja faites", n);
+			if (plein) return -1;
+			debut = tour;
+		}
+		int[] p = composer(cle);
+		int h = Arrays.hashCode(p);
+		synchronized (CLES) {
+			if (debut != tour) return -1;
+			Integer deja = CLES.get(cle);
+			if (deja != null) return deja;
+			List<Image> l = FAITES.computeIfAbsent(h, k -> new ArrayList<>(1));
+			for (Image i : l) if (Arrays.equals(i.pixels, p)) {
+				CLES.put(cle, i.place);
+				return i.place;
+			}
+			if (prises >= PLACES) {
 				plein = true;
 				return -1;
 			}
-			CLES.put(cle, n);
+			l.add(new Image(prises, p));
+			CLES.put(cle, prises);
+			ENVOIS.add(new Envoi(prises, p, tour));
+			return prises++;
 		}
-		ENVOIS.add(new Envoi(n, composer(cle)));
-		return n;
+	}
+
+	private static void vider() {
+		CLES.clear();
+		FAITES.clear();
+		ENVOIS.clear();
+		prises = 0;
+		tour++;
+		plein = false;
+	}
+
+	/** Reserve pleine : on oublie tout et le monde visible est redessine. Les images qui ne servent plus rendent leur place. */
+	private static void menage() {
+		long t = System.currentTimeMillis();
+		if (!plein || t - menage < REPOS) return;
+		menage = t;
+		synchronized (CLES) {
+			Ateliers1896.JOURNAL.info("Toiles : les {} places sont prises, menage", prises);
+			vider();
+		}
+		if (Minecraft.getInstance().level != null) Minecraft.getInstance().levelRenderer.allChanged();
 	}
 
 	private static int canal(float x) {
@@ -126,7 +174,6 @@ final class Composeur {
 		Toiles.Toile t = Toiles.toile(cle.m);
 		int[] p = Toiles.pixels(cle.m), r = new int[T * T];
 		int c = Toiles.carreau(cle.m), x0 = c % t.colonnes() * T, y0 = c / t.colonnes() * T, l = t.colonnes() * T;
-		float s = (cle.m & Toiles.SOMBRE) != 0 ? 0.5f : 1;
 		Base[] b = new Base[4];
 		for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
 			int v = p[(y0 + y) * l + x0 + x], a = v >>> 24;
@@ -137,7 +184,7 @@ final class Composeur {
 			}
 			int g = t.couleur() ? 3 : v >> 8 & 3;
 			if (b[g] == null) b[g] = base(cle.matieres.get(g));
-			float k = (v >> 16 & 255) / 100f * s;
+			float k = (v >> 16 & 255) / 100f;
 			float[] w = b[g].moyenne;
 			if (!t.moyenne() && !t.couleur()) {
 				boolean couche = (v >> 8 & 16) != 0 && b[g].fil;
@@ -220,12 +267,14 @@ final class Composeur {
 
 	/** Sur le fil de rendu : copie dans la planche les images composees depuis la derniere fois. */
 	static void envoyer() {
+		menage();
 		if (ENVOIS.isEmpty() || panne) return;
 		try {
 			GpuTexture planche = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTexture();
 			CommandEncoder c = RenderSystem.getDevice().createCommandEncoder();
 			int l = planche.getWidth(0), h = planche.getHeight(0), n = 0;
 			for (Envoi e = ENVOIS.poll(); e != null; e = ENVOIS.poll()) {
+				if (e.tour != tour) continue;
 				TextureAtlasSprite s = reserve(e.place / (N * N));
 				int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * C, y = Math.round(s.getV0() * h) + q / N * C;
 				int[] p = marge(e.pixels);
@@ -239,7 +288,7 @@ final class Composeur {
 				}
 				n++;
 			}
-			Ateliers1896.JOURNAL.info("Toiles : {} images composees, {} places prises sur {}", n, CLES.size(), PLACES);
+			Ateliers1896.JOURNAL.info("Toiles : {} images composees, {} places prises sur {}", n, prises, PLACES);
 		} catch (RuntimeException e) {
 			panne = true;
 			Ateliers1896.JOURNAL.error("Les toiles ne peuvent pas etre envoyees a la carte graphique", e);

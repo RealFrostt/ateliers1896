@@ -248,3 +248,8 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Dessines depuis, en attente d'avis : plafond a astres heraldiques et dallage a cabochons d'apres sa capture (`outils/toiles/astres.py`).
 - Une fenetre garde sa taille dans chaque bloc : au moment de dessiner, le jeu ne montre que les voisins immediats. Apres une copie d'Axiom ou de WorldEdit, un clic d'equerre la remesure.
 - Pas verifie : shaders, Voxy, Axiom, WorldEdit, serveur dedie, Immersive Paintings, images par seconde.
+
+## 0.13.0-essai4 (retour du 27 decembre 2026)
+- Essai3 juge mauvais en jeu : cadre, sol, corniche et arche sortaient sans dessin. Cause : reserve de 800 images, remplie par les tailles intermediaires d'une fenetre montee bloc par bloc, jamais rendue. Corrige : 2646 places, images identiques partagees, une seule image pour les faces sombres, menage automatique quand la reserve est pleine.
+- Fenetres jugees trop petites : un seul dessin jusqu'a 12 de large (arcs dans l'arc a partir de 6), ouverture remplie d'un coup jusqu'a 60 x 60.
+- Plafond a caissons d'astres : refuse. Il veut la Sainte-Chapelle : fond bleu, etoiles heraldiques diverses qui font un vrai ciel, un autre avec des lunes, un autre avec des soleils. Dallage a cabochons : a faire plus petit, c'est un carrelage.

@@ -23,7 +23,28 @@ def pann(f,O,bas,m=6,rond=True):
             for dx,dy in((0,3),(0,-3),(3,0),(-3,0)): p|=np.hypot(f.X-px-dx*s_,f.Y-py-dy*s_)<2.75*s_
             if not(p&~c).any(): f.pq=[(p,py)]
     hh=f.hors;c=hh(-2.2)&(f.X>m)&(f.Y<f.H-m)&(f.Y>bas);f.creux=binary_opening(c,np.ones((3,3)))
+def grand(w,h):
+    """six blocs et plus : arcs dans l'arc, toutes les naissances a la meme hauteur, une rose dans chaque ecart"""
+    f=F_(w,h);f.acc=[];W,H=f.W,f.H;m=6;Rr=W-2*m;ys=H-8-round(.866*Rr);O=f.og(m,W-m,ys);A=np.zeros((H,W),bool);Q=np.zeros((H,W),bool);J=np.zeros((H,W),bool)
+    def niveau(x0,x1,n,ep,haut):
+        nonlocal A,Q,J
+        if n==0: A|=f.lancette(x0,x1,ys-3,e=3);return
+        R=x1-x0;c=ys+.559*R;r=.25*R-ep*.55;xc=(x0+x1)/2;Q|=np.hypot(f.x-xc,f.Y-c)<r+ep*.7;f.quatre(xc,c,r,8 if haut else 4)
+        q=f.og(x0,x1,ys,0 if haut else 1)
+        for a,b in((x0,xc-ep/2),(xc+ep/2,x1)): niveau(a,b,n-1,max(4,ep-1.5),False);q&=~f.og(a-ep*.6,b+ep*.6,ys)
+        J|=q
+    niveau(m+6,W-m-6,2 if w<9 else 3,7,True);j=J&(f.Y>ys)&f.og(m,W-m,ys,6)&~Q&~A;j=binary_opening(j,np.ones((3,3)));lb,k=label(j)
+    for i in range(1,k+1):
+        if (lb==i).sum()>=14: f.jours|=lb==i
+    f.verre|=f.jours;t=np.zeros((H,W),bool);T=tr_h(h,ys)
+    for y in T: t|=np.abs(f.Y-y)<3
+    N=[]
+    for z,c,y1,e in f.lan:
+        f.verre&=~(z&t);cut=[0]+T+[H]
+        for a,b in zip(cut,cut[1:]): N.append((z&~t&(f.Y>a)&(f.Y<b),c,y1 if b==H else b-6,e))
+    f.lan=N;pann(f,O,ys+8,m);return f
 def gothique(w,h):
+    if w>5: return grand(w,h)
     f=F_(w,h);f.acc=[];W,H=f.W,f.H;m=6 if w>2 else 5 if w==2 else 3;Rr=W-2*m;ys=H-8-round(.866*Rr) if w>1 else H-34
     O=f.og(m,W-m,ys);n=(0,1,2,2,3,3,4,5,5,6,6,7,7)[w]
     ep=0 if n<2 else 6 if w>2 else 5;b0=m+(6 if w>2 else 1.5);g=(W-2*b0-ep*(n-1))/n;hauts=[]

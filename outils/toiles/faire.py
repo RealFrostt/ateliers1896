@@ -1,7 +1,7 @@
 """Dessine les toiles de la 0.13 : une image par piece, lue ensuite par le mod. Lancer a la main (demande scipy), le resultat est versionne.
   mode k : rouge = clarte x 100, vert = partie (0 principale, 1 fond, 2 filet, +16 fil couche), alpha = decoupe
   mode c : couleur fixe ; alpha 254 = teinte de la vitre, rouge = clarte x 100
-  toiles.txt : t nom colonnes rangees mode moyenne | s nom tuile segments | b nom tuile grille 8 x 8"""
+  toiles.txt : n fenetre planche numeros des carreaux (chaque carreau n'est garde qu'une fois) | t nom colonnes rangees mode moyenne | s nom tuile segments | b nom tuile grille 8 x 8"""
 import sys,os,shutil,pathlib
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 R=pathlib.Path(__file__).resolve().parents[2]/'src/main/resources';S=R/'assets/ateliers1896/toiles';T=[]
@@ -9,23 +9,38 @@ if S.exists(): shutil.rmtree(S)
 S.mkdir(parents=True)
 import numpy as np
 from PIL import Image
+def pk(k,p,al):
+    a=np.zeros(k.shape+(4,),'uint8');a[...,0]=np.clip(np.round(k*100),0,255);a[...,1]=p;a[...,3]=np.where(al,255,0);a[~al]=0;return a
+def pc(v,part,al):
+    a=np.zeros(al.shape+(4,),'uint8');a[...,:3]=np.clip(v,0,255);a[...,3]=np.where(al,np.where(part,254,255),0);a[~al]=0;return a
 def sk(nom,k,p,al,moy=0):
-    h,w=k.shape;a=np.zeros((h,w,4),'uint8');a[...,0]=np.clip(np.round(k*100),0,255);a[...,1]=p;a[...,3]=np.where(al,255,0);a[~al]=0;Image.fromarray(a).save(S/f'{nom}.png');T.append(f't {nom} {w//32} {h//32} k {moy}')
-def sc(nom,v,part,al):
-    h,w=al.shape;a=np.zeros((h,w,4),'uint8');a[...,:3]=np.clip(v,0,255);a[...,3]=np.where(al,np.where(part,254,255),0);a[~al]=0;Image.fromarray(a).save(S/f'{nom}.png');T.append(f't {nom} {w//32} {h//32} c 0')
+    h,w=k.shape;Image.fromarray(pk(k,p,al)).save(S/f'{nom}.png');T.append(f't {nom} {w//32} {h//32} k {moy}')
 from math import *
 # ------------------------------------------------ 1. fenetre gothique
 import v2,v3
-MIN={1:3,2:3,3:4,4:6,5:6}
+MIN={1:3,2:3,3:4,4:6,5:6}|{w:ceil((8+.866*(w*32-12)+40)/32) for w in range(6,13)}
 def tete(w): return ceil((8+.866*(w*32-12)+45)/32)+1
 def fenetres():
     from scipy.ndimage import distance_transform_edt as edt
     C=v2.PAL['Ambre et bleu'];c=np.array
     v2.PAL['m1']=(C[0],c((100.,)*3),*C[2:]);v2.PAL['m2']=(C[0],c((200.,)*3),*C[2:])
-    for w in range(1,6):
+    for w in range(1,13):
+        P=[[{},[]],[{},[]]]                                                            # deux planches par largeur, sans doublon : bois, verre
+        def ranger(q,a):
+            H,W=a.shape[:2];N=[]
+            for y in range(0,H,32):
+                for x in range(0,W,32):
+                    c=a[y:y+32,x:x+32];b=c.tobytes()
+                    if b not in P[q][0]: P[q][0][b]=len(P[q][1]);P[q][1].append(c)
+                    N.append(str(P[q][0][b]))
+            T.append(f'n fenetre_{w}_{h}'+('_verre' if q else '')+f' fenetre_{w}'+('_verre ' if q else ' ')+','.join(N))
         for h in range(MIN[w],tete(w)+24):
             f=v3.gothique(w,h);f.lan=[l for l in f.lan if l[0].any()];k,p=v2.ombres(f);a=v2.verre(f,'Losanges','m1');b=v2.verre(f,'Losanges','m2');m=np.abs(a-b).max(-1)>1
-            sk(f'fenetre_{w}_{h}',k,p,~f.verre);d,(iy,ix)=edt(~f.verre,return_indices=True);a,m=a[iy,ix],m[iy,ix];sc(f'fenetre_{w}_{h}_verre',a,m,d<=6)
+            ranger(0,pk(k,p,~f.verre));d,(iy,ix)=edt(~f.verre,return_indices=True);a,m=a[iy,ix],m[iy,ix];ranger(1,pc(a,m,d<=6))
+        for q,(_,l) in enumerate(P):
+            n=len(l);g=np.zeros((ceil(n/16)*32,512,4),'uint8')
+            for i,c in enumerate(l): g[i//16*32:i//16*32+32,i%16*32:i%16*32+32]=c
+            nom=f'fenetre_{w}'+('_verre' if q else '');Image.fromarray(g).save(S/f'{nom}.png');T.append(f't {nom} 16 {ceil(n/16)} '+('c 0' if q else 'k 0'));print(nom,n,'carreaux')
         T.append(f'h fenetre {w} {MIN[w]} {tete(w)}');print('fenetre',w,flush=True)
 # ------------------------------------------------ 2. corniche
 import co2
