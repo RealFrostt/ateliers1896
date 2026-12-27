@@ -179,7 +179,7 @@ public final class Atelier {
 	/**
 	 * Mur qui suit un escalier montant vers l'est. Chaque rang est un parallelogramme a cheval sur deux blocs :
 	 * le bloc montre le haut-gauche de son rang et le bas-droite du rang du dessous.
-	 * a : 16 + cotes, dessus (0 plein, 1 libre, 2 incline), piece du dessous ou -1, cotes du dessous, bout libre, puis les cases du rang et du rang du dessous pour le sud et le nord.
+	 * a : 16 + cotes, dessus (0 autre piece, 1 libre, 2 incline, 3 mur ordinaire), piece du dessous ou -1, cotes du dessous, bout libre, puis les cases du rang et du rang du dessous pour le sud et le nord.
 	 */
 	private static void rampant(Geo g, Piece piece, int[] a) {
 		g.sol(0, 0, 1, 1, 0, P, false);
@@ -194,22 +194,30 @@ public final class Atelier {
 			Geo q = cote(g, s);
 			boolean decore = (a[0] >> s & 1) == 1;
 			int o = 5 + s * COTE;
-			if (decore && a[1] > 0) {
-				List<Geo.Face>[] r = rang(s, k, piece, a, o);
+			if (decore && a[1] == 3) {
+				// le dernier rang passe devant le mur ordinaire : il est tout entier en saillie
+				double e = 1.25 / 16, y0 = k > 0 ? 0 : 1, y1 = 1 - y0;
+				List<Geo.Face>[] r = rang(s, k, piece, a, o, e);
+				copier(g, r[0], 0, 0);
+				copier(g, r[1], 1, 0);
+				for (int h = 0; h < 2; h++) q.quad(v(0, y0 + h, 0), v(1, y1 + h, 0), v(1, y1 + h, e), v(0, y0 + h, e), P, v(0, h == 0 ? -1 : 1, 0));
+				for (int x = 0; x < 2; x++) if (a[o + x] == 0) q.quad(v(x, x == 0 ? y0 : y1, 0), v(x, x == 0 ? y0 : y1, e), v(x, (x == 0 ? y0 : y1) + 1, e), v(x, (x == 0 ? y0 : y1) + 1, 0), P, v(x == 0 ? -1 : 1, 0, 0));
+			} else if (decore && a[1] > 0) {
+				List<Geo.Face>[] r = rang(s, k, piece, a, o, 0);
 				copier(g, r[0], 0, 0);
 				if (a[1] == 1) copier(g, r[1], 1, 0);
 			} else {
-				q.quad(v(bas, 0, 0), v(haut, 1, 0), v(bas, 1, 0), v(bas, 1, 0), a[1] == 0 ? MUR_HAUT : P, v(0, 0, 1));
+				q.quad(v(bas, 0, 0), v(haut, 1, 0), v(bas, 1, 0), v(bas, 1, 0), a[1] == 0 || a[1] == 3 ? MUR_HAUT : P, v(0, 0, 1));
 				if (a[1] == 1) q.quad(v(bas, 1, 0), v(haut, 1, 0), v(haut, 2, 0), v(haut, 2, 0), P, v(0, 0, 1));
 			}
-			if (a[2] >= 0 && (a[3] >> s & 1) == 1) copier(g, rang(s, k, Piece.values()[a[2]], a, o + COTE)[1], 0, DESSOUS);
+			if (a[2] >= 0 && (a[3] >> s & 1) == 1) copier(g, rang(s, k, Piece.values()[a[2]], a, o + COTE, 0)[1], 0, DESSOUS);
 			else q.quad(v(bas, 0, 0), v(haut, 0, 0), v(haut, 1, 0), v(haut, 1, 0), a[2] < 0 ? MUR_BAS : P, v(0, 0, 1));
 		}
 	}
 
-	private static List<Geo.Face>[] rang(int s, double k, Piece piece, int[] a, int o) {
+	private static List<Geo.Face>[] rang(int s, double k, Piece piece, int[] a, int o, double saillie) {
 		Geo n = new Geo();
-		face(cote(n, s).pente(k), piece, a, o);
+		face(cote(n, s).at(0, 0, saillie).pente(k), piece, a, o);
 		return n.decouper(1, 2, 1, false);
 	}
 

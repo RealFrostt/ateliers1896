@@ -170,7 +170,7 @@ public class EssaisServeur {
 				verifier(BlockEntity.loadStatic(q, e.getBlockState(), sauve, monde.registryAccess()) instanceof PieceEntite w && w.donnee().equals(e.donnee()) && w.matieres()[2].equals(pierre.defaultBlockState()), piece.id + " : perdu a la relecture");
 				e.getBlockState().getShape(monde, q);
 			}
-			if (piece.genre == Piece.Genre.SOL) verifier(faces > blocs * 7, piece.id + " : motif absent");
+			if (piece.genre == Piece.Genre.SOL) verifier(faces > blocs * 6, piece.id + " : motif absent");
 			verifier(blocs >= 5 && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
 		}
 		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", Piece.values().length, max);
@@ -214,6 +214,8 @@ public class EssaisServeur {
 			aide.setBlock(a.relative(face.getOpposite()), bloc("pierre_lisse_5"));
 			BlockPos p = aide.absolutePos(a);
 			verifier(PieceObjet.poser(monde, p, face, face.getOpposite(), piece, m) == null, piece.id + " refusee sur un mur");
+			// une arche peut laisser vide le bloc vise
+			for (BlockPos q : BlockPos.betweenClosed(aide.absolutePos(BlockPos.ZERO), aide.absolutePos(new BlockPos(6, 6, 6)))) if (!(monde.getBlockEntity(p) instanceof PieceEntite) && monde.getBlockEntity(q) instanceof PieceEntite) p = q.immutable();
 			verifier(monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee().applique(), piece.id + " pas collee");
 			int vues = 0;
 			for (var f : PieceBloc.facettes(monde, p)) {

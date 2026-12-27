@@ -7,7 +7,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Regarde autour d'une piece pour choisir sa forme : raccords, bouts, angles, bases et chapiteaux. Aucune dependance au jeu. */
 public final class Voisinage {
 	/** Ce qui est pose dans un bloc. cotes et coupes sont donnes avant rotation. */
-	public record Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j) {
+	public record Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j, int teinte) {
+		/** teinte : numero de la matiere principale ; deux panneaux de matieres differentes ne s'unissent pas. */
+		public Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j) {
+			this(piece, tour, miroir, cotes, coupes, large, i, j, 0);
+		}
+
 		/** Mur incline : il monte vers l'est de son repere. */
 		public boolean pente() {
 			return piece.genre == Piece.Genre.MUR && large == 1;
@@ -81,7 +86,7 @@ public final class Voisinage {
 		Donnee a = m.lire(x, y, z);
 		if (a == null) return false;
 		Donnee b = m.lire(x + (dir < 4 ? SENS[dir][0] : 0), y + saut(a, dir), z + (dir < 4 ? SENS[dir][1] : 0));
-		return b != null && a.piece == b.piece && a.pente() == b.pente() && (!a.pente() || dir(a, 0) == dir(b, 0)) && decore(b, cote) && !coupe(a, b, dir);
+		return b != null && a.piece == b.piece && a.teinte == b.teinte && a.pente() == b.pente() && (!a.pente() || dir(a, 0) == dir(b, 0)) && decore(b, cote) && !coupe(a, b, dir);
 	}
 
 	private static int compter(Monde m, int x, int y, int z, int dir, int cote, int max) {
@@ -135,7 +140,7 @@ public final class Voisinage {
 	}
 
 	private static Site mur(Monde m, Donnee brut, int x, int y, int z) {
-		Donnee d = new Donnee(brut.piece, brut.tour, brut.miroir, visibles(m, brut, x, y, z), brut.coupes, brut.large, brut.i, brut.j);
+		Donnee d = new Donnee(brut.piece, brut.tour, brut.miroir, visibles(m, brut, x, y, z), brut.coupes, brut.large, brut.i, brut.j, brut.teinte);
 		if (!d.pente()) {
 			int[] a = new int[1 + 4 * Atelier.COTE];
 			a[0] = d.cotes;
@@ -146,7 +151,7 @@ public final class Voisinage {
 		a[0] = 16 + (d.cotes & 5);
 		Donnee h = m.lire(x, y + 1, z), b = m.lire(x, y - 1, z);
 		int e = dir(d, 0);
-		a[1] = h != null && h.pente() && dir(h, 0) == e ? 2 : h != null || m.plein(x, y + 1, z) ? 0 : 1;
+		a[1] = h != null && h.pente() && dir(h, 0) == e ? 2 : h != null ? 0 : m.plein(x, y + 1, z) ? 3 : 1;
 		a[2] = -1;
 		a[4] = m.plein(x + SENS[e][0], y + 1, z + SENS[e][1]) ? 0 : 1;
 		if (b != null && b.pente() && dir(b, 0) == e) {

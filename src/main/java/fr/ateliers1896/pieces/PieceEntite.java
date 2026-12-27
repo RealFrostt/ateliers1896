@@ -39,7 +39,7 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 
 	public Donnee donnee() {
 		BlockState e = getBlockState();
-		return e.getBlock() instanceof PieceBloc b ? new Donnee(b.piece, e.getValue(Voute.TOUR), e.getValue(Voute.MIROIR), cotes, coupes, large, i, j) : null;
+		return e.getBlock() instanceof PieceBloc b ? new Donnee(b.piece, e.getValue(Voute.TOUR), e.getValue(Voute.MIROIR), cotes, coupes, large, i, j, Block.getId(matieres[0])) : null;
 	}
 
 	public void definir(BlockState[] m, int cotes, int coupes, int large, int i, int j) {
@@ -63,12 +63,6 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 	public void regler(int cotes, int coupes) {
 		this.cotes = cotes;
 		this.coupes = coupes;
-		changer();
-	}
-
-	/** Appliquee au mur : cotes vaut 2. Mur incline : large vaut 1. */
-	public void incliner(boolean pente) {
-		large = pente ? 1 : 0;
 		changer();
 	}
 
