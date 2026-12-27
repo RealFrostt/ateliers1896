@@ -266,3 +266,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Codes : tapis persans (6 couleurs, minces et en blocs), 8 balustrades, poteau et 7 tetes, 3 colonnes x 5 chapiteaux, bibliotheque, casier a parchemins, echelle, cheminee, 3 rideaux, cadres et miroirs, 4 parquets, carrelage, 10 plafonds, 7 corniches, 11 arches, 3 ciels et une frise. Code dans `Lot2.java`, dessins dans `outils/toiles/lot2.py` et `ciels2.py`.
 - Ciels refaits d'apres ses trois images : etoile a huit branches hachuree, soleil a flammes sans visage, croissant epais. Lys retires. Carrelage : 4 par bloc.
 - Methode demandee : plus de rendu 3D, travail groupe, demander avant de lancer.
+
+## 0.14.0 : tri, reparations et placement (27 decembre 2026)
+- 0.13.0 validee : tapis, colonnes (bague ouverte a fermer), balustrades (raccord d'escalier a refaire), bibliotheques, cadres, sols, plafonds, corniches, rideaux, arches. Fenetres : rework plus tard.
+- 83 anciennes pieces retirees du jeu avec son accord (il accepte qu'elles disparaissent de ses mondes). Leur dessin reste dans le code (`Piece.retiree`), et la branche `anciennes-pieces` garde la 0.13.0 complete.
+- Section Murs intacte. Gardes : charpente, niches, socles, galeries, encadrements et vitraux.
+- Cheminee en kit de sept pieces. Rideaux : clic droit pour ouvrir ou fermer. Boiseries d'escalier dans le nouveau style (six dessins). Claire-voie, pics, crete et frise en panneaux plats, prolongeables de 0 a 8 blocs a l'equerre.
+- Placement : les toiles se posent maintenant comme un bloc ordinaire (`getStateForPlacement`), la finition est ecrite dans l'etat du bloc, et `Mesures` reprend les pieces posees ou retirees par un outil.

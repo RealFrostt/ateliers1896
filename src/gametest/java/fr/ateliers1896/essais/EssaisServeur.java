@@ -150,7 +150,7 @@ public class EssaisServeur {
 		BlockState[] m = {bloc("brun_cire").defaultBlockState(), bloc("brun_cire").defaultBlockState(), bloc("dorure").defaultBlockState(), bloc("verre_ambre").defaultBlockState()};
 		Block pierre = bloc("pierre_lisse_5");
 		int max = 0;
-		for (Piece piece : Piece.values()) for (Direction regard : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+		for (Piece piece : fr.ateliers1896.Ateliers1896.PIECES.keySet()) for (Direction regard : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
 			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
 			BlockPos a = new BlockPos(3, 1, 3);
 			if (piece.genre == Piece.Genre.ARC) {
@@ -179,7 +179,7 @@ public class EssaisServeur {
 			if (piece.genre == Piece.Genre.SOL && !fr.ateliers1896.forme.Toiles.est(piece)) verifier(faces > blocs * 6, piece.id + " : motif absent");
 			verifier(blocs >= (piece.genre == Piece.Genre.KIT ? 1 : 5) && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
 		}
-		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", Piece.values().length, max);
+		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", fr.ateliers1896.Ateliers1896.PIECES.size(), max);
 		aide.succeed();
 	}
 
@@ -202,6 +202,34 @@ public class EssaisServeur {
 			verifier(monde.getBlockEntity(aide.absolutePos(new BlockPos(x, 3, 4))) instanceof PieceEntite, "arche absente en " + x);
 		}
 		aide.succeed();
+	}
+
+	/** Un outil ne donne que l'etat du bloc, sans prevenir personne : la piece doit retrouver seule sa matiere, sa taille et son arche. Un rideau se ferme au clic. */
+	@GameTest(maxTicks = 60)
+	public void outils(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		var etat = fr.ateliers1896.Ateliers1896.PIECES.get(Piece.CADRE_OVALE).defaultBlockState().setValue(PieceBloc.FINITION, 1);
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 4; y++) monde.setBlock(aide.absolutePos(new BlockPos(1 + x, 1 + y, 1)), etat, 2 | 16);
+		for (int x = 0; x < 5; x++) for (int y = 0; y < 6; y++) aide.setBlock(new BlockPos(x, y, 5), x == 0 || x == 4 || y == 0 ? bloc("pierre_lisse_5") : Blocks.AIR);
+		var arche = fr.ateliers1896.Ateliers1896.PIECES.get(Piece.ARCHE_T_OGIVE).defaultBlockState();
+		for (int x = 1; x < 4; x++) for (int y = 1; y < 6; y++) monde.setBlock(aide.absolutePos(new BlockPos(x, y, 5)), arche, 2 | 16);
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) verifier(PieceObjet.poser(monde, aide.absolutePos(new BlockPos(2 + x, 1 + y, 3)), Direction.UP, Direction.NORTH, Piece.RIDEAU_DROIT, m) == null, "rideau refuse");
+		aide.useBlock(new BlockPos(3, 2, 3));
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) verifier(fr.ateliers1896.forme.Lot2.ferme(((PieceEntite) monde.getBlockEntity(aide.absolutePos(new BlockPos(2 + x, 1 + y, 3)))).donnee()), "rideau reste ouvert");
+		aide.runAfterDelay(5, () -> {
+			PieceEntite e = (PieceEntite) monde.getBlockEntity(aide.absolutePos(new BlockPos(2, 2, 1)));
+			verifier(e.donnee().large() == 3 && e.donnee().i() == 1 && e.donnee().coupes() == 4 && e.donnee().j() == 1, "cadre pose par un outil, mal mesure : " + e.donnee());
+			verifier(!e.matieres()[0].is(Blocks.OAK_PLANKS), "cadre pose par un outil, sans matiere");
+			monde.setBlock(aide.absolutePos(new BlockPos(3, 2, 1)), Blocks.AIR.defaultBlockState(), 2 | 16);
+			PieceEntite a = null;
+			for (int x = 1; x < 4; x++) if (monde.getBlockEntity(aide.absolutePos(new BlockPos(x, 1, 5))) instanceof PieceEntite w) a = w;
+			verifier(a != null && a.donnee().large() == 3, "arche posee par un outil : " + (a == null ? null : a.donnee()));
+			aide.runAfterDelay(5, () -> {
+				verifier(e.donnee().large() == 2, "cadre pas remesure apres un retrait : " + e.donnee());
+				aide.succeed();
+			});
+		});
 	}
 
 	/** L'equerre coupe et reunit les panneaux, retire le relief d'un cote, et peint la partie visee. */
@@ -234,7 +262,7 @@ public class EssaisServeur {
 		var monde = aide.getLevel();
 		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
 		int essais = 0;
-		for (Piece piece : Piece.values()) for (Direction face : Direction.Plane.HORIZONTAL) {
+		for (Piece piece : fr.ateliers1896.Ateliers1896.PIECES.keySet()) for (Direction face : Direction.Plane.HORIZONTAL) {
 			if (!piece.applique() || piece.genre == Piece.Genre.KIT) continue;
 			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
 			BlockPos a = new BlockPos(3, 2, 3);
@@ -261,49 +289,6 @@ public class EssaisServeur {
 		aide.succeed();
 	}
 
-	/** Les troncons s'enchainent, des deux cotes ; accroupi, une piece de kit se colle au mur. */
-	@GameTest
-	public void kitArches(GameTestHelper aide) {
-		var monde = aide.getLevel();
-		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
-		for (Direction s : new Direction[] {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH}) {
-			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 7, 7)) aide.setBlock(p, Blocks.AIR);
-			BlockPos a = aide.absolutePos(new BlockPos(s == Direction.WEST ? 6 : 1, 1, s == Direction.NORTH ? 6 : 1));
-			monde.setBlock(a.relative(s.getOpposite()), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-			verifier(PieceObjet.poser(monde, a, s, s, Piece.TRONCON_DEPART, m) == null, "depart");
-			// on vise n'importe quel bloc du depart : le suivant va au bout
-			verifier(PieceObjet.poser(monde, a.relative(s), s, s, Piece.TRONCON_COUDE_HAUT, m) == null, "coude haut");
-			verifier(monde.getBlockEntity(a.relative(s).above(2)) instanceof PieceEntite e && e.donnee().piece() == Piece.TRONCON_COUDE_HAUT && e.donnee().i() == 0 && e.donnee().j() == 0, "le coude ne part pas du bout, vers " + s);
-			verifier(PieceObjet.poser(monde, a.relative(s).above(3), Direction.UP, s, Piece.TRONCON_DOUCE, m) == null, "pente douce");
-			verifier(monde.getBlockEntity(a.relative(s, 3).above(5)) instanceof PieceEntite e && e.donnee().piece() == Piece.TRONCON_DOUCE, "la pente ne part pas du bout, vers " + s);
-			verifier(PieceObjet.poser(monde, a, s, s, Piece.ARCHE_ANGLE_GRAND, m) != null, "pose par-dessus une autre piece");
-		}
-		for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 7, 7)) aide.setBlock(p, Blocks.AIR);
-		BlockPos b = aide.absolutePos(new BlockPos(3, 2, 3));
-		monde.setBlock(b.north(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-		verifier(PieceObjet.poser(monde, b, Direction.SOUTH, Direction.NORTH, Piece.ARCHE_ANGLE, m, false, true) == null && ((PieceEntite) monde.getBlockEntity(b)).donnee().applique(), "angle pas colle au mur");
-		aide.succeed();
-	}
-
-	/** Le tapis choisit bords, angles et champ ; l'equerre change toute sa couleur ; vitrail, niche et rideau suivent leurs voisins. */
-	@GameTest
-	public void kitsPeints(GameTestHelper aide) {
-		var monde = aide.getLevel();
-		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
-		BlockPos a = aide.absolutePos(new BlockPos(1, 1, 1));
-		for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) PieceObjet.poser(monde, a.offset(x, 0, z), Direction.UP, Direction.EAST, x > 0 && x < 3 && z > 0 && z < 3 ? Piece.TAPIS_MOTIF : Piece.TAPIS, m);
-		verifier(images(monde, a).contains("tapis0_angle") && images(monde, a.east()).contains("tapis0_bord"), "bords du tapis : " + images(monde, a));
-		verifier(images(monde, a.offset(1, 0, 1)).contains("tapis0_motif2_0_1") && images(monde, a.offset(2, 0, 2)).contains("tapis0_motif2_1_0"), "motif : " + images(monde, a.offset(1, 0, 1)));
-		Peinture.regler(monde, a, (PieceEntite) monde.getBlockEntity(a), Direction.UP, a.getCenter(), false);
-		verifier(images(monde, a.offset(3, 0, 3)).contains("tapis1_angle"), "couleur du tapis : " + images(monde, a.offset(3, 0, 3)));
-		BlockPos v = a.offset(0, 2, 0);
-		for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) PieceObjet.poser(monde, v.offset(x, y, 0), Direction.UP, Direction.NORTH, Piece.VITRAIL_ROSACE, m);
-		verifier(images(monde, v).contains("vitrail0_rosace2_0_0") && images(monde, v.offset(1, 1, 0)).contains("vitrail0_rosace2_1_1"), "rosace : " + images(monde, v));
-		for (int y = 0; y < 3; y++) PieceObjet.poser(monde, v.offset(3, y, 0), Direction.UP, Direction.NORTH, Piece.VITRAIL_LANCETTE, m);
-		verifier(images(monde, v.offset(3, 0, 0)).contains("vitrail0_lancette3_0_0") && images(monde, v.offset(3, 2, 0)).contains("vitrail0_lancette3_0_2"), "lancette : " + images(monde, v.offset(3, 2, 0)));
-		aide.succeed();
-	}
-
 	private static java.util.List<String> images(net.minecraft.world.level.Level monde, BlockPos p) {
 		java.util.List<String> l = new java.util.ArrayList<>();
 		for (var f : PieceBloc.facettes(monde, p)) if (f.m() >= fr.ateliers1896.forme.Peintre.IMAGE) l.add(fr.ateliers1896.forme.Peintre.IMAGES.get(f.m() - fr.ateliers1896.forme.Peintre.IMAGE));
@@ -316,7 +301,7 @@ public class EssaisServeur {
 		var monde = aide.getLevel();
 		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
 		Direction[] sens = {Direction.EAST, Direction.WEST};
-		for (Direction s : sens) for (Piece piece : Piece.values()) {
+		for (Direction s : sens) for (Piece piece : fr.ateliers1896.Ateliers1896.PIECES.keySet()) {
 			if (!piece.inclinable()) continue;
 			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
 			for (int i = 0; i < 3; i++) {

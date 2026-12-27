@@ -13,7 +13,14 @@ import fr.ateliers1896.forme.Voisinage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
@@ -27,6 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -35,22 +44,62 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PieceBloc extends Block implements EntityBlock {
 	private static final Map<List<Facette>, VoxelShape> VOLUMES = new ConcurrentHashMap<>();
 	private static final Direction[] SENS = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
+	/** Numero de la finition dans les objets de cette piece : un outil qui ne connait que l'etat du bloc garde ainsi la bonne matiere. */
+	public static final IntegerProperty FINITION = IntegerProperty.create("finition", 0, 31);
 	public final Piece piece;
 
 	public PieceBloc(Piece piece, Properties proprietes) {
 		super(proprietes);
 		this.piece = piece;
-		registerDefaultState(defaultBlockState().setValue(Voute.TOUR, 0).setValue(Voute.MIROIR, false));
+		registerDefaultState(defaultBlockState().setValue(Voute.TOUR, 0).setValue(Voute.MIROIR, false).setValue(FINITION, 0));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
-		liste.add(Voute.TOUR, Voute.MIROIR);
+		liste.add(Voute.TOUR, Voute.MIROIR, FINITION);
 	}
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState etat) {
 		return new PieceEntite(pos, etat);
+	}
+
+	/** Toutes les facons de poser passent par ici : a la main, Effortless Building, Axiom. */
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext c) {
+		return PieceObjet.etat(defaultBlockState(), c, piece);
+	}
+
+	@Override
+	public void setPlacedBy(Level monde, BlockPos pos, BlockState etat, LivingEntity poseur, ItemStack pile) {
+		if (monde.getBlockEntity(pos) instanceof PieceEntite e && pile.getItem() instanceof PieceObjet o && o.piece == piece) e.poser(o, monde, pos);
+		if (!monde.isClientSide()) rafraichir(monde, pos);
+	}
+
+	/** Clic droit sur un rideau : tout le rideau s'ouvre ou se ferme. */
+	@Override
+	protected InteractionResult useItemOn(ItemStack pile, BlockState etat, Level monde, BlockPos pos, Player joueur, InteractionHand main, BlockHitResult touche) {
+		if (Lot2.famille(piece) != Lot2.Famille.RIDEAU || piece == Piece.RIDEAU_FESTON || pile.getItem() instanceof PieceObjet || pile.is(fr.ateliers1896.Ateliers1896.EQUERRE)) return InteractionResult.PASS;
+		return super.useItemOn(pile, etat, monde, pos, joueur, main, touche);
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState etat, Level monde, BlockPos pos, Player joueur, BlockHitResult touche) {
+		if (Lot2.famille(piece) != Lot2.Famille.RIDEAU || piece == Piece.RIDEAU_FESTON || !(monde.getBlockEntity(pos) instanceof PieceEntite e)) return InteractionResult.PASS;
+		if (monde.isClientSide()) return InteractionResult.SUCCESS;
+		int f = Lot2.ferme(e.donnee()) ? 0 : 4;
+		java.util.Set<BlockPos> vus = new java.util.HashSet<>(java.util.Set.of(pos));
+		java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>(vus);
+		while (!file.isEmpty() && vus.size() < 4096) {
+			BlockPos p = file.poll();
+			if (monde.getBlockEntity(p) instanceof PieceEntite w) w.tirer(f);
+			for (Direction d : Direction.values()) {
+				BlockPos q = p.relative(d);
+				if (monde.getBlockState(q).getBlock() == this && monde.getBlockState(q).getValue(Voute.TOUR).equals(etat.getValue(Voute.TOUR)) && vus.add(q)) file.add(q);
+			}
+		}
+		monde.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1, f == 0 ? 0.9f : 0.7f);
+		return InteractionResult.SUCCESS;
 	}
 
 	/** Regarde le monde par les entites, ou par leurs copies de rendu quand il y en a. */
@@ -187,7 +236,7 @@ public class PieceBloc extends Block implements EntityBlock {
 	@Override
 	protected void neighborChanged(BlockState etat, Level monde, BlockPos pos, Block source, Orientation sens, boolean piston) {
 		super.neighborChanged(etat, monde, pos, source, sens, piston);
-		if (source instanceof PieceBloc w && Lot2.ensemble(w.piece, piece) && !monde.isClientSide()) rafraichir(monde, pos);
+		if ((source instanceof PieceBloc w && Lot2.ensemble(w.piece, piece) || Lot2.famille(piece) == Lot2.Famille.RAMPANT) && !monde.isClientSide()) rafraichir(monde, pos);
 	}
 
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
@@ -195,6 +244,11 @@ public class PieceBloc extends Block implements EntityBlock {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
 		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU;
 		if (b.piece == Piece.FENETRE_GOTHIQUE || Lot2.mesure(b.piece)) mesurer(monde, pos, b);
+		if (Lot2.famille(b.piece) == Lot2.Famille.RAMPANT) for (Direction d : Direction.Plane.HORIZONTAL) for (int h = -1; h < 2; h++) {
+			// le palier se raccorde a la marche voisine
+			BlockPos p = pos.relative(d).above(h);
+			if (monde.getBlockState(p).getBlock() instanceof PieceBloc w && Lot2.famille(w.piece) == Lot2.Famille.RAMPANT) mesurer(monde, p, w);
+		}
 		if (Lot2.famille(b.piece) == Lot2.Famille.TAPIS) tapis(monde, pos, b);
 		if (!loin) return;
 		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
@@ -233,7 +287,7 @@ public class PieceBloc extends Block implements EntityBlock {
 		}
 		int l = x1 - x0 + 1, h = z1 - z0 + 1;
 		boolean rect = file.isEmpty() && vus.size() == l * h && l < 63 && h < 63;
-		for (BlockPos p : vus) if (monde.getBlockEntity(p) instanceof PieceEntite e) e.mesurer(rect ? new int[] {l, p.getX() - x0, h, p.getZ() - z0} : new int[4]);
+		for (BlockPos p : vus) if (monde.getBlockEntity(p) instanceof PieceEntite e) e.mesurer(rect ? new int[] {l, p.getX() - x0, h, p.getZ() - z0} : new int[] {0, 1, 0, 0});
 	}
 
 	private static void mesurer(Level monde, BlockPos p) {
@@ -272,6 +326,8 @@ public class PieceBloc extends Block implements EntityBlock {
 	@Override
 	protected BlockState mirror(BlockState etat, Mirror miroir) {
 		if (miroir == Mirror.NONE) return etat;
+		// pour les toiles, le miroir de l'etat veut dire : contre un mur
+		if (Toiles.est(piece)) return etat.setValue(Voute.TOUR, Math.floorMod(-etat.getValue(Voute.TOUR) + (miroir == Mirror.FRONT_BACK ? 0 : 2) , 4));
 		int t = -etat.getValue(Voute.TOUR) + (miroir == Mirror.LEFT_RIGHT ? 2 : 0);
 		return etat.cycle(Voute.MIROIR).setValue(Voute.TOUR, Math.floorMod(t, 4));
 	}

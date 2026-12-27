@@ -11,6 +11,7 @@ import fr.ateliers1896.compas.Dessin;
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.compas.VouteEntite;
 import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.forme.Lot2;
 import fr.ateliers1896.forme.Piece;
 import fr.ateliers1896.forme.Toiles;
 import fr.ateliers1896.forme.Voisinage;
@@ -132,6 +133,17 @@ public final class Peinture {
 		if (d == null) return "";
 		// apres une copie d'Axiom ou de WorldEdit, un clic remet la fenetre a sa taille
 		if (Toiles.est(d.piece())) PieceBloc.rafraichir(monde, pos);
+		if (Lot2.famille(d.piece()) == Lot2.Famille.PLAT) {
+			if (accroupi) {
+				monde.setBlock(pos, monde.getBlockState(pos).cycle(Voute.MIROIR), net.minecraft.world.level.block.Block.UPDATE_ALL);
+				PieceBloc.rafraichir(monde, pos);
+				return Lot2.mur(d) ? "Équerre : panneau centré." : "Équerre : panneau collé au mur.";
+			}
+			if (d.piece() != Piece.PLAT_CLAIRE && d.piece() != Piece.PLAT_PICS) return "Équerre, accroupi : centrer ou coller au mur.";
+			int n = (d.i() + 1) % 9;
+			e.prolonger(n);
+			return "Équerre : prolongé de " + n + " bloc" + (n > 1 ? "s" : "") + " vers le bas. Accroupi : centrer ou coller au mur.";
+		}
 		if (Toiles.est(d.piece()) && d.piece().variantes() == 1) return "Équerre : prends un bloc dans l'autre main pour changer la partie visée. Accroupi : toute la pièce.";
 		if (d.pente()) {
 			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 2) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);

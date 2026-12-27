@@ -222,7 +222,60 @@ def tapis():
             ex=wi*32*.30;ey=wi*32*.38;W2,H2=ceil(ex/32+.4)*32,ceil(ey/32+.4)*32;L,_=decoupe(lambda g:tb.ecoin(g,W2,H2,ex,ey,tb.CR),W2,H2);A,B=L;al=np.abs(A.astype(int)-B).max(-1)<12;A2=np.where(al[...,None],A,np.array(c[tb.CH],'uint8')).astype('uint8');I=index(A2);m=cv2.resize(al.astype('float32'),(W2,H2),interpolation=cv2.INTER_AREA)>.5;I[~m]=0;P.range(I,f'tapis_coin_{wi}');T.append(f'm tapis_coin_{wi} {W2//32} {H2//32}')
     ids='bordeaux sapin nuit tabac ivoire sarcelle'.split();P.fin([(f'tapis_{i}',f'p{j} 0') for j,i in enumerate(ids)])
     for i,q in zip(ids,tb.COUL.values()): T.append('c '+i+' '+','.join('%02x%02x%02x'%tuple(int(min(255,v)) for v in z) for z in pal(tb.hx(q))))
-L=dict(sols=sols,plafonds=plafonds,corniches=corniches,arches=arches,cadres=cadres,biblio=biblio,cheminees=cheminees,rideaux=rideaux,tournes=tournes,tapis=tapis)
+# ------------------------------------------------ murs d'escalier, panneaux plats, rideau ferme
+def rampants():
+    import pf;from pf import rel
+    y,x=np.mgrid[:32,:32];u=x+.5;v=31.5-y;T1=np.ones((32,32),bool)
+    def boite(k,p,z,creux=1,part=None):
+        k=rel(k,~z,1.24,.60,.44,.66) if creux else rel(k,z,1.28,.62,.46,.70)
+        if part is not None: p[z]=part
+        return k
+    for n in('panneau','incruste','gothique','lames'):
+        P=Planche('rampant_'+n);N=[]
+        for v_ in range(4):
+            bas,haut=v_&1,v_>>1;k=np.ones((32,32));p=np.zeros((32,32),int);a=9 if bas else 0;b=27 if haut else 32
+            if n in('panneau','incruste'):
+                R=lambda e:(u>4+e)&(u<28-e)&(v>a+3+e)&(v<b-3-e);k=boite(k,p,R(0),1,0);k=boite(k,p,R(3),1,1);f=R(1.6)&~R(3);p[f]=2;k=np.where(f&(k>.9)&(k<1.1),1.12,k)
+                if n=='incruste':
+                    cx,cy=16,(a+b)/2;q=np.abs(u-cx)+np.abs(v-cy);z=q<5.6;k=np.where((q<7)&~z,.52,k);k=np.where(z,np.where(v-cy>np.abs(u-cx),1.36,np.where(u-cx<-np.abs(v-cy),1.14,np.where(cy-v>=np.abs(u-cx),.62,.84))),k);p[z]=2
+            elif n=='gothique':
+                c=np.abs((u%16)-8);h=b-2;ok=(v>a+1)&(c<5.8)
+                if haut: ok&=(v<h-9)|((np.hypot(c+4.4,v-(h-9))<10.2))
+                k=boite(k,p,ok,1,1)
+                if haut: t=ok&(np.hypot(c-5.4,v-(h-9))<2.4);k=np.where(t,1.06,k);p[t]=0;o=np.hypot((u+8)%16-8,v-(h-3))<2;k=boite(k,p,o,0,2)
+            else:
+                q=x%8;k=np.where(q==0,.50,np.where(q==1,1.20,np.where(q==7,.82,1.)));l=(x//8)*7%5;k*=1+(l-2)*.02
+            if bas:
+                z=v<a;k=np.where(z,1.,k);p[z]=0
+                for q,w in((8.5,1.30),(7.5,1.06),(6.5,.58),(5.5,1.16),(.5,.6)): k=np.where(np.abs(v-q)<.4,w,k)
+            if haut:
+                z=v>b;k=np.where(z,1.,k);p[z]=0;p[(v>28)&(v<30)]=2
+                for q,w in((31.5,1.30),(30.5,1.),(29.5,1.22),(28.5,.86),(27.5,.52)): k=np.where(np.abs(v-q)<.4,w,k)
+            hz=((v<a)|(v>b))*16;N+=P.range(bande(k,p+hz,T1))
+        T.append(f'n rampant_{n} rampant_{n} '+','.join(map(str,N)));P.fin()
+    for n,lo,L in(('plinthe',0,[(11.5,1.32),(10.5,1.10),(9.5,.84),(8.5,.52),(7.5,1.20),(.5,.6)]),('cimaise',10,[(21.5,1.30),(20.5,.96),(19.5,.56),(18.5,1.18),(13.5,.90),(12.5,.54),(11.5,1.18),(10.5,.62)])):
+        k=np.ones((32,32));hi=12 if n=='plinthe' else 22
+        for q,w in L: k=np.where(np.abs(v-q)<.4,w,k)
+        p=np.zeros((32,32),int)
+        if n=='cimaise': c=np.abs((u%8)-4)+np.abs(v-16);z=c<2.4;k=np.where((v>14)&(v<18.2),.70,k);k=np.where(z,np.where(v-16>u%8-4,1.3,.86),k);p[z]=2
+        else: p[(v>9)&(v<10)]=2
+        direct('rampant_'+n,bande(k,p+16,(v>lo)&(v<hi)))
+def plats():
+    sys.path.insert(0,str(ICI.parent));import peintre
+    E=dict(np=np,n=32,TX={'t_p':np.ones((256,256,3))*A3[0],'ore':np.ones((256,256,3))*A3[2]},bzz=peintre.bez);exec('from math import *',E);s=(ICI.parent/'rendu/pl.py').read_text()
+    for x in('class Pan','def claire','EP','def pics','def crete','def frise'): exec(re.search(rf'^({x}\b.*?)(?=^\S)',s,re.S|re.M)[1],E)
+    P=Planche('plat')
+    for h in range(1,7): im,m=E['claire'](1,h);k,p=kp(im);P.range(bande(k,p,m),f'plat_claire_1_{h}')
+    # suite vers le bas : les montants seuls
+    q=E['Pan'](1,1);[q.tour(i,0,[(0,2.6),(32,2.6)]) for i in(0,1)];im,m=q.fini();k,p=kp(im);P.range(bande(k,p,m),'plat_claire_suite')
+    for f in('pics','crete','frise'): im,m=E[f](1);k,p=kp(im);P.range(bande(k,p,m),f'plat_{f}_1_1')
+    q=E['Pan'](1,1);[q.tour(c,0,[(0,1.7),(32,1.7)]) for c in(.25,.75)];im,m=q.fini();k,p=kp(im);P.range(bande(k,p,m),'plat_pics_suite');P.fin()
+def ferme():
+    import ri;ri.TI['u']=tuple(A3);P=Planche('rideau_ferme','k 1')
+    for w in range(1,9):
+        for h in range(1,10): im,al,_=ri.droit(w,h,'u','damas',False)[0];k,p=kp(im);P.range(bande(np.minimum(k,1.5),p,al),f'rideau_ferme_{w}_{h}')
+    T.append('z rideau_ferme 8 9');P.fin()
+L=dict(sols=sols,plafonds=plafonds,corniches=corniches,arches=arches,cadres=cadres,biblio=biblio,cheminees=cheminees,rideaux=rideaux,tournes=tournes,tapis=tapis,rampants=rampants,plats=plats,ferme=ferme)
 if __name__=='__main__':
     import time
     for q in sys.argv[1:] or L: t=time.time();T.clear();L[q]();(TMP/f'{q}.txt').write_text('\n'.join(T)+'\n');print('==',q,round(time.time()-t,1),'s',flush=True)

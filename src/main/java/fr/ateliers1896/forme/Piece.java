@@ -117,7 +117,25 @@ public enum Piece {
 	TETE_CANNELEE("tete_cannelee", "Tête de poteau, boule cannelée", Genre.LIBRE),
 	COLONNE_LEGERE_CANNELE("colonne_legere_cannele", "Colonne à chapiteau, cannelée", Genre.LIBRE),
 	COLONNE_LEGERE_FAISCEAU("colonne_legere_faisceau", "Colonne à chapiteau, en faisceau léger", Genre.LIBRE),
-	COLONNE_LEGERE_TORSE("colonne_legere_torse", "Colonne à chapiteau, torse", Genre.LIBRE);
+	COLONNE_LEGERE_TORSE("colonne_legere_torse", "Colonne à chapiteau, torse", Genre.LIBRE),
+	/** Cheminee en kit, boiseries d'escalier, panneaux plats. */
+	CHEMINEE_K_PIED("cheminee_k_pied", "Cheminée, pied", Genre.LIBRE),
+	CHEMINEE_K_JAMBAGE("cheminee_k_jambage", "Cheminée, jambage", Genre.LIBRE),
+	CHEMINEE_K_TETE("cheminee_k_tete", "Cheminée, tête de jambage", Genre.LIBRE),
+	CHEMINEE_K_LINTEAU("cheminee_k_linteau", "Cheminée, linteau sculpté", Genre.LIBRE),
+	CHEMINEE_K_MILIEU("cheminee_k_milieu", "Cheminée, milieu sculpté", Genre.LIBRE),
+	CHEMINEE_K_TABLETTE("cheminee_k_tablette", "Cheminée, tablette", Genre.LIBRE),
+	CHEMINEE_K_FOYER("cheminee_k_foyer", "Cheminée, foyer", Genre.LIBRE),
+	RAMPANT_PANNEAU("rampant_panneau", "Boiserie d’escalier, panneau mouluré", Genre.LIBRE),
+	RAMPANT_INCRUSTE("rampant_incruste", "Boiserie d’escalier, panneau incrusté", Genre.LIBRE),
+	RAMPANT_GOTHIQUE("rampant_gothique", "Boiserie d’escalier, arcature gothique", Genre.LIBRE),
+	RAMPANT_LAMES("rampant_lames", "Boiserie d’escalier, lames", Genre.LIBRE),
+	RAMPANT_PLINTHE("rampant_plinthe", "Boiserie d’escalier, plinthe", Genre.LIBRE),
+	RAMPANT_CIMAISE("rampant_cimaise", "Boiserie d’escalier, cimaise", Genre.LIBRE),
+	PLAT_CLAIRE("plat_claire", "Claire-voie gothique plate", Genre.LIBRE),
+	PLAT_PICS("plat_pics", "Pics plats", Genre.LIBRE),
+	PLAT_CRETE("plat_crete", "Crête plate", Genre.LIBRE),
+	PLAT_FRISE("plat_frise", "Frise ajourée plate", Genre.LIBRE);
 
 	public enum Genre {
 		/** Bloc plein dont une face ou plus porte le relief. */
@@ -174,6 +192,14 @@ public enum Piece {
 			case COLONNE_LEGERE_CANNELE, COLONNE_LEGERE_FAISCEAU, COLONNE_LEGERE_TORSE -> 5;
 			case VITRAIL_CHAMP, VITRAIL_LANCETTE, VITRAIL_ROSACE -> 2;
 			default -> 1;
+		};
+	}
+
+	/** Anciennes pieces, remplacees : leur dessin reste ici, mais elles ne sont plus dans le jeu. Pour en remettre une : l'enlever d'ici et la rendre a finitions.json. */
+	public boolean retiree() {
+		return switch (this) {
+			case COLONNE, COLONNE_CARREE, COLONNE_MURALE, COLONNE_MURALE_CARREE, CHAPITEAU, CHAPITEAU_SUSPENDU, CULOT, DENTELLE, ACCOLADE, CLAUSTRA, FRISE_CERCLES, CRETE, EPIS, ARC_PIERRE, PIEDROIT, RAMPE, BALUSTRADE, CADRE, MIROIR, SOL_LOSANGES, SOL_CABOCHONS, SOL_OPUS, SOL_HEXAGONES, SOL_CHEVRONS, SOL_VERSAILLES, FRISE_ENTRELACS, FRISE_LOSANGES, FRISE_GRECQUE, FRISE_FILETS, MEDAILLON, RIDEAU, RIDEAU_RETENU, LAMBREQUIN, TAPIS, TAPIS_MOTIF, BIBLIOTHEQUE, BIBLIOTHEQUE_OBJET, PLACARD, FOYER, TRUMEAU, CHEMINEE_LEGERE -> true;
+			default -> genre == Genre.KIT || id.startsWith("plafond_") && !id.startsWith("plafond_leger_") || id.startsWith("cheminee_") && !id.startsWith("cheminee_k_");
 		};
 	}
 

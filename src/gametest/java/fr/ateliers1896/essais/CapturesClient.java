@@ -34,9 +34,17 @@ public class CapturesClient implements FabricClientGameTest {
 				lot2(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
+			solo.getServer().runOnServer(serveur -> {
+				ServerLevel monde = serveur.overworld();
+				BlockPos r = new BlockPos(1975, SOL + 2, 0);
+				monde.getBlockState(r).useWithoutItem(monde, null, new net.minecraft.world.phys.BlockHitResult(r.getCenter(), Direction.SOUTH, r, false));
+			});
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
-			photo(jeu, solo, "w3-colonnes", 1914, SOL + 3, 11, 180, 2);
+			photo(jeu, solo, "w3-colonnes", 1908, SOL + 3.4, 11, 180, 2);
+			photo(jeu, solo, "x1-chapiteau", 1906.5, SOL + 5.4, 6.2, 180, 28);
+			photo(jeu, solo, "x2-escalier", 1936, SOL + 4, 12, 180, 4);
+			photo(jeu, solo, "x3-escalier-gothique", 1945, SOL + 3, 9, 180, 0);
 			photo(jeu, solo, "w4-meubles", 1962, SOL + 3.4, 10, 180, 0);
 			photo(jeu, solo, "w5-cadres-rideaux", 1990, SOL + 3.4, 11, 180, 0);
 			photo(jeu, solo, "w6-plafonds", 2031, SOL + 1, 9, 180, -40);
@@ -508,7 +516,32 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int y = 0; y < 5; y++) for (int x = 0; x < 3; x++) piece(monde, Piece.BIBLIO_CUIR, 1968 + x, y, 0, n, fini("biblio_cuir_bleu"));
 		for (int y = 0; y < 5; y++) poser(monde, 1961, SOL + y, 0, mur);
 		for (int y = 0; y < 4; y++) poserSur(monde, Piece.ECHELLE_LEGERE, 1961, y, 1, Direction.SOUTH, brun, 0);
-		poserSur(monde, Piece.CHEMINEE_LEGERE, 1965, 0, 0, Direction.UP, brun, 0);
+		// cheminee en kit : ouverture de deux blocs, trois de haut
+		for (int x : new int[] {1963, 1966}) {
+			poserSur(monde, Piece.CHEMINEE_K_PIED, x, 0, 0, Direction.SOUTH, brun, 0);
+			poserSur(monde, Piece.CHEMINEE_K_JAMBAGE, x, 1, 0, Direction.SOUTH, brun, 0);
+			poserSur(monde, Piece.CHEMINEE_K_TETE, x, 2, 0, Direction.SOUTH, brun, 0);
+		}
+		for (int x = 1964; x < 1966; x++) {
+			contre(monde, Piece.CHEMINEE_K_FOYER, x, 0, 1, 2, brun);
+			poserSur(monde, x == 1964 ? Piece.CHEMINEE_K_LINTEAU : Piece.CHEMINEE_K_MILIEU, x, 2, 0, Direction.SOUTH, brun, 0);
+		}
+		contre(monde, Piece.CHEMINEE_K_TABLETTE, 1963, 3, 4, 1, brun);
+		// escalier : boiserie de deux rangs contre le mur, balustrade devant, poteau au pied, palier
+		Piece[] ra = {Piece.RAMPANT_PANNEAU, Piece.RAMPANT_GOTHIQUE};
+		for (int k = 0; k < 2; k++) {
+			int x0 = 1932 + k * 9;
+			for (int i = 0; i < 8; i++) {
+				int h = i == 0 ? 0 : Math.min(i, 5);
+				for (int z = 0; z < 3; z++) for (int y = 0; y < h; y++) poser(monde, x0 + i, SOL + y, z, y == h - 1 && i < 6 ? bloc("pierre_unie_9_escalier").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST) : clair);
+				for (int y = 0; y < 2; y++) poserSur(monde, ra[k], x0 + i, h + y, 0, Direction.SOUTH, brun, 0);
+				piece(monde, i == 0 || i == 7 ? Piece.POTEAU_LEGER : k == 0 ? Piece.BALUSTRADE_POIRE : Piece.BALUSTRADE_ARCADES, x0 + i, h, 2, n, brun);
+			}
+		}
+		// panneaux plats
+		contre(monde, Piece.PLAT_FRISE, 1899, 4, 5, 1, brun);
+		for (int x = 0; x < 5; x++) for (int y = 1; y < 4; y++) piece(monde, Piece.PLAT_CLAIRE, 1897 + x, y, 3, n, brun);
+		for (int x = 0; x < 5; x++) piece(monde, x < 3 ? Piece.PLAT_PICS : Piece.PLAT_CRETE, 1897 + x, 4, 3, n, brun);
 		// cadres, miroirs, rideaux
 		contre(monde, Piece.CADRE_OVALE, 1980, 1, 2, 3, or);
 		contre(monde, Piece.CADRE_CINTRE, 1983, 1, 3, 4, or);
@@ -519,6 +552,7 @@ public class CapturesClient implements FabricClientGameTest {
 		ouvrir(monde, 1997, 1, 5, 7);
 		piece(monde, Piece.RIDEAU_PORTIERE, 1999, 3, -1, n, fini("rideau_portiere_rideau_bordeaux"), true);
 		contre(monde, Piece.RIDEAU_DROIT, 1974, 0, 4, 6, fini("rideau_droit_rideau_vert"));
+		for (int x = 0; x < 4; x++) for (int y = 0; y < 6; y++) monde.setBlock(new BlockPos(1974 + x, SOL + y, 0), monde.getBlockState(new BlockPos(1974 + x, SOL + y, 0)), 2);
 		contre(monde, Piece.RIDEAU_FESTON, 1980, 6, 6, 1, fini("rideau_feston_rideau_bordeaux"));
 		// plafonds et corniches
 		Piece[] pl = {Piece.PLAFOND_LEGER_GRANDS, Piece.PLAFOND_LEGER_PETITS, Piece.PLAFOND_LEGER_SOLIVES, Piece.PLAFOND_LEGER_VOLIGES, Piece.PLAFOND_LEGER_LOSANGES, Piece.PLAFOND_LEGER_OCTOGONES, Piece.PLAFOND_LEGER_ETOILES8, Piece.PLAFOND_LEGER_HEXAGONES, Piece.PLAFOND_LEGER_CHEVRONS, Piece.PLAFOND_LEGER_PEINTS};

@@ -67,6 +67,16 @@ def lot2(p,mats):
         x='_x' if 'parchemins' in n else '';b=np.zeros((96,64,4));_pave(b,0,0,64,96,mats[1],.3);l=np.tile(lire('rouleaux'),(2,2,1)) if x else lire('livres_mele' if 'mele' in n else 'livres_cuir').reshape(-1,512,4)
         if not x: l=ensemble('livres_mele' if 'mele' in n else 'livres_cuir',8)[-64:,:64]
         b[:64]=sur(b[:64],l);return sur(b,_taille('biblio'+x,2,3,mats))
+    if n.startswith('cheminee_k_'):
+        a=peindre(ensemble('cheminee_5',5),mats);t=n[11:]
+        if t=='foyer': r=np.zeros((32,32,4));r[:]=(24,20,18,255);_pave(r,0,26,32,32,mats[2]);return r
+        if t=='tablette': r=np.zeros((32,64,4));_pave(r,0,8,64,13,mats[0]);_pave(r,3,13,61,18,mats[0]);_pave(r,5,18,59,22,mats[0]);return r
+        x,y={'pied':(0,2),'jambage':(0,1),'tete':(0,0),'linteau':(1,0),'milieu':(2,0)}[t];return a[y*32:y*32+32,x*32:x*32+32]
+    if n.startswith('rampant_'):
+        q=peindre(ensemble(n,1),mats) if ('n',n) in L else None;a=np.concatenate([q[64:96],q[32:64]]) if q is not None else np.concatenate([np.zeros((16,32,4)),peindre(lire(n),mats),np.zeros((16,32,4))]);a=np.concatenate([a,a],1);r=np.zeros((112,64,4))
+        for x in range(64): r[48-x*3//4:112-x*3//4,x]=a[:,x]                # la pente
+        return r
+    if n.startswith('plat_'): a=peindre(ensemble(n+('_1_2' if 'claire' in n else '_1_1'),1),mats);return np.concatenate([a,a],1)
     if n.startswith('cheminee'): a=peindre(ensemble('cheminee_4',4),mats);a[32:,32:96]=(24,20,18,255);return a
     if n.startswith('rideau_'):
         if 'feston' in n: return _taille('rideau_feston',2,1,mats,True)

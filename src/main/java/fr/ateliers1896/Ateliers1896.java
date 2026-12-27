@@ -67,6 +67,7 @@ public class Ateliers1896 implements ModInitializer {
 		VOUTE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("voute"), FabricBlockEntityTypeBuilder.create(VouteEntite::new, VOUTE).build());
 
 		for (Piece piece : Piece.values()) {
+			if (piece.retiree()) continue;
 			ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, id(piece.id));
 			BlockBehaviour.Properties p = BlockBehaviour.Properties.of().setId(cle).strength(1.5f, 6).sound(SoundType.WOOD).noLootTable();
 			PIECES.put(piece, Registry.register(BuiltInRegistries.BLOCK, cle, new PieceBloc(piece, piece.genre.plein() ? p : p.noOcclusion().dynamicShape())));
@@ -88,6 +89,9 @@ public class Ateliers1896 implements ModInitializer {
 				for (Item objet : objets) sortie.accept(objet);
 			}).build());
 		}
+
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(fr.ateliers1896.pieces.Mesures::vider);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> fr.ateliers1896.pieces.Mesures.oublier());
 
 		PayloadTypeRegistry.playC2S().register(Choix.TYPE, Choix.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Choix.TYPE, (choix, contexte) -> Compas.choisir(contexte.player(), choix.forme(), choix.hauteur()));

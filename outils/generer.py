@@ -114,7 +114,7 @@ shutil.copytree(R/'outils/icones',G/A/'textures/gui/compas')
 # --- pieces a poser : les dessins sont dans Piece.java, les matieres et les onglets dans finitions.json
 import re
 PIECES={c:(i,n) for c,i,n in re.findall(r'(\w+)\("([a-z_0-9]+)", "([^"]+)", Genre',(R/'src/main/java/fr/ateliers1896/forme/Piece.java').read_text('utf8'))};assert len(PIECES)>30 and not {i for i,_ in PIECES.values()}&set(ids)
-FI=json.loads((R/'finitions.json').read_text('utf8'));FINIT={f['id']:f for f in FI['finitions']};PLEINS={i:d for i,s,f,d,n in blocs if s in('plein','vitre')};objets=[];CLES=('principale','fond','filet','vitre')
+FI=json.loads((R/'finitions.json').read_text('utf8'));_v={p for o in FI['onglets'] for p in o['pieces']}|{'LAMBRIS','ENCADRE'};ANCIENNES=[p for p in PIECES if p not in _v];PIECES={k:v for k,v in PIECES.items() if k in _v};FINIT={f['id']:f for f in FI['finitions']};PLEINS={i:d for i,s,f,d,n in blocs if s in('plein','vitre')};objets=[];CLES=('principale','fond','filet','vitre')
 for f,s,q in((f,s,f"{d['id']}") for i,s,f,d,n in blocs if s in('lambris','cadre') for d in(d,)):       # les anciens panneaux, chacun dans sa matiere
     d=next(x for x in f['declinaisons'] if x['id']==q);base=re.sub('_(dore|clair)$','',q) if s=='cadre' else q
     FINIT[q+'_'+s]={'id':q,'nom':d['nom'][0].lower()+d['nom'][1:],'ancien':s,**(dict(zip(CLES,(base+'_montant',base+'_champ',base+'_champ','verre_ambre'))) if s=='lambris' else dict(zip(CLES,(base,base,'dorure' if q.endswith('_dore') else 'pierre_unie_10','verre_ambre'))))}
@@ -151,7 +151,9 @@ for o in FI['onglets']:
 # --- carreaux peints : rectangles pour le code Java, images pour les couleurs fixes
 import peintre
 (G/'ateliers1896').mkdir(parents=True,exist_ok=True);(G/'ateliers1896/peintures.txt').write_text(peintre.fichier(),'utf8');(G/A/'textures/block/peint').mkdir(parents=True,exist_ok=True)
-for n,(a,m) in peintre.IMAGES.items(): Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
+for n,(a,m) in peintre.IMAGES.items():
+    if not n.startswith('vitrail'): continue                                     # le reste sert aux pieces retirees, voir Piece.retiree
+    Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
 for k in range(6): Image.new('RGBA',(1024,1024)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
 for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
