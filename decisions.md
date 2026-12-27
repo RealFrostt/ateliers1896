@@ -136,4 +136,13 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## Après la 0.10.0
 - **0.10.0 refusée** : l'onglet « Pièces à poser », la matière prise en main gauche, les murs trop en relief et les sols.
 - Nouvelle direction, en attente de validation sur rendu : vrais blocs pleins, un objet par matière, relief d'environ 2 pixels, décor sur 4 côtés, plus de variantes ; gothique, pics, arches et dentelle conservés ; peinture à l'équerre sur les blocs normaux ; sols redessinés d'après ses références.
-- Rien n'est compilé avant son accord.
+
+## 0.11.0 : vrais blocs, pièces au mur, panneaux inclinés
+- Rendu des vrais blocs validé (« Oui. Voilà, merci. »). Ajouts demandés : pièces posées contre le mur « comme un tableau », rampes, piliers, chapiteaux, bas de mur, panneaux inclinés pour les escaliers, anciens compris.
+- 472 objets : une pièce dans une matière. Tout vient de `finitions.json` ; une matière de plus = une ligne.
+- Clic sur un mur : pics, arches, colonnes, chapiteaux ont leur axe dans le plan du mur, l'arrière n'est pas dessiné. Clic au sol : pièce entière.
+- Mur incliné : prend le sens d'un voisin incliné, sinon de l'escalier, sinon monte à droite (accroupi : à gauche). Le dernier rang passe devant le mur ordinaire.
+- Équerre avec un bloc dans l'autre main : repeint aussi les blocs ordinaires du mod (même forme, autre matière) et les anciens panneaux (cadre, fond, filet séparés).
+- Retirés, jamais publiés : sol à écailles, frise tressée. Renommé, jamais publié : `panneau` devient `panneau_mural`.
+- Vérifié par test automatique : pose, matières, sauvegarde, pose au mur, sens de la pente, équerre. Vu en captures automatiques : murs, pièces au mur, sols, escaliers, charpente, objets.
+- Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, nombre d'images par seconde. Avis de l'auteur : en attente.
