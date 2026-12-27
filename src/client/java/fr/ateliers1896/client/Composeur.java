@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Composeur {
 	/** Image de T pixels, entouree d'une marge M qui repete son bord : sans elle, les images voisines deborderaient au loin. */
-	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 1024, N = COTE / C, RESERVES = 6, PLACES = N * N * RESERVES;
+	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 1024, N = COTE / C, RESERVES = 8, PLACES = N * N * RESERVES;
 
 	private record Cle(int m, List<BlockState> matieres, int dx, int dy) {
 	}
@@ -72,16 +72,39 @@ final class Composeur {
 		return Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/peint/reserve_" + n)));
 	}
 
+	/** Petits morceaux qui ne se prolongent pas d'un bloc a l'autre. */
+	private static final String[] SEULES = {"corniche_de", "volute", "corbeille_", "balustre_", "tete_", "poteau", "godrons", "panneau_socle"};
+
+	/** Longueur sur laquelle la matiere defile : un dessin qui se repete tous les 3 blocs multiplierait les images par 8. */
+	private static int pas(int periode) {
+		return periode % 8 == 0 || periode % 3 != 0 ? 8 : periode == 3 ? 6 : 4;
+	}
+
+	/** Place du bloc dans la grande texture de la matiere, dans le sens ou l'image court sur cette face. axe : 0 largeur, 1 hauteur de l'image. */
+	private static int decalage(Facette f, BlockPos pos, int axe, int pas) {
+		for (int i = 0; i < 4; i++) {
+			int j = (i + 1) % 4;
+			float d = f.uv()[2 * j + axe] - f.uv()[2 * i + axe], o = f.uv()[2 * j + 1 - axe] - f.uv()[2 * i + 1 - axe];
+			if (Math.abs(d) < 1e-3 || Math.abs(o) > 1e-3) continue;
+			float x = f.p()[3 * j] - f.p()[3 * i], y = f.p()[3 * j + 1] - f.p()[3 * i + 1], z = f.p()[3 * j + 2] - f.p()[3 * i + 2];
+			float ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+			// une image en pente avance avec le sol, pas avec la hauteur
+			int b = axe == 0 && Math.max(ax, az) > 1e-3 ? ax >= az ? 0 : 2 : ay >= ax && ay >= az ? 1 : ax >= az ? 0 : 2;
+			int s = (b == 0 ? x : b == 1 ? y : z) * d > 0 ? 1 : -1;
+			return Math.floorMod(s * (b == 0 ? pos.getX() : b == 1 ? pos.getY() : pos.getZ()), pas);
+		}
+		return 0;
+	}
+
 	static void emettre(QuadEmitter q, Facette f, IntFunction<BlockState> matieres, BlockPos pos) {
 		int m = f.m();
 		Toiles.Toile t = Toiles.toile(m);
 		BlockState[] b = {matieres.apply(0), matieres.apply(1), matieres.apply(2), matieres.apply(3)};
-		float ax = Math.abs(f.nx()), ay = Math.abs(f.ny()), az = Math.abs(f.nz());
 		// la texture d'un bloc file sur le monde, comme celle des blocs ordinaires
-		boolean neuf = t.nom().startsWith("cadre_") && t.colonnes() == 3, arche = t.nom().startsWith("arche") || t.nom().equals("sol_carrelage"), long_ = arche || t.nom().startsWith("corniche_") && !t.nom().equals("corniche_de") || neuf && Toiles.carreau(m) == 1, haut = arche || t.nom().startsWith("fenetre") || neuf && Toiles.carreau(m) == 2;
-		// seul le sens ou la piece s'allonge compte : moins d'images pour le meme effet
-		int dx = !long_ || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getX() : az >= ax ? pos.getX() : pos.getZ(), 8);
-		int dy = !haut || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getZ() : -pos.getY(), 8);
+		boolean libre = t.couleur() || t.palette() >= 0 || t.moyenne(), fut = t.nom().startsWith("fut_");
+		if (!libre && !fut) for (String x : SEULES) libre |= t.nom().startsWith(x);
+		int[] per = Toiles.periode(t.nom());
+		int dx = libre || fut ? 0 : decalage(f, pos, 0, pas(per == null ? 1 : per[0])), dy = libre ? 0 : decalage(f, pos, 1, pas(per == null ? 1 : per[1]));
 		boolean sombre = (m & Toiles.SOMBRE) != 0;
 		int n = Math.clamp((int) (255 * (sombre ? 0.5f : 1) * Math.min(1, f.nuance())), 0, 255), teinte = 0xFF000000 | n * 0x10101;
 		int place = place(new Cle(m & ~Toiles.SOMBRE, List.of(b), dx, dy));

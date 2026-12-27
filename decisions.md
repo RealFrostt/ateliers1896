@@ -273,3 +273,4 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Section Murs intacte. Gardes : charpente, niches, socles, galeries, encadrements et vitraux.
 - Cheminee en kit de sept pieces. Rideaux : clic droit pour ouvrir ou fermer. Boiseries d'escalier dans le nouveau style (six dessins). Claire-voie, pics, crete et frise en panneaux plats, prolongeables de 0 a 8 blocs a l'equerre.
 - Placement : les toiles se posent maintenant comme un bloc ordinaire (`getStateForPlacement`), la finition est ecrite dans l'etat du bloc, et `Mesures` reprend les pieces posees ou retirees par un outil.
+- Ajoute avant livraison (capture du plafond) : la matiere file d'un bloc a l'autre sur toutes les toiles, la corniche a un dessus, et corniche, boiserie, balustrade et panneaux plats entrent dans la colonne voisine.

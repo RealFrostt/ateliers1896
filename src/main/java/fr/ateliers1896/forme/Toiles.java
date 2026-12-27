@@ -115,6 +115,11 @@ public final class Toiles {
 		return r;
 	}
 
+	/** Repetition d'un sol ou d'un plafond, en blocs, ou null. */
+	public static int[] periode(String nom) {
+		return PERIODES.get(nom);
+	}
+
 	/** Premier carreau d'une toile. */
 	static int base(String nom) {
 		return code(nom, 0, 0);
@@ -252,7 +257,9 @@ public final class Toiles {
 			if ((c >> s & 1) == 0 && (c >> (s + 1) % 4 & 1) == 0 && m.plein(x + a[0] + b[0], y, z + a[1] + b[1]) && m.lire(x + a[0] + b[0], y, z + a[1] + b[1]) == null) o |= 1 << s;
 		}
 		if (c == 0 && o == 0) c = 1 << (3 + d.tour()) % 4;
-		return new Site(d.piece(), new int[] {c, o, v}, 0, false);
+		int l = 0;
+		for (int s = 0; s < 4; s++) if (Lot2.colonne(m, x + SENS[s][0], y, z + SENS[s][1])) l |= 1 << s;
+		return new Site(d.piece(), new int[] {c, o, v, l}, 0, false);
 	}
 
 	static Site lireCadre(Monde m, Donnee d, int x, int y, int z) {
@@ -301,8 +308,10 @@ public final class Toiles {
 	}
 
 	/** Boite collee a la paroi nord du repere k, de x0 a x1 : devant, dessous, et les bouts demandes. */
-	private static void latte(Geo g, int k, double x0, double x1, double y0, double y1, double p, int m, double w0, double w1, double u0, double u1, int plein, boolean ouest, boolean est) {
+	private static void latte(Geo g, int k, double x0, double x1, double y0, double y1, double p, int m, double w0, double w1, double u0, double u1, int plein, boolean ouest, boolean est, double dessus) {
 		if (x1 - x0 < 1e-6) return;
+		// ce qui depasse de la bande du dessus se voit d'en haut
+		if (dessus < p - 1e-6) g.quad(t(k, x0, y1, dessus), t(k, x1, y1, dessus), t(k, x1, y1, p), t(k, x0, y1, p), plein, new double[][] {{0.1, 0.02}, {0.9, 0.02}, {0.9, 0.05}, {0.1, 0.05}}, v(0, 1, 0));
 		double[][] bas = {{0.1, 0.75}, {0.9, 0.75}, {0.9, 0.80}, {0.1, 0.80}};
 		g.quad(t(k, x0, y0, p), t(k, x1, y0, p), t(k, x1, y1, p), t(k, x0, y1, p), m, new double[][] {{u0, w1}, {u1, w1}, {u1, w0}, {u0, w0}}, n(k, 0, 0, 1));
 		g.quad(t(k, x0, y0, 0), t(k, x1, y0, 0), t(k, x1, y0, p), t(k, x0, y0, p), plein | SOMBRE, bas, v(0, -1, 0));
@@ -328,12 +337,18 @@ public final class Toiles {
 		for (int k = 0; k < 4; k++) {
 			if ((a[0] >> paroi(k) & 1) == 0) continue;
 			boolean ouest = (a[0] >> paroi(k + 3) & 1) == 1, est = (a[0] >> paroi(k + 1) & 1) == 1, bo = !ouest && (a[2] >> paroi(k + 3) & 1) == 0, be = !est && (a[2] >> paroi(k + 1) & 1) == 0;
+			// contre une colonne, la corniche entre dedans jusqu'a son axe
+			boolean co = bo && (a[3] >> paroi(k + 3) & 1) == 1, ce = be && (a[3] >> paroi(k + 1) & 1) == 1;
+			double haut = 0;
 			for (double[] b : bandes) {
-				double p = b[2] / 32, x0 = ouest ? p : 0, x1 = est ? 1 - p : 1;
-				latte(g, k, x0, x1, b[0] / 32, b[1] / 32, p, m, 1 - b[1] / 32, 1 - b[0] / 32, x0, x1, m, bo, be);
+				double p = b[2] / 32, x0 = ouest ? p : 0, x1 = est ? 1 - p : 1, bas = b[0] / 32, top = b[1] / 32;
+				latte(g, k, x0, x1, bas, top, p, m, 1 - top, 1 - bas, x0, x1, m, bo && !co, be && !ce, haut);
+				if (co) latte(g, k, -0.5, 0, bas, top, p, m, 1 - top, 1 - bas, 0.5, 1, m, false, false, haut);
+				if (ce) latte(g, k, 1, 1.5, bas, top, p, m, 1 - top, 1 - bas, 0, 0.5, m, false, false, haut);
+				haut = p;
 			}
-			if (ouest && de >= 0) latte(g, k, e, lg, y0, y1, e, de, 0, 1, 0, 1, m, false, true);
-			if (est && de >= 0) latte(g, k, 1 - lg, 1 - e, y0, y1, e, de, 0, 1, 0, 1, m, true, false);
+			if (ouest && de >= 0) latte(g, k, e, lg, y0, y1, e, de, 0, 1, 0, 1, m, false, true, 0);
+			if (est && de >= 0) latte(g, k, 1 - lg, 1 - e, y0, y1, e, de, 0, 1, 0, 1, m, true, false, 0);
 		}
 		// angle saillant : l'arete du mur touche ce bloc par un coin
 		for (int s = 0; s < 4; s++) {
@@ -350,6 +365,7 @@ public final class Toiles {
 
 	private static void coin(Geo g, int k, double p, double y0, double y1, int m, double w0, double w1, int plein, double u0, double u1) {
 		double[][] uv = {{u0, w1}, {u1, w1}, {u1, w0}, {u0, w0}};
+		g.quad(t(k, 0, y1, 0), t(k, p, y1, 0), t(k, p, y1, p), t(k, 0, y1, p), plein, new double[][] {{0.1, 0.02}, {0.9, 0.02}, {0.9, 0.05}, {0.1, 0.05}}, v(0, 1, 0));
 		g.quad(t(k, 0, y0, p), t(k, p, y0, p), t(k, p, y1, p), t(k, 0, y1, p), m, uv, n(k, 0, 0, 1));
 		g.quad(t(k, p, y0, 0), t(k, p, y0, p), t(k, p, y1, p), t(k, p, y1, 0), m, uv, n(k, 1, 0, 0));
 		g.quad(t(k, 0, y0, 0), t(k, p, y0, 0), t(k, p, y0, p), t(k, 0, y0, p), plein | SOMBRE, new double[][] {{0.1, 0.75}, {0.9, 0.75}, {0.9, 0.80}, {0.1, 0.80}}, v(0, -1, 0));

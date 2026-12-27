@@ -139,6 +139,11 @@ public final class Lot2 {
 		return r;
 	}
 
+	static boolean colonne(Monde m, int x, int y, int z) {
+		Donnee b = m.lire(x, y, z);
+		return b != null && famille(b.piece()) == Famille.COLONNE;
+	}
+
 	private static boolean garde(Donnee b) {
 		return b != null && (famille(b.piece()) == Famille.BALUSTRADE || famille(b.piece()) == Famille.POTEAU);
 	}
@@ -224,9 +229,11 @@ public final class Lot2 {
 			case BALUSTRADE -> {
 				int f = m.marche(x, y - 1, z), s = suites(m, x, y, z);
 				if (coude(m, x, y, z)) return new Site(p, new int[] {2, s, montees(m, x, y, z), 0}, 0, false);
-				int t = f >= 0 ? f : (s & 5) != 0 ? 0 : (s & 10) != 0 ? 1 : d.tour() % 2;
+				int l = 0;
+				for (int k = 0; k < 4; k++) if (colonne(m, x + SENS[k][0], y, z + SENS[k][1])) l |= 1 << k;
+				int o = s != 0 ? s : l, t = f >= 0 ? f : (o & 5) != 0 ? 0 : (o & 10) != 0 ? 1 : d.tour() % 2;
 				int[] q = profil(m, t, x, y, z, Lot2::garde);
-				return new Site(p, new int[] {0, 0, (s >> t & 1) == 0 ? 1 : 0, (s >> (t + 2) % 4 & 1) == 0 ? 1 : 0, q[0], q[1]}, t, false);
+				return new Site(p, new int[] {0, 0, (l >> t & 1) == 1 ? 2 : (s >> t & 1) == 0 ? 1 : 0, (l >> (t + 2) % 4 & 1) == 1 ? 2 : (s >> (t + 2) % 4 & 1) == 0 ? 1 : 0, q[0], q[1]}, t, false);
 			}
 			case POTEAU -> {
 				return new Site(p, new int[] {2, suites(m, x, y, z), montees(m, x, y, z), 0}, 0, false);
@@ -252,15 +259,15 @@ public final class Lot2 {
 			case RAMPANT -> {
 				int c = Math.max(0, d.large() - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1), dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
 				int[] q = d.large() == 0 ? new int[2] : new int[] {c % 3 - 1, c / 3 - 1};
-				return new Site(p, new int[] {(j == 0 ? 1 : 0) + (j == h - 1 ? 2 : 0), q[0], q[1], voisin(m, d, x - dx, y, z - dz) ? 1 : 0, voisin(m, d, x + dx, y, z + dz) ? 1 : 0}, d.tour(), false);
+				return new Site(p, new int[] {(j == 0 ? 1 : 0) + (j == h - 1 ? 2 : 0), q[0], q[1], colonne(m, x - dx, y, z - dz) ? 2 : voisin(m, d, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 2 : voisin(m, d, x + dx, y, z + dz) ? 1 : 0}, d.tour(), false);
 			}
 			case PLAT -> {
-				int h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1), max = Math.min(h, 6), t = h - 1 - j;
+				int h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1), max = Math.min(h, 6), t = h - 1 - j, dx = SENS[d.tour()][0], dz = SENS[d.tour()][1];
 				if (p != Piece.PLAT_CLAIRE) {
 					max = 1;
 					t = 0;
 				} else if (h > 6) t = t < 3 ? t : j < 3 ? 5 - j : 3;
-				return new Site(p, new int[] {max, t, j == 0 ? Math.min(8, d.i()) : 0, mur(d) ? 1 : 0}, d.tour(), false);
+				return new Site(p, new int[] {max, t, j == 0 ? Math.min(8, d.i()) : 0, mur(d) ? 1 : 0, colonne(m, x - dx, y, z - dz) ? 1 : 0, colonne(m, x + dx, y, z + dz) ? 1 : 0}, d.tour(), false);
 			}
 			default -> {
 				int h = Math.max(1, d.coupes());
@@ -597,6 +604,13 @@ public final class Lot2 {
 		barre(g, e, f, 0, 0, 0.3, 1, 2 / 16.0, 0.7, P, ouest, est);
 		barre(g, e, f, 0, 13 / 16.0, 0.33, 1, 14 / 16.0, 0.67, F, ouest, est);
 		barre(g, e, f, 0, 14 / 16.0, 0.24, 1, 1, 0.76, P, ouest, est);
+		// contre une colonne, les lisses entrent dedans
+		for (int k = 0; k < 2; k++) if (a[3 - k] == 2) {
+			double x0 = k == 0 ? -0.5 : 1, x1 = x0 + 0.5, y = pied(e, f, k);
+			barre(g, 0, 0, x0, y, 0.3, x1, y + 2 / 16.0, 0.7, P, false, false);
+			barre(g, 0, 0, x0, y + 13 / 16.0, 0.33, x1, y + 14 / 16.0, 0.67, F, false, false);
+			barre(g, 0, 0, x0, y + 14 / 16.0, 0.24, x1, y + 1, 0.76, P, false, false);
+		}
 		if (n.endsWith("arcades") || n.endsWith("fer_forge") || n.endsWith("entrelacs")) {
 			if (e == -f) ajoure(g, v(0, pied(e, f, 0), 0.5), v(1, f, 0), v(0, 1, 0), m, 0, 1);
 			else for (int k = 0; k < 2; k++) {
@@ -683,13 +697,21 @@ public final class Lot2 {
 			if (dessous) g.quad(v(x0, bas + s, 0), v(x1, bas + t, 0), v(x1, bas + t, z), v(x0, bas + s, z), P, v(0, -1, 0));
 		}
 		double s = pied(e, f, 0), t = pied(e, f, 1);
+		for (int k = 0; k < 2; k++) if (a[3 + k] == 2) {
+			double x0 = k == 0 ? -0.5 : 1, x1 = x0 + 0.5, y = k == 0 ? s : t, u = k == 0 ? 0.5 : 0;
+			g.quad(v(x0, bas + y, z), v(x1, bas + y, z), v(x1, haut + y, z), v(x0, haut + y, z), m, new double[][] {{u, 1 - bas}, {u + 0.5, 1 - bas}, {u + 0.5, 1 - haut}, {u, 1 - haut}}, v(0, 0, 1));
+			if (dessus) g.sol(x0, 0, x1, z, haut + y, P, true);
+		}
 		if (a[3] == 0) g.quad(v(0, bas + s, 0), v(0, bas + s, z), v(0, haut + s, z), v(0, haut + s, 0), P, v(-1, 0, 0));
 		if (a[4] == 0) g.quad(v(1, bas + t, 0), v(1, bas + t, z), v(1, haut + t, z), v(1, haut + t, 0), P, v(1, 0, 0));
 	}
 
 	private static void plat(Geo g, int[] a, Piece p) {
 		double z = a[3] == 1 ? 0.06 : 0.5;
-		pan(g, 0, z, Toiles.carreau(p.id + "_1_" + a[0], a[1]));
+		int m = Toiles.carreau(p.id + "_1_" + a[0], a[1]);
+		pan(g, 0, z, m);
+		if (a[4] == 1) ajoure(g, v(-0.5, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0.5, 1);
+		if (a[5] == 1) ajoure(g, v(1, 0, z), v(0.5, 0, 0), v(0, 1, 0), m, 0, 0.5);
 		if (p == Piece.PLAT_CLAIRE || p == Piece.PLAT_PICS) for (int i = 1; i <= a[2]; i++) pan(g, -i, z, Toiles.carreau(p.id + "_suite", 0));
 	}
 

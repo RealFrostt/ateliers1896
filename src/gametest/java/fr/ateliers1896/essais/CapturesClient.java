@@ -42,6 +42,9 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
 			photo(jeu, solo, "w3-colonnes", 1908, SOL + 3.4, 11, 180, 2);
+			photo(jeu, solo, "x4-colonnade", 1884, SOL + 3, 12, 180, 2);
+			photo(jeu, solo, "x5-dessus", 1882.5, SOL + 8, 3.2, 180, 42);
+			photo(jeu, solo, "x6-plafond", 2047, SOL + 2.5, 6, 90, -48);
 			photo(jeu, solo, "x1-chapiteau", 1906.5, SOL + 5.4, 6.2, 180, 28);
 			photo(jeu, solo, "x2-escalier", 1936, SOL + 4, 12, 180, 4);
 			photo(jeu, solo, "x3-escalier-gothique", 1937.5, SOL + 6.5, 6.5, 180, 14);
@@ -538,6 +541,16 @@ public class CapturesClient implements FabricClientGameTest {
 				piece(monde, i == 0 || i == 7 ? Piece.POTEAU_LEGER : k == 0 ? Piece.BALUSTRADE_POIRE : Piece.BALUSTRADE_ARCADES, x0 + i, h, 2, n, brun);
 			}
 		}
+		// un mur entre des colonnes : boiserie, cimaise, corniche ; et une balustrade entre deux colonnes
+		for (int x = 1949; x < 1951; x++) for (int y = 0; y < 9; y++) poser(monde, x, SOL + y, -1, mur);
+		for (int k = 0; k < 3; k++) for (int y = 0; y < 6; y++) poserSur(monde, c[0], 1880 + k * 4, y, 0, Direction.SOUTH, k == 1 ? pierre : brun, 0);
+		for (int x = 1881; x < 1888; x++) if (x != 1884) {
+			for (int y = 0; y < 2; y++) poserSur(monde, x < 1884 ? Piece.RAMPANT_INCRUSTE : Piece.RAMPANT_LAMES, x, y, 0, Direction.SOUTH, brun, 0);
+			poserSur(monde, Piece.RAMPANT_CIMAISE, x, 3, 0, Direction.SOUTH, brun, 0);
+			piece(monde, Piece.CORNICHE_LEGERE, x, 5, 0, n, brun);
+		}
+		for (int k = 0; k < 2; k++) for (int y = 0; y < 4; y++) poserSur(monde, c[0], 1881 + k * 4, y, 4, Direction.UP, brun, 0);
+		for (int x = 1882; x < 1885; x++) piece(monde, Piece.BALUSTRADE_TOUPIE, x, 0, 4, n, brun);
 		// panneaux plats
 		contre(monde, Piece.PLAT_FRISE, 1899, 4, 5, 1, brun);
 		for (int x = 0; x < 5; x++) for (int y = 1; y < 4; y++) piece(monde, Piece.PLAT_CLAIRE, 1897 + x, y, 3, n, brun);
