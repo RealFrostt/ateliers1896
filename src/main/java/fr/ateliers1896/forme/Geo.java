@@ -282,7 +282,7 @@ public final class Geo {
 
 	// --- decoupe en blocs
 
-	/** Repartit les faces dans lx x ly x lz blocs. Ce qui depasse reste au bloc du bord, sauf si strict. */
+	/** Repartit les faces dans lx x ly x lz blocs. Ce qui depasse reste au bloc du bord ; si strict, on le jette en largeur et en profondeur. */
 	@SuppressWarnings("unchecked")
 	public List<Face>[] decouper(int lx, int ly, int lz, boolean strict) {
 		List<Face>[] r = new List[lx * ly * lz];
@@ -297,6 +297,7 @@ public final class Geo {
 			}
 			polys.add(p);
 			for (int axe = 0; axe < 3; axe++) {
+				boolean net = strict && axe != 1;
 				List<double[][]> suite = new ArrayList<>();
 				for (double[][] q : polys) {
 					double lo = 1e9, hi = -1e9;
@@ -304,8 +305,8 @@ public final class Geo {
 						lo = Math.min(lo, z[axe]);
 						hi = Math.max(hi, z[axe]);
 					}
-					int de = Math.max(strict ? 0 : 1, (int) Math.floor(lo + 1e-7) + 1), a = Math.min(strict ? dim[axe] : dim[axe] - 1, (int) Math.ceil(hi - 1e-7) - 1);
-					if (strict && lo < -1e-7) de = 0;
+					int de = Math.max(net ? 0 : 1, (int) Math.floor(lo + 1e-7) + 1), a = Math.min(net ? dim[axe] : dim[axe] - 1, (int) Math.ceil(hi - 1e-7) - 1);
+					if (net && lo < -1e-7) de = 0;
 					double[][] reste = q;
 					for (int c = de; c <= a && reste != null; c++) {
 						double[][] bas = couper(reste, axe, c, false);
@@ -326,7 +327,7 @@ public final class Geo {
 					for (double[] z : q) m += z[axe] / q.length;
 					c[axe] = (int) Math.floor(m - n[axe] / l * 1e-4);
 					if (c[axe] < 0 || c[axe] >= dim[axe]) {
-						dehors = true;
+						dehors |= axe != 1;
 						c[axe] = Math.max(0, Math.min(dim[axe] - 1, c[axe]));
 					}
 				}
