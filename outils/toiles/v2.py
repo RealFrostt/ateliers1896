@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/home/claude/ateliers1896/outils/toiles')
+import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from fin import *
 import formes
 from scipy.ndimage import distance_transform_edt as edt,binary_opening,label
@@ -199,4 +199,4 @@ def salle(out):
             g.box(c,y,-1,c+1,y+1,0,'gap')
     for x,b,n,*r in F: pose(g,x,b,n,*r)
     g.rendu(out,(14.2,3.3,8.0),(8.6,3.6,0),68,1800,850,sI=0,amb=1.,aod=.35,ss=2,ao=16)
-if __name__=='__main__': salle('/home/claude/ateliers1896/outils/toiles/vitraux-biais.png')
+if __name__=='__main__': salle('vitraux-biais.png')

@@ -253,3 +253,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Essai3 juge mauvais en jeu : cadre, sol, corniche et arche sortaient sans dessin. Cause : reserve de 800 images, remplie par les tailles intermediaires d'une fenetre montee bloc par bloc, jamais rendue. Corrige : 2646 places, images identiques partagees, une seule image pour les faces sombres, menage automatique quand la reserve est pleine.
 - Fenetres jugees trop petites : un seul dessin jusqu'a 12 de large (arcs dans l'arc a partir de 6), ouverture remplie d'un coup jusqu'a 60 x 60.
 - Plafond a caissons d'astres : refuse. Il veut la Sainte-Chapelle : fond bleu, etoiles heraldiques diverses qui font un vrai ciel, un autre avec des lunes, un autre avec des soleils. Dallage a cabochons : a faire plus petit, c'est un carrelage.
+
+## Avis sur la 0.13.0-essai4 (27 decembre 2026)
+- Les cinq pieces : « oui, ca rend, c'est bon ». Fenetre vue avec ses shaders, dedans et dehors.
+- Vitres : il veut de vraies vitres, la lumiere ne les traverse pas. Il craint les bugs.
+- Ciels : dessin refuse, trois images de reference donnees (etoile gravee a huit branches, soleil a rayons ondules sans visage, croissant heraldique ombre).
+- Carrelage : quatre par bloc, texture a refaire, trop loin de la direction artistique.
+- Il veut tout coder et compiler en une fois, et economiser les tokens. Suite dans une nouvelle conversation : voir PASSATION.md.

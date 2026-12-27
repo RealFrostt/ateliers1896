@@ -1,5 +1,11 @@
 import sys,os,subprocess,struct;import numpy as np;from math import *
-sys.path.insert(0,'/home/claude/ateliers1896/outils');sys.path.append('/home/claude/atelier')
+import pathlib,tempfile
+ICI=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(ICI));sys.path.insert(1,str(ICI.parent));TMP=pathlib.Path(tempfile.gettempdir())/'ateliers_rendu'
+def moteur():
+    """petit moteur de rendu en C, compile au premier usage"""
+    TMP.mkdir(exist_ok=True);r=TMP/'r'
+    if not r.exists(): subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp',str(ICI/'r.c'),'-o',str(r),'-lm'],check=True)
+    return str(r)
 import textures as X
 from PIL import Image
 hx=X.hx;TX={}
@@ -64,11 +70,12 @@ class G:
     def rendu(s,out,eye,at,fov=60,W=1600,H=900,sun=(.35,.6,.9),sI=.42,amb=.98,aod=1.3,ss=2,ao=14):
         e=np.array(eye,float);f=np.array(at,float)-e;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);k=tan(radians(fov/2));S=np.array(sun)/np.linalg.norm(sun)
         ns=list(TX);ix={n:i for i,n in enumerate(ns)}
-        with open('/tmp/e/f/s.bin','wb') as F:
+        TMP.mkdir(exist_ok=True)
+        with open(TMP/'s.bin','wb') as F:
             F.write(struct.pack('20f',*e,*(r*k),*(u*k),*f,*S,sI,amb,aod,0,0));F.write(struct.pack('i',len(ns)))
             for n in ns: a=TX[n];F.write(struct.pack('2i',a.shape[1],a.shape[0]));F.write(a[...,:3].tobytes())
             F.write(struct.pack('i',len(s.t)));dt=np.dtype([('f','<f4',15),('m','<i4')]);A=np.zeros(len(s.t),dt);A['f']=[t[:15] for t in s.t];A['m']=[ix[t[15]] for t in s.t];F.write(A.tobytes())
-        subprocess.run(['/tmp/e/f/r','/tmp/e/f/s.bin','/tmp/e/f/o.raw',str(W),str(H),str(ss),str(ao)],check=True);Image.frombytes('RGB',(W,H),open('/tmp/e/f/o.raw','rb').read()[:3*W*H]).save(out);print(out,len(s.t)//2,'quads')
+        subprocess.run([moteur(),str(TMP/'s.bin'),str(TMP/'o.raw'),str(W),str(H),str(ss),str(ao)],check=True);Image.frombytes('RGB',(W,H),open(TMP/'o.raw','rb').read()[:3*W*H]).save(out);print(out,len(s.t)//2,'quads')
 class Ctx:
     def __init__(s,g,x,y,z,t,mir,k):
         c,q=[(1,0),(0,-1),(-1,0),(0,1)][t%4];s.g=g
