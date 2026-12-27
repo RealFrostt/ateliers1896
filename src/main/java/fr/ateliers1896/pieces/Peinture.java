@@ -117,6 +117,11 @@ public final class Peinture {
 		return PARTIES[n] + " : " + nom + " (" + c + " pièces).";
 	}
 
+	/** Meme famille : un tapis et son motif, un rideau et son lambrequin, les vitraux entre eux. */
+	private static boolean parent(Piece a, Piece b) {
+		return a.variantes() == b.variantes() && a.genre == b.genre && a.id.substring(0, 2).equals(b.id.substring(0, 2)) || a.genre == Piece.Genre.MURAL && b.genre == Piece.Genre.MURAL && a.variantes() == 4 && b.variantes() == 4;
+	}
+
 	/** Sans bloc dans l'autre main : couper un panneau, decorer un autre cote, tourner. */
 	public static String regler(Level monde, BlockPos pos, PieceEntite e, Direction face, Vec3 point, boolean accroupi) {
 		Donnee d = e.donnee();
@@ -124,6 +129,26 @@ public final class Peinture {
 		if (d.pente()) {
 			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 2) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);
 			return "Équerre : pente inversée.";
+		}
+		if (d.piece().variantes() > 1) {
+			int n = d.piece().variantes(), apres = (Math.floorMod(d.i(), n) + 1) % n, c = 0;
+			boolean seul = d.piece() == Piece.BIBLIOTHEQUE_OBJET;
+			Set<BlockPos> vus = new HashSet<>(Set.of(pos));
+			Deque<BlockPos> file = new ArrayDeque<>(vus);
+			while (!file.isEmpty() && c < 4096) {
+				BlockPos a = file.poll();
+				((PieceEntite) monde.getBlockEntity(a)).varier(apres);
+				PieceBloc.rafraichir(monde, a);
+				c++;
+				if (!seul) for (BlockPos q : BlockPos.betweenClosed(a.offset(-1, -1, -1), a.offset(1, 1, 1))) {
+					BlockPos b = q.immutable();
+					if (!vus.contains(b) && monde.getBlockEntity(b) instanceof PieceEntite w && w.donnee() != null && parent(w.donnee().piece(), d.piece()) && Math.floorMod(w.donnee().i(), n) == Math.floorMod(d.i(), n)) {
+						vus.add(b);
+						file.add(b);
+					}
+				}
+			}
+			return seul ? "Équerre : objet suivant." : "Équerre : couleur suivante (" + c + " blocs).";
 		}
 		if (d.piece().genre == Piece.Genre.MUR && face.getAxis().isHorizontal()) {
 			int local = -1;

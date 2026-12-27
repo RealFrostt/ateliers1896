@@ -82,11 +82,16 @@ public final class Voisinage {
 		return dir == 4 ? 1 : dir == 5 ? -1 : !d.pente() ? 0 : dir == dir(d, 0) ? 1 : dir == dir(d, 2) ? -1 : 0;
 	}
 
+	/** Livres et objets partagent les memes rayonnages. */
+	private static Piece famille(Piece p) {
+		return p == Piece.BIBLIOTHEQUE_OBJET ? Piece.BIBLIOTHEQUE : p;
+	}
+
 	private static boolean suite(Monde m, int x, int y, int z, int dir, int cote) {
 		Donnee a = m.lire(x, y, z);
 		if (a == null) return false;
 		Donnee b = m.lire(x + (dir < 4 ? SENS[dir][0] : 0), y + saut(a, dir), z + (dir < 4 ? SENS[dir][1] : 0));
-		return b != null && a.piece == b.piece && a.teinte == b.teinte && a.pente() == b.pente() && (!a.pente() || dir(a, 0) == dir(b, 0)) && decore(b, cote) && !coupe(a, b, dir);
+		return b != null && famille(a.piece) == famille(b.piece) && a.teinte == b.teinte && a.pente() == b.pente() && (!a.pente() || dir(a, 0) == dir(b, 0)) && decore(b, cote) && !coupe(a, b, dir);
 	}
 
 	private static int compter(Monde m, int x, int y, int z, int dir, int cote, int max) {
@@ -110,6 +115,15 @@ public final class Voisinage {
 		}
 		a[o] = g ? 1 : 0;
 		a[o + 1] = r ? 1 : 0;
+		if (d.piece.ordinal() > Piece.MEDAILLON.ordinal()) {
+			a[o + 2] = suite(m, x, y, z, 4, c) ? 1 : 0;
+			a[o + 3] = suite(m, x, y, z, 5, c) ? 1 : 0;
+			if (d.piece == Piece.NICHE) a[o + 8] = compter(m, x, y, z, gauche, c, 15) % 2;
+			// les livres changent d'un bloc a l'autre, toujours de la meme facon au meme endroit
+			if (d.piece == Piece.BIBLIOTHEQUE) a[o + 9] = Math.floorMod((x * 73 + y * 179 + z * 283) ^ (x * 7 + y * 3 + z * 5), 6);
+			a[o + 10] = Math.floorMod(d.i, d.piece.variantes());
+			return;
+		}
 		boolean panneau = d.piece == Piece.PANNEAU || d.piece == Piece.INCRUSTE || d.piece == Piece.LAMBRIS || d.piece == Piece.ENCADRE;
 		if (panneau || d.piece == Piece.PILASTRE || d.piece == Piece.GOTHIQUE) {
 			a[o + 4] = compter(m, x, y, z, 4, c, 2);
@@ -148,7 +162,30 @@ public final class Voisinage {
 		return r;
 	}
 
+	/** Colonne logee dans le mur : au milieu de la face, ou dans l'angle si le mur tourne juste a cote. */
+	private static Site colonneMurale(Monde m, Donnee d, int x, int y, int z) {
+		int[] a = new int[6];
+		for (int s = 0; s < 4; s++) {
+			int[] v = SENS[new int[] {1, 0, 3, 2}[s]], r = SENS[new int[] {0, 3, 2, 1}[s]];
+			if (m.plein(x + v[0], y, z + v[1])) continue;
+			a[s] = m.plein(x + v[0] - r[0], y, z + v[1] - r[1]) ? 2 : m.plein(x + v[0] + r[0], y, z + v[1] + r[1]) ? 3 : 1;
+		}
+		int h = 0, b = 0;
+		while (h < 15 && colonne(m, d, x, y + h + 1, z)) h++;
+		while (b < 15 && colonne(m, d, x, y - b - 1, z)) b++;
+		boolean bague = h > 0 && b > 0 && (h == b || h == b + 1) && h + b >= 4;
+		a[4] = h == 0 ? 0 : bague ? 2 : 5;
+		a[5] = b == 0 ? 0 : bague ? 2 : 1;
+		return new Site(d.piece, a, 0, false);
+	}
+
+	private static boolean colonne(Monde m, Donnee d, int x, int y, int z) {
+		Donnee b = m.lire(x, y, z);
+		return b != null && b.piece == d.piece;
+	}
+
 	private static Site mur(Monde m, Donnee brut, int x, int y, int z) {
+		if (brut.piece == Piece.COLONNE_MURALE || brut.piece == Piece.COLONNE_MURALE_CARREE) return colonneMurale(m, brut, x, y, z);
 		Donnee d = new Donnee(brut.piece, brut.tour, brut.miroir, visibles(m, brut, x, y, z), brut.coupes, brut.large, brut.i, brut.j, brut.teinte);
 		if (!d.pente()) {
 			int[] a = new int[1 + 4 * Atelier.COTE];
@@ -191,10 +228,14 @@ public final class Voisinage {
 		a[5] = ici > 0 ? ici : 1;
 	}
 
+	private static boolean ronde(Piece p) {
+		return p == Piece.COLONNE || p == Piece.COLONNE_CARREE;
+	}
+
 	private static boolean pareil(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
 		if (b == null || b.applique() != d.applique() || d.applique() && b.tour != d.tour) return false;
-		return b.piece == d.piece && (d.piece == Piece.COLONNE || d.piece.genre == Piece.Genre.MURAL ? d.piece == Piece.COLONNE || b.tour == d.tour : b.tour % 2 == d.tour % 2);
+		return b.piece == d.piece && (ronde(d.piece) || d.piece.genre == Piece.Genre.MURAL ? ronde(d.piece) || b.tour == d.tour : b.tour % 2 == d.tour % 2);
 	}
 
 	public static Site lire(Monde m, int x, int y, int z) {
@@ -206,6 +247,9 @@ public final class Voisinage {
 			}
 			case ARC -> {
 				return new Site(d.piece, new int[] {Math.max(1, d.large), Math.max(0, Math.min(d.large - 1, d.i)), Math.max(0, Math.min(d.piece.rangs(d.large) - 1, d.j)), d.applique() ? 1 : 0}, d.tour, d.miroir);
+			}
+			case KIT -> {
+				return new Site(d.piece, new int[] {Math.max(0, Math.min(d.piece.large - 1, d.i)), Math.max(0, Math.min(d.piece.haut - 1, d.j)), d.applique() ? 1 : 0}, d.tour, d.miroir);
 			}
 			case RAMPE -> {
 				int f = m.marche(x, y - 1, z);
@@ -230,6 +274,8 @@ public final class Voisinage {
 			}
 			case SOL -> {
 				if (d.piece == Piece.PLAFOND_CAISSONS) return new Site(d.piece, new int[] {Math.floorMod(x, 3), Math.floorMod(z, 3)}, 0, false);
+				if (d.piece == Piece.PLAFOND_SOLIVES || d.piece == Piece.PLAFOND_VOLIGES) return d.tour % 2 == 0 ? new Site(d.piece, new int[] {Math.floorMod(x, 3), Math.floorMod(z, 3)}, 0, false) : new Site(d.piece, new int[] {Math.floorMod(z, 3), Math.floorMod(-x, 3)}, 1, false);
+				if (d.piece.id.startsWith("plafond_")) return new Site(d.piece, new int[] {Math.floorMod(x, 6), Math.floorMod(z, 6)}, 0, false);
 				if (d.piece == Piece.PLANCHER) return new Site(d.piece, new int[] {0, 0}, d.tour % 2, false);
 				return new Site(d.piece, new int[] {Math.floorMod(x, 8), Math.floorMod(z, 8)}, 0, false);
 			}
@@ -246,26 +292,61 @@ public final class Voisinage {
 				return new Site(d.piece, a, 0, false);
 			}
 			default -> {
-				int[] a = new int[7];
+				if (d.piece == Piece.TAPIS || d.piece == Piece.TAPIS_MOTIF) return tapis(m, d, x, y, z);
+				int[] a = new int[10];
 				int e = dir(d, 0);
 				a[0] = pareil(m, d, x - SENS[e][0], y, z - SENS[e][1]) ? 1 : 0;
 				a[1] = pareil(m, d, x + SENS[e][0], y, z + SENS[e][1]) ? 1 : 0;
-				int max = d.piece == Piece.COLONNE ? 15 : 1;
+				int max = ronde(d.piece) || d.piece == Piece.VITRAIL_ROSACE ? 15 : d.piece == Piece.RIDEAU_RETENU ? 2 : 1;
 				while (a[4] < max && pareil(m, d, x, y + a[4] + 1, z)) a[4]++;
 				while (a[5] < max && pareil(m, d, x, y - a[5] - 1, z)) a[5]++;
 				a[2] = Math.min(1, a[4]);
 				a[3] = Math.min(1, a[5]);
-				if (d.piece == Piece.COLONNE) {
+				if (ronde(d.piece)) {
 					// seuls le bas, le haut et la bague du milieu changent
 					boolean bague = a[4] > 0 && a[5] > 0 && (a[4] == a[5] || a[4] == a[5] + 1) && a[4] + a[5] >= 4;
 					int h = a[4], b = a[5];
 					a = new int[] {0, 0, 0, 0, h == 0 ? 0 : bague ? 2 : 5, b == 0 ? 0 : bague ? 2 : 1, 0};
 					if (d.applique()) baguer(m, d, x, y, z, h, b, a);
 				}
+				if (d.piece == Piece.VITRAIL_ROSACE) {
+					while (a[8] < 15 && pareil(m, d, x - SENS[e][0] * (a[8] + 1), y, z - SENS[e][1] * (a[8] + 1))) a[8]++;
+					a[8] %= 2;
+					a[9] = a[5] % 2;
+					a[4] = a[5] = 0;
+				}
+				if (a.length > 7) a[7] = Math.floorMod(d.i, d.piece.variantes());
 				if (d.applique()) a[6] = 1;
 				return new Site(d.piece, a, d.tour, d.miroir);
 			}
 		}
+	}
+
+	/** Meme tapis : meme couleur, champ ou motif. */
+	private static boolean tisse(Monde m, Donnee d, int x, int y, int z, boolean motif) {
+		Donnee b = m.lire(x, y, z);
+		return b != null && (b.piece == Piece.TAPIS_MOTIF || !motif && b.piece == Piece.TAPIS) && Math.floorMod(b.i, 4) == Math.floorMod(d.i, 4);
+	}
+
+	private static Site tapis(Monde m, Donnee d, int x, int y, int z) {
+		int[] a = new int[13];
+		for (int s = 0; s < 4; s++) {
+			int[] u = SENS[s], v = SENS[(s + 1) % 4];
+			a[s] = tisse(m, d, x + u[0], y, z + u[1], false) ? 1 : 0;
+			a[4 + s] = tisse(m, d, x + u[0] + v[0], y, z + u[1] + v[1], false) ? 1 : 0;
+		}
+		a[8] = Math.floorMod(d.i, 4);
+		if (d.piece == Piece.TAPIS_MOTIF) {
+			while (a[9] < 15 && tisse(m, d, x - a[9] - 1, y, z, true)) a[9]++;
+			while (a[10] < 15 && tisse(m, d, x, y, z - a[10] - 1, true)) a[10]++;
+			a[9] %= 2;
+			a[10] %= 2;
+			a[11] = tisse(m, d, x + 1, y, z, true) ? 1 : 0;
+			a[12] = tisse(m, d, x, y, z + 1, true) ? 1 : 0;
+			for (int s = 0; s < 8; s++) a[s] = 1;
+			for (int s = 0; s < 4; s++) a[s] = tisse(m, d, x + SENS[s][0], y, z + SENS[s][1], false) ? 1 : 0;
+		}
+		return new Site(d.piece, a, 0, false);
 	}
 
 	private static int rang(Monde m, Donnee d, int x, int y, int z, int s) {

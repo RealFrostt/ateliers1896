@@ -98,6 +98,10 @@ BLEU=['#22314a','#273853','#2d3f5c','#334766','#3b5071']
 save('menuiserie_bleue',ramp(np.clip(TS.peint(1200),0,.999),BLEU))
 save('menuiserie_bleue_cadre',ramp(np.clip(TS.peint(1230,.6),0,.999),BLEU));T['menuiserie_bleue_cadre_h']=T['menuiserie_bleue_cadre'].transpose(1,0,2)
 save('menuiserie_bleue_champ',ramp(np.clip(TS.peint(1240,.6)+.03,0,.999),cl(BLEU,1.08)))
+# bois tourne : meme teinte, fil plus calme, pour les colonnes et les arches ; dorure eteinte
+for n in('bois_brun_cire','bois_noyer_dore','menuiserie_bleue'):
+    for a,b,k in(('cadre','tourne',1.04),('champ','tourne_clair',1.)): q=T[f'{n}_{a}'].astype(float);m=q.reshape(-1,3).mean(0);save(f'{n}_{b}',m*k+(q-m)*.42)
+q=T['dorure'].astype(float);save('dorure_patinee',(q*.80+q.mean(2,keepdims=True)*.20)*np.array([.86,.78,.70]))
 # --- a partir d'ici, motifs plus petits (4 x 4 blocs)
 N=128
 fbm_=fbm

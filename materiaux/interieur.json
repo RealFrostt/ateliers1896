@@ -163,6 +163,13 @@
      }
     },
     {
+     "id": "dorure_patinee",
+     "nom": "Dorure patinée",
+     "textures": {
+      "p": "dorure_patinee"
+     }
+    },
+    {
      "id": "bronze",
      "nom": "Bronze patiné",
      "textures": {

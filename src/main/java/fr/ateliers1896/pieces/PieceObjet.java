@@ -31,12 +31,15 @@ public class PieceObjet extends BlockItem {
 	private static final Direction[] SENS = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
 	public final Piece piece;
 	public final boolean incline;
+	/** Couleur du tissu, du tapis, ou objet pose sur le rayon. */
+	public final int variante;
 	private final String[] noms;
 
-	public PieceObjet(PieceBloc bloc, boolean incline, String[] noms, Properties proprietes) {
+	public PieceObjet(PieceBloc bloc, boolean incline, int variante, String[] noms, Properties proprietes) {
 		super(bloc, proprietes);
 		piece = bloc.piece;
 		this.incline = incline;
+		this.variante = variante;
 		this.noms = noms;
 	}
 
@@ -88,7 +91,7 @@ public class PieceObjet extends BlockItem {
 		Player joueur = c.getPlayer();
 		BlockState[] m = matieres();
 		boolean remplace = c.replacingClickedOnBlock();
-		String erreur = poser(monde, c.getClickedPos(), remplace ? Direction.UP : c.getClickedFace(), c.getHorizontalDirection(), piece, m, incline, joueur != null && joueur.isShiftKeyDown());
+		String erreur = poser(monde, c.getClickedPos(), remplace ? Direction.UP : c.getClickedFace(), c.getHorizontalDirection(), piece, m, incline, joueur != null && joueur.isShiftKeyDown(), variante);
 		if (erreur != null) {
 			if (joueur != null) joueur.displayClientMessage(Component.literal(erreur), true);
 			return InteractionResult.FAIL;
@@ -100,15 +103,24 @@ public class PieceObjet extends BlockItem {
 	}
 
 	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m) {
-		return poser(monde, pos, face, regard, piece, m, false, false);
+		return poser(monde, pos, face, regard, piece, m, false, false, 0);
+	}
+
+	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean incline, boolean inverse) {
+		return poser(monde, pos, face, regard, piece, m, incline, inverse, 0);
 	}
 
 	/** Pose sans joueur : renvoie null, ou la raison du refus. */
-	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean incline, boolean inverse) {
+	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean incline, boolean inverse, int variante) {
+		if (piece.genre == Piece.Genre.KIT) return kit(monde, pos, face, regard, piece, m, inverse);
+		if (piece == Piece.COLONNE_MURALE || piece == Piece.COLONNE_MURALE_CARREE) m = m.clone();
 		boolean contre = face.getAxis().isHorizontal();
 		if (piece.genre == Piece.Genre.MUR) {
 			if (incline) mettre(monde, pos, piece, vers(montee(monde, pos, regard, inverse)), m, 5, 1, 0, 0);
-			else mettre(monde, pos, piece, face(regard.getOpposite()), m, 15, 0, 0, 0);
+			else {
+				if (piece == Piece.COLONNE_MURALE || piece == Piece.COLONNE_MURALE_CARREE) m[1] = mur(monde, pos, regard, m[1]);
+				mettre(monde, pos, piece, face(regard.getOpposite()), m, piece.cotes(), 0, variante, 0);
+			}
 			return null;
 		}
 		// posee sur une piece deja au mur, elle continue du meme cote ; sur une piece libre, elle reste libre
@@ -127,14 +139,79 @@ public class PieceObjet extends BlockItem {
 		}
 		if (piece.genre == Piece.Genre.ARC) return arc(monde, pos, regard, piece, m, applique ? tour : -1);
 		if (!applique) tour = switch (piece) {
-			case CADRE, MIROIR -> face(face.getAxis().isHorizontal() ? face : regard.getOpposite());
+			case CADRE, MIROIR, CONSOLE_GALERIE, RIDEAU, RIDEAU_RETENU, LAMBREQUIN -> face(face.getAxis().isHorizontal() ? face : regard.getOpposite());
 			case PIEDROIT -> vers(face.getAxis().isHorizontal() ? face : regard.getClockWise());
 			case POUTRE -> (face.getAxis().isHorizontal() ? face : regard).getAxis() == Direction.Axis.Z ? 1 : 0;
 			case ECHARPE -> vers(regard);
+			case VITRAIL_CHAMP, VITRAIL_LANCETTE, VITRAIL_ROSACE -> regard.getAxis() == Direction.Axis.Z ? 0 : 1;
+			case TAPIS, TAPIS_MOTIF -> 0;
+			case PLAFOND_SOLIVES, PLAFOND_VOLIGES -> regard.getAxis() == Direction.Axis.Z ? 0 : 1;
 			case PLANCHER, FRISE_ENTRELACS, FRISE_LOSANGES, FRISE_GRECQUE, FRISE_FILETS -> regard.getAxis() == Direction.Axis.Z ? 1 : 0;
 			default -> tour;
 		};
-		mettre(monde, pos, piece, tour, m, applique ? 2 : 1, 0, 0, 0);
+		mettre(monde, pos, piece, tour, m, applique ? 2 : 1, 0, variante, 0);
+		// un rideau retenu s'ouvre vers le milieu de la fenetre : son embrasse est du cote ou il touche deja un rideau, un mur, ou a gauche
+		if (piece == Piece.RIDEAU_RETENU) {
+			Direction droite = SENS[tour];
+			boolean retourne = monde.getBlockEntity(pos.below()) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece ? e.donnee().miroir() : monde.getBlockEntity(pos.above()) instanceof PieceEntite h && h.donnee() != null && h.donnee().piece() == piece ? h.donnee().miroir() : inverse || rideau(monde, pos.relative(droite)) && !rideau(monde, pos.relative(droite.getOpposite()));
+			if (retourne) monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.MIROIR, true), Block.UPDATE_ALL);
+		}
+		return null;
+	}
+
+	private static boolean rideau(Level monde, BlockPos p) {
+		return monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee() != null && (e.donnee().piece() == Piece.RIDEAU || e.donnee().piece() == Piece.RIDEAU_RETENU);
+	}
+
+	/** Le mur ordinaire voisin, pour que la colonne s'y fonde. */
+	private static BlockState mur(Level monde, BlockPos pos, Direction regard, BlockState sinon) {
+		for (Direction d : new Direction[] {regard.getClockWise(), regard.getCounterClockWise(), Direction.UP, Direction.DOWN}) {
+			BlockPos p = pos.relative(d);
+			if (matiere(monde, p, monde.getBlockState(p))) return monde.getBlockState(p);
+			if (monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece().genre == Piece.Genre.MUR) {
+				boolean colonne = e.donnee().piece() == Piece.COLONNE_MURALE || e.donnee().piece() == Piece.COLONNE_MURALE_CARREE;
+				if (d.getAxis().isHorizontal() || colonne) return e.matieres()[colonne ? 1 : 0];
+			}
+		}
+		return sinon;
+	}
+
+	/**
+	 * Une piece de kit part de l'appui vise et s'en eloigne. Au sol ou au plafond : vers la droite, vers la gauche si on est accroupi.
+	 * Accroupi contre un mur : elle se colle dessus. Sur une piece de kit : elle continue dans le meme sens ; un troncon part du bout du precedent.
+	 */
+	private static String kit(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m, boolean accroupi) {
+		boolean contre = face.getAxis().isHorizontal(), mural = contre && accroupi, miroir = false;
+		int tour = mural ? face(face) : contre ? vers(face) : vers(accroupi ? regard.getCounterClockWise() : regard.getClockWise());
+		BlockPos vise = pos.relative(face.getOpposite());
+		if (mural) {
+			Direction d = SENS[tour];
+			miroir = !monde.getBlockState(pos.relative(d)).canBeReplaced() && monde.getBlockState(pos.relative(d.getOpposite())).canBeReplaced();
+		} else if (monde.getBlockEntity(vise) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece().genre == Piece.Genre.KIT) {
+			var v = e.donnee();
+			tour = v.tour();
+			miroir = v.miroir();
+			mural = v.applique();
+			if (v.piece().troncon() && piece.troncon()) {
+				Direction d = miroir ? SENS[tour].getOpposite() : SENS[tour];
+				boolean montant = v.piece() == Piece.TRONCON_MONTANT, plat = v.piece() == Piece.TRONCON_ARRIVEE || v.piece() == Piece.TRONCON_LINTEAU;
+				pos = vise.relative(d, -Math.min(v.i(), v.piece().large - 1)).below(Math.min(v.j(), v.piece().haut - 1)).relative(d, montant ? 0 : v.piece().large).above(plat ? 0 : v.piece().haut);
+			}
+		}
+		Direction d = miroir ? SENS[tour].getOpposite() : SENS[tour];
+		int poses = 0, attendus = 0;
+		for (int i = 0; i < piece.large; i++) for (int j = 0; j < piece.haut; j++) {
+			if (Atelier.faire(piece, new int[] {i, j, mural ? 1 : 0}).isEmpty()) continue;
+			attendus++;
+			if (monde.getBlockState(pos.relative(d, i).above(j)).canBeReplaced()) poses++;
+		}
+		if (poses < attendus) return piece.nom + " : il faut " + piece.large + " de large et " + piece.haut + " de haut, libres.";
+		for (int i = 0; i < piece.large; i++) for (int j = 0; j < piece.haut; j++) {
+			if (Atelier.faire(piece, new int[] {i, j, mural ? 1 : 0}).isEmpty()) continue;
+			BlockPos p = pos.relative(d, i).above(j);
+			mettre(monde, p, piece, tour, m, mural ? 2 : 1, 0, i, j);
+			if (miroir) monde.setBlock(p, monde.getBlockState(p).setValue(Voute.MIROIR, true), Block.UPDATE_ALL);
+		}
 		return null;
 	}
 

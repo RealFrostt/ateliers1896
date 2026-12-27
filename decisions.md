@@ -165,3 +165,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Rendus faits par `outils/rendu/su.py`. Avis de l'auteur : en attente.
 - Constaté : un marbre très veiné (rouge royal) noie les ombres peintes ; un marbre calme les laisse lire.
 - Push : toujours pas autorisé.
+
+## 0.12.0 : kits, ombres peintes, accord des anciens et des nouveaux blocs
+- Autorisation de coder et de pousser : « Oui, push, on vas voir ce que ça rend, du coup. » Il juge les kits, le gothique et les plombs en jeu.
+- Les panneaux, pilastres, cimaises et corniches ne sont **pas** repeints : il veut d'abord voir le gothique en jeu.
+- `outils/peintre.py` peint à 32 pixels par bloc. Les ombres sur bois ou marbre deviennent des rectangles plats (matière, clarté) dans `peintures.txt` : l'équerre peut toujours changer la matière. Livres, verre, tissu et tapis sont de petites images.
+- Une arête claire ne peut pas venir d'une couleur : on retire l'ombre d'orientation du jeu sur ces pixels. Non vérifié avec des shaders.
+- Nouveau genre `KIT` : pièce de plusieurs blocs, posée d'un clic depuis son appui. Un tronçon part du bout du précédent. Accroupi : contre un mur.
+- Les voûtes du compas gardent leur dessin (style 0). Colonnes et chapiteaux sculptés : style 1. Le reste : style 2, pans plats.
+- Matières ajoutées : bois tourné (fil plus calme) et dorure patinée. La dorure d'origine n'est pas modifiée ; les finitions des pièces utilisent la patinée.

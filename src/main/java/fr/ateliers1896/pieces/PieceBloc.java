@@ -83,6 +83,17 @@ public class PieceBloc extends Block implements EntityBlock {
 		return s == null ? List.of() : s.facettes();
 	}
 
+	private static final VoxelShape TAPIS = Shapes.box(0, 0, 0, 1, 1 / 16.0, 1);
+
+	private boolean tapis() {
+		return piece == Piece.TAPIS || piece == Piece.TAPIS_MOTIF;
+	}
+
+	/** On passe a travers un rideau. */
+	private boolean tissu() {
+		return piece == Piece.RIDEAU || piece == Piece.RIDEAU_RETENU || piece == Piece.LAMBREQUIN;
+	}
+
 	private VoxelShape volume(BlockGetter monde, BlockPos pos) {
 		List<Facette> f = facettes(monde, pos);
 		if (VOLUMES.size() > 5000) VOLUMES.clear();
@@ -92,13 +103,14 @@ public class PieceBloc extends Block implements EntityBlock {
 	@Override
 	protected VoxelShape getShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
 		if (piece.genre.plein()) return Shapes.block();
+		if (tapis()) return TAPIS;
 		VoxelShape v = volume(monde, pos);
 		return v.isEmpty() ? Shapes.block() : v;
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
-		return piece.genre.plein() ? Shapes.block() : volume(monde, pos);
+		return piece.genre.plein() ? Shapes.block() : tapis() ? TAPIS : tissu() ? Shapes.empty() : volume(monde, pos);
 	}
 
 	/** Un bloc ajoure n'assombrit pas ses voisins. */
@@ -126,7 +138,7 @@ public class PieceBloc extends Block implements EntityBlock {
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
 	public static void rafraichir(Level monde, BlockPos pos) {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
-		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS;
+		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU;
 		if (!loin) return;
 		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
 			BlockPos p = pos.relative(d, n);
@@ -143,7 +155,7 @@ public class PieceBloc extends Block implements EntityBlock {
 		int note = -1;
 		if (monde.getBlockEntity(pos) instanceof PieceEntite e && e.donnee() != null) for (PieceObjet o : PieceObjet.TOUS) {
 			if (o.piece != piece) continue;
-			int n = o.incline == e.donnee().pente() ? 1 : 0;
+			int n = (o.incline == e.donnee().pente() ? 1 : 0) + (piece.variantes() > 1 && o.variante == Math.floorMod(e.donnee().i(), piece.variantes()) ? 20 : 0);
 			BlockState[] a = o.matieres(), b = e.matieres();
 			for (int i = 0; i < 3; i++) if (a[i].equals(b[i])) n += i == 0 ? 8 : 2;
 			if (n > note) {

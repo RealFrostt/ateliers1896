@@ -75,7 +75,7 @@ public class Ateliers1896 implements ModInitializer {
 		Map<String, List<Item>> rangements = new LinkedHashMap<>();
 		for (Catalogue.Objet o : catalogue.objets) {
 			ResourceKey<Item> cle = ResourceKey.create(Registries.ITEM, id(o.id));
-			PieceObjet objet = new PieceObjet(PIECES.get(Piece.valueOf(o.piece)), o.incline, o.matieres, new Item.Properties().setId(cle));
+			PieceObjet objet = new PieceObjet(PIECES.get(Piece.valueOf(o.piece)), o.incline, o.variante, o.matieres, new Item.Properties().setId(cle));
 			rangements.computeIfAbsent(o.onglet, k -> new ArrayList<>()).add(Registry.register(BuiltInRegistries.ITEM, cle, objet));
 			PieceObjet.TOUS.add(objet);
 		}

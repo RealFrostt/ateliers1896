@@ -120,20 +120,31 @@ for f,s,q in((f,s,f"{d['id']}") for i,s,f,d,n in blocs if s in('lambris','cadre'
     FINIT[q+'_'+s]={'id':q,'nom':d['nom'][0].lower()+d['nom'][1:],'ancien':s,**(dict(zip(CLES,(base+'_montant',base+'_champ',base+'_champ','verre_ambre'))) if s=='lambris' else dict(zip(CLES,(base,base,'dorure' if q.endswith('_dore') else 'pierre_unie_10','verre_ambre'))))}
 onglets=list(dict.fromkeys(o['nom'] for o in FI['onglets']))
 for i,n in PIECES.values(): ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:piece','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});fr[f'block.{ID}.{i}']=n
+TOURNE=FI['tourne'];CLARTES=(.30,.40,.52,.68,.84,1.,1.24)
+for k,f in list(FINIT.items()): FINIT[k+'_tourne']={**f,**{c:TOURNE.get(f[c],f[c]) for c in CLES},'ancien':None}
 for k,f in FINIT.items():
     for c in CLES: assert f[c] in PLEINS,(k,f[c])
     ecrire(f'{A}models/matieres/{k}.json',{'parent':'minecraft:block/block','textures':{**{x:f"{ID}:block/{PLEINS[f[c]]['textures']['p']}" for x,c in zip('pdfv',CLES)},'l':'minecraft:block/black_concrete','particle':f"{ID}:block/{PLEINS[f['principale']]['textures']['p']}"}})
 def ton(b,k=1):
-    t=teinte(PLEINS[b]) if 'teinte' in PLEINS[b] else 0xffffffff;return (255<<24|sum(int((t>>q&255)*k)<<q for q in(0,8,16)))-(1<<32)
+    t=teinte(PLEINS[b]) if 'teinte' in PLEINS[b] else 0xffffffff;return (255<<24|sum(min(255,int((t>>q&255)*k))<<q for q in(0,8,16)))-(1<<32)
 for o in FI['onglets']:
     inc=o.get('incline',False);liste_f=o.get('finitions') or [k for k,f in FINIT.items() if f.get('ancien')==o['anciens']]
     for p in o['pieces']:
         pi,pn=PIECES[p]
         for k in liste_f:
-            f=FINIT[k];i=f"{pi}{'_incline' if inc else ''}_{f['id']}";assert i not in ids and all(x['id']!=i for x in objets),i
-            objets.append({'id':i,'piece':p,'incline':inc,'matieres':[f[c] for c in CLES],'onglet':o['nom']});fr[f'item.{ID}.{i}']=f"{pn}{' incliné' if inc and p!='CORNICHE' else ' inclinée' if inc else ''} : {f['nom']}"
-            ecrire(f'{A}models/item/{i}.json',{'fabric:type':f'{ID}:piece','piece':p,'incline':inc,'parent':f'{ID}:matieres/{k}'})
-            ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}','tints':[{'type':'minecraft:constant','value':v} for v in(*(ton(f[c]) for c in CLES),-1,ton(f['principale'],.5))]}})
+            if o.get('tourne'): k+='_tourne'
+            f=FINIT[k]
+            for v,vn in enumerate(o.get('variantes') or [None]):
+                # une couleur remplace la matiere dans le nom, sauf s'il y a plusieurs matieres
+                suite=f['id'] if vn is None else vn if len(liste_f)==1 else f"{vn}_{f['id']}";nom=f['nom'] if vn is None else vn if len(liste_f)==1 else f"{vn}, {f['nom']}"
+                i=f"{pi}{'_incline' if inc else ''}_{suite}";assert i not in ids and all(x['id']!=i for x in objets),i
+                objets.append({'id':i,'piece':p,'incline':inc,'variante':v,'matieres':[f[c] for c in CLES],'onglet':o['nom']});fr[f'item.{ID}.{i}']=f"{pn}{' incliné' if inc and p!='CORNICHE' else ' inclinée' if inc else ''} : {nom}"
+                ecrire(f'{A}models/item/{i}.json',{'fabric:type':f'{ID}:piece','piece':p,'incline':inc,'variante':v,'parent':f'{ID}:matieres/{k}'})
+                ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}','tints':[{'type':'minecraft:constant','value':x} for x in(*(ton(f[c]) for c in CLES),-1,-1,*(ton(f[c],q) for c in CLES[:3] for q in CLARTES))]}})
+# --- carreaux peints : rectangles pour le code Java, images pour les couleurs fixes
+import peintre
+(G/'ateliers1896').mkdir(parents=True,exist_ok=True);(G/'ateliers1896/peintures.txt').write_text(peintre.fichier(),'utf8');(G/A/'textures/block/peint').mkdir(parents=True,exist_ok=True)
+for n,(a,m) in peintre.IMAGES.items(): Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
 for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})

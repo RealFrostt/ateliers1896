@@ -14,8 +14,10 @@ public final class Vitrine implements Voisinage.Monde {
 	private Vitrine() {
 	}
 
+	private int variante;
+
 	private void poser(int x, int y, int z, Piece p, int cotes, int large, int i, int j) {
-		blocs.put(List.of(x, y, z), new Donnee(p, 0, false, cotes, 0, large, i, j));
+		blocs.put(List.of(x, y, z), new Donnee(p, 0, false, cotes, 0, large, p.genre == Piece.Genre.ARC || p.genre == Piece.Genre.KIT ? i : variante, j));
 	}
 
 	@Override
@@ -34,10 +36,17 @@ public final class Vitrine implements Voisinage.Monde {
 		return d != null && d.piece().genre.plein();
 	}
 
-	public static List<Facette> faces(Piece p, boolean incline) {
+	public static List<Facette> faces(Piece p, boolean incline, int variante) {
 		Vitrine v = new Vitrine();
+		v.variante = variante;
 		switch (p.genre) {
-			case MUR -> v.poser(0, 0, 0, p, incline ? 5 : 15, incline ? 1 : 0, 0, 0);
+			case MUR -> {
+				int h = p == Piece.COLONNE_MURALE || p == Piece.COLONNE_MURALE_CARREE ? 3 : p == Piece.NICHE ? 2 : 1;
+				for (int y = 0; y < h; y++) v.poser(0, y, 0, p, incline ? 5 : p.cotes(), incline ? 1 : 0, 0, 0);
+			}
+			case KIT -> {
+				for (int i = 0; i < p.large; i++) for (int j = 0; j < p.haut; j++) v.poser(i, j, 0, p, 1, 0, i, j);
+			}
 			case ARC -> {
 				for (int i = 0; i < 4; i++) for (int j = 0; j < p.rangs(4); j++) v.poser(i, j, 0, p, 1, 4, i, j);
 			}
@@ -45,8 +54,9 @@ public final class Vitrine implements Voisinage.Monde {
 				for (int x = 0; x < 3; x++) v.poser(x, 0, 0, p, 1, 0, 0, 0);
 			}
 			default -> {
-				int l = p == Piece.MEDAILLON ? 3 : p == Piece.CLAUSTRA || p == Piece.EPIS || p == Piece.CRETE || p == Piece.FRISE_CERCLES ? 2 : 1, h = p == Piece.COLONNE ? 3 : p == Piece.CLAUSTRA ? 2 : 1;
-				for (int x = 0; x < l; x++) for (int y = 0; y < h; y++) for (int z = 0; z < (p == Piece.MEDAILLON ? 3 : 1); z++) v.poser(x, y, z, p, 1, 0, 0, 0);
+				boolean dessous = p.id.startsWith("plafond_");
+				int l = p == Piece.MEDAILLON || dessous ? 3 : p == Piece.CLAUSTRA || p == Piece.EPIS || p == Piece.CRETE || p == Piece.FRISE_CERCLES ? 2 : 1, h = p == Piece.COLONNE || p == Piece.COLONNE_CARREE ? 3 : p == Piece.RIDEAU_RETENU || p == Piece.VITRAIL_LANCETTE ? 2 : p == Piece.CLAUSTRA ? 2 : 1;
+				for (int x = 0; x < l; x++) for (int y = 0; y < h; y++) for (int z = 0; z < (p == Piece.MEDAILLON || dessous ? 3 : 1); z++) v.poser(x, y, z, p, 1, 0, 0, 0);
 			}
 		}
 		List<Facette> r = new ArrayList<>();
@@ -56,10 +66,13 @@ public final class Vitrine implements Voisinage.Monde {
 			float[] q = f.p().clone();
 			for (int i = 0; i < 12; i++) {
 				q[i] += c.get(i % 3);
+				// un plafond se montre a l'envers, sinon on ne verrait que son dos
+				if (p.id.startsWith("plafond_") && i % 3 > 0) q[i] = 1 - q[i];
 				lo[i % 3] = Math.min(lo[i % 3], q[i]);
 				hi[i % 3] = Math.max(hi[i % 3], q[i]);
 			}
-			r.add(new Facette(q, f.uv(), f.nx(), f.ny(), f.nz(), f.m(), f.nuance(), -1));
+			boolean e = p.id.startsWith("plafond_");
+			r.add(new Facette(q, f.uv(), f.nx(), e ? -f.ny() : f.ny(), e ? -f.nz() : f.nz(), f.m(), f.nuance(), -1));
 		}
 		float k = 1 / Math.max(1, Math.max(hi[0] - lo[0], Math.max(hi[1] - lo[1], hi[2] - lo[2])));
 		for (Facette f : r) for (int i = 0; i < 12; i++) f.p()[i] = 0.5f + (f.p()[i] - (lo[i % 3] + hi[i % 3]) / 2) * k;

@@ -157,7 +157,8 @@ public class EssaisServeur {
 				Direction d = regard.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
 				for (int s = -3; s <= 3; s += 6) aide.setBlock(a.relative(d, s), pierre);
 				for (int s = -1; s < 2; s += 2) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(d, 2 * s)), Direction.UP, regard, piece, m) == null, piece.id + " : demi-arc refuse");
-			} else for (int n = 0; n < 3; n++) for (int y = 0; y < 2; y++) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(regard.getClockWise(), n - 1).above(y)), Direction.UP, regard, piece, m) == null, piece.id);
+			} else if (piece.genre == Piece.Genre.KIT) verifier(PieceObjet.poser(monde, aide.absolutePos(a), Direction.UP, regard, piece, m) == null, piece.id + " refusee");
+			else for (int n = 0; n < 3; n++) for (int y = 0; y < 2; y++) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(regard.getClockWise(), n - 1).above(y)), Direction.UP, regard, piece, m) == null, piece.id);
 			int blocs = 0, faces = 0;
 			for (BlockPos q : BlockPos.betweenClosed(aide.absolutePos(BlockPos.ZERO), aide.absolutePos(new BlockPos(6, 6, 6)))) {
 				if (!(monde.getBlockEntity(q) instanceof PieceEntite e)) continue;
@@ -171,7 +172,7 @@ public class EssaisServeur {
 				e.getBlockState().getShape(monde, q);
 			}
 			if (piece.genre == Piece.Genre.SOL) verifier(faces > blocs * 6, piece.id + " : motif absent");
-			verifier(blocs >= 5 && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
+			verifier(blocs >= (piece.genre == Piece.Genre.KIT ? 1 : 5) && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
 		}
 		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", Piece.values().length, max);
 		aide.succeed();
@@ -208,7 +209,7 @@ public class EssaisServeur {
 		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
 		int essais = 0;
 		for (Piece piece : Piece.values()) for (Direction face : Direction.Plane.HORIZONTAL) {
-			if (!piece.applique()) continue;
+			if (!piece.applique() || piece.genre == Piece.Genre.KIT) continue;
 			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 6, 6, 6)) aide.setBlock(p, Blocks.AIR);
 			BlockPos a = new BlockPos(3, 2, 3);
 			aide.setBlock(a.relative(face.getOpposite()), bloc("pierre_lisse_5"));
@@ -232,6 +233,55 @@ public class EssaisServeur {
 		}
 		Ateliers1896.JOURNAL.info("Essai : {} poses contre un mur", essais);
 		aide.succeed();
+	}
+
+	/** Les troncons s'enchainent, des deux cotes ; accroupi, une piece de kit se colle au mur. */
+	@GameTest
+	public void kitArches(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		for (Direction s : new Direction[] {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH}) {
+			for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 7, 7)) aide.setBlock(p, Blocks.AIR);
+			BlockPos a = aide.absolutePos(new BlockPos(s == Direction.WEST ? 6 : 1, 1, s == Direction.NORTH ? 6 : 1));
+			monde.setBlock(a.relative(s.getOpposite()), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+			verifier(PieceObjet.poser(monde, a, s, s, Piece.TRONCON_DEPART, m) == null, "depart");
+			// on vise n'importe quel bloc du depart : le suivant va au bout
+			verifier(PieceObjet.poser(monde, a.relative(s), s, s, Piece.TRONCON_COUDE_HAUT, m) == null, "coude haut");
+			verifier(monde.getBlockEntity(a.relative(s).above(2)) instanceof PieceEntite e && e.donnee().piece() == Piece.TRONCON_COUDE_HAUT && e.donnee().i() == 0 && e.donnee().j() == 0, "le coude ne part pas du bout, vers " + s);
+			verifier(PieceObjet.poser(monde, a.relative(s).above(3), Direction.UP, s, Piece.TRONCON_DOUCE, m) == null, "pente douce");
+			verifier(monde.getBlockEntity(a.relative(s, 3).above(5)) instanceof PieceEntite e && e.donnee().piece() == Piece.TRONCON_DOUCE, "la pente ne part pas du bout, vers " + s);
+			verifier(PieceObjet.poser(monde, a, s, s, Piece.ARCHE_ANGLE_GRAND, m) != null, "pose par-dessus une autre piece");
+		}
+		for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, 7, 7, 7)) aide.setBlock(p, Blocks.AIR);
+		BlockPos b = aide.absolutePos(new BlockPos(3, 2, 3));
+		monde.setBlock(b.north(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+		verifier(PieceObjet.poser(monde, b, Direction.SOUTH, Direction.NORTH, Piece.ARCHE_ANGLE, m, false, true) == null && ((PieceEntite) monde.getBlockEntity(b)).donnee().applique(), "angle pas colle au mur");
+		aide.succeed();
+	}
+
+	/** Le tapis choisit bords, angles et champ ; l'equerre change toute sa couleur ; vitrail, niche et rideau suivent leurs voisins. */
+	@GameTest
+	public void kitsPeints(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		BlockPos a = aide.absolutePos(new BlockPos(1, 1, 1));
+		for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) PieceObjet.poser(monde, a.offset(x, 0, z), Direction.UP, Direction.EAST, x > 0 && x < 3 && z > 0 && z < 3 ? Piece.TAPIS_MOTIF : Piece.TAPIS, m);
+		verifier(images(monde, a).contains("tapis0_angle") && images(monde, a.east()).contains("tapis0_bord"), "bords du tapis : " + images(monde, a));
+		verifier(images(monde, a.offset(1, 0, 1)).contains("tapis0_motif2_0_1") && images(monde, a.offset(2, 0, 2)).contains("tapis0_motif2_1_0"), "motif : " + images(monde, a.offset(1, 0, 1)));
+		Peinture.regler(monde, a, (PieceEntite) monde.getBlockEntity(a), Direction.UP, a.getCenter(), false);
+		verifier(images(monde, a.offset(3, 0, 3)).contains("tapis1_angle"), "couleur du tapis : " + images(monde, a.offset(3, 0, 3)));
+		BlockPos v = a.offset(0, 2, 0);
+		for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) PieceObjet.poser(monde, v.offset(x, y, 0), Direction.UP, Direction.NORTH, Piece.VITRAIL_ROSACE, m);
+		verifier(images(monde, v).contains("vitrail0_rosace2_0_0") && images(monde, v.offset(1, 1, 0)).contains("vitrail0_rosace2_1_1"), "rosace : " + images(monde, v));
+		for (int y = 0; y < 3; y++) PieceObjet.poser(monde, v.offset(3, y, 0), Direction.UP, Direction.NORTH, Piece.VITRAIL_LANCETTE, m);
+		verifier(images(monde, v.offset(3, 0, 0)).contains("vitrail0_lancette3_0_0") && images(monde, v.offset(3, 2, 0)).contains("vitrail0_lancette3_0_2"), "lancette : " + images(monde, v.offset(3, 2, 0)));
+		aide.succeed();
+	}
+
+	private static java.util.List<String> images(net.minecraft.world.level.Level monde, BlockPos p) {
+		java.util.List<String> l = new java.util.ArrayList<>();
+		for (var f : PieceBloc.facettes(monde, p)) if (f.m() >= fr.ateliers1896.forme.Peintre.IMAGE) l.add(fr.ateliers1896.forme.Peintre.IMAGES.get(f.m() - fr.ateliers1896.forme.Peintre.IMAGE));
+		return l;
 	}
 
 	/** Un mur incline prend le sens de l'escalier, puis de ses voisins, et se lit d'un bloc a l'autre. */

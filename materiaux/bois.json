@@ -134,6 +134,48 @@
      "textures": {
       "p": "menuiserie_bleue_champ"
      }
+    },
+    {
+     "id": "brun_cire_tourne",
+     "nom": "Bois tourné, brun ciré",
+     "textures": {
+      "p": "bois_brun_cire_tourne"
+     }
+    },
+    {
+     "id": "brun_cire_tourne_clair",
+     "nom": "Bois tourné clair, brun ciré",
+     "textures": {
+      "p": "bois_brun_cire_tourne_clair"
+     }
+    },
+    {
+     "id": "noyer_dore_tourne",
+     "nom": "Bois tourné, noyer doré",
+     "textures": {
+      "p": "bois_noyer_dore_tourne"
+     }
+    },
+    {
+     "id": "noyer_dore_tourne_clair",
+     "nom": "Bois tourné clair, noyer doré",
+     "textures": {
+      "p": "bois_noyer_dore_tourne_clair"
+     }
+    },
+    {
+     "id": "menuiserie_bleue_tourne",
+     "nom": "Bois tourné, menuiserie bleue",
+     "textures": {
+      "p": "menuiserie_bleue_tourne"
+     }
+    },
+    {
+     "id": "menuiserie_bleue_tourne_clair",
+     "nom": "Bois tourné clair, menuiserie bleue",
+     "textures": {
+      "p": "menuiserie_bleue_tourne_clair"
+     }
     }
    ]
   },

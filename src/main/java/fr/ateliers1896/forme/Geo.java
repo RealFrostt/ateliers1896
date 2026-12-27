@@ -25,16 +25,23 @@ public final class Geo {
 	public static final Plan DROIT = (u, v, w) -> new double[] {u, v, w};
 	public final List<Face> faces;
 	private final double[] t;
+	/** 0 : les voutes du compas. 1 : fil du bois droit. 2 : fil droit et formes a pans plats. */
+	final int style;
 	/** Appliquee aux faces suivantes. */
 	public float nuance = 1;
 
 	public Geo() {
-		this(new ArrayList<>(), new double[] {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0});
+		this(0);
 	}
 
-	private Geo(List<Face> faces, double[] t) {
+	public Geo(int style) {
+		this(new ArrayList<>(), new double[] {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}, style);
+	}
+
+	private Geo(List<Face> faces, double[] t, int style) {
 		this.faces = faces;
 		this.t = t;
+		this.style = style;
 	}
 
 	/** Repere local : tour quarts de tour vus de dessus, x retourne si miroir, echelle k. */
@@ -47,7 +54,7 @@ public final class Geo {
 			n[6 + i] = d[i];
 			n[9 + i] = o[i];
 		}
-		return new Geo(faces, n);
+		return new Geo(faces, n, style);
 	}
 
 	public Geo at(double x, double y, double z) {
@@ -61,7 +68,7 @@ public final class Geo {
 			n[3 + i] = b[i];
 			n[6 + i] = d[i];
 		}
-		return new Geo(faces, n);
+		return new Geo(faces, n, style);
 	}
 
 	/** Repere incline : y monte de k par bloc vers la droite. */
@@ -71,7 +78,7 @@ public final class Geo {
 			n[i] = a[i];
 			n[9 + i] = o[i];
 		}
-		return new Geo(faces, n);
+		return new Geo(faces, n, style);
 	}
 
 	private double[] lin(double x, double y, double z) {
@@ -159,9 +166,6 @@ public final class Geo {
 	 * Fait glisser un profil ferme le long d'un chemin plan. Le profil est donne en (n, w) : n a gauche du sens de marche, w en epaisseur.
 	 * mats : une matiere par arete du profil. La texture suit le chemin.
 	 */
-	/** 0 : 0.11.0. 1 : fil du bois droit. 2 : fil droit et formes a pans plats. */
-	static final int STYLE = Integer.getInteger("style", 0);
-
 	public void balayer(List<double[]> chemin, double[][] profil, int[] mats, boolean ferme, boolean bouts, Plan plan) {
 		int n = chemin.size(), k = profil.length;
 		double[][] ecart = new double[n][];
@@ -205,7 +209,7 @@ public final class Geo {
 				}
 				// au-dela d'un bloc, la decoupe repartit la texture
 				double[][] uv = pas > 1.001 ? null : new double[][] {{u0, base}, {u0, base + pas}, {u1, base + pas}, {u1, base}};
-				if (STYLE > 0 && uv != null) {
+				if (style > 0 && uv != null) {
 					// le fil reste droit : chaque coin prend sa vraie position le long du chemin
 					double[] A = chemin.get(i), B = chemin.get(s);
 					double tx = (B[0] - A[0]) / pas, ty = (B[1] - A[1]) / pas;
@@ -258,7 +262,7 @@ public final class Geo {
 
 
 	public void tourner(double x, double y, double z, int pans, double k, int defaut, double... l) {
-		if (STYLE == 2 && pans >= 6) {
+		if (style == 2 && pans >= 6) {
 			pansPlats(x, y, z, k, defaut, l);
 			return;
 		}
@@ -271,7 +275,7 @@ public final class Geo {
 			boolean plat = haut > 1 || Math.abs(y1 - y0) < 0.3 * Math.abs(r1 - r0);
 			for (int i = 0; i < pans; i++) {
 				double a = 2 * Math.PI * i / pans + rot, b = a + 2 * Math.PI / pans, c0 = Math.cos(a), s0 = Math.sin(a), c1 = Math.cos(b), s1 = Math.sin(b), u0 = (i * 0.37) % 1 * (1 - large);
-				if (STYLE > 0 && !plat) {
+				if (style > 0 && !plat) {
 					double h0 = r0 * Math.sin(Math.PI / pans), h1 = r1 * Math.sin(Math.PI / pans);
 					quad(v(x + c0 * r0, y0, z + s0 * r0), v(x + c0 * r1, y1, z + s0 * r1), v(x + c1 * r1, y1, z + s1 * r1), v(x + c1 * r0, y0, z + s1 * r0), m, new double[][] {{0.5 - h0, v0 + haut}, {0.5 - h1, v0}, {0.5 + h1, v0}, {0.5 + h0, v0 + haut}}, v((c0 + c1) * (y1 - y0), 2 * (r0 - r1), (s0 + s1) * (y1 - y0)));
 					continue;

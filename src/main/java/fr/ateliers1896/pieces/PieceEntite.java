@@ -66,6 +66,12 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		changer();
 	}
 
+	/** Couleur suivante, pour les pieces qui en ont plusieurs. */
+	public void varier(int n) {
+		i = n;
+		changer();
+	}
+
 	private void changer() {
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);

@@ -23,6 +23,7 @@ public class Catalogue {
 		public String id;
 		public String piece;
 		public boolean incline;
+		public int variante;
 		public String[] matieres;
 		public String onglet;
 	}

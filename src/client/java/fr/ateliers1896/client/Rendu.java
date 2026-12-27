@@ -6,24 +6,55 @@ import java.util.function.Predicate;
 
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.forme.Peintre;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Envoie des faces libres au jeu, avec les textures et teintes des blocs choisis. */
 final class Rendu {
 	private static final Direction[] COTES = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 	private static final int MAX = 18;
+	/** Clarte que le jeu donne a une face selon son orientation : bas, haut, nord, sud, ouest, est. */
+	private static final float[] ORIENTATION = {0.5f, 1, 0.8f, 0.8f, 0.6f, 0.6f};
 
 	private Rendu() {
 	}
 
 	static TextureAtlasSprite texture(BlockState etat) {
 		return Minecraft.getInstance().getBlockRenderer().getBlockModel(etat).particleIcon();
+	}
+
+	private static float orientation(Facette f) {
+		float x = Math.abs(f.nx()), y = Math.abs(f.ny()), z = Math.abs(f.nz());
+		return y >= x && y >= z ? ORIENTATION[f.ny() > 0 ? 1 : 0] : z >= x ? ORIENTATION[2] : ORIENTATION[4];
+	}
+
+	static Identifier chemin(int m) {
+		return Ateliers1896.id("block/peint/" + Peintre.IMAGES.get(m - Peintre.IMAGE));
+	}
+
+	/** Une image peinte : livres, verre, tissu, tapis. */
+	private static void image(QuadEmitter q, Facette f, int m) {
+		TextureAtlasSprite t = Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, chemin(m)));
+		for (int i = 0; i < 4; i++) {
+			q.pos(i, f.p()[3 * i], f.p()[3 * i + 1], f.p()[3 * i + 2]);
+			q.uv(i, f.uv()[2 * i], f.uv()[2 * i + 1]);
+			q.normal(i, f.nx(), f.ny(), f.nz());
+			q.color(i, -1);
+		}
+		q.spriteBake(t, MutableQuadView.BAKE_NORMALIZED);
+		if (f.bord() >= 0) q.cullFace(null);
+		int mode = Peintre.mode(m);
+		if (mode > 0) q.renderLayer(mode == 2 ? ChunkSectionLayer.TRANSLUCENT : ChunkSectionLayer.CUTOUT);
+		q.emit();
 	}
 
 	/** vitre : numero de la matiere translucide. */
@@ -33,13 +64,21 @@ final class Rendu {
 		for (Facette f : faces) {
 			if (f.bord() >= 0 && cache.test(COTES[f.bord()])) continue;
 			int m = f.m();
+			if (m >= Peintre.IMAGE) {
+				image(q, f, m);
+				continue;
+			}
 			if (textures[m] == null) {
 				BlockState e = matieres.apply(m);
 				textures[m] = texture(e);
 				teintes[m] = Ateliers1896.TEINTES.getOrDefault(e.getBlock(), -1);
 			}
 			float[] p = f.p(), uv = f.uv();
-			int t = teintes[m], c = 0xFF000000 | Math.min(255, (int) ((t >> 16 & 255) * f.nuance())) << 16 | Math.min(255, (int) ((t >> 8 & 255) * f.nuance())) << 8 | Math.min(255, (int) ((t & 255) * f.nuance()));
+			float k = f.nuance();
+			boolean arete = k > 1;
+			// une couleur ne peut pas eclaircir : pour une arete claire, on retire plutot l'ombre d'orientation du jeu
+			if (arete) k *= orientation(f);
+			int t = teintes[m], c = 0xFF000000 | Math.min(255, (int) ((t >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((t >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((t & 255) * k));
 			for (int i = 0; i < 4; i++) {
 				q.pos(i, p[3 * i], p[3 * i + 1], p[3 * i + 2]);
 				q.uv(i, uv[2 * i], uv[2 * i + 1]);
@@ -47,6 +86,7 @@ final class Rendu {
 				q.color(i, c);
 			}
 			q.spriteBake(textures[m], MutableQuadView.BAKE_NORMALIZED);
+			if (arete) q.diffuseShade(false);
 			if (f.bord() >= 0) q.cullFace(null);
 			if (m == vitre || m == vitre + 8) q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
 			q.emit();
