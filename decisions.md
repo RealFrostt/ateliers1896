@@ -194,3 +194,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Règle proposée : 30 faces visibles au plus par bloc, comme les corniches de base (30) et le fût des colonnes de base (18).
 - Peinture libre sur une seule face : au premier usage d'un mélange, le client compose l'image (dessin, ombres, blocs choisis) dans une place réservée de l'atlas. Repli : le découpage en rectangles actuel. À prouver dans le jeu avant de convertir le reste.
 - Prolongement : l'image appartient au bloc du haut ; trop longue, elle peut disparaître quand ce bloc sort de l'écran.
+
+### Tapis persans, colonnes détaillées, balustrades (rendus 24 à 27, rien de codé)
+- « Non d'abord on voit comment on fait tout bien » : ni code ni push pour la 0.13.0.
+- Plafond : 30 faces par bloc, 40 pour ceux qui en ont besoin.
+- Peinture sur une face : accord réservé, la limite l'embête. Les places libérées se réutilisent ; au-delà, retour aux rectangles, jamais de blocage.
+- Colonnes : la version simple l'est trop, il aimait le détail. Nouveaux rendus : feuillage et volutes peints, 34 faces au plus.
+- Balustrades : « parfait ». Demande plus de modèles, des boules aux bouts et un poteau posable librement à l'équerre.
+- Image prolongée (0 à 8 blocs) : « bien ».
+- Tapis de la 0.12.0 refusés. À refaire en persan, en blocs pleins et en tapis minces, avec beaucoup de variations.
