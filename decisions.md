@@ -280,3 +280,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Boiserie d'escalier : descend dans le creux des marches, dos ferme. Cheminee : montants raccordes au linteau et au foyer, cannelures continues.
 - Tapis en bloc : dessin sur les quatre cotes ; equerre : avec ou sans bordure. Panneaux plats : bras vers les voisins comme une vitre, claire-voie et pics raccordes.
 - Petits decors : gros lot demande, planche de style a valider d'abord. Pas forcement en images croisees, 3D legere possible, la texture avant tout.
+
+## Meubles : essai a comparer (27 decembre 2026, rien dans le mod)
+- Dix meubles d essai dessines par `outils/rendu/mb.py` (64 px par bloc, geometrie libre). Fiche pour un autre chat : `meubles/FICHE.md`. Il comparera les deux.
+- Decors : tri 3D / 3D legere / 2D accepte, petits decors a 64 px, statues et armure a faire par Claude, lampes voulues mais pas en full 3D. Pas de limite de faces pour les meubles, mais le moins possible. Il veut une vraie diversite.
