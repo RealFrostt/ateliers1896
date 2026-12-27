@@ -157,7 +157,7 @@ for n,(a,m) in peintre.IMAGES.items():
 for k in range(6): Image.new('RGBA',(1024,1024)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
 for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
-ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
+ecrire('ateliers1896/catalogue.json',{'panneaux':{k:[f[c] for c in CLES] for k,f in FINIT.items() if f.get('ancien')},'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]
 for p in (G/A/'blockstates').glob('*.json'):

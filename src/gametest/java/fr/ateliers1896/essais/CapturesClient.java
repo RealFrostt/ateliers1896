@@ -44,7 +44,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "w3-colonnes", 1908, SOL + 3.4, 11, 180, 2);
 			photo(jeu, solo, "x1-chapiteau", 1906.5, SOL + 5.4, 6.2, 180, 28);
 			photo(jeu, solo, "x2-escalier", 1936, SOL + 4, 12, 180, 4);
-			photo(jeu, solo, "x3-escalier-gothique", 1945, SOL + 3, 9, 180, 0);
+			photo(jeu, solo, "x3-escalier-gothique", 1937.5, SOL + 6.5, 6.5, 180, 14);
 			photo(jeu, solo, "w4-meubles", 1962, SOL + 3.4, 10, 180, 0);
 			photo(jeu, solo, "w5-cadres-rideaux", 1990, SOL + 3.4, 11, 180, 0);
 			photo(jeu, solo, "w6-plafonds", 2031, SOL + 1, 9, 180, -40);

@@ -18,6 +18,10 @@ public class Catalogue {
 	public List<Objet> objets;
 	public Map<String, Map<String, double[][]>> formes;
 
+	/** Matieres des anciens panneaux de bois et de marbre, pour les repeindre a l'equerre : "brun_cire_lambris" -> quatre blocs. */
+	public Map<String, String[]> panneaux;
+	static Map<String, String[]> anciens = Map.of();
+
 	/** Une piece dans une matiere : un objet de l'inventaire. */
 	public static class Objet {
 		public String id;
@@ -43,7 +47,9 @@ public class Catalogue {
 	static Catalogue charger() {
 		try (InputStream flux = Catalogue.class.getResourceAsStream("/ateliers1896/catalogue.json")) {
 			if (flux == null) throw new IllegalStateException("catalogue.json manque : lancer outils/generer.py avant de compiler");
-			return new Gson().fromJson(new InputStreamReader(flux, StandardCharsets.UTF_8), Catalogue.class);
+			Catalogue c = new Gson().fromJson(new InputStreamReader(flux, StandardCharsets.UTF_8), Catalogue.class);
+			anciens = c.panneaux;
+			return c;
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

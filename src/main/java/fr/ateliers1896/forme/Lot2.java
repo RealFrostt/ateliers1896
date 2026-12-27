@@ -127,7 +127,7 @@ public final class Lot2 {
 		int[] r = new int[2];
 		if (f >= 0 && a % 2 == 0) {
 			int nx = x + SENS[f][0], nz = z + SENS[f][1];
-			boolean palier = suite.test(m.lire(nx, y, nz)) && !suite.test(m.lire(nx, y + 1, nz));
+			boolean palier = suite.test(m.lire(nx, y, nz));
 			r[a == 0 ? 0 : 1] = -1;
 			r[a == 0 ? 1 : 0] = palier ? 0 : 1;
 			return r;

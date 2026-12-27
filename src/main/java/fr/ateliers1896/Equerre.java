@@ -77,7 +77,8 @@ public class Equerre extends Item {
 			return neuf.getName().getString() + (tout ? " (" + zone.size() + " blocs)." : ".");
 		}
 		BlockState[] m = new BlockState[4];
-		for (PieceObjet o : PieceObjet.TOUS) if (BuiltInRegistries.ITEM.getKey(o).getPath().endsWith("_incline_" + f.materiau) && (o.piece == Piece.LAMBRIS || o.piece == Piece.ENCADRE)) m = o.matieres();
+		String[] noms = Catalogue.anciens.get(f.materiau + "_" + f.forme);
+		if (noms != null) for (int i = 0; i < 4; i++) m[i] = BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(noms[i])).defaultBlockState();
 		if (m[0] == null) return "Équerre : ce bloc ne se repeint pas.";
 		for (BlockPos p : zone) Peinture.convertir(monde, p, f.forme.equals("lambris") ? Piece.LAMBRIS : Piece.ENCADRE, m);
 		String r = Peinture.peindre(monde, pos, oeil, regard, matiere, false, tout);
