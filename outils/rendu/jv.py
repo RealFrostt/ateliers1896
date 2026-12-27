@@ -15,7 +15,7 @@ class Mo:
         s.g.box(x0,y0,z0,x1,y1,z1,m)
     def marche(s,x,y,z,f,m):
         s.l.append(f'M {x} {y} {z} {f}');s.g.box(x,y,z,x+1,y+.5,z+1,m);a=[(.5,0,1,1),(0,.5,1,1),(0,0,.5,1),(0,0,1,.5)][f];s.g.box(x+a[0],y+.5,z+a[1],x+a[2],y+1,z+a[3],m)
-    def rendu(s,out,*a,**k):
+    def emet(s,dx=0,dz=0):
         r=subprocess.run(['java','-cp',KO,'Monde'],input='\n'.join(s.l),capture_output=True,text=True);print('\n'.join(l for l in r.stderr.split('\n') if 'Picked' not in l and l))
         for l in r.stdout.split('\n'):
             if not l: continue
@@ -31,5 +31,6 @@ class Mo:
                 nm=f'{t}@{q}'
                 if nm not in TX: TX[nm]=(TX[t]*q).astype('uint8')
                 t=nm
+            p=[(q_[0]+dx,q_[1],q_[2]+dz) for q_ in p]
             s.g.tri(p[0],p[1],p[2],u[0],u[1],u[2],t);s.g.tri(p[0],p[2],p[3],u[0],u[2],u[3],t)
-        s.g.rendu(out,*a,**k)
+    def rendu(s,out,*a,**k): s.emet();s.g.rendu(out,*a,**k)

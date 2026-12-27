@@ -279,6 +279,117 @@ public final class Atelier {
 		}
 	}
 
+	private static double[] v2(double x, double y) {
+		return new double[] {x, y};
+	}
+
+	/** Les courbes de la tete, en deux passes : toutes les ombres, puis tous les bois, pour que les croisements restent nets. */
+	private static void entrelacs(Geo g, double k) {
+		double yo = 0.05;
+		for (int s = 0; s < 2; s++) {
+			Geo q = g.at(s, 0, 0, 0, s == 1, 1);
+			List<List<double[]>> l = List.of(bezier(10, 0, yo * k, 0, (yo + 0.42) * k, 0.2, (yo + 0.62) * k, 0.5, (yo + 0.86) * k),
+					bezier(7, 0.5, (yo + 0.86) * k, 0.38, (yo + 1.02) * k, 0, (yo + 1.04) * k, 0, (yo + 1.32) * k), bezier(7, 0, (yo + 1.32) * k, 0, (yo + 1.58) * k, 0.38, (yo + 1.6) * k, 0.5, 1.87 * k),
+					bezier(7, 0.06, yo * k, 0.08, (yo + 0.28) * k, 0.19, (yo + 0.36) * k, 0.3, (yo + 0.28) * k), bezier(7, 0.3, (yo + 0.28) * k, 0.19, (yo + 0.48) * k, 0.33, (yo + 0.62) * k, 0.5, (yo + 0.66) * k));
+			for (int i = 0; i < l.size(); i++) {
+				double e = i < 3 ? 1.5 : 0.8, o = e + (i < 3 ? 1.1 : 0.8);
+				trait(q, l.get(i), o, 0.004 + i * 0.0002, S);
+				trait(q, l.get(i), e, 0.008 + i * 0.0002, P);
+			}
+		}
+		double y = (yo + 1.32) * k;
+		for (int e = 0; e < 2; e++) {
+			double r = (e == 0 ? 0.17 : 0.11) * k, z = e == 0 ? 0.005 : 0.012;
+			g.quad(v(0.5, y - r * 1.3, z), v(0.5 + r, y, z), v(0.5, y + r * 1.3, z), v(0.5 - r, y, z), e == 0 ? S : F, v(0, 0, 1));
+		}
+	}
+
+	private static void trait(Geo g, List<double[]> c, double e, double z, int m) {
+		g.balayer(c, px(-e, 0, e, 0), new int[] {m, -1}, false, false, (x, y, w) -> v(x, y, z + w));
+	}
+
+	/** Lancettes trilobees, amandes et larmes. k : hauteur de la tete. */
+	private static void ajours(Geo g, double bas, double k, boolean ga, boolean dr) {
+		ajour(g, symetrie(k, List.of(new double[] {0.11, bas / k, 0.11, 0.1, 0.11, 0.18, 0.11, 0.24}, new double[] {0.11, 0.24, 0.07, 0.38, 0.13, 0.52, 0.26, 0.47}, new double[] {0.26, 0.47, 0.13, 0.66, 0.35, 0.78, 0.5, 0.95})));
+		ajour(g, symetrie(k, List.of(new double[] {0.5, 1.04, 0.38, 1.17, 0.07, 1.16, 0.07, 1.42}, new double[] {0.07, 1.42, 0.07, 1.64, 0.38, 1.66, 0.5, 1.81})));
+		double z = 0.016, y = 1.42 * k;
+		g.quad(v(0.5, y - 0.15 * k, z), v(0.59, y, z), v(0.5, y + 0.15 * k, z), v(0.41, y, z), F, v(0, 0, 1));
+		for (int s = 0; s < 2; s++) if (s == 0 ? ga : dr) {
+			Geo q = g.at(s, 0, 0, 0, s == 1, 1);
+			for (double[] c : new double[][] {{0.62, 0.95, 1.19, 0.19}, {1.62, 1.80, 1.86, 0.2}}) {
+				List<double[]> o = new java.util.ArrayList<>(bezier(6, 0, c[0] * k, c[3] * 0.25, (c[0] * 0.6 + c[1] * 0.4) * k, c[3], (c[0] * 0.3 + c[1] * 0.7) * k, c[3], c[1] * k)), h = bezier(5, c[3], c[1] * k, c[3], (c[1] * 0.45 + c[2] * 0.55) * k, c[3] * 0.3, (c[1] * 0.3 + c[2] * 0.7) * k, 0, c[2] * k);
+				o.addAll(h.subList(1, h.size()));
+				ajour(q, o);
+			}
+		}
+	}
+
+	/** Contour ferme a partir de sa moitie gauche, de bas en haut. */
+	private static List<double[]> symetrie(double k, List<double[]> moitie) {
+		List<double[]> g = new java.util.ArrayList<>(), r = new java.util.ArrayList<>();
+		for (double[] b : moitie) for (int i = g.isEmpty() ? 0 : 1; i <= 6; i++) {
+			double t = i / 6.0, u = 1 - t;
+			g.add(v2(u * u * u * b[0] + 3 * u * u * t * b[2] + 3 * u * t * t * b[4] + t * t * t * b[6], k * (u * u * u * b[1] + 3 * u * u * t * b[3] + 3 * u * t * t * b[5] + t * t * t * b[7])));
+		}
+		for (double[] p : g) r.add(v2(1 - p[0], p[1]));
+		for (int i = g.size() - 1; i >= 0; i--) if (Math.abs(g.get(i)[0] - 0.5) > 1e-6) r.add(g.get(i));
+		return r;
+	}
+
+	/** Un ajour dessine a plat : ombre, fil clair, fond. */
+	private static void ajour(Geo g, List<double[]> c) {
+		polygone(g, c, 0.004, S);
+		g.nuance = 1.14f;
+		polygone(g, retrait(c, 1.3 / 16), 0.008, P);
+		g.nuance = 1;
+		polygone(g, retrait(c, 1.9 / 16), 0.012, D);
+	}
+
+	private static double aire(List<double[]> c) {
+		double a = 0;
+		for (int i = 0; i < c.size(); i++) {
+			double[] p = c.get(i), q = c.get((i + 1) % c.size());
+			a += p[0] * q[1] - q[0] * p[1];
+		}
+		return a / 2;
+	}
+
+	private static List<double[]> retrait(List<double[]> c, double e) {
+		List<double[]> r = new java.util.ArrayList<>();
+		int n = c.size();
+		double s = Math.signum(aire(c));
+		for (int i = 0; i < n; i++) {
+			double[] a = c.get((i + n - 1) % n), p = c.get(i), b = c.get((i + 1) % n);
+			double la = Math.hypot(p[0] - a[0], p[1] - a[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+			double nx = -(p[1] - a[1]) / la, ny = (p[0] - a[0]) / la, mx = -(b[1] - p[1]) / lb, my = (b[0] - p[0]) / lb, q = Math.max(0.4, 1 + nx * mx + ny * my);
+			r.add(v2(p[0] + s * e * (nx + mx) / q, p[1] + s * e * (ny + my) / q));
+		}
+		return r;
+	}
+
+	/** Polygone quelconque, coupe en triangles. */
+	private static void polygone(Geo g, List<double[]> c, double z, int m) {
+		List<double[]> p = new java.util.ArrayList<>(c);
+		if (aire(p) < 0) java.util.Collections.reverse(p);
+		for (int garde = 0; p.size() > 2 && garde < 400; garde++) {
+			int n = p.size();
+			for (int i = 0; i < n; i++) {
+				double[] a = p.get((i + n - 1) % n), b = p.get(i), d = p.get((i + 1) % n);
+				if (tri(a, b, d) <= 1e-12 && n > 3) continue;
+				boolean libre = true;
+				for (double[] q : p) if (q != a && q != b && q != d && tri(a, b, q) > 1e-12 && tri(b, d, q) > 1e-12 && tri(d, a, q) > 1e-12) libre = false;
+				if (!libre) continue;
+				g.quad(v(a[0], a[1], z), v(b[0], b[1], z), v(d[0], d[1], z), v(d[0], d[1], z), m, v(0, 0, 1));
+				p.remove(i);
+				break;
+			}
+		}
+	}
+
+	private static double tri(double[] a, double[] b, double[] c) {
+		return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+	}
+
 	private static void face(Geo g, Piece piece, int[] t, int o) {
 		boolean ga = t[o] == 1, dr = t[o + 1] == 1, ha = t[o + 2] == 1, ba = t[o + 3] == 1, cg = t[o + 6] == 1, cd = t[o + 7] == 1;
 		int haut = t[o + 4], bas = t[o + 5], ix = t[o + 8], iy = t[o + 9], l = t[o + 10], h = t[o + 11];
@@ -313,47 +424,24 @@ public final class Atelier {
 			}
 			case PILASTRE -> pilastre(g, haut, bas);
 			case GOTHIQUE -> {
-				// le lambris du mod, avec une tete en ogive : memes montants, meme ombre, meme fond
-				double[] r = {2, 3.1, 4, 4.8};
-				int[] m = {S, P, S};
-				double y0 = bas == 0 ? 3 / 16.0 : 0;
-				if (haut > 0) {
-					g.plan(0, 0, r[0] / 16, 1, 0, P);
-					g.plan(1 - r[0] / 16, 0, 1, 1, 0, P);
-					if (bas == 0) g.plan(r[0] / 16, 0, 1 - r[0] / 16, y0, 0, P);
-					for (int k = 0; k < 3; k++) {
-						double a = r[k] / 16, b = r[k + 1] / 16, ya = bas == 0 ? y0 + (r[k] - 2) / 16 : 0, yb = bas == 0 ? y0 + (r[k + 1] - 2) / 16 : 0;
-						if (k == 1) g.nuance = 1.12f;
-						g.quad(v(a, ya, 0), v(b, yb, 0), v(b, 1, 0), v(a, 1, 0), m[k], v(0, 0, 1));
-						g.quad(v(1 - a, ya, 0), v(1 - b, yb, 0), v(1 - b, 1, 0), v(1 - a, 1, 0), m[k], v(0, 0, 1));
-						if (bas == 0) g.quad(v(a, ya, 0), v(1 - a, ya, 0), v(1 - b, yb, 0), v(b, yb, 0), m[k], v(0, 0, 1));
-						g.nuance = 1;
-					}
-					g.plan(0.3, bas == 0 ? y0 + 2.8 / 16 : 0, 0.7, 1, 0, D);
-				} else {
-					List<double[]> av = null;
-					for (int k = 0; k < 4; k++) {
-						double a = r[k] / 16, d = (r[k] - 2) / 16;
-						List<double[]> w = new java.util.ArrayList<>(bezier(8, a, 0.22, a, 0.52 - d * 0.5, 0.3, 0.68 - d, 0.5, 0.80 - d * 1.4));
-						w.add(0, new double[] {a, 0});
-						for (int i = w.size() - 2; i >= 0; i--) w.add(new double[] {1 - w.get(i)[0], w.get(i)[1]});
-						for (int i = 0; i + 1 < w.size(); i++) {
-							double[] p = w.get(i), q = w.get(i + 1);
-							if (k == 0) {
-								if (q[0] - p[0] > 1e-9) g.quad(v(p[0], p[1], 0), v(q[0], q[1], 0), v(q[0], 1, 0), v(p[0], 1, 0), P, v(0, 0, 1));
-							} else {
-								if (k == 2) g.nuance = 1.12f;
-								g.quad(v(av.get(i)[0], av.get(i)[1], 0), v(av.get(i + 1)[0], av.get(i + 1)[1], 0), v(q[0], q[1], 0), v(p[0], p[1], 0), m[k - 1], v(0, 0, 1));
-								g.nuance = 1;
-								if (k == 3 && q[0] - p[0] > 1e-9) g.quad(v(p[0], 0, 0), v(q[0], 0, 0), v(q[0], q[1], 0), v(p[0], p[1], 0), D, v(0, 0, 1));
-							}
-						}
-						av = w;
-					}
-					g.plan(0, 0, r[0] / 16, 1, 0, P);
-					g.plan(1 - r[0] / 16, 0, 1, 1, 0, P);
+				// le dessin d'origine, a plat : montants, ombre et fond du lambris
+				g.plan(0, 0, 1, 1, 0, D);
+				boolean seul = haut + bas == 0;
+				if (haut < 2) g.ajouter(GRANDS.computeIfAbsent("entrelacs" + seul, k -> {
+					Geo n = new Geo();
+					entrelacs(n, seul ? 0.46 : 1);
+					return n.decouper(1, 2, 1, false);
+				})[haut == 0 && !seul ? 1 : 0]);
+				double y1 = haut == 0 && !seul ? 0 : haut < 2 ? 0.12 : 1;
+				if (y1 > 0) for (int s = 0; s < 2; s++) {
+					Geo q = g.at(s, 0, 0, 0, s == 1, 1);
+					q.plan(0, 0, 1.6 / 16, y1, 0.008, P);
+					q.plan(1.6 / 16, 0, 2.7 / 16, y1, 0.004, S);
 				}
-				// memes moulures que le lambris, en haut et en bas
+				if (bas == 0) {
+					g.plan(0, 0, 1, 3.6 / 16, 0.008, P);
+					g.plan(1.6 / 16, 3.6 / 16, 1 - 1.6 / 16, 4.6 / 16, 0.004, S);
+				}
 				if (haut == 0) bandes(g, ga, dr, cg, cd, 13.7, 0, P, 14, 0.8, P, 14.4, 0.8, F, 14.6, 0.4, S, 15, 1.4, P, 15.7, 1.5, P, 16, 1.1, P, 16, 0, P);
 				if (bas == 0) bandes(g, ga, dr, cg, cd, 0, 0, P, 0, 1.4, P, 2.2, 1.4, P, 2.6, 0.9, F, 3, 0.5, P, 3.2, 0, S);
 			}
