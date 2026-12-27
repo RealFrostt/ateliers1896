@@ -231,7 +231,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 
 ## 0.13.0-essai1 : la methode legere, a prouver en jeu (27 decembre)
 - Autorisation de l'auteur : coder cinq pieces et les pousser sur prototype. Rien d'autre.
-- Methode : une image par face, composee par le jeu au premier usage (dessin et ombres + textures des blocs choisis), dans 1024 places reservees de la planche. Voir `Toiles.java`, `Composeur.java`, `outils/toiles/faire.py`.
+- Methode : une image par face, composee par le jeu au premier usage (dessin et ombres + textures des blocs choisis), dans 800 places reservees de la planche. Voir `Toiles.java`, `Composeur.java`, `outils/toiles/faire.py`.
 - Cinq pieces : point de Hongrie a bordure, fenetre gothique a taille libre, corniche a denticules avec angles, cadre vide a perles, arche en plein cintre de 2 a 16 blocs. 26 faces au plus par bloc.
 - `faire.py` se lance a la main (demande scipy) ; ses images sont versionnees dans `src/main/resources`.
 - Le verre se peint par sa bordure seulement ; les carreaux gardent leurs couleurs.
@@ -245,3 +245,6 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - L'interdit « lunes, soleils, etoiles » est leve par l'auteur : il venait d'une autre conversation.
 - Rappel de l'auteur : « tu t'eloignes un peu du style de base ». Se recentrer sur le bois brun, le marbre use, les couleurs eteintes.
 - A faire ensuite, dans l'ordre accepte : sols, facades, finition des toits, fer forge, faience, serre, murs vieillis, habillage d'escalier.
+- Dessines depuis, en attente d'avis : plafond a astres heraldiques et dallage a cabochons d'apres sa capture (`outils/toiles/astres.py`).
+- Une fenetre garde sa taille dans chaque bloc : au moment de dessiner, le jeu ne montre que les voisins immediats. Apres une copie d'Axiom ou de WorldEdit, un clic d'equerre la remesure.
+- Pas verifie : shaders, Voxy, Axiom, WorldEdit, serveur dedie, Immersive Paintings, images par seconde.

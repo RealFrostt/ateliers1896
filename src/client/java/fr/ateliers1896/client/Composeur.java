@@ -34,7 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * Les images vont dans des places reservees de la planche du jeu (block/peint/reserve_N). Une face reste une seule face.
  */
 final class Composeur {
-	private static final int T = 32, N = 16, RESERVES = 4, PLACES = N * N * RESERVES;
+	/** Image de T pixels, entouree d'une marge M qui repete son bord : sans elle, les images voisines deborderaient au loin. */
+	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 512, N = COTE / C, RESERVES = 8, PLACES = N * N * RESERVES;
 
 	private record Cle(int m, List<BlockState> matieres, int dx, int dy) {
 	}
@@ -77,7 +78,7 @@ final class Composeur {
 		}
 		int c = place % (N * N), x = c % N, y = c / N;
 		float e = 0.02f;
-		for (int i = 0; i < 4; i++) sommet(q, f, i, (x + Math.clamp(f.uv()[2 * i], e / T, 1 - e / T)) / N, (y + Math.clamp(f.uv()[2 * i + 1], e / T, 1 - e / T)) / N);
+		for (int i = 0; i < 4; i++) sommet(q, f, i, (x * C + M + Math.clamp(f.uv()[2 * i] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * i + 1] * T, e, T - e)) / COTE);
 		q.spriteBake(reserve(place / (N * N)), MutableQuadView.BAKE_NORMALIZED);
 		if (f.bord() >= 0) q.cullFace(null);
 		if (!t.moyenne()) q.renderLayer(ChunkSectionLayer.CUTOUT);
@@ -193,6 +194,12 @@ final class Composeur {
 		return r;
 	}
 
+	private static int[] marge(int[] p) {
+		int[] r = new int[C * C];
+		for (int y = 0; y < C; y++) for (int x = 0; x < C; x++) r[y * C + x] = p[Math.clamp(y - M, 0, T - 1) * T + Math.clamp(x - M, 0, T - 1)];
+		return r;
+	}
+
 	/** Moitie de taille ; les pixels vides ne comptent pas dans la couleur. */
 	private static int[] reduire(int[] p, int l) {
 		int[] r = new int[l * l / 4];
@@ -220,10 +227,10 @@ final class Composeur {
 			int l = planche.getWidth(0), h = planche.getHeight(0), n = 0;
 			for (Envoi e = ENVOIS.poll(); e != null; e = ENVOIS.poll()) {
 				TextureAtlasSprite s = reserve(e.place / (N * N));
-				int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * T, y = Math.round(s.getV0() * h) + q / N * T;
-				int[] p = e.pixels;
-				for (int k = 0; k < planche.getMipLevels() && T >> k > 0; k++) {
-					int d = T >> k;
+				int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * C, y = Math.round(s.getV0() * h) + q / N * C;
+				int[] p = marge(e.pixels);
+				for (int k = 0; k < planche.getMipLevels() && C % (1 << k) == 0; k++) {
+					int d = C >> k;
 					if (k > 0) p = reduire(p, d * 2);
 					try (NativeImage i = new NativeImage(d, d, false)) {
 						for (int b = 0; b < d; b++) for (int a = 0; a < d; a++) i.setPixel(a, b, p[b * d + a]);

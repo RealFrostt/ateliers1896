@@ -152,7 +152,7 @@ for o in FI['onglets']:
 import peintre
 (G/'ateliers1896').mkdir(parents=True,exist_ok=True);(G/'ateliers1896/peintures.txt').write_text(peintre.fichier(),'utf8');(G/A/'textures/block/peint').mkdir(parents=True,exist_ok=True)
 for n,(a,m) in peintre.IMAGES.items(): Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
-for k in range(4): Image.new('RGBA',(512,512)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
+for k in range(8): Image.new('RGBA',(512,512)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
 for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
 ecrire('ateliers1896/catalogue.json',{'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})

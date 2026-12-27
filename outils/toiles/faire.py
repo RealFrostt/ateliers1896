@@ -74,7 +74,7 @@ def arches():
                                 else:t1=min(t1,r)
                     if t1-t0>1e-6: seg.append(','.join(f'{v:.2f}' for v in(x0+(x1-x0)*t0-X0,y0+(y1-y0)*t0-Y0,x0+(x1-x0)*t1-X0,y0+(y1-y0)*t1-Y0)))
                 if seg: T.append(f's {n} {t*w+i} '+' '.join(seg))
-                c=M[H-Y0-32:H-Y0,X0:X0+32];g=''.join('1' if c[4*r:4*r+4,4*q_:4*q_+4].mean()>.5 else '0' for r in range(8) for q_ in range(8));T.append(f'b {n} {t*w+i} {int(g,2):x}')
+                c=M[H-Y0-32:H-Y0,X0:X0+32];su=.5 if any(c[4*r:4*r+4,4*q_:4*q_+4].mean()>.5 for r in range(8) for q_ in range(8)) else 0;g=''.join('1' if c[4*r:4*r+4,4*q_:4*q_+4].mean()>su else '0' for r in range(8) for q_ in range(8));T.append(f'b {n} {t*w+i} {int(g,2):x}')
 # ------------------------------------------------ 5. sol point de Hongrie : 47 contours x 12 places
 import so
 def sol():
