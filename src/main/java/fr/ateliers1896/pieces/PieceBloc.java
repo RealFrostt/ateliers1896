@@ -184,14 +184,29 @@ public class PieceBloc extends Block implements EntityBlock {
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
 	public static void rafraichir(Level monde, BlockPos pos) {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
-		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU || b.piece == Piece.FENETRE_GOTHIQUE;
+		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU;
+		if (b.piece == Piece.FENETRE_GOTHIQUE) mesurer(monde, pos, b);
 		if (!loin) return;
-		for (Direction d : Direction.values()) for (int n = 1; n < (b.piece == Piece.FENETRE_GOTHIQUE ? Toiles.LOIN : 16); n++) {
+		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
 			BlockPos p = pos.relative(d, n);
 			BlockState e = monde.getBlockState(p);
 			if (e.getBlock() != b) break;
 			monde.sendBlockUpdated(p, e, e, UPDATE_CLIENTS);
 		}
+	}
+
+	/** Une fenetre a change ici : remesure sa rangee et sa colonne. */
+	private static void mesurer(Level monde, BlockPos pos, PieceBloc b) {
+		mesurer(monde, pos);
+		for (Direction d : Direction.values()) for (int n = 1; n < Toiles.LOIN; n++) {
+			BlockPos p = pos.relative(d, n);
+			if (monde.getBlockState(p).getBlock() != b) break;
+			mesurer(monde, p);
+		}
+	}
+
+	private static void mesurer(Level monde, BlockPos p) {
+		if (monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee() != null) e.mesurer(Toiles.mesurer(monde(monde), e.donnee(), p.getX(), p.getY(), p.getZ()));
 	}
 
 	/** Clic du milieu : l'objet de cette piece dans la matiere la plus proche. */

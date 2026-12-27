@@ -178,6 +178,27 @@ public class EssaisServeur {
 		aide.succeed();
 	}
 
+	/** Une fenetre haute garde une seule tete, et deux arches voisines se posent toutes les deux. */
+	@GameTest(maxTicks = 100)
+	public void toiles(GameTestHelper aide) {
+		var monde = aide.getLevel();
+		Block pierre = bloc("pierre_lisse_5");
+		BlockState[] m = PieceObjet.TOUS.get(0).matieres();
+		for (int x = 0; x < 7; x++) for (int y = 0; y < 7; y++) aide.setBlock(new BlockPos(x, y, 1), x > 1 && x < 5 && y > 0 && y < 6 ? Blocks.AIR : pierre);
+		verifier(PieceObjet.poser(monde, aide.absolutePos(new BlockPos(3, 3, 1)), Direction.UP, Direction.NORTH, Piece.FENETRE_GOTHIQUE, m, false, true) == null, "fenetre refusee");
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 5; y++) {
+			verifier(monde.getBlockEntity(aide.absolutePos(new BlockPos(2 + x, 1 + y, 1))) instanceof PieceEntite e && e.donnee().large() == 3 && e.donnee().i() == x && e.donnee().coupes() == 5 && e.donnee().j() == y, "fenetre mal mesuree en " + x + ", " + y);
+		}
+		aide.setBlock(new BlockPos(3, 5, 1), pierre);
+		verifier(monde.getBlockEntity(aide.absolutePos(new BlockPos(3, 1, 1))) instanceof PieceEntite e && e.donnee().coupes() == 4, "fenetre pas remesuree : " + ((PieceEntite) monde.getBlockEntity(aide.absolutePos(new BlockPos(3, 1, 1)))).donnee());
+		for (int x = 0; x < 7; x++) for (int y = 0; y < 5; y++) aide.setBlock(new BlockPos(x, y, 4), x % 3 != 0 && y > 0 && y < 4 ? Blocks.AIR : pierre);
+		for (int x = 1; x < 5; x += 3) {
+			verifier(PieceObjet.poser(monde, aide.absolutePos(new BlockPos(x, 1, 4)), Direction.UP, Direction.NORTH, Piece.ARCHE_CINTRE, m) == null, "arche refusee");
+			verifier(monde.getBlockEntity(aide.absolutePos(new BlockPos(x, 3, 4))) instanceof PieceEntite, "arche absente en " + x);
+		}
+		aide.succeed();
+	}
+
 	/** L'equerre coupe et reunit les panneaux, retire le relief d'un cote, et peint la partie visee. */
 	@GameTest
 	public void equerrePieces(GameTestHelper aide) {

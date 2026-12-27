@@ -130,6 +130,8 @@ public final class Peinture {
 	public static String regler(Level monde, BlockPos pos, PieceEntite e, Direction face, Vec3 point, boolean accroupi) {
 		Donnee d = e.donnee();
 		if (d == null) return "";
+		// apres une copie d'Axiom ou de WorldEdit, un clic remet la fenetre a sa taille
+		if (Toiles.est(d.piece())) PieceBloc.rafraichir(monde, pos);
 		if (Toiles.est(d.piece())) return "Équerre : prends un bloc dans l'autre main pour changer la partie visée. Accroupi : toute la pièce.";
 		if (d.pente()) {
 			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 2) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);

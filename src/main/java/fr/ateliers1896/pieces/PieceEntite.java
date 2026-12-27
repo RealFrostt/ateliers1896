@@ -66,6 +66,16 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		changer();
 	}
 
+	/** Taille de l'ensemble dont fait partie ce bloc, voir Toiles.mesurer. */
+	public void mesurer(int[] t) {
+		if (large == t[0] && i == t[1] && coupes == t[2] && j == t[3]) return;
+		large = t[0];
+		i = t[1];
+		coupes = t[2];
+		j = t[3];
+		changer();
+	}
+
 	/** Couleur suivante, pour les pieces qui en ont plusieurs. */
 	public void varier(int n) {
 		i = n;
@@ -99,7 +109,7 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		super.loadAdditional(entree);
 		cotes = entree.getIntOr("cotes", 1) & 15;
 		coupes = entree.getIntOr("coupes", 0) & 63;
-		large = Math.clamp(entree.getIntOr("large", 0), 0, PieceObjet.LARGEUR_MAX);
+		large = Math.clamp(entree.getIntOr("large", 0), 0, 63);
 		i = Math.max(0, entree.getIntOr("i", 0));
 		j = Math.max(0, entree.getIntOr("j", 0));
 		BlockState[] m = new BlockState[MATIERES];

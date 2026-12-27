@@ -46,7 +46,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "t2-fenetre-face", 1622.5, SOL + 2, 9, 180, -6);
 			photo(jeu, solo, "t3-fenetre-biais", 1627, SOL + 1.2, 4, 125, -12);
 			photo(jeu, solo, "t4-fenetre-haute", 1634.5, SOL + 7, 17, 180, -3);
-			photo(jeu, solo, "t5-corniche", 1646.5, SOL + 1, 7, 160, -28);
+			photo(jeu, solo, "t5-corniche", 1649, SOL + 2.2, 7, 145, -20);
 			photo(jeu, solo, "t6-cadres", 1660, SOL + 1.5, 8, 180, 0);
 			photo(jeu, solo, "t7-arches", 1677, SOL + 1.5, 12, 180, -5);
 			photo(jeu, solo, "t8-arche-biais", 1673, SOL + 0.6, 4, 140, -14);
@@ -453,6 +453,7 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int z = 0; z < 7; z++) piece(monde, Piece.CORNICHE_LEGERE, 1643, 4, z, n, fini("corniche_legere_brun_sobre"));
 		for (int x = 1644; x < 1652; x++) piece(monde, Piece.CORNICHE_LEGERE, x, 4, x < 1647 ? 0 : 1, n, fini("corniche_legere_brun_sobre"));
 		piece(monde, Piece.CORNICHE_LEGERE, 1646, 4, 1, n, fini("corniche_legere_brun_sobre"));
+		for (int x = 1644; x < 1652; x += 3) poser(monde, x, SOL, 6, Blocks.SEA_LANTERN.defaultBlockState());
 		// cadres vides
 		int[][] c = {{1654, 1, 1, 1}, {1656, 1, 2, 3}, {1660, 2, 4, 2}, {1666, 1, 1, 4}};
 		for (int[] q : c) for (int x = 0; x < q[2]; x++) for (int y = 0; y < q[3]; y++) mural(monde, Piece.CADRE_PERLES, q[0] + x, q[1] + y, or);

@@ -139,6 +139,15 @@ public final class Toiles {
 		return n;
 	}
 
+	/**
+	 * Taille de la fenetre autour de ce bloc : {largeur, blocs a gauche, hauteur, blocs dessous}. Garde dans le bloc :
+	 * au moment de dessiner, le jeu ne montre que les voisins immediats.
+	 */
+	public static int[] mesurer(Monde m, Donnee d, int x, int y, int z) {
+		int t = d.tour() % 2, dx = SENS[t][0], dz = SENS[t][1], g = suite(m, d, x, y, z, -dx, 0, -dz), j = suite(m, d, x, y, z, 0, -1, 0);
+		return new int[] {Math.min(63, g + 1 + suite(m, d, x, y, z, dx, 0, dz)), Math.min(62, g), Math.min(63, j + 1 + suite(m, d, x, y, z, 0, 1, 0)), Math.min(62, j)};
+	}
+
 	static Site lire(Monde m, Donnee d, int x, int y, int z) {
 		switch (d.piece()) {
 			case SOL_HONGRIE -> {
@@ -151,7 +160,7 @@ public final class Toiles {
 				return new Site(d.piece(), new int[] {MASQUES[q], Math.floorMod(x, 3), Math.floorMod(z, 4)}, 0, false);
 			}
 			case FENETRE_GOTHIQUE -> {
-				int t = d.tour() % 2, dx = SENS[t][0], dz = SENS[t][1], g = suite(m, d, x, y, z, -dx, 0, -dz), l = g + 1 + suite(m, d, x, y, z, dx, 0, dz), j = suite(m, d, x, y, z, 0, -1, 0), h = j + 1 + suite(m, d, x, y, z, 0, 1, 0);
+				int t = d.tour() % 2, l = Math.max(1, d.large()), g = Math.min(d.i(), l - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1);
 				// au-dela de cinq blocs, plusieurs fenetres cote a cote
 				int n = (l + 4) / 5, w = 0;
 				for (int k = 0; k < n; k++) {

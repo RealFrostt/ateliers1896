@@ -202,7 +202,12 @@ public class PieceObjet extends BlockItem {
 		Direction d = SENS[tour];
 		if (monde.getBlockEntity(pos) instanceof PieceEntite) return null;
 		int g = libre(monde, pos, d.getOpposite()), r = libre(monde, pos, d), l = g + r + 1;
-		for (int s = -1; s < 2; s += 2) for (int n = 1; n < Toiles.ARCHE_MAX; n++) if (monde.getBlockEntity(pos.relative(d, s * n)) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece) return null;
+		// une arche est deja dans cette ouverture
+		for (int s = -1; s < 2; s += 2) for (int n = 1; n < Toiles.ARCHE_MAX; n++) {
+			BlockPos p = pos.relative(d, s * n);
+			if (monde.getBlockEntity(p) instanceof PieceEntite e && e.donnee() != null && e.donnee().piece() == piece) return null;
+			if (!monde.getBlockState(p).canBeReplaced()) break;
+		}
 		if (g < 0 || r < 0 || l < Toiles.ARCHE_MIN || l > Toiles.ARCHE_MAX) return piece.nom + " : il faut une ouverture de " + Toiles.ARCHE_MIN + " à " + Toiles.ARCHE_MAX + " blocs entre deux murs.";
 		int haut = Toiles.rangs(l), b = Math.max(0, libre(monde, pos, Direction.DOWN)), h = libre(monde, pos, Direction.UP), n = h < 0 ? haut + 2 : b + h + 1;
 		if (n < haut) return piece.nom + " : il faut " + haut + " blocs de haut pour " + l + " de large.";
