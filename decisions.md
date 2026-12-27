@@ -146,3 +146,13 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Retirés, jamais publiés : sol à écailles, frise tressée. Renommé, jamais publié : `panneau` devient `panneau_mural`.
 - Vérifié par test automatique : pose, matières, sauvegarde, pose au mur, sens de la pente, équerre. Vu en captures automatiques : murs, pièces au mur, sols, escaliers, charpente, objets.
 - Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, nombre d'images par seconde. Avis de l'auteur : en attente.
+
+### Avis de l'auteur sur la 0.11.0
+- « Franchement c'est pas mal. »
+- Murs gothiques : retirer la 3D, « elle rend bizarre ». Compris comme : dessin à plat, sans nervures en relief.
+- Sols : « toujours pas de bon sol ».
+- Anciens et nouveaux blocs « se fusionnent assez mal » : corriger des éléments ou ajouter des raccords.
+- Demande : plafonds simples, autres que les voûtes.
+- Problème de fond : pas de pâte graphique unie et cohérente.
+- Mesuré : contraste des anciens marbres 20 à 81, des marbres usés 6,5 à 9 ; filet doré sur 14 finitions sur 26.
+- Rien n'est encore modifié. Retoucher les anciens blocs demande son accord.
