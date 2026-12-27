@@ -174,3 +174,5 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Nouveau genre `KIT` : pièce de plusieurs blocs, posée d'un clic depuis son appui. Un tronçon part du bout du précédent. Accroupi : contre un mur.
 - Les voûtes du compas gardent leur dessin (style 0). Colonnes et chapiteaux sculptés : style 1. Le reste : style 2, pans plats.
 - Matières ajoutées : bois tourné (fil plus calme) et dorure patinée. La dorure d'origine n'est pas modifiée ; les finitions des pièces utilisent la patinée.
+- Compilé, 13 essais automatiques réussis, captures dans le vrai jeu regardées (salon, gothique, arches, plafonds, vitrail, galerie, objets ; anciennes scènes inchangées sauf arches à dentelle et en accolade, désormais pleines). Avis de l'auteur en jeu : en attente.
+- Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, images par seconde.

@@ -42,7 +42,7 @@ public final class Vitrine implements Voisinage.Monde {
 		switch (p.genre) {
 			case MUR -> {
 				int h = p == Piece.COLONNE_MURALE || p == Piece.COLONNE_MURALE_CARREE ? 3 : p == Piece.NICHE ? 2 : 1;
-				for (int y = 0; y < h; y++) v.poser(0, y, 0, p, incline ? 5 : p.cotes(), incline ? 1 : 0, 0, 0);
+				for (int y = 0; y < h; y++) v.poser(0, y, 0, p, incline ? 5 : 15, incline ? 1 : 0, 0, 0);
 			}
 			case KIT -> {
 				for (int i = 0; i < p.large; i++) for (int j = 0; j < p.haut; j++) v.poser(i, j, 0, p, 1, 0, i, j);
