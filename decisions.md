@@ -203,3 +203,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Balustrades : « parfait ». Demande plus de modèles, des boules aux bouts et un poteau posable librement à l'équerre.
 - Image prolongée (0 à 8 blocs) : « bien ».
 - Tapis de la 0.12.0 refusés. À refaire en persan, en blocs pleins et en tapis minces, avec beaucoup de variations.
+
+### Tapis d'apparat, chapiteaux, têtes de poteau (rendus 28 à 31, rien de codé)
+- Rendus 24 et 25 : seuls les deux médaillons passent « encore » ; le reste refusé, trop simple, pas assez « waw », pas accordé au château. Deux photos de référence : champ bordeaux, bordure noire, crème et vieil or, dessin très dense. Inspiration seulement, rien n'est copié.
+- Nouveaux tapis (`outils/rendu/tb.py`) : dessin vectoriel d'un quart, réduit à 32 pixels par bloc. Trois dessins, six couleurs.
+- Colonnes : acceptées, sauf le chapiteau à feuille centrale fendue (forme malheureuse, traits penchés). Ne plus jamais dessiner de feuille ovale fendue au milieu.
+- Balustrades : « good ». Têtes boule, pomme de pin, urne, pyramide : refusées. Nouvelles : tablette, gradins, coussin, boule cannelée.
