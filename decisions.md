@@ -215,3 +215,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Chapiteaux : tous gardés (godrons, palmes, entrelacs, menuiserie).
 - Têtes de poteau : il adore les versions en images croisées (boule ciselée, fleuron, vase couvert). Remises, et à faire aussi en blocs de décoration posables seuls. Huit faces chacune.
 - Remplissage du tapis par rectangle : pas de réponse, à redemander.
+
+## Tapis adaptables et petits décors (dessinés, pas codés)
+- Tapis : il préfère la version B. Rendu laine ajouté (pixels francs, couleur qui varie d'un nœud à l'autre), sans reprendre aucun dessin de Conquest.
+- Le tapis doit s'adapter à la taille et à la forme posées : `outils/rendu/tc.py`. Bordure, champ répété, médaillon et coins choisis selon la place ; plusieurs médaillons si couloir ; champ seul si forme en L ou trouée ; suit les marches.
+- En jeu, le médaillon aura quelques tailles fixes (pas une taille continue comme sur l'aperçu). À prouver en jeu.
+- Petits décors : `outils/rendu/dk.py`. Globe, sphère armillaire, lunette, plante en images croisées ; livres et parchemins en petites boîtes peintes (les images croisées y passaient mal). Il compte en faire davantage dans une autre conversation : ne pas étendre ici.
