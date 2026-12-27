@@ -39,7 +39,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "w3-colonnes", 1914, SOL + 3, 11, 180, 2);
 			photo(jeu, solo, "w4-meubles", 1962, SOL + 3.4, 10, 180, 0);
 			photo(jeu, solo, "w5-cadres-rideaux", 1990, SOL + 3.4, 11, 180, 0);
-			photo(jeu, solo, "w6-plafonds", 2031, SOL + 0.2, 17, 180, -32);
+			photo(jeu, solo, "w6-plafonds", 2031, SOL + 1, 9, 180, -40);
 			photo(jeu, solo, "w7-arches", 2080, SOL + 4, 19, 180, 0);
 			photo(jeu, solo, "w8-sols", 2128, SOL + 9, 17, 180, 42);
 			photo(jeu, solo, "t6-cadres", 1660, SOL + 1.5, 8, 180, 0);
@@ -516,8 +516,8 @@ public class CapturesClient implements FabricClientGameTest {
 		contre(monde, Piece.CADRE_RINCEAUX, 1987, 5, 2, 2, or);
 		contre(monde, Piece.MIROIR_L_OVALE, 1991, 1, 2, 3, or);
 		contre(monde, Piece.MIROIR_L_DROIT, 1994, 1, 2, 4, or);
-		ouvrir(monde, 1997, 0, 5, 7);
-		piece(monde, Piece.RIDEAU_PORTIERE, 1999, 1, -1, n, fini("rideau_portiere_rideau_bordeaux"), true);
+		ouvrir(monde, 1997, 1, 5, 7);
+		piece(monde, Piece.RIDEAU_PORTIERE, 1999, 3, -1, n, fini("rideau_portiere_rideau_bordeaux"), true);
 		contre(monde, Piece.RIDEAU_DROIT, 1974, 0, 4, 6, fini("rideau_droit_rideau_vert"));
 		contre(monde, Piece.RIDEAU_FESTON, 1980, 6, 6, 1, fini("rideau_feston_rideau_bordeaux"));
 		// plafonds et corniches
@@ -525,6 +525,7 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int k = 0; k < 10; k++) nappe(monde, pl[k], 2016 + k % 5 * 6, 6, k < 5 ? 0 : 6, 6, 6, brun);
 		Piece[] co = {Piece.CORNICHE_MOULURE, Piece.CORNICHE_MODILLONS, Piece.CORNICHE_OVES, Piece.CORNICHE_FEUILLES, Piece.CORNICHE_PANNEAUX, Piece.CORNICHE_CANNELEE, Piece.CORNICHE_GOTHIQUE};
 		for (int k = 0; k < 28; k++) piece(monde, co[k / 4], 2017 + k, 5, 0, n, brun);
+		for (int x = 2018; x < 2046; x += 4) for (int z = 2; z < 12; z += 4) poser(monde, x, SOL + 3, z, Blocks.LIGHT.defaultBlockState());
 		// arches
 		Piece[] ar = {Piece.ARCHE_T_SURBAISSE, Piece.ARCHE_T_ANSE, Piece.ARCHE_T_OGIVE, Piece.ARCHE_T_ACCOLADE, Piece.ARCHE_T_TRILOBE, Piece.ARCHE_T_POLYLOBE, Piece.ARCHE_T_FER, Piece.ARCHE_T_TUDOR, Piece.ARCHE_T_EPAULE, Piece.ARCHE_T_CINTREAJOURE, Piece.ARCHE_T_OGIVEAJOURE};
 		for (int k = 0; k < 11; k++) {

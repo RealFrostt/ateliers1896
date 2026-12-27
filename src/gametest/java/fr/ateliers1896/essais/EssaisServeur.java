@@ -157,6 +157,11 @@ public class EssaisServeur {
 				Direction d = regard.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
 				for (int s = -3; s <= 3; s += 6) aide.setBlock(a.relative(d, s), pierre);
 				for (int s = -1; s < 2; s += 2) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(d, 2 * s)), Direction.UP, regard, piece, m) == null, piece.id + " : demi-arc refuse");
+			} else if (piece == Piece.ARCHE_CINTRE || fr.ateliers1896.forme.Lot2.famille(piece) == fr.ateliers1896.forme.Lot2.Famille.ARCHE) {
+				// une ouverture de trois blocs entre deux murs
+				Direction d = regard.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+				for (int s = -2; s <= 2; s += 4) for (int y = 0; y < 6; y++) aide.setBlock(a.relative(d, s).atY(y), pierre);
+				verifier(PieceObjet.poser(monde, aide.absolutePos(a), Direction.UP, regard, piece, m) == null, piece.id + " refusee");
 			} else if (piece.genre == Piece.Genre.KIT) verifier(PieceObjet.poser(monde, aide.absolutePos(a), Direction.UP, regard, piece, m) == null, piece.id + " refusee");
 			else for (int n = 0; n < 3; n++) for (int y = 0; y < 2; y++) verifier(PieceObjet.poser(monde, aide.absolutePos(a.relative(regard.getClockWise(), n - 1).above(y)), Direction.UP, regard, piece, m) == null, piece.id);
 			int blocs = 0, faces = 0;
