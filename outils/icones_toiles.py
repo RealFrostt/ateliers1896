@@ -3,7 +3,11 @@ import pathlib,numpy as np
 from PIL import Image
 D=pathlib.Path(__file__).resolve().parent.parent/'src/main/resources/assets/ateliers1896/toiles';_c={}
 def lire(n):
-    if n not in _c:_c[n]=np.array(Image.open(D/f'{n}.png').convert('RGBA'))
+    if n in _c: return _c[n]
+    if (D/f'{n}.png').exists(): _c[n]=np.array(Image.open(D/f'{n}.png').convert('RGBA'));return _c[n]
+    # fenetre : carreaux ranges dans une planche, voir toiles.txt
+    _,_,pl,l=next(x.split() for x in (D.parents[2]/'ateliers1896/toiles.txt').read_text().splitlines() if x.startswith(f'n {n} '));a=lire(pl);w=int(n.split('_')[1]);l=[int(i) for i in l.split(',')]
+    _c[n]=np.concatenate([np.concatenate([a[i//16*32:i//16*32+32,i%16*32:i%16*32+32] for i in l[y:y+w]],1) for y in range(0,len(l),w)])
     return _c[n]
 def poser(n,mats,moy=False,cols=None):
     """mats : quatre couples (texture, teinte 0-1)"""
