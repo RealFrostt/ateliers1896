@@ -221,3 +221,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Le tapis doit s'adapter à la taille et à la forme posées : `outils/rendu/tc.py`. Bordure, champ répété, médaillon et coins choisis selon la place ; plusieurs médaillons si couloir ; champ seul si forme en L ou trouée ; suit les marches.
 - En jeu, le médaillon aura quelques tailles fixes (pas une taille continue comme sur l'aperçu). À prouver en jeu.
 - Petits décors : `outils/rendu/dk.py`. Globe, sphère armillaire, lunette, plante en images croisées ; livres et parchemins en petites boîtes peintes (les images croisées y passaient mal). Il compte en faire davantage dans une autre conversation : ne pas étendre ici.
+
+## Dernier avis avant changement de conversation (27 décembre, rien de codé)
+- « On va dans le mur » : trop de pièces refaites d'un coup, sans validation une par une.
+- Tapis adaptables : validés (« Tapis bien »).
+- Petits décors en volume (`dv.py`) : livres 3D oui, parchemin oui, sablier d'accord, longue-vue il hésite, plume et encrier non. Objets ronds en polygones : non (« polygone étrange, plus moche »). Pour eux, deux images plates croisées. « Des détails, pas de la 3D » : le travail attendu est dans la texture.
+- Pas d'avis précis sur la cloche à papillon ni sur la plante.
+- Relief sculpté puis peint (`rel.py`, `me.py`, `sc2.py`) : vitraux, cheminée, bibliothèque, rideaux « et tout le reste » refusés, « vraiment bizarres à l'œil ». À refaire. Raison exacte pas encore dite.
