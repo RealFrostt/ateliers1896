@@ -185,3 +185,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Mesuré (`outils/rendu/m1.py`), faces par bloc : rosace 475, encadrement d'angle 266, rampe 250, crête 238, frise 228, gothique 220, corniche 127, lambris 67, tapis 3, rideau 2. Un bloc ordinaire a 1 à 6 faces.
 - Causes : ombres peintes posées en rectangles au lieu d'une vraie texture ; points blancs = joints entre ces rectangles ; colonne murale qui remplace un bloc du mur.
 - Proposition (rendu 22, rien de codé) : texture unique sur les murs, panneaux plats à deux faces pour l'ajouré, vraie 3D réservée aux colonnes, balustrades, chapiteaux et poutres.
+
+### Réponses sur la légèreté (rendu 23, rien de codé)
+- Panneaux plats : validés (« je préfère que sur le côté ça paraisse plat que ça lag »).
+- Il veut garder la peinture à l'équerre avec n'importe quel bloc, même sur les murs 2D. Bandeau et bas de mur : la 3D actuelle ne le dérange pas.
+- Colonne : posée normalement dans son bloc ; états centre, mur, et coin. Image prolongeable au maximum, partout où c'est possible.
+- Référence : tout ce qui précède la catégorie « Murs » est bon. Les catégories ajoutées ensuite sont à reprendre.
+- Règle proposée : 30 faces visibles au plus par bloc, comme les corniches de base (30) et le fût des colonnes de base (18).
+- Peinture libre sur une seule face : au premier usage d'un mélange, le client compose l'image (dessin, ombres, blocs choisis) dans une place réservée de l'atlas. Repli : le découpage en rectangles actuel. À prouver dans le jeu avant de convertir le reste.
+- Prolongement : l'image appartient au bloc du haut ; trop longue, elle peut disparaître quand ce bloc sort de l'écran.
