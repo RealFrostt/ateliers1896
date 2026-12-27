@@ -53,6 +53,17 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "u1-grandes", 1716, SOL + 7, 22, 180, -4);
 			photo(jeu, solo, "u2-large", 1745, SOL + 9, 22, 180, -4);
 			photo(jeu, solo, "u3-biais", 1726, SOL + 2, 6, 130, -18);
+			// deborder expres la reserve d'images : le menage doit rendre les places, et tout ce qui suit garder son dessin
+			for (int k = 0; k < 17; k++) {
+				int rang = k;
+				solo.getServer().runOnServer(serveur -> {
+					if (rang == 0) ouvrir(serveur.overworld(), 1723, 1, 12, 17);
+					for (int l = 0; l < 12; l++) piece(serveur.overworld(), Piece.FENETRE_GOTHIQUE, 1723 + l, 1 + rang, -1, Direction.NORTH, fini("fenetre_gothique_pierre"));
+				});
+				jeu.waitTicks(15);
+			}
+			jeu.waitTicks(100);
+			photo(jeu, solo, "u4-debordement", 1729, SOL + 9, 24, 180, -4);
 			photo(jeu, solo, "t1-sol", 1607, SOL + 2.2, 11.5, 180, 24);
 			photo(jeu, solo, "t2-fenetre-face", 1622.5, SOL + 2, 9, 180, -6);
 			photo(jeu, solo, "t3-fenetre-biais", 1627, SOL + 1.2, 4, 125, -12);
