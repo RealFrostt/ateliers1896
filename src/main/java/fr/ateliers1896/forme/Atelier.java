@@ -313,31 +313,49 @@ public final class Atelier {
 			}
 			case PILASTRE -> pilastre(g, haut, bas);
 			case GOTHIQUE -> {
-				g.plan(0, 0, 1, 1, 0, D);
-				boolean grand = haut + bas >= 1;
-				if (bas == 0) {
-					g.plan(0, 0, 1, 2.4 / 16, 0.009, P);
-					g.plan(0, 2.4 / 16, 1, 2.8 / 16, 0.009, S);
-				}
-				if (haut == 0) {
-					g.plan(0, 14.4 / 16, 1, 1, 0.011, P);
-					g.plan(0, 14 / 16.0, 1, 14.4 / 16, 0.011, S);
-				}
-				double y1 = haut == 0 && grand ? 0 : haut == 1 || !grand ? 0.12 : 1;
-				if (y1 > 0) for (int s = 0; s < 2; s++) if (s == 0 || !dr) cote2(g, ligne(s, 0, s, y1), 1.5, 1.5, 0);
-				if (grand && haut < 2) g.ajouter(GRANDS.computeIfAbsent("gothique", k -> {
-					Geo n = new Geo();
-					teteGothique(n);
-					return n.decouper(1, 2, 1, false);
-				})[haut == 0 ? 1 : 0]);
-				if (!grand) {
-					for (int s = 0; s < 2; s++) {
-						Geo q = g.at(s, 0, 0, 0, s == 1, 1);
-						cote2(q, bezier(7, 0, 0.1, 0, 0.45, 0.2, 0.65, 0.5, 0.86), 1.5, 1.6, 0);
-						cote2(q, bezier(5, 0.03, 0.12, 0.06, 0.34, 0.2, 0.42, 0.3, 0.36), 0.9, 1.1, 0.002);
-						cote2(q, bezier(5, 0.3, 0.36, 0.2, 0.52, 0.34, 0.66, 0.5, 0.68), 0.9, 1.1, 0.002);
+				// le lambris du mod, avec une tete en ogive : memes montants, meme ombre, meme fond
+				double[] r = {2, 3.1, 4, 4.8};
+				int[] m = {S, P, S};
+				double y0 = bas == 0 ? 3 / 16.0 : 0;
+				if (haut > 0) {
+					g.plan(0, 0, r[0] / 16, 1, 0, P);
+					g.plan(1 - r[0] / 16, 0, 1, 1, 0, P);
+					if (bas == 0) g.plan(r[0] / 16, 0, 1 - r[0] / 16, y0, 0, P);
+					for (int k = 0; k < 3; k++) {
+						double a = r[k] / 16, b = r[k + 1] / 16, ya = bas == 0 ? y0 + (r[k] - 2) / 16 : 0, yb = bas == 0 ? y0 + (r[k + 1] - 2) / 16 : 0;
+						if (k == 1) g.nuance = 1.12f;
+						g.quad(v(a, ya, 0), v(b, yb, 0), v(b, 1, 0), v(a, 1, 0), m[k], v(0, 0, 1));
+						g.quad(v(1 - a, ya, 0), v(1 - b, yb, 0), v(1 - b, 1, 0), v(1 - a, 1, 0), m[k], v(0, 0, 1));
+						if (bas == 0) g.quad(v(a, ya, 0), v(1 - a, ya, 0), v(1 - b, yb, 0), v(b, yb, 0), m[k], v(0, 0, 1));
+						g.nuance = 1;
 					}
+					g.plan(0.3, bas == 0 ? y0 + 2.8 / 16 : 0, 0.7, 1, 0, D);
+				} else {
+					List<double[]> av = null;
+					for (int k = 0; k < 4; k++) {
+						double a = r[k] / 16, d = (r[k] - 2) / 16;
+						List<double[]> w = new java.util.ArrayList<>(bezier(8, a, 0.22, a, 0.52 - d * 0.5, 0.3, 0.68 - d, 0.5, 0.80 - d * 1.4));
+						w.add(0, new double[] {a, 0});
+						for (int i = w.size() - 2; i >= 0; i--) w.add(new double[] {1 - w.get(i)[0], w.get(i)[1]});
+						for (int i = 0; i + 1 < w.size(); i++) {
+							double[] p = w.get(i), q = w.get(i + 1);
+							if (k == 0) {
+								if (q[0] - p[0] > 1e-9) g.quad(v(p[0], p[1], 0), v(q[0], q[1], 0), v(q[0], 1, 0), v(p[0], 1, 0), P, v(0, 0, 1));
+							} else {
+								if (k == 2) g.nuance = 1.12f;
+								g.quad(v(av.get(i)[0], av.get(i)[1], 0), v(av.get(i + 1)[0], av.get(i + 1)[1], 0), v(q[0], q[1], 0), v(p[0], p[1], 0), m[k - 1], v(0, 0, 1));
+								g.nuance = 1;
+								if (k == 3 && q[0] - p[0] > 1e-9) g.quad(v(p[0], 0, 0), v(q[0], 0, 0), v(q[0], q[1], 0), v(p[0], p[1], 0), D, v(0, 0, 1));
+							}
+						}
+						av = w;
+					}
+					g.plan(0, 0, r[0] / 16, 1, 0, P);
+					g.plan(1 - r[0] / 16, 0, 1, 1, 0, P);
 				}
+				// memes moulures que le lambris, en haut et en bas
+				if (haut == 0) bandes(g, ga, dr, cg, cd, 13.7, 0, P, 14, 0.8, P, 14.4, 0.8, F, 14.6, 0.4, S, 15, 1.4, P, 15.7, 1.5, P, 16, 1.1, P, 16, 0, P);
+				if (bas == 0) bandes(g, ga, dr, cg, cd, 0, 0, P, 0, 1.4, P, 2.2, 1.4, P, 2.6, 0.9, F, 3, 0.5, P, 3.2, 0, S);
 			}
 			case DEMI_LUNE -> {
 				List<Geo.Face>[] q = GRANDS.computeIfAbsent("lune" + l + "x" + h, k -> {
@@ -471,6 +489,13 @@ public final class Atelier {
 			}
 			case ACCOLADE -> {
 				double y = 0.525 * l;
+				if (Geo.STYLE == 2) {
+					List<double[]> d = new java.util.ArrayList<>(bezier(9, 0, 0, 0, 0.2375 * l, 0.25 * l, 0.2875 * l, 0.3625 * l, 0.33 * l)), b = bezier(6, 0.3625 * l, 0.33 * l, 0.45 * l, 0.3625 * l, 0.485 * l, 0.40 * l, 0.5 * l, 0.47 * l);
+					d.addAll(b.subList(1, b.size()));
+					for (int i = d.size() - 2; i >= 0; i--) d.add(new double[] {l - d.get(i)[0], d.get(i)[1]});
+					planche(g, d, l, Math.ceil(0.47 * l + 0.3), 5 / 16.0);
+					return;
+				}
 				for (int s = 0; s < 2; s++) {
 					Geo q = g.at(s == 0 ? 0 : l, 0, 0, 0, s == 1, 1);
 					List<double[]> a = bezier(7, 0, 0, 0, 0.2375 * l, 0.25 * l, 0.2875 * l, 0.3625 * l, 0.33 * l), b = bezier(6, 0.3625 * l, 0.33 * l, 0.45 * l, 0.3625 * l, 0.495 * l, 0.4125 * l, 0.5 * l, y);
@@ -494,6 +519,18 @@ public final class Atelier {
 			}
 			case DENTELLE -> {
 				double hh = 0.43 * l;
+				if (Geo.STYLE == 2) {
+					// cinq lobes : on suit l'arc, les pointes descendent entre les lobes
+					List<double[]> d = new java.util.ArrayList<>();
+					int n = 5, q = 8;
+					for (int i = 0; i <= n * q; i++) {
+						double t = i / (double) (n * q), an = Math.PI * (1 - t), f = 1 - 0.13 * Math.pow(1 - Math.abs(Math.sin(Math.PI * t * n)), 1.6);
+						if (i == 0 || i == n * q) f = 1;
+						d.add(new double[] {c + Math.cos(an) * c * f, Math.sin(an) * hh * f});
+					}
+					planche(g, d, l, Math.ceil(hh + 0.25), 5 / 16.0);
+					return;
+				}
 				for (int s = 0; s < 2; s++) dentelle(g.at(s == 0 ? 0 : l, 0, 0, 0, s == 1, 1), bezier(32, 0, 0, 0, 0.62 * hh, 0.2 * l, 0.9 * hh, c, hh), 0.5, Math.min(1, 0.45 + l * 0.08), true, P, F);
 				double k = Math.min(1, 0.45 + l * 0.08);
 				g.tourner(c, hh - 0.55 * k, 0.5, 8, k, F, 0, 0, -1, 1.3, 1.3, -1, 3.2, 2.7, -1, 5.6, 2.7, -1, 7.2, 1.9, -1, 9, 1.9, -1);
@@ -572,6 +609,10 @@ public final class Atelier {
 	}
 
 	private static void chapiteau(Geo g, double x, double y, double z, double k) {
+		if (Geo.STYLE == 2) {
+			chapiteauCarre(g, x, y, z, k);
+			return;
+		}
 		g.tourner(x, y, z, 8, k, P, 0, 5.2, -1, 0.6, 6.2, F, 1.6, 6.4, F, 2.2, 5.4, F, 7, 5.2, D, 11, 6.4, D, 12, 7.6, D);
 		double q = k / 16;
 		for (int i = 0; i < 8; i++) feuille(g, x, y, z, i * Math.PI / 4, i % 2 == 1 ? bezier(4, 5.4 * q, 2 * q, 5.6 * q, 5 * q, 5.6 * q, 7 * q, 7.8 * q, 6.4 * q) : bezier(4, 5.4 * q, 2 * q, 5.6 * q, 5 * q, 5.6 * q, 7.6 * q, 7.4 * q, 7.6 * q), 4.2 * k, D);
@@ -588,7 +629,44 @@ public final class Atelier {
 		g.tourner(x, y, z, 4, k, P, 11.9, 7.2, -1, 12.6, 8.4, -1, 14, 8.8, F, 14.4, 9.6, -1, 16, 9.6, -1, 16, 0, -1);
 	}
 
+	/** Fut carre cannele, a plat, comme le pilastre. */
+	private static void futCarre(Geo g, double y0, double y1) {
+		g.tourner(0.5, 0, 0.5, 8, 1, P, y0 * 16, 5, -1, y1 * 16, 5, -1);
+		for (int s = 0; s < 4; s++) {
+			Geo q = g.at(0.5, 0, 0.5, s, false, 1);
+			for (int i = -1; i < 2; i++) q.plan(i * 1.9 / 16 - 0.55 / 16, y0, i * 1.9 / 16 + 0.55 / 16, y1, 4.78 / 16, S);
+		}
+	}
+
+	/** Chapiteau menuise : gorge, corbeille evasee, cartouche sur chaque face, tablette. */
+	private static void chapiteauCarre(Geo g, double x, double y, double z, double k) {
+		g.tourner(x, y, z, 8, k, P, 0, 5.3, -1, 0.6, 6.2, F, 1.6, 6.2, F, 2.2, 5.6, -1, 2.8, 6, -1, 9.4, 6, -1, 10.4, 6.8, -1, 11.4, 8, -1, 12.2, 8.2, -1);
+		for (int s = 0; s < 4; s++) g.at(x, y, z, s, false, k).cadre(-3.4 / 16, 3.2 / 16, 3.4 / 16, 9 / 16.0, 5.66 / 16, false, false, false, false, D, 0, 0, P, 0, 0.8, P, 1, 0.8, P, 1, 0.1, S, 1.5, 0.1, S);
+		g.tourner(x, y, z, 4, k, P, 12.2, 8.4, -1, 12.8, 9, F, 13.4, 9, F, 13.4, 9.4, -1, 16, 9.4, -1, 16, 0, -1);
+	}
+
+	/** Planche decoupee pleine au-dessus d'une courbe, bordee d'un filet : l'arche fait corps avec le mur. */
+	private static void planche(Geo g, List<double[]> c, double l, double h, double e) {
+		double z0 = 0.5 - e / 2, z1 = 0.5 + e / 2;
+		for (int i = 0; i + 1 < c.size(); i++) {
+			double[] a = c.get(i), b = c.get(i + 1);
+			g.quad(v(a[0], a[1], z0), v(b[0], b[1], z0), v(b[0], b[1], z1), v(a[0], a[1], z1), P, v(b[1] - a[1], a[0] - b[0], 0));
+			if (Math.abs(a[0] - b[0]) < 1e-9) continue;
+			for (int s = 0; s < 2; s++) g.quad(v(a[0], a[1], s == 0 ? z0 : z1), v(b[0], b[1], s == 0 ? z0 : z1), v(b[0], h, s == 0 ? z0 : z1), v(a[0], h, s == 0 ? z0 : z1), D, v(0, 0, s == 0 ? -1 : 1));
+		}
+		for (int s = 0; s < 2; s++) {
+			double z = s == 0 ? z0 : z1, d = s == 0 ? -1 : 1;
+			g.balayer(c, px(0.2, 0, 0.2, 1.1 * d, 1.9, 1.1 * d, 1.9, 0, 2.4, 0.1 * d, 2.4, 0.1 * d), new int[] {P, P, P, S, -1, -1}, false, false, (x, y, w) -> v(x, y, z + w));
+		}
+		g.boite(0, h - 2.4 / 16, z0 - 1.1 / 16, l, h, z1 + 1.1 / 16, P);
+		for (int s = 0; s < 2; s++) g.boite(s == 0 ? 0 : l - 1.8 / 16, c.get(0)[1], z0 - 1.1 / 16, s == 0 ? 1.8 / 16 : l, h, z1 + 1.1 / 16, P);
+	}
+
 	private static void futs(Geo g, double y0, double y1) {
+		if (Geo.STYLE == 2) {
+			futCarre(g, y0, y1);
+			return;
+		}
 		double h0 = y0 * 16, h1 = y1 * 16;
 		g.tourner(0.5, 0, 0.5, 8, 1, P, h0, 4.5, -1, h1, 4.5, -1);
 		for (int i = 0; i < 4; i++) {
@@ -612,7 +690,8 @@ public final class Atelier {
 			q.cadre(-0.25, 5.6 / 16, 0.25, (h - 4) / 16, 5.22 / 16, false, false, false, false, D, 0, 0, P, 0.7, 0.6, P, 1.4, 0.6, P, 2, 0.05, P);
 		}
 		double t = y + h / 16;
-		if (boule) g.tourner(x, t, z, 10, 1, P, 0, 3.6, -1, 1, 3.4, F, 1.4, 2.2, F, 2.2, 2.4, F, 3.2, 3.7, -1, 5, 4.6, -1, 7.4, 4.6, -1, 9.4, 3.6, -1, 10.7, 2, -1, 11.2, 0, -1);
+		if (Geo.STYLE == 2) g.tourner(x, t, z, 4, 1, P, 0, 4.6, -1, 0.8, 4.6, -1, 1.2, 3.8, F, 2, 3.8, F, 2.3, 5, -1, 3.4, 5, -1, 6.6, 0, -1);
+		else if (boule) g.tourner(x, t, z, 10, 1, P, 0, 3.6, -1, 1, 3.4, F, 1.4, 2.2, F, 2.2, 2.4, F, 3.2, 3.7, -1, 5, 4.6, -1, 7.4, 4.6, -1, 9.4, 3.6, -1, 10.7, 2, -1, 11.2, 0, -1);
 		else g.tourner(x, t, z, 8, 1, P, 0, 4.4, -1, 1, 4.6, -1, 1.6, 3, F, 2.4, 2.8, F, 3.6, 4.6, -1, 5.4, 5.4, -1, 7.4, 5, -1, 9.2, 3.4, -1, 10.2, 2, -1, 11, 1.7, F, 11.6, 2.2, F, 12.4, 1.8, F, 14, 0, F);
 	}
 

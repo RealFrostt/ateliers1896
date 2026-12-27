@@ -159,8 +159,12 @@ public final class Geo {
 	 * Fait glisser un profil ferme le long d'un chemin plan. Le profil est donne en (n, w) : n a gauche du sens de marche, w en epaisseur.
 	 * mats : une matiere par arete du profil. La texture suit le chemin.
 	 */
+	/** 0 : 0.11.0. 1 : fil du bois droit. 2 : fil droit et formes a pans plats. */
+	static final int STYLE = Integer.getInteger("style", 0);
+
 	public void balayer(List<double[]> chemin, double[][] profil, int[] mats, boolean ferme, boolean bouts, Plan plan) {
 		int n = chemin.size(), k = profil.length;
+		double[][] ecart = new double[n][];
 		double[][][] r = new double[n][k][], dehors = new double[n][k][];
 		double[] longueur = new double[n], per = new double[k + 1];
 		double aire = 0;
@@ -179,6 +183,7 @@ public final class Geo {
 			double la = Math.max(1e-12, dist(p, av)), lb = Math.max(1e-12, dist(ap, p));
 			double nax = -(p[1] - av[1]) / la, nay = (p[0] - av[0]) / la, nbx = -(ap[1] - p[1]) / lb, nby = (ap[0] - p[0]) / lb, q = Math.max(0.35, 1 + nax * nbx + nay * nby);
 			double vx = (nax + nbx) / q, vy = (nay + nby) / q;
+			ecart[i] = new double[] {vx, vy};
 			for (int j = 0; j < k; j++) {
 				double[] a = profil[j], b = profil[(j + 1) % k];
 				r[i][j] = plan.point(p[0] + vx * a[0], p[1] + vy * a[0], a[1]);
@@ -200,6 +205,16 @@ public final class Geo {
 				}
 				// au-dela d'un bloc, la decoupe repartit la texture
 				double[][] uv = pas > 1.001 ? null : new double[][] {{u0, base}, {u0, base + pas}, {u1, base + pas}, {u1, base}};
+				if (STYLE > 0 && uv != null) {
+					// le fil reste droit : chaque coin prend sa vraie position le long du chemin
+					double[] A = chemin.get(i), B = chemin.get(s);
+					double tx = (B[0] - A[0]) / pas, ty = (B[1] - A[1]) / pas;
+					int[] q = {i, s, s, i}, w = {j, j, (j + 1) % k, (j + 1) % k};
+					for (int e = 0; e < 4; e++) {
+						double[] V = ecart[q[e]];
+						uv[e][1] += (V[0] * tx + V[1] * ty) * profil[w[e]][0];
+					}
+				}
 				quad(r[i][j], r[s][j], r[s][(j + 1) % k], r[i][(j + 1) % k], mats[j], uv, dehors[i][j]);
 			}
 		}
@@ -220,7 +235,33 @@ public final class Geo {
 	}
 
 	/** Solide tourne a pans. l : hauteur, rayon, matiere (-1 : celle par defaut), en pixels, de bas en haut. */
+	/** Section carree a angles abattus : les grandes faces suivent la grille, la texture y tombe droit. */
+	private void pansPlats(double x, double y, double z, double k, int defaut, double... l) {
+		double v0 = 0;
+		for (int e = 0; e + 5 < l.length; e += 3) {
+			double y0 = y + l[e] * k / 16, y1 = y + l[e + 3] * k / 16, r0 = l[e + 1] * k / 16 * 0.94, r1 = l[e + 4] * k / 16 * 0.94;
+			int m = l[e + 5] < 0 ? defaut : (int) l[e + 5];
+			for (int i = 0; i < 4; i++) {
+				Geo q = at(x, 0, z, i, false, 1);
+				double a = 0.62, h = Math.hypot(y1 - y0, r1 - r0), b0 = Math.max(0, 1 - y0 + Math.floor(y0)), b1 = b0 - h;
+				if (b1 < 0) {
+					b0 -= b1;
+					b1 = 0;
+				}
+				boolean droit = h < 1.001;
+				q.quad(v(-a * r0, y0, r0), v(a * r0, y0, r0), v(a * r1, y1, r1), v(-a * r1, y1, r1), m, droit ? new double[][] {{0.5 - a * r0, b0}, {0.5 + a * r0, b0}, {0.5 + a * r1, b1}, {0.5 - a * r1, b1}} : null, v(0, r0 - r1, y1 - y0 + 1e-9));
+				double c0 = r0 * (1 - a) / Math.sqrt(2), c1 = r1 * (1 - a) / Math.sqrt(2);
+				q.quad(v(a * r0, y0, r0), v(r0, y0, a * r0), v(r1, y1, a * r1), v(a * r1, y1, r1), m, droit ? new double[][] {{0.2 - c0, b0}, {0.2 + c0, b0}, {0.2 + c1, b1}, {0.2 - c1, b1}} : null, v(y1 - y0 + 1e-9, 2 * (r0 - r1), y1 - y0 + 1e-9));
+			}
+		}
+	}
+
+
 	public void tourner(double x, double y, double z, int pans, double k, int defaut, double... l) {
+		if (STYLE == 2 && pans >= 6) {
+			pansPlats(x, y, z, k, defaut, l);
+			return;
+		}
 		double rot = Math.PI / pans, f = k / 16 / Math.cos(Math.PI / pans);
 		for (int e = 0; e + 5 < l.length; e += 3) {
 			double y0 = y + l[e] * k / 16, y1 = y + l[e + 3] * k / 16, r0 = l[e + 1] * f, r1 = l[e + 4] * f;
@@ -230,6 +271,11 @@ public final class Geo {
 			boolean plat = haut > 1 || Math.abs(y1 - y0) < 0.3 * Math.abs(r1 - r0);
 			for (int i = 0; i < pans; i++) {
 				double a = 2 * Math.PI * i / pans + rot, b = a + 2 * Math.PI / pans, c0 = Math.cos(a), s0 = Math.sin(a), c1 = Math.cos(b), s1 = Math.sin(b), u0 = (i * 0.37) % 1 * (1 - large);
+				if (STYLE > 0 && !plat) {
+					double h0 = r0 * Math.sin(Math.PI / pans), h1 = r1 * Math.sin(Math.PI / pans);
+					quad(v(x + c0 * r0, y0, z + s0 * r0), v(x + c0 * r1, y1, z + s0 * r1), v(x + c1 * r1, y1, z + s1 * r1), v(x + c1 * r0, y0, z + s1 * r0), m, new double[][] {{0.5 - h0, v0 + haut}, {0.5 - h1, v0}, {0.5 + h1, v0}, {0.5 + h0, v0 + haut}}, v((c0 + c1) * (y1 - y0), 2 * (r0 - r1), (s0 + s1) * (y1 - y0)));
+					continue;
+				}
 				quad(v(x + c0 * r0, y0, z + s0 * r0), v(x + c0 * r1, y1, z + s0 * r1), v(x + c1 * r1, y1, z + s1 * r1), v(x + c1 * r0, y0, z + s1 * r0), m,
 						plat ? null : new double[][] {{u0, v0 + haut}, {u0, v0}, {u0 + large, v0}, {u0 + large, v0 + haut}}, v((c0 + c1) * (y1 - y0), 2 * (r0 - r1), (s0 + s1) * (y1 - y0)));
 			}
