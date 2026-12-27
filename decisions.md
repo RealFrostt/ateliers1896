@@ -176,3 +176,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Matières ajoutées : bois tourné (fil plus calme) et dorure patinée. La dorure d'origine n'est pas modifiée ; les finitions des pièces utilisent la patinée.
 - Compilé, 13 essais automatiques réussis, captures dans le vrai jeu regardées (salon, gothique, arches, plafonds, vitrail, galerie, objets ; anciennes scènes inchangées sauf arches à dentelle et en accolade, désormais pleines). Avis de l'auteur en jeu : en attente.
 - Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, images par seconde.
+
+### Avis de l'auteur sur la 0.12.0 en jeu
+- « Dans l'ensemble, c'est pas très bien réussi », et « réelle baisse de performance ». Les meilleurs blocs sont ceux qui ont peu de 3D, sauf colonnes et balustrades.
+- Réussis : mur de marbre rouge (panneaux, demi-lunes, colonnes), mur gothique (sauf des points blancs qui clignotent).
+- Colonnes dans les angles : à revoir, pas comme il l'entendait.
+- Demande : trouver l'entre-deux. Claires-voies et pics en panneaux 2D, comme des vitres ou des barreaux ; équerre pour centrer ou coller au mur ; image prolongée de 1 à 3 blocs vers le bas sans collision, pour les meubles.
+- Mesuré (`outils/rendu/m1.py`), faces par bloc : rosace 475, encadrement d'angle 266, rampe 250, crête 238, frise 228, gothique 220, corniche 127, lambris 67, tapis 3, rideau 2. Un bloc ordinaire a 1 à 6 faces.
+- Causes : ombres peintes posées en rectangles au lieu d'une vraie texture ; points blancs = joints entre ces rectangles ; colonne murale qui remplace un bloc du mur.
+- Proposition (rendu 22, rien de codé) : texture unique sur les murs, panneaux plats à deux faces pour l'ajouré, vraie 3D réservée aux colonnes, balustrades, chapiteaux et poutres.
