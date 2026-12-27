@@ -283,29 +283,78 @@ public final class Atelier {
 		return new double[] {x, y};
 	}
 
-	/** Les courbes de la tete, en deux passes : toutes les ombres, puis tous les bois, pour que les croisements restent nets. */
+	private static final double CREUX = 1.3 / 16;
+
 	private static void entrelacs(Geo g, double k) {
 		double yo = 0.05;
+		List<List<double[]>> l = new java.util.ArrayList<>();
+		double[] e = new double[10];
 		for (int s = 0; s < 2; s++) {
-			Geo q = g.at(s, 0, 0, 0, s == 1, 1);
-			List<List<double[]>> l = List.of(bezier(10, 0, yo * k, 0, (yo + 0.42) * k, 0.2, (yo + 0.62) * k, 0.5, (yo + 0.86) * k),
-					bezier(7, 0.5, (yo + 0.86) * k, 0.38, (yo + 1.02) * k, 0, (yo + 1.04) * k, 0, (yo + 1.32) * k), bezier(7, 0, (yo + 1.32) * k, 0, (yo + 1.58) * k, 0.38, (yo + 1.6) * k, 0.5, 1.87 * k),
-					bezier(7, 0.06, yo * k, 0.08, (yo + 0.28) * k, 0.19, (yo + 0.36) * k, 0.3, (yo + 0.28) * k), bezier(7, 0.3, (yo + 0.28) * k, 0.19, (yo + 0.48) * k, 0.33, (yo + 0.62) * k, 0.5, (yo + 0.66) * k));
-			for (int i = 0; i < l.size(); i++) {
-				double e = i < 3 ? 1.5 : 0.8, o = e + (i < 3 ? 1.1 : 0.8);
-				trait(q, l.get(i), o, 0.004 + i * 0.0002, S);
-				trait(q, l.get(i), e, 0.008 + i * 0.0002, P);
+			List<List<double[]>> m = List.of(bezier(10, 0, yo * k, 0, (yo + 0.42) * k, 0.2, (yo + 0.62) * k, 0.5, (yo + 0.86) * k),
+					bezier(8, 0.5, (yo + 0.86) * k, 0.38, (yo + 1.02) * k, 0, (yo + 1.04) * k, 0, (yo + 1.32) * k), bezier(8, 0, (yo + 1.32) * k, 0, (yo + 1.58) * k, 0.38, (yo + 1.6) * k, 0.5, 1.87 * k),
+					bezier(7, 0.04, yo * k, 0.07, (yo + 0.28) * k, 0.19, (yo + 0.36) * k, 0.3, (yo + 0.28) * k), bezier(8, 0.3, (yo + 0.28) * k, 0.19, (yo + 0.48) * k, 0.33, (yo + 0.62) * k, 0.5, (yo + 0.66) * k));
+			for (int i = 0; i < 5; i++) {
+				e[l.size()] = i < 3 ? 1.35 : 0.85;
+				List<double[]> c = new java.util.ArrayList<>();
+				for (double[] p : m.get(i)) c.add(v2(s == 0 ? p[0] : 1 - p[0], p[1]));
+				l.add(c);
 			}
 		}
-		double y = (yo + 1.32) * k;
-		for (int e = 0; e < 2; e++) {
-			double r = (e == 0 ? 0.17 : 0.11) * k, z = e == 0 ? 0.005 : 0.012;
-			g.quad(v(0.5, y - r * 1.3, z), v(0.5 + r, y, z), v(0.5, y + r * 1.3, z), v(0.5 - r, y, z), e == 0 ? S : F, v(0, 0, 1));
+		sculpter(g, l, e);
+		double y = (yo + 1.32) * k, r = 0.115 * k, q = r * 1.35;
+		for (int i = 0; i < 3; i++) {
+			double t = 1.6 - 0.2 * i, z = -CREUX + 0.003 + i * 0.001;
+			g.nuance = new float[] {0.8f, 0.62f, 0.46f}[i];
+			g.quad(v(0.5, y - q * t - 0.03, z), v(0.5 + r * t, y - 0.03, z), v(0.5, y + q * t - 0.03, z), v(0.5 - r * t, y - 0.03, z), D, v(0, 0, 1));
 		}
+		double[] c = v(0.5, y, -0.01), a = v(0.5 - r, y, -CREUX + 0.008), b = v(0.5, y - q, -CREUX + 0.008), d = v(0.5 + r, y, -CREUX + 0.008), h = v(0.5, y + q, -CREUX + 0.008);
+		float[] n = {0.72f, 0.85f, 1.2f, 1.08f};
+		double[][] o = {a, b, d, h, a};
+		for (int i = 0; i < 4; i++) {
+			g.nuance = n[i];
+			g.quad(o[i], o[i + 1], c, c, F, v(0, 0, 1));
+		}
+		g.nuance = 1;
 	}
 
-	private static void trait(Geo g, List<double[]> c, double e, double z, int m) {
-		g.balayer(c, px(-e, 0, e, 0), new int[] {m, -1}, false, false, (x, y, w) -> v(x, y, z + w));
+	/** Nervures laissees en reserve : ombre degradee au fond, flanc sombre, arete chanfreinee claire en haut et sombre en bas. e : demi-largeurs en pixels. */
+	private static void sculpter(Geo g, List<List<double[]>> l, double[] e) {
+		double[] o = {2.7, 2.0, 1.3, 0.7};
+		float[] n = {0.86f, 0.72f, 0.57f, 0.42f};
+		for (int k = 0; k < 4; k++) for (int i = 0; i < l.size(); i++) ruban(g, l.get(i), -(e[i] + o[k]) / 16, (e[i] + o[k]) / 16, -CREUX + 0.002 + k * 0.001 + i * 0.00006, -CREUX + 0.002 + k * 0.001 + i * 0.00006, D, n[k], 0, -0.55 / 16);
+		for (int i = 0; i < l.size(); i++) for (int s = -1; s < 2; s += 2) {
+			double a = e[i] / 16, b = Math.max(0, e[i] - 0.65) / 16, z = i * 0.0001;
+			ruban(g, l.get(i), s * a, s * a, -CREUX, -0.4 / 16, P, 0.46f, 0.12, 0);
+			ruban(g, l.get(i), s * a, s * b, -0.4 / 16 + z, z, P, 0.98f, 0.30 * s, 0);
+		}
+		for (int i = 0; i < l.size(); i++) ruban(g, l.get(i), -Math.max(0, e[i] - 0.65) / 16, Math.max(0, e[i] - 0.65) / 16, i * 0.0001, i * 0.0001, P, 1.02f, 0, 0);
+	}
+
+	/** Bande le long d'une courbe, entre deux ecarts. haut : combien la clarte suit la pente, lumiere venant du dessus. */
+	private static void ruban(Geo g, List<double[]> c, double a, double b, double za, double zb, int m, float n, double haut, double dy) {
+		int t = c.size();
+		double[][] w = new double[t][];
+		for (int i = 0; i < t; i++) {
+			double[] p = c.get(i), av = i > 0 ? c.get(i - 1) : p, ap = i < t - 1 ? c.get(i + 1) : p;
+			double la = Math.max(1e-9, Geo.dist(p, av)), lb = Math.max(1e-9, Geo.dist(ap, p)), nx = 0, ny = 0;
+			if (i > 0) {
+				nx -= (p[1] - av[1]) / la;
+				ny += (p[0] - av[0]) / la;
+			}
+			if (i < t - 1) {
+				nx -= (ap[1] - p[1]) / lb;
+				ny += (ap[0] - p[0]) / lb;
+			}
+			double q = Math.hypot(nx, ny);
+			w[i] = v2(nx / q, ny / q);
+		}
+		for (int i = 0; i + 1 < t; i++) {
+			double[] p = c.get(i), q = c.get(i + 1);
+			g.nuance = (float) Math.max(0.3, n + haut * (w[i][1] + w[i + 1][1]) / 2);
+			double s = Math.signum(a + b);
+			g.quad(v(p[0] + w[i][0] * a, p[1] + w[i][1] * a + dy, za), v(q[0] + w[i + 1][0] * a, q[1] + w[i + 1][1] * a + dy, za), v(q[0] + w[i + 1][0] * b, q[1] + w[i + 1][1] * b + dy, zb), v(p[0] + w[i][0] * b, p[1] + w[i][1] * b + dy, zb), m, a == b ? v(w[i][0] * s, w[i][1] * s, 0) : v(0, 0, 1));
+		}
+		g.nuance = 1;
 	}
 
 	/** Lancettes trilobees, amandes et larmes. k : hauteur de la tete. */
@@ -424,24 +473,23 @@ public final class Atelier {
 			}
 			case PILASTRE -> pilastre(g, haut, bas);
 			case GOTHIQUE -> {
-				// le dessin d'origine, a plat : montants, ombre et fond du lambris
-				g.plan(0, 0, 1, 1, 0, D);
+				// le dessin d'origine, creuse dans le bois comme le lambris : rien ne depasse du mur
+				g.plan(0, 0, 1, 1, -CREUX, D);
 				boolean seul = haut + bas == 0;
 				if (haut < 2) g.ajouter(GRANDS.computeIfAbsent("entrelacs" + seul, k -> {
 					Geo n = new Geo();
-					entrelacs(n, seul ? 0.46 : 1);
-					return n.decouper(1, 2, 1, false);
-				})[haut == 0 && !seul ? 1 : 0]);
+					// chaque bloc ne garde que ce qui tombe chez lui
+					Geo c = new Geo();
+					entrelacs(c.at(1, 0, 0), seul ? 0.46 : 1);
+					return c.decouper(3, 2, 1, false);
+				})[haut == 0 && !seul ? 4 : 1]);
 				double y1 = haut == 0 && !seul ? 0 : haut < 2 ? 0.12 : 1;
-				if (y1 > 0) for (int s = 0; s < 2; s++) {
-					Geo q = g.at(s, 0, 0, 0, s == 1, 1);
-					q.plan(0, 0, 1.6 / 16, y1, 0.008, P);
-					q.plan(1.6 / 16, 0, 2.7 / 16, y1, 0.004, S);
-				}
-				if (bas == 0) {
-					g.plan(0, 0, 1, 3.6 / 16, 0.008, P);
-					g.plan(1.6 / 16, 3.6 / 16, 1 - 1.6 / 16, 4.6 / 16, 0.004, S);
-				}
+				Geo c = new Geo(), n = c.at(1, 0, 0);
+				if (y1 > 0) sculpter(n, List.of(ligne(0, 0, 0, y1), ligne(1, 0, 1, y1)), new double[] {1.9, 1.9});
+				if (bas == 0) sculpter(n, List.of(ligne(-0.1, 1.8 / 16, 1.1, 1.8 / 16)), new double[] {1.8});
+				g.ajouter(c.decouper(3, 1, 1, false)[1]);
+				if (!ga) g.plan(0, 0, 1.4 / 16, 1, 0.0006, P);
+				if (!dr) g.plan(1 - 1.4 / 16, 0, 1, 1, 0.0006, P);
 				if (haut == 0) bandes(g, ga, dr, cg, cd, 13.7, 0, P, 14, 0.8, P, 14.4, 0.8, F, 14.6, 0.4, S, 15, 1.4, P, 15.7, 1.5, P, 16, 1.1, P, 16, 0, P);
 				if (bas == 0) bandes(g, ga, dr, cg, cd, 0, 0, P, 0, 1.4, P, 2.2, 1.4, P, 2.6, 0.9, F, 3, 0.5, P, 3.2, 0, S);
 			}
