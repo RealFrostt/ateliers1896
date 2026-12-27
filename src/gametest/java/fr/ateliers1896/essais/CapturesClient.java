@@ -39,8 +39,17 @@ public class CapturesClient implements FabricClientGameTest {
 				voutes(monde);
 				ouvrages(monde);
 				kits(monde);
+				toiles(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
+			photo(jeu, solo, "t1-sol", 1607, SOL + 2.2, 11.5, 180, 24);
+			photo(jeu, solo, "t2-fenetre-face", 1622.5, SOL + 2, 9, 180, -6);
+			photo(jeu, solo, "t3-fenetre-biais", 1627, SOL + 1.2, 4, 125, -12);
+			photo(jeu, solo, "t4-fenetre-haute", 1634.5, SOL + 7, 17, 180, -3);
+			photo(jeu, solo, "t5-corniche", 1646.5, SOL + 1, 7, 160, -28);
+			photo(jeu, solo, "t6-cadres", 1660, SOL + 1.5, 8, 180, 0);
+			photo(jeu, solo, "t7-arches", 1677, SOL + 1.5, 12, 180, -5);
+			photo(jeu, solo, "t8-arche-biais", 1673, SOL + 0.6, 4, 140, -14);
 			photo(jeu, solo, "v1-eventail", 1006.5, SOL + 0.6, 12.3, 180, -38);
 			photo(jeu, solo, "v2-coupole", 1045.5, SOL + 0.6, 10.3, 180, -48);
 			photo(jeu, solo, "v3-caissons", 1084, SOL + 0.6, 15.3, 180, -25);
@@ -415,6 +424,53 @@ public class CapturesClient implements FabricClientGameTest {
 			if (x % 3 == 0) piece(monde, Piece.CONSOLE_GALERIE, 1546 + x, 3, 0, n, o);
 			for (int z = 0; z < 8; z++) poser(monde, 1546 + x, SOL - 1, z, parquet);
 		}
+	}
+
+	/** Les pieces de la 0.13 : une image composee par face. */
+	private static void toiles(ServerLevel monde) {
+		Direction n = Direction.NORTH;
+		BlockState[] parquet = fini("sol_hongrie_parquet"), noyer = fini("sol_hongrie_noyer"), brun = fini("fenetre_gothique_brun_sobre"), pierre = fini("arche_cintre_pierre"), or = fini("cadre_perles_dore");
+		BlockState mur = bloc("papier_ovale_vert").defaultBlockState(), blond = bloc("pierre_grand_appareil_5").defaultBlockState(), panneau = bloc("brun_cire_lambris").defaultBlockState(), sol = bloc("parquet_brun").defaultBlockState();
+		for (int x = 1599; x < 1690; x++) for (int z = 0; z < 14; z++) poser(monde, x, SOL - 1, z, sol);
+		// sol : renfoncement et pilier, puis noyer
+		for (int x = 0; x < 14; x++) for (int z = 0; z < 10; z++) {
+			boolean trou = x > 9 && z < 3 || x == 4 && z == 4 || x == 5 && z == 4;
+			if (trou) poser(monde, 1600 + x, SOL - 1, z, blond);
+			else piece(monde, Piece.SOL_HONGRIE, 1600 + x, -1, z, n, x < 9 || z < 6 ? parquet : noyer);
+		}
+		for (int x = 1599; x < 1690; x++) for (int y = 0; y < (x > 1630 && x < 1640 ? 23 : 9); y++) poser(monde, x, SOL + y, -1, x < 1618 || x > 1640 && x < 1668 ? y == 0 ? panneau : mur : x < 1641 ? x < 1626 ? panneau : blond : blond);
+		// fenetres : 3 x 5 dans un mur de panneaux, 5 x 20, peinte en pierre
+		ouvrir(monde, 1621, 1, 3, 5);
+		piece(monde, Piece.FENETRE_GOTHIQUE, 1622, 2, -1, n, brun, true);
+		ouvrir(monde, 1632, 1, 5, 20);
+		piece(monde, Piece.FENETRE_GOTHIQUE, 1634, 2, -1, n, fini("fenetre_gothique_pierre"), true);
+		// corniche : angle rentrant et angle saillant
+		for (int x = 1643; x < 1652; x++) for (int z = 0; z < 8; z++) poser(monde, x, SOL + 5, z, bloc("brun_cire_champ").defaultBlockState());
+		for (int y = 0; y < 5; y++) {
+			for (int z = 0; z < 8; z++) poser(monde, 1642, SOL + y, z, mur);
+			for (int x = 1647; x < 1652; x++) poser(monde, x, SOL + y, 0, mur);
+		}
+		for (int z = 0; z < 7; z++) piece(monde, Piece.CORNICHE_LEGERE, 1643, 4, z, n, fini("corniche_legere_brun_sobre"));
+		for (int x = 1644; x < 1652; x++) piece(monde, Piece.CORNICHE_LEGERE, x, 4, x < 1647 ? 0 : 1, n, fini("corniche_legere_brun_sobre"));
+		piece(monde, Piece.CORNICHE_LEGERE, 1646, 4, 1, n, fini("corniche_legere_brun_sobre"));
+		// cadres vides
+		int[][] c = {{1654, 1, 1, 1}, {1656, 1, 2, 3}, {1660, 2, 4, 2}, {1666, 1, 1, 4}};
+		for (int[] q : c) for (int x = 0; x < q[2]; x++) for (int y = 0; y < q[3]; y++) mural(monde, Piece.CADRE_PERLES, q[0] + x, q[1] + y, or);
+		// arches de 3, 5 et 8
+		int[][] a = {{1670, 3, 4}, {1674, 5, 6}, {1680, 8, 7}};
+		for (int[] q : a) {
+			ouvrir(monde, q[0], 0, q[1], q[2]);
+			piece(monde, Piece.ARCHE_CINTRE, q[0] + 1, 0, -1, n, q[1] == 5 ? fini("arche_cintre_brun_sobre") : pierre);
+		}
+	}
+
+	private static void ouvrir(ServerLevel monde, int x0, int y0, int l, int h) {
+		for (int x = 0; x < l; x++) for (int y = 0; y < h; y++) poser(monde, x0 + x, SOL + y0 + y, -1, Blocks.AIR.defaultBlockState());
+	}
+
+	private static void piece(ServerLevel monde, Piece p, int x, int y, int z, Direction regard, BlockState[] m, boolean accroupi) {
+		String e = fr.ateliers1896.pieces.PieceObjet.poser(monde, new BlockPos(x, SOL + y, z), Direction.UP, regard, p, m, false, accroupi);
+		if (e != null) Ateliers1896.JOURNAL.warn("Piece refusee : {}", e);
 	}
 
 	private static void oriente(ServerLevel monde, int x, int y, int z, String id, Direction face) {

@@ -1,0 +1,241 @@
+package fr.ateliers1896.client;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.IntFunction;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import fr.ateliers1896.Ateliers1896;
+import fr.ateliers1896.forme.Facette;
+import fr.ateliers1896.forme.Toiles;
+import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Compose l'image d'une face au premier usage : dessin et ombres de la toile, sur les textures des blocs choisis.
+ * Les images vont dans des places reservees de la planche du jeu (block/peint/reserve_N). Une face reste une seule face.
+ */
+final class Composeur {
+	private static final int T = 32, N = 16, RESERVES = 4, PLACES = N * N * RESERVES;
+
+	private record Cle(int m, List<BlockState> matieres, int dx, int dy) {
+	}
+
+	private record Envoi(int place, int[] pixels) {
+	}
+
+	/** Texture d'un bloc : c x c carreaux de 32 pixels, et sa teinte moyenne. */
+	private record Base(int c, int[][] carreaux, float[] moyenne, float[] teinte, boolean fil) {
+	}
+
+	private static final Map<Cle, Integer> CLES = new HashMap<>();
+	private static final Map<BlockState, Base> BASES = new ConcurrentHashMap<>();
+	private static final ConcurrentLinkedQueue<Envoi> ENVOIS = new ConcurrentLinkedQueue<>();
+	private static TextureAtlasSprite temoin;
+	private static boolean plein, panne;
+
+	private Composeur() {
+	}
+
+	private static TextureAtlasSprite reserve(int n) {
+		return Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/peint/reserve_" + n)));
+	}
+
+	static void emettre(QuadEmitter q, Facette f, IntFunction<BlockState> matieres, BlockPos pos) {
+		int m = f.m();
+		Toiles.Toile t = Toiles.toile(m);
+		BlockState[] b = {matieres.apply(0), matieres.apply(1), matieres.apply(2), matieres.apply(3)};
+		float ax = Math.abs(f.nx()), ay = Math.abs(f.ny()), az = Math.abs(f.nz());
+		// la texture d'un bloc file sur le monde, comme celle des blocs ordinaires
+		int dx = t.moyenne() || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getX() : az >= ax ? pos.getX() : pos.getZ(), 8);
+		int dy = t.moyenne() || t.couleur() ? 0 : Math.floorMod(ay > ax && ay > az ? pos.getZ() : -pos.getY(), 8);
+		int place = place(new Cle(m, List.of(b), dx, dy));
+		if (place < 0) {
+			// plus de place : la matiere principale, sans le dessin
+			for (int i = 0; i < 4; i++) sommet(q, f, i, f.uv()[2 * i], f.uv()[2 * i + 1]);
+			q.spriteBake(Rendu.texture(b[t.couleur() ? 3 : 0]), MutableQuadView.BAKE_NORMALIZED);
+			q.emit();
+			return;
+		}
+		int c = place % (N * N), x = c % N, y = c / N;
+		float e = 0.02f;
+		for (int i = 0; i < 4; i++) sommet(q, f, i, (x + Math.clamp(f.uv()[2 * i], e / T, 1 - e / T)) / N, (y + Math.clamp(f.uv()[2 * i + 1], e / T, 1 - e / T)) / N);
+		q.spriteBake(reserve(place / (N * N)), MutableQuadView.BAKE_NORMALIZED);
+		if (f.bord() >= 0) q.cullFace(null);
+		if (!t.moyenne()) q.renderLayer(ChunkSectionLayer.CUTOUT);
+		q.emit();
+	}
+
+	private static void sommet(QuadEmitter q, Facette f, int i, float u, float v) {
+		q.pos(i, f.p()[3 * i], f.p()[3 * i + 1], f.p()[3 * i + 2]);
+		q.uv(i, u, v);
+		q.normal(i, f.nx(), f.ny(), f.nz());
+		q.color(i, -1);
+	}
+
+	private static int place(Cle cle) {
+		int n;
+		synchronized (CLES) {
+			TextureAtlasSprite s = reserve(0);
+			if (s != temoin) {
+				// la planche du jeu a ete refaite : tout est a recomposer
+				temoin = s;
+				CLES.clear();
+				BASES.clear();
+				ENVOIS.clear();
+				plein = false;
+			}
+			Integer deja = CLES.get(cle);
+			if (deja != null) return deja;
+			n = CLES.size();
+			if (n >= PLACES) {
+				if (!plein) Ateliers1896.JOURNAL.warn("Plus de place pour composer de nouvelles images : {} deja faites", n);
+				plein = true;
+				return -1;
+			}
+			CLES.put(cle, n);
+		}
+		ENVOIS.add(new Envoi(n, composer(cle)));
+		return n;
+	}
+
+	private static int canal(float x) {
+		return Math.clamp((int) (x + 0.5f), 0, 255);
+	}
+
+	private static int[] composer(Cle cle) {
+		Toiles.Toile t = Toiles.toile(cle.m);
+		int[] p = Toiles.pixels(cle.m), r = new int[T * T];
+		int c = Toiles.carreau(cle.m), x0 = c % t.colonnes() * T, y0 = c / t.colonnes() * T, l = t.colonnes() * T;
+		float s = (cle.m & Toiles.SOMBRE) != 0 ? 0.5f : 1;
+		Base[] b = new Base[4];
+		for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
+			int v = p[(y0 + y) * l + x0 + x], a = v >>> 24;
+			if (a == 0) continue;
+			if (t.couleur() && a == 255) {
+				r[y * T + x] = v;
+				continue;
+			}
+			int g = t.couleur() ? 3 : v >> 8 & 3;
+			if (b[g] == null) b[g] = base(cle.matieres.get(g));
+			float k = (v >> 16 & 255) / 100f * s;
+			float[] w = b[g].moyenne;
+			if (!t.moyenne() && !t.couleur()) {
+				boolean couche = (v >> 8 & 16) != 0 && b[g].fil;
+				int px = cle.dx * T + x, py = cle.dy * T + y, n = b[g].c * T;
+				if (couche) {
+					int z = px;
+					px = py;
+					py = z;
+				}
+				px %= n;
+				py %= n;
+				int o = b[g].carreaux[py / T * b[g].c + px / T][py % T * T + px % T];
+				w = new float[] {(o >> 16 & 255) * b[g].teinte[0], (o >> 8 & 255) * b[g].teinte[1], (o & 255) * b[g].teinte[2]};
+			}
+			r[y * T + x] = 0xFF000000 | canal(w[0] * k) << 16 | canal(w[1] * k) << 8 | canal(w[2] * k);
+		}
+		return r;
+	}
+
+	private static Base base(BlockState e) {
+		return BASES.computeIfAbsent(e, k -> {
+			Identifier nom = Rendu.texture(k).contents().name();
+			String court = nom.getPath().substring(nom.getPath().lastIndexOf('/') + 1);
+			int c = 1;
+			while (c < 16 && lire(Identifier.fromNamespaceAndPath(nom.getNamespace(), "optifine/ctm/" + court + "/" + (c * c) + ".png")).isPresent()) c++;
+			int[][] l = new int[c * c][];
+			for (int i = 0; i < l.length; i++) l[i] = image(c > 1 ? Identifier.fromNamespaceAndPath(nom.getNamespace(), "optifine/ctm/" + court + "/" + i + ".png") : Identifier.fromNamespaceAndPath(nom.getNamespace(), "textures/" + nom.getPath() + ".png"));
+			int teinte = Ateliers1896.TEINTES.getOrDefault(k.getBlock(), -1);
+			float[] q = {(teinte >> 16 & 255) / 255f, (teinte >> 8 & 255) / 255f, (teinte & 255) / 255f}, m = new float[3];
+			for (int[] i : l) for (int o : i) for (int z = 0; z < 3; z++) m[z] += (o >> 16 - 8 * z & 255) * q[z] / (l.length * T * T);
+			return new Base(c, l, m, q, court.contains("bois") || court.contains("menuiserie") || court.contains("parquet") || court.contains("planks"));
+		});
+	}
+
+	private static Optional<Resource> lire(Identifier chemin) {
+		return Minecraft.getInstance().getResourceManager().getResource(chemin);
+	}
+
+	/** Une image ramenee a 32 x 32 ; une texture animee ne donne que son premier carre. */
+	private static int[] image(Identifier chemin) {
+		int[] r = new int[T * T];
+		Optional<Resource> s = lire(chemin);
+		if (s.isEmpty()) {
+			Ateliers1896.JOURNAL.warn("Texture introuvable : {}", chemin);
+			java.util.Arrays.fill(r, 0xFF808080);
+			return r;
+		}
+		try (InputStream flux = s.get().open(); NativeImage i = NativeImage.read(flux)) {
+			int l = i.getWidth();
+			for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) r[y * T + x] = i.getPixel(x * l / T, Math.min(i.getHeight() - 1, y * l / T));
+		} catch (IOException e) {
+			Ateliers1896.JOURNAL.warn("Texture illisible : {}", chemin, e);
+		}
+		return r;
+	}
+
+	/** Moitie de taille ; les pixels vides ne comptent pas dans la couleur. */
+	private static int[] reduire(int[] p, int l) {
+		int[] r = new int[l * l / 4];
+		for (int y = 0; y < l / 2; y++) for (int x = 0; x < l / 2; x++) {
+			int a = 0, n = 0, v = 0, b = 0;
+			for (int k = 0; k < 4; k++) {
+				int o = p[(2 * y + k / 2) * l + 2 * x + k % 2];
+				if (o >>> 24 == 0) continue;
+				a++;
+				n += o >> 16 & 255;
+				v += o >> 8 & 255;
+				b += o & 255;
+			}
+			if (a > 1) r[y * l / 2 + x] = 0xFF000000 | n / a << 16 | v / a << 8 | b / a;
+		}
+		return r;
+	}
+
+	/** Sur le fil de rendu : copie dans la planche les images composees depuis la derniere fois. */
+	static void envoyer() {
+		if (ENVOIS.isEmpty() || panne) return;
+		try {
+			GpuTexture planche = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTexture();
+			CommandEncoder c = RenderSystem.getDevice().createCommandEncoder();
+			int l = planche.getWidth(0), h = planche.getHeight(0), n = 0;
+			for (Envoi e = ENVOIS.poll(); e != null; e = ENVOIS.poll()) {
+				TextureAtlasSprite s = reserve(e.place / (N * N));
+				int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * T, y = Math.round(s.getV0() * h) + q / N * T;
+				int[] p = e.pixels;
+				for (int k = 0; k < planche.getMipLevels() && T >> k > 0; k++) {
+					int d = T >> k;
+					if (k > 0) p = reduire(p, d * 2);
+					try (NativeImage i = new NativeImage(d, d, false)) {
+						for (int b = 0; b < d; b++) for (int a = 0; a < d; a++) i.setPixel(a, b, p[b * d + a]);
+						c.writeToTexture(planche, i, k, 0, x >> k, y >> k, d, d, 0, 0);
+					}
+				}
+				n++;
+			}
+			Ateliers1896.JOURNAL.info("Toiles : {} images composees, {} places prises sur {}", n, CLES.size(), PLACES);
+		} catch (RuntimeException e) {
+			panne = true;
+			Ateliers1896.JOURNAL.error("Les toiles ne peuvent pas etre envoyees a la carte graphique", e);
+		}
+	}
+}

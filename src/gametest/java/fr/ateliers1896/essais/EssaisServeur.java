@@ -171,7 +171,7 @@ public class EssaisServeur {
 				verifier(BlockEntity.loadStatic(q, e.getBlockState(), sauve, monde.registryAccess()) instanceof PieceEntite w && w.donnee().equals(e.donnee()) && w.matieres()[2].equals(pierre.defaultBlockState()), piece.id + " : perdu a la relecture");
 				e.getBlockState().getShape(monde, q);
 			}
-			if (piece.genre == Piece.Genre.SOL) verifier(faces > blocs * 6, piece.id + " : motif absent");
+			if (piece.genre == Piece.Genre.SOL && !fr.ateliers1896.forme.Toiles.est(piece)) verifier(faces > blocs * 6, piece.id + " : motif absent");
 			verifier(blocs >= (piece.genre == Piece.Genre.KIT ? 1 : 5) && faces > 0, piece.id + " : " + blocs + " blocs, " + faces + " faces");
 		}
 		fr.ateliers1896.Ateliers1896.JOURNAL.info("Essai : {} pieces, {} faces au plus dans un bloc", Piece.values().length, max);

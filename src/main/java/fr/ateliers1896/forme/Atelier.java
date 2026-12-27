@@ -29,6 +29,7 @@ public final class Atelier {
 	 * SOL : x, z. FRISE : est, sud, ouest, nord, ix, iz, lx, lz.
 	 */
 	public static List<Geo.Face> faire(Piece piece, int[] a) {
+		if (Toiles.est(piece)) return Toiles.faire(piece, a);
 		int style = style(piece);
 		Geo g = new Geo(style);
 		switch (piece.genre) {

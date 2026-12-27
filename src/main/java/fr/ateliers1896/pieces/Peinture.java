@@ -12,6 +12,7 @@ import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.compas.VouteEntite;
 import fr.ateliers1896.forme.Facette;
 import fr.ateliers1896.forme.Piece;
+import fr.ateliers1896.forme.Toiles;
 import fr.ateliers1896.forme.Voisinage;
 import fr.ateliers1896.forme.Voisinage.Donnee;
 import net.minecraft.core.BlockPos;
@@ -71,7 +72,10 @@ public final class Peinture {
 				if (k < loin) {
 					loin = k;
 					// un mur incline montre aussi le bloc du dessous
-					r = f.m() >= 16 ? new Object[] {q.immutable(), 0} : f.m() >= 8 ? new Object[] {q.below().immutable(), f.m() - 8} : new Object[] {q.immutable(), f.m()};
+					if (f.m() >= Toiles.CODE) {
+						double[] t = f.placer(o, d, k);
+						r = new Object[] {q.immutable(), Toiles.partie(f.m(), t[0], t[1])};
+					} else r = f.m() >= 16 ? new Object[] {q.immutable(), 0} : f.m() >= 8 ? new Object[] {q.below().immutable(), f.m() - 8} : new Object[] {q.immutable(), f.m()};
 				}
 			}
 		}
@@ -126,6 +130,7 @@ public final class Peinture {
 	public static String regler(Level monde, BlockPos pos, PieceEntite e, Direction face, Vec3 point, boolean accroupi) {
 		Donnee d = e.donnee();
 		if (d == null) return "";
+		if (Toiles.est(d.piece())) return "Équerre : prends un bloc dans l'autre main pour changer la partie visée. Accroupi : toute la pièce.";
 		if (d.pente()) {
 			monde.setBlock(pos, monde.getBlockState(pos).setValue(Voute.TOUR, (d.tour() + 2) % 4), net.minecraft.world.level.block.Block.UPDATE_ALL);
 			return "Équerre : pente inversée.";

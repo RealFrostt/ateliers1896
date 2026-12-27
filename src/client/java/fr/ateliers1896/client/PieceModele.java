@@ -31,7 +31,7 @@ public class PieceModele implements BlockStateModel {
 
 	@Override
 	public void emitQuads(QuadEmitter q, BlockAndTintGetter vue, BlockPos pos, BlockState etat, RandomSource hasard, Predicate<Direction> cache) {
-		if (vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), m -> matiere(vue, pos, r, m), Atelier.V, cache);
+		if (vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), m -> matiere(vue, pos, r, m), Atelier.V, cache, pos);
 		else attente.emitQuads(q, vue, pos, etat, hasard, cache);
 	}
 

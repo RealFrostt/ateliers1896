@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.forme.Facette;
 import fr.ateliers1896.forme.Peintre;
+import fr.ateliers1896.forme.Toiles;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,11 +61,19 @@ final class Rendu {
 
 	/** vitre : numero de la matiere translucide. */
 	static void emettre(QuadEmitter q, List<Facette> faces, IntFunction<BlockState> matieres, int vitre, Predicate<Direction> cache) {
+		emettre(q, faces, matieres, vitre, cache, BlockPos.ZERO);
+	}
+
+	static void emettre(QuadEmitter q, List<Facette> faces, IntFunction<BlockState> matieres, int vitre, Predicate<Direction> cache, BlockPos pos) {
 		TextureAtlasSprite[] textures = new TextureAtlasSprite[MAX];
 		int[] teintes = new int[MAX];
 		for (Facette f : faces) {
 			if (f.bord() >= 0 && cache.test(COTES[f.bord()])) continue;
 			int m = f.m();
+			if (m >= Toiles.CODE) {
+				Composeur.emettre(q, f, matieres, pos);
+				continue;
+			}
 			if (m >= Peintre.IMAGE) {
 				image(q, f, m);
 				continue;

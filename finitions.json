@@ -1,5 +1,7 @@
 {
  "finitions": [
+  {"id": "parquet", "nom": "parquet brun", "principale": "parquet_brun", "fond": "brun_cire_champ", "filet": "dorure_patinee", "vitre": "verre_ambre"},
+  {"id": "dore", "nom": "doré patiné", "principale": "dorure_patinee", "fond": "dorure_patinee", "filet": "dorure_patinee", "vitre": "verre_ambre"},
   {"id": "brun", "nom": "brun ciré et or", "principale": "brun_cire_montant", "fond": "brun_cire_champ", "filet": "dorure_patinee", "vitre": "verre_ambre"},
   {"id": "brun_sobre", "nom": "brun ciré", "principale": "brun_cire_montant", "fond": "brun_cire_champ", "filet": "brun_cire_champ", "vitre": "verre_laiteux"},
   {"id": "brun_bordeaux", "nom": "brun ciré, fond bordeaux", "principale": "brun_cire_montant", "fond": "marbre_bordeaux", "filet": "dorure_patinee", "vitre": "verre_ambre"},
@@ -59,6 +61,11 @@
   {"nom": "Cheminées, niches et meubles", "pieces": ["RIVE_GALERIE", "CONSOLE_GALERIE"], "finitions": ["brun", "brun_sobre", "noyer", "bleu", "creme", "pierre"]},
   {"nom": "Tapis", "pieces": ["TAPIS", "TAPIS_MOTIF"], "finitions": ["brun_sobre"], "variantes": ["rouge", "bleu", "vert", "brun"]},
   {"nom": "Kit d'arches", "tourne": true, "pieces": ["ARCHE_MONTANT", "ARCHE_ANGLE", "ARCHE_ANGLE_HAUT", "ARCHE_ANGLE_LARGE", "ARCHE_ANGLE_GRAND", "ARCHE_ANGLE_TRES_LARGE", "ARCHE_OGIVE", "ARCHE_LOBES", "ARCHE_CONTRE_COURBE", "ARCHE_LINTEAU", "ARCHE_CLE", "ARCHE_POINTE", "ARCHE_PLEIN", "ARCHE_RETOMBEE", "ARCHE_OEIL", "ARCHE_AJOURE", "ARCHE_RAMPANT", "ARCHE_PENDENTIF", "ARCHE_CONSOLE", "ARCHE_TABLETTE"], "finitions": ["brun", "noyer", "bleu", "creme", "pierre", "rose"]},
-  {"nom": "Kit de grandes arches", "tourne": true, "pieces": ["TRONCON_MONTANT", "TRONCON_DEPART", "TRONCON_RAIDE", "TRONCON_COUDE_HAUT", "TRONCON_DIAGONALE", "TRONCON_COUDE_BAS", "TRONCON_DOUCE", "TRONCON_ARRIVEE", "TRONCON_LINTEAU"], "finitions": ["brun", "noyer", "bleu", "creme", "pierre", "rose"]}
- ]
+  {"nom": "Kit de grandes arches", "tourne": true, "pieces": ["TRONCON_MONTANT", "TRONCON_DEPART", "TRONCON_RAIDE", "TRONCON_COUDE_HAUT", "TRONCON_DIAGONALE", "TRONCON_COUDE_BAS", "TRONCON_DOUCE", "TRONCON_ARRIVEE", "TRONCON_LINTEAU"], "finitions": ["brun", "noyer", "bleu", "creme", "pierre", "rose"]},
+  {"nom": "Essai 0.13", "pieces": ["SOL_HONGRIE"], "finitions": ["parquet", "noyer", "bleu"]},
+  {"nom": "Essai 0.13", "pieces": ["FENETRE_GOTHIQUE"], "finitions": ["brun_sobre", "noyer", "bleu", "pierre", "blanc"]},
+  {"nom": "Essai 0.13", "pieces": ["CORNICHE_LEGERE"], "finitions": ["brun_sobre", "noyer", "bleu", "pierre"]},
+  {"nom": "Essai 0.13", "pieces": ["CADRE_PERLES"], "finitions": ["dore", "brun", "noyer"]},
+  {"nom": "Essai 0.13", "pieces": ["ARCHE_CINTRE"], "finitions": ["pierre", "rose", "blanc", "brun_sobre", "noyer"]}
+]
 }

@@ -241,6 +241,7 @@ public final class Voisinage {
 	public static Site lire(Monde m, int x, int y, int z) {
 		Donnee d = m.lire(x, y, z);
 		if (d == null) return null;
+		if (Toiles.est(d.piece)) return Toiles.lire(m, d, x, y, z);
 		switch (d.piece.genre) {
 			case MUR -> {
 				return mur(m, d, x, y, z);

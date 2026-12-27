@@ -59,6 +59,13 @@ public record Facette(float[] p, float[] uv, float nx, float ny, float nz, int m
 		return List.copyOf(r);
 	}
 
+	/** Place du point touche dans l'image de la face, pour un rectangle : {u, v}. k vient de {@link #toucher}. */
+	public double[] placer(double[] o, double[] d, double k) {
+		double[] h = {o[0] + d[0] * k - p[0], o[1] + d[1] * k - p[1], o[2] + d[2] * k - p[2]}, a = {p[3] - p[0], p[4] - p[1], p[5] - p[2]}, b = {p[9] - p[0], p[10] - p[1], p[11] - p[2]};
+		double s = Geo.scal(h, a) / Geo.scal(a, a), t = Geo.scal(h, b) / Geo.scal(b, b);
+		return new double[] {uv[0] + s * (uv[2] - uv[0]) + t * (uv[6] - uv[0]), uv[1] + s * (uv[3] - uv[1]) + t * (uv[7] - uv[1])};
+	}
+
 	/** Distance a laquelle un rayon touche la face, ou l'infini. Coordonnees du bloc. */
 	public double toucher(double[] o, double[] d) {
 		double best = Double.POSITIVE_INFINITY;

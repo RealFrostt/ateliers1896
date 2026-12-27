@@ -176,3 +176,72 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Matières ajoutées : bois tourné (fil plus calme) et dorure patinée. La dorure d'origine n'est pas modifiée ; les finitions des pièces utilisent la patinée.
 - Compilé, 13 essais automatiques réussis, captures dans le vrai jeu regardées (salon, gothique, arches, plafonds, vitrail, galerie, objets ; anciennes scènes inchangées sauf arches à dentelle et en accolade, désormais pleines). Avis de l'auteur en jeu : en attente.
 - Pas vérifié : shaders, Voxy, Axiom, WorldEdit, serveur dédié, images par seconde.
+
+### Avis de l'auteur sur la 0.12.0 en jeu
+- « Dans l'ensemble, c'est pas très bien réussi », et « réelle baisse de performance ». Les meilleurs blocs sont ceux qui ont peu de 3D, sauf colonnes et balustrades.
+- Réussis : mur de marbre rouge (panneaux, demi-lunes, colonnes), mur gothique (sauf des points blancs qui clignotent).
+- Colonnes dans les angles : à revoir, pas comme il l'entendait.
+- Demande : trouver l'entre-deux. Claires-voies et pics en panneaux 2D, comme des vitres ou des barreaux ; équerre pour centrer ou coller au mur ; image prolongée de 1 à 3 blocs vers le bas sans collision, pour les meubles.
+- Mesuré (`outils/rendu/m1.py`), faces par bloc : rosace 475, encadrement d'angle 266, rampe 250, crête 238, frise 228, gothique 220, corniche 127, lambris 67, tapis 3, rideau 2. Un bloc ordinaire a 1 à 6 faces.
+- Causes : ombres peintes posées en rectangles au lieu d'une vraie texture ; points blancs = joints entre ces rectangles ; colonne murale qui remplace un bloc du mur.
+- Proposition (rendu 22, rien de codé) : texture unique sur les murs, panneaux plats à deux faces pour l'ajouré, vraie 3D réservée aux colonnes, balustrades, chapiteaux et poutres.
+
+### Réponses sur la légèreté (rendu 23, rien de codé)
+- Panneaux plats : validés (« je préfère que sur le côté ça paraisse plat que ça lag »).
+- Il veut garder la peinture à l'équerre avec n'importe quel bloc, même sur les murs 2D. Bandeau et bas de mur : la 3D actuelle ne le dérange pas.
+- Colonne : posée normalement dans son bloc ; états centre, mur, et coin. Image prolongeable au maximum, partout où c'est possible.
+- Référence : tout ce qui précède la catégorie « Murs » est bon. Les catégories ajoutées ensuite sont à reprendre.
+- Règle proposée : 30 faces visibles au plus par bloc, comme les corniches de base (30) et le fût des colonnes de base (18).
+- Peinture libre sur une seule face : au premier usage d'un mélange, le client compose l'image (dessin, ombres, blocs choisis) dans une place réservée de l'atlas. Repli : le découpage en rectangles actuel. À prouver dans le jeu avant de convertir le reste.
+- Prolongement : l'image appartient au bloc du haut ; trop longue, elle peut disparaître quand ce bloc sort de l'écran.
+
+### Tapis persans, colonnes détaillées, balustrades (rendus 24 à 27, rien de codé)
+- « Non d'abord on voit comment on fait tout bien » : ni code ni push pour la 0.13.0.
+- Plafond : 30 faces par bloc, 40 pour ceux qui en ont besoin.
+- Peinture sur une face : accord réservé, la limite l'embête. Les places libérées se réutilisent ; au-delà, retour aux rectangles, jamais de blocage.
+- Colonnes : la version simple l'est trop, il aimait le détail. Nouveaux rendus : feuillage et volutes peints, 34 faces au plus.
+- Balustrades : « parfait ». Demande plus de modèles, des boules aux bouts et un poteau posable librement à l'équerre.
+- Image prolongée (0 à 8 blocs) : « bien ».
+- Tapis de la 0.12.0 refusés. À refaire en persan, en blocs pleins et en tapis minces, avec beaucoup de variations.
+
+### Tapis d'apparat, chapiteaux, têtes de poteau (rendus 28 à 31, rien de codé)
+- Rendus 24 et 25 : seuls les deux médaillons passent « encore » ; le reste refusé, trop simple, pas assez « waw », pas accordé au château. Deux photos de référence : champ bordeaux, bordure noire, crème et vieil or, dessin très dense. Inspiration seulement, rien n'est copié.
+- Nouveaux tapis (`outils/rendu/tb.py`) : dessin vectoriel d'un quart, réduit à 32 pixels par bloc. Trois dessins, six couleurs.
+- Colonnes : acceptées, sauf le chapiteau à feuille centrale fendue (forme malheureuse, traits penchés). Ne plus jamais dessiner de feuille ovale fendue au milieu.
+- Balustrades : « good ». Têtes boule, pomme de pin, urne, pyramide : refusées. Nouvelles : tablette, gradins, coussin, boule cannelée.
+
+### Équilibre des tapis, décors en images croisées (rendus 32 et 33, rien de codé)
+- Tapis 28 et 29 : trop détaillés cette fois. Il demande un équilibre. `tb.py` a maintenant trois niveaux (`NIV` 0 dense, 1, 2 simple) ; proposés : A = niveau 2, B = niveau 1.
+- Chapiteaux : tous gardés (godrons, palmes, entrelacs, menuiserie).
+- Têtes de poteau : il adore les versions en images croisées (boule ciselée, fleuron, vase couvert). Remises, et à faire aussi en blocs de décoration posables seuls. Huit faces chacune.
+- Remplissage du tapis par rectangle : pas de réponse, à redemander.
+
+## Tapis adaptables et petits décors (dessinés, pas codés)
+- Tapis : il préfère la version B. Rendu laine ajouté (pixels francs, couleur qui varie d'un nœud à l'autre), sans reprendre aucun dessin de Conquest.
+- Le tapis doit s'adapter à la taille et à la forme posées : `outils/rendu/tc.py`. Bordure, champ répété, médaillon et coins choisis selon la place ; plusieurs médaillons si couloir ; champ seul si forme en L ou trouée ; suit les marches.
+- En jeu, le médaillon aura quelques tailles fixes (pas une taille continue comme sur l'aperçu). À prouver en jeu.
+- Petits décors : `outils/rendu/dk.py`. Globe, sphère armillaire, lunette, plante en images croisées ; livres et parchemins en petites boîtes peintes (les images croisées y passaient mal). Il compte en faire davantage dans une autre conversation : ne pas étendre ici.
+
+## Dernier avis avant changement de conversation (27 décembre, rien de codé)
+- « On va dans le mur » : trop de pièces refaites d'un coup, sans validation une par une.
+- Tapis adaptables : validés (« Tapis bien »).
+- Petits décors en volume (`dv.py`) : livres 3D oui, parchemin oui, sablier d'accord, longue-vue il hésite, plume et encrier non. Objets ronds en polygones : non (« polygone étrange, plus moche »). Pour eux, deux images plates croisées. « Des détails, pas de la 3D » : le travail attendu est dans la texture.
+- Pas d'avis précis sur la cloche à papillon ni sur la plante.
+- Relief sculpté puis peint (`rel.py`, `me.py`, `sc2.py`) : vitraux, cheminée, bibliothèque, rideaux « et tout le reste » refusés, « vraiment bizarres à l'œil ». À refaire. Raison exacte pas encore dite.
+
+## 0.13.0-essai1 : la methode legere, a prouver en jeu (27 decembre)
+- Autorisation de l'auteur : coder cinq pieces et les pousser sur prototype. Rien d'autre.
+- Methode : une image par face, composee par le jeu au premier usage (dessin et ombres + textures des blocs choisis), dans 1024 places reservees de la planche. Voir `Toiles.java`, `Composeur.java`, `outils/toiles/faire.py`.
+- Cinq pieces : point de Hongrie a bordure, fenetre gothique a taille libre, corniche a denticules avec angles, cadre vide a perles, arche en plein cintre de 2 a 16 blocs. 26 faces au plus par bloc.
+- `faire.py` se lance a la main (demande scipy) ; ses images sont versionnees dans `src/main/resources`.
+- Le verre se peint par sa bordure seulement ; les carreaux gardent leurs couleurs.
+- Immersive Paintings (lu dans son code) : il demande un mur plein derriere et rien de solide devant. Le cadre n'a pas de collision et son milieu ne se vise pas.
+
+### Dessins valides dans cette conversation (outils/toiles)
+- Vitraux : 6 motifs, 6 couleurs, toutes tailles. Dix autres styles de fenetres. Cheminee. Bibliotheque et echelle. Rideaux. Cadres vides et miroirs. Arches : douze modeles.
+- Plafonds : les dix en bois. Refuses : platres, ciel etoile « enfantin », voutains. Carte du ciel : pourquoi pas. Il veut des astres heraldiques, medievaux : soleils, lunes, etoiles.
+- Corniches : les huit avec bloc d'angle.
+- Sols : tous les bois. Refuses : ardoise a joints clairs, et le reste ne plait pas. Reference : dallage creme a pans coupes et cabochons noirs.
+- L'interdit « lunes, soleils, etoiles » est leve par l'auteur : il venait d'une autre conversation.
+- Rappel de l'auteur : « tu t'eloignes un peu du style de base ». Se recentrer sur le bois brun, le marbre use, les couleurs eteintes.
+- A faire ensuite, dans l'ordre accepte : sols, facades, finition des toits, fer forge, faience, serre, murs vieillis, habillage d'escalier.

@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.forme.Facette;
 import fr.ateliers1896.forme.Piece;
+import fr.ateliers1896.forme.Toiles;
 import fr.ateliers1896.forme.Voisinage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -100,16 +101,61 @@ public class PieceBloc extends Block implements EntityBlock {
 		return VOLUMES.computeIfAbsent(f, Volume::autour);
 	}
 
+	/** Boite donnee face au sud, tournee comme la piece. */
+	private static VoxelShape boite(double x0, double y0, double z0, double x1, double y1, double z1, int tour) {
+		for (int t = 0; t < tour; t++) {
+			double a = x0, b = x1;
+			x0 = 1 - z1;
+			x1 = 1 - z0;
+			z0 = a;
+			z1 = b;
+		}
+		return Shapes.box(x0, y0, z0, x1, y1, z1);
+	}
+
+	/** Volume vise, pour les toiles. Le milieu d'un cadre ne se vise pas : on y accroche un tableau comme sur le mur nu. */
+	private VoxelShape toile(BlockGetter monde, BlockPos pos) {
+		Voisinage.Site s = Voisinage.lire(monde(monde), pos.getX(), pos.getY(), pos.getZ());
+		if (s == null) return Shapes.block();
+		int[] a = s.a();
+		VoxelShape r = Shapes.empty();
+		switch (piece) {
+			case FENETRE_GOTHIQUE -> r = boite(0, 0, 0.36, 1, 1, 0.64, s.tour());
+			case CORNICHE_LEGERE -> {
+				// parois : est, sud, ouest, nord
+				int[] t = {1, 2, 3, 0};
+				for (int k = 0; k < 4; k++) {
+					if ((a[0] >> k & 1) == 1) r = Shapes.or(r, boite(0, 0.125, 0, 1, 1, 0.4375, t[k]));
+					if ((a[1] >> k & 1) == 1) r = Shapes.or(r, boite(0, 0.125, 0, 0.4375, 1, 0.4375, (k + 2) % 4));
+				}
+			}
+			case CADRE_PERLES -> {
+				if (a[0] == 0) r = Shapes.or(r, boite(0, 0, 0, 0.125, 1, 0.09, s.tour()));
+				if (a[1] == 0) r = Shapes.or(r, boite(0.875, 0, 0, 1, 1, 0.09, s.tour()));
+				if (a[2] == 0) r = Shapes.or(r, boite(0, 0.875, 0, 1, 1, 0.09, s.tour()));
+				if (a[3] == 0) r = Shapes.or(r, boite(0, 0, 0, 1, 0.125, 0.09, s.tour()));
+			}
+			case ARCHE_CINTRE -> {
+				for (double[] b : Toiles.grille(a[0], a[1], a[2])) r = Shapes.or(r, boite(b[0], b[1], 0, b[2], b[3], 1, s.tour()));
+			}
+			default -> r = Shapes.block();
+		}
+		return r;
+	}
+
 	@Override
 	protected VoxelShape getShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
 		if (piece.genre.plein()) return Shapes.block();
 		if (tapis()) return TAPIS;
+		if (Toiles.est(piece)) return toile(monde, pos);
 		VoxelShape v = volume(monde, pos);
 		return v.isEmpty() ? Shapes.block() : v;
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState etat, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
+		if (piece == Piece.CADRE_PERLES || piece == Piece.CORNICHE_LEGERE) return Shapes.empty();
+		if (Toiles.est(piece) && !piece.genre.plein()) return toile(monde, pos);
 		return piece.genre.plein() ? Shapes.block() : tapis() ? TAPIS : tissu() ? Shapes.empty() : volume(monde, pos);
 	}
 
@@ -138,9 +184,9 @@ public class PieceBloc extends Block implements EntityBlock {
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
 	public static void rafraichir(Level monde, BlockPos pos) {
 		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b)) return;
-		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU;
+		boolean loin = b.piece == Piece.DEMI_LUNE || b.piece == Piece.MEDAILLON || b.piece == Piece.COLONNE || b.piece == Piece.GOTHIQUE || b.piece == Piece.PILASTRE || b.piece == Piece.EPIS || b.piece == Piece.COLONNE_CARREE || b.piece == Piece.COLONNE_MURALE || b.piece == Piece.COLONNE_MURALE_CARREE || b.piece == Piece.NICHE || b.piece == Piece.VITRAIL_ROSACE || b.piece == Piece.TAPIS_MOTIF || b.piece == Piece.RIDEAU_RETENU || b.piece == Piece.FENETRE_GOTHIQUE;
 		if (!loin) return;
-		for (Direction d : Direction.values()) for (int n = 1; n < 16; n++) {
+		for (Direction d : Direction.values()) for (int n = 1; n < (b.piece == Piece.FENETRE_GOTHIQUE ? Toiles.LOIN : 16); n++) {
 			BlockPos p = pos.relative(d, n);
 			BlockState e = monde.getBlockState(p);
 			if (e.getBlock() != b) break;
