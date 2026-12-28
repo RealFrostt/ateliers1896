@@ -41,6 +41,9 @@ public final class Meubles {
 		/** pose : petit objet, qui descend sur un meuble bas. dessus : hauteur du plateau d'un meuble bas, en pixels, ou 0. */
 		public int pose;
 		public float dessus;
+		/** joint : se rattache au meme meuble pose a cote. avance : un objet pose dessus vient devant le gradin, en pixels. ancien : nombre de cases dans une version precedente. */
+		public int joint, ancien;
+		public float avance;
 		/** Cases occupees, la premiere porte le meuble. */
 		public int[][] cases;
 		public Modele[] modeles;
@@ -48,6 +51,13 @@ public final class Meubles {
 		/** Par matiere : ce qui rend ses ombres neutres, pour qu'une teinture garde sa couleur. */
 		public float[][] corrections;
 		public Map<String, double[][]> volumes;
+
+		/** Largeur au sol, en blocs. */
+		public int large() {
+			int n = 0;
+			for (int[] c : cases) n = Math.max(n, c[0]);
+			return n + 1;
+		}
 
 		public boolean bout() {
 			return sorte.equals("bout");

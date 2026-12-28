@@ -39,13 +39,13 @@ public final class Peinture {
 		Level monde = c.getLevel();
 		Player joueur = c.getPlayer();
 		BlockPos pos = c.getClickedPos();
-		if (joueur == null || !(monde.getBlockEntity(pos) instanceof PieceEntite) && !(monde.getBlockEntity(pos) instanceof VouteEntite)) return false;
+		if (joueur == null || PieceBloc.rendu(monde, pos) == null && !(monde.getBlockEntity(pos) instanceof VouteEntite)) return false;
 		if (monde.isClientSide()) return true;
 		BlockState autre = PieceObjet.bloc(joueur.getItemInHand(c.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
 		// une teinture : velours sur les rideaux, bois peint ailleurs
 		net.minecraft.world.item.DyeColor d = fr.ateliers1896.meubles.Teinture.enMain(c);
 		if (d != null) {
-			Donnee p = monde.getBlockEntity(pos) instanceof PieceEntite e ? e.donnee() : null;
+			Donnee p = PieceBloc.rendu(monde, pos) instanceof PieceEntite.Rendu e ? e.donnee() : null;
 			if (p != null && Lot2.famille(p.piece()) == Lot2.Famille.TAPIS) {
 				joueur.displayClientMessage(Component.literal("Équerre : ce tapis existe déjà en six couleurs, dans son onglet."), true);
 				return true;
@@ -75,7 +75,7 @@ public final class Peinture {
 		Object[] r = null;
 		double[] d = {regard.x, regard.y, regard.z};
 		for (BlockPos q : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-			List<Facette> l = monde.getBlockEntity(q) instanceof PieceEntite ? PieceBloc.facettes(monde, q) : monde.getBlockEntity(q) instanceof VouteEntite v && v.morceau() != null ? v.morceau().facettes(v.getBlockState().getValue(Voute.TOUR), v.getBlockState().getValue(Voute.MIROIR)) : List.of();
+			List<Facette> l = PieceBloc.rendu(monde, q) != null ? PieceBloc.facettes(monde, q) : monde.getBlockEntity(q) instanceof VouteEntite v && v.morceau() != null ? v.morceau().facettes(v.getBlockState().getValue(Voute.TOUR), v.getBlockState().getValue(Voute.MIROIR)) : List.of();
 			double[] o = {oeil.x - q.getX(), oeil.y - q.getY(), oeil.z - q.getZ()};
 			for (Facette f : l) {
 				if (f.nx() * d[0] + f.ny() * d[1] + f.nz() * d[2] > 0) continue;
@@ -106,7 +106,9 @@ public final class Peinture {
 			int c = Compas.parcourir(monde, p, (b, w) -> w.definir(w.morceau().peindre(q, matiere), w.ouvrage()));
 			return VOUTE[n] + " : " + nom + " (" + c + " blocs).";
 		}
-		if (!(monde.getBlockEntity(p) instanceof PieceEntite e)) return "Équerre : rien à changer ici.";
+		if (!(PieceBloc.entite(monde, p) instanceof PieceEntite e)) return "Équerre : rien à changer ici.";
+		boolean rond = Lot2.rond(e.donnee().piece());
+		tout |= rond;
 		if (vitre || n > 3) n = 3;
 		else if (n == 3) return "Équerre : prends un verre dans l'autre main pour les vitres.";
 		if (n == 3 && !vitre) return "Équerre : prends un verre dans l'autre main pour les vitres.";
@@ -119,7 +121,10 @@ public final class Peinture {
 		int c = 0;
 		while (!file.isEmpty() && c < 4096) {
 			BlockPos a = file.poll();
-			if (monde.getBlockEntity(a) instanceof PieceEntite f) f.peindre(n, matiere);
+			if (PieceBloc.entite(monde, a) instanceof PieceEntite f) {
+				if (rond) f.entourer(matiere);
+				else f.peindre(n, matiere);
+			}
 			c++;
 			for (BlockPos q : BlockPos.betweenClosed(a.offset(-1, -1, -1), a.offset(1, 1, 1))) {
 				BlockPos b = q.immutable();
@@ -129,6 +134,7 @@ public final class Peinture {
 				}
 			}
 		}
+		if (rond) return "Sol autour du tapis : " + nom + ".";
 		return PARTIES[n] + " : " + nom + " (" + c + " pièces).";
 	}
 
@@ -143,7 +149,7 @@ public final class Peinture {
 		if (d == null) return "";
 		// apres une copie d'Axiom ou de WorldEdit, un clic remet la fenetre a sa taille
 		if (Toiles.est(d.piece())) PieceBloc.rafraichir(monde, pos);
-		if (d.piece().id.startsWith("tapis_rond_")) return "Équerre : un bloc dans l'autre main change le sol autour du tapis.";
+		if (d.piece().id.startsWith("tapis_rond_")) return "Tapis rond : clique dessus avec le même tapis pour l'agrandir. Équerre et un bloc : le sol autour.";
 		if (Lot2.famille(d.piece()) == Lot2.Famille.TAPIS) {
 			int f = Lot2.ferme(d) ? 0 : 4;
 			Set<BlockPos> vus = new HashSet<>(Set.of(pos));

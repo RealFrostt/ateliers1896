@@ -285,7 +285,7 @@ public class EssaisServeur {
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.getCenter(), Direction.NORTH, o, false)));
-		int vise = c.viser(monde.getBlockState(o), o, joueur.getEyePosition(), joueur.getLookAngle(), 0);
+		int vise = c.viser(monde.getBlockState(o), o, joueur.getEyePosition(), joueur.getLookAngle(), new float[3]);
 		verifier(vise >= 0 && c.desc.matieres[vise].equals("vert"), "canape : matiere visee " + vise + ", oeil " + joueur.getEyePosition().subtract(o.getX(), o.getY(), o.getZ()) + ", regard " + joueur.getLookAngle());
 		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) instanceof fr.ateliers1896.meubles.MeubleEntite, "canape : morceau " + x + " pas teint");
 		// equerre seule : demi-bloc ; accroupi : couleurs d'origine, sur toute la rangee
@@ -299,6 +299,45 @@ public class EssaisServeur {
 		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) == null, "canape : couleur d'origine pas rendue");
 		net.minecraft.world.phys.shapes.VoxelShape assise = monde.getBlockState(o).getCollisionShape(monde, o);
 		verifier(Math.abs(assise.max(Direction.Axis.Y) - .5) < 1e-6 && assise.toAabbs().size() == 1, "canape : la hitbox n'est pas une dalle");
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
+		// deux tables et deux vitrines se rattachent, puis se separent
+		BlockPos r = o.offset(0, 0, 2);
+		for (String nom : new String[] {"table_ronde", "vitrine_plate"}) {
+			fr.ateliers1896.meubles.Meuble t = (fr.ateliers1896.meubles.Meuble) bloc(nom);
+			int l = t.desc.large();
+			BlockPos a = r.offset(-2, 0, 0), b = a.offset(l, 0, 0);
+			for (BlockPos p : new BlockPos[] {a, b}) {
+				monde.setBlock(p, t.defaultBlockState(), Block.UPDATE_ALL);
+				t.completer(monde, p, t.defaultBlockState());
+			}
+			verifier(monde.getBlockState(a).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.DROITE && monde.getBlockState(b).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.GAUCHE, nom + " : pas rattachee, " + monde.getBlockState(a) + " " + monde.getBlockState(b));
+			for (fr.ateliers1896.meubles.Meubles.Modele q : t.modeles(monde.getBlockState(a))) verifier(fr.ateliers1896.meubles.Meubles.faces(q.nom) != null, q.nom + " : modele absent");
+			t.playerWillDestroy(monde, b, monde.getBlockState(b), joueur);
+			monde.setBlock(b, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			verifier(monde.getBlockState(a).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.SEUL, nom + " : reste rattachee");
+			t.playerWillDestroy(monde, a, monde.getBlockState(a), joueur);
+			monde.setBlock(a, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		// un sol n'a pas de donnees ; un tapis rond s'y pose accroupi, prend son motif, puis s'agrandit
+		BlockPos s = o.offset(0, 4, 0);
+		BlockState parquet = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE).defaultBlockState();
+		for (BlockPos p : BlockPos.betweenClosed(s.offset(-2, 0, -2), s.offset(2, 0, 2))) monde.setBlock(p, parquet, Block.UPDATE_ALL);
+		verifier(monde.getBlockEntity(s) == null, "sol : donnees inutiles");
+		PieceObjet tapis = PieceObjet.TOUS.stream().filter(q -> q.piece == Piece.TAPIS_ROND_NUIT_PLEIN).findFirst().orElseThrow();
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(tapis));
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		for (int k = 0; k < 3; k++) {
+			joueur.setShiftKeyDown(k == 0);
+			tapis.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(new Vec3(s.getX() + 0.9, s.getY() + 1, s.getZ() + 0.9), Direction.UP, s, false)));
+			int cote = k + 1, n = 0;
+			for (BlockPos p : BlockPos.betweenClosed(s.offset(-2, 0, -2), s.offset(2, 0, 2))) if (monde.getBlockEntity(p) instanceof PieceEntite w && w.donnee().piece() == Piece.TAPIS_ROND_NUIT_PLEIN) {
+				n++;
+				verifier(w.donnee().large() == cote && w.donnee().fond() == Piece.SOL_HONGRIE, "tapis rond : taille " + w.donnee().large() + ", sol " + w.donnee().fond());
+			}
+			verifier(n == cote * cote, "tapis rond : " + n + " blocs au lieu de " + cote * cote);
+		}
+		joueur.setShiftKeyDown(false);
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		// un mur prend la meme texture dans la couleur de la teinture
 		monde.setBlock(o.above(3), bloc("papier_ovale_vert").defaultBlockState(), Block.UPDATE_ALL);

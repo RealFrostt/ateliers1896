@@ -31,19 +31,24 @@ class Scene:
         s.a=np.concatenate(L).copy();s.off,s.mw,s.mh=[np.array(x,'i4') for x in(off,mw,mh)]
         v=s.p.reshape(-1,3);s.c=(v.min(0)+v.max(0))/2;s.R=np.linalg.norm(v.max(0)-v.min(0))/2
     def _tour(s,mur,n=None):
+        """on ne regarde jamais un meuble bas par en dessous du sol ; le dessous des parties hautes, si"""
+        haut=s.p.reshape(-1,3)[:,1].max()>1.35 or mur
         W=H=360;e=W/2/s.R*.98;idb=np.zeros(W*H,'i4');z=np.zeros(W*H,'f4')
-        for el in(-28,-8,12,32,55,80):
+        for el in((-24,) if haut else ())+(1,10,24,42,62,82):
             for k in range(14):
                 t=2*np.pi*(k+.37)/14;q=np.radians(el);f=np.array([np.sin(t)*np.cos(q),-np.sin(q),np.cos(t)*np.cos(q)])
                 if mur and f[2]<.12: continue          # dos au mur : personne ne regarde depuis le sud
                 r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);r,u,f=[np.ascontiguousarray(x,'f8') for x in(r,u,f)];S=[]
                 for m in(n,s.n) if n else (s.n,):
-                    _l.rendre(m,P(s.p,ctypes.c_float),P(s.uv,ctypes.c_float),P(s.off,ctypes.c_int),P(s.mw,ctypes.c_int),P(s.mh,ctypes.c_int),P(s.a,ctypes.c_ubyte),P(r,ctypes.c_double),P(u,ctypes.c_double),P(f,ctypes.c_double),ctypes.c_double(s.c@r),ctypes.c_double(s.c@u),ctypes.c_double(e),W,H,P(idb,ctypes.c_int),P(z,ctypes.c_float));S.append(idb.copy())
-                yield S
+                    s.el=el;_l.rendre(m,P(s.p,ctypes.c_float),P(s.uv,ctypes.c_float),P(s.off,ctypes.c_int),P(s.mw,ctypes.c_int),P(s.mh,ctypes.c_int),P(s.a,ctypes.c_ubyte),P(r,ctypes.c_double),P(u,ctypes.c_double),P(f,ctypes.c_double),ctypes.c_double(s.c@r),ctypes.c_double(s.c@u),ctypes.c_double(e),W,H,P(idb,ctypes.c_int),P(z,ctypes.c_float));S.append(idb.copy())
+                s.el=el;yield S
     def vues(s,mur=False):
         """par face : le plus grand nombre de points vus de face, et vus de dos, dans une seule vue"""
         av=np.zeros(s.n,int);dos=np.zeros(s.n,int)
-        for (i,) in s._tour(mur): av=np.maximum(av,np.bincount(i[i>0]-1,minlength=s.n));dos=np.maximum(dos,np.bincount(-i[i<0]-1,minlength=s.n))
+        y=s.p.reshape(-1,4,3)[:,:,1].mean(1);H=np.concatenate([[False],y>(0 if mur else 1.2)])
+        for (i,) in s._tour(mur):
+            if s.el<0: i=np.where(H[np.abs(i)],i,0)
+            av=np.maximum(av,np.bincount(i[i>0]-1,minlength=s.n));dos=np.maximum(dos,np.bincount(-i[i<0]-1,minlength=s.n))
         return av,dos
     def ajouts(s,n,dbl,mur=False):
         """les faces apres la n-ieme sont des ajouts : (points gagnes sur un trou, points qui cachent une face qu'on voyait)"""

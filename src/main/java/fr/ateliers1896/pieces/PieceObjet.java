@@ -92,6 +92,8 @@ public class PieceObjet extends BlockItem {
 
 	@Override
 	public InteractionResult useOn(UseOnContext contexte) {
+		InteractionResult sol = dansLeSol(contexte);
+		if (sol != null) return sol;
 		if (simple(contexte.getPlayer())) return super.useOn(contexte);
 		BlockPlaceContext c = new BlockPlaceContext(contexte);
 		if (!c.canPlace()) return InteractionResult.FAIL;
@@ -109,6 +111,59 @@ public class PieceObjet extends BlockItem {
 		SoundType son = m[0].getSoundType();
 		monde.playSound(null, c.getClickedPos(), son.getPlaceSound(), SoundSource.BLOCKS, (son.getVolume() + 1) / 2, son.getPitch() * 0.8f);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Tapis en bloc : accroupi, il prend la place du sol vise ; un tapis rond deja pose s'agrandit du cote vise, en prenant aussi la place du sol. */
+	private InteractionResult dansLeSol(UseOnContext c) {
+		if (Lot2.famille(piece) != Lot2.Famille.TAPIS || !piece.genre.plein() || c.getClickedFace() != Direction.UP) return null;
+		Level monde = c.getLevel();
+		Player joueur = c.getPlayer();
+		BlockPos v = c.getClickedPos();
+		List<BlockPos> cibles = new ArrayList<>();
+		if (Lot2.rond(piece) && monde.getBlockState(v).getBlock() == getBlock() && monde.getBlockEntity(v) instanceof PieceEntite e && e.donnee().large() > 0) {
+			// le rond grandit d'un bloc dans les deux sens, vers le coin vise
+			int l = e.donnee().large(), h = e.donnee().coupes(), x0 = v.getX() - e.donnee().i(), z0 = v.getZ() - e.donnee().j(), x1 = x0 + l - 1, z1 = z0 + h - 1;
+			if (l <= h) {
+				if (c.getClickLocation().x < x0 + l / 2.0) x0--;
+				else x1++;
+			}
+			if (h <= l) {
+				if (c.getClickLocation().z < z0 + h / 2.0) z0--;
+				else z1++;
+			}
+			for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+				BlockPos p = new BlockPos(x, v.getY(), z);
+				if (monde.getBlockState(p).getBlock() == getBlock()) continue;
+				if (!monde.getBlockState(p).canBeReplaced() && !remplacable(monde, p)) {
+					if (joueur != null && !monde.isClientSide()) joueur.displayClientMessage(Component.literal("Tapis rond : pas la place de l'agrandir de ce côté."), true);
+					return InteractionResult.FAIL;
+				}
+				cibles.add(p);
+			}
+		} else if (joueur != null && joueur.isShiftKeyDown() && remplacable(monde, v)) cibles.add(v);
+		if (cibles.isEmpty()) return null;
+		boolean libre = joueur == null || joueur.getAbilities().instabuild;
+		if (!libre && c.getItemInHand().getCount() < cibles.size()) {
+			if (!monde.isClientSide()) joueur.displayClientMessage(Component.literal("Tapis rond : il faut " + cibles.size() + " blocs pour l'agrandir."), true);
+			return InteractionResult.FAIL;
+		}
+		if (joueur != null) for (BlockPos p : cibles) if (!joueur.mayUseItemAt(p, c.getClickedFace(), c.getItemInHand())) return InteractionResult.FAIL;
+		if (monde.isClientSide()) return InteractionResult.SUCCESS;
+		for (BlockPos p : cibles) {
+			BlockState avant = monde.getBlockState(p);
+			if (!libre && !avant.isAir()) Block.dropResources(avant, monde, p, monde.getBlockEntity(p));
+			monde.setBlock(p, getBlock().defaultBlockState().setValue(PieceBloc.FINITION, finition()), Block.UPDATE_ALL);
+			getBlock().setPlacedBy(monde, p, monde.getBlockState(p), joueur, c.getItemInHand());
+		}
+		if (!libre) c.getItemInHand().shrink(cibles.size());
+		monde.playSound(null, cibles.get(0), SoundType.WOOL.getPlaceSound(), SoundSource.BLOCKS, 1, 0.8f);
+		return InteractionResult.SUCCESS;
+	}
+
+	private static boolean remplacable(Level monde, BlockPos p) {
+		PieceEntite.Rendu r = PieceBloc.rendu(monde, p);
+		BlockState e = monde.getBlockState(p);
+		return e.getDestroySpeed(monde, p) >= 0 && (r != null ? Lot2.sousTapis(r.donnee().piece()) || Lot2.famille(r.donnee().piece()) == Lot2.Famille.TAPIS && r.donnee().piece().genre.plein() : matiere(monde, p, e));
 	}
 
 	public static String poser(Level monde, BlockPos pos, Direction face, Direction regard, Piece piece, BlockState[] m) {
@@ -264,7 +319,19 @@ public class PieceObjet extends BlockItem {
 		return Math.max(0, finitions(piece).indexOf(List.of(noms)));
 	}
 
+	private static final Map<Integer, BlockState[]> FINIES = new ConcurrentHashMap<>();
+
+	/** Matieres d'une finition. Lu a chaque bloc dessine : garde en memoire. Ne pas modifier le tableau. */
 	static BlockState[] finition(Piece p, int n) {
+		BlockState[] r = FINIES.get(p.ordinal() * 32 + n);
+		if (r == null) {
+			r = chercher(p, n);
+			if (r != SECOURS) FINIES.put(p.ordinal() * 32 + n, r);
+		}
+		return r;
+	}
+
+	private static BlockState[] chercher(Piece p, int n) {
 		List<List<String>> l = finitions(p);
 		if (l.isEmpty()) return SECOURS;
 		return l.get(Math.min(n, l.size() - 1)).stream().map(x -> BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(x)).defaultBlockState()).toArray(BlockState[]::new);
@@ -423,7 +490,8 @@ public class PieceObjet extends BlockItem {
 	}
 
 	private static void mettre(Level monde, BlockPos pos, Piece piece, int tour, BlockState[] m, int cotes, int large, int i, int j) {
-		monde.setBlock(pos, Ateliers1896.PIECES.get(piece).defaultBlockState().setValue(Voute.TOUR, tour).setValue(Voute.MIROIR, Lot2.murale(piece) && cotes == 2).setValue(PieceBloc.FINITION, numero(piece, m)), Block.UPDATE_ALL);
+		boolean repeint = Lot2.leger(piece) && !java.util.Arrays.equals(m, finition(piece, numero(piece, m)));
+		monde.setBlock(pos, Ateliers1896.PIECES.get(piece).defaultBlockState().setValue(Voute.TOUR, tour).setValue(Voute.MIROIR, repeint || Lot2.murale(piece) && cotes == 2).setValue(PieceBloc.FINITION, numero(piece, m)), Block.UPDATE_ALL);
 		if (monde.getBlockEntity(pos) instanceof PieceEntite e) e.definir(m, cotes, 0, large, i, j);
 		PieceBloc.rafraichir(monde, pos);
 	}

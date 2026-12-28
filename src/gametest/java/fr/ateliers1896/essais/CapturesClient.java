@@ -33,6 +33,7 @@ public class CapturesClient implements FabricClientGameTest {
 				toiles(monde);
 				lot2(monde);
 				meubles(monde);
+				rattaches(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -45,6 +46,20 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "m8-dos", 2404, SOL + 1.6, -13.2, 0, 24);
 			photo(jeu, solo, "m6-teintes", 2562, SOL + 3.2, 8.4, 180, 16);
 			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
+			photo(jeu, solo, "n1-rattaches", 2712, SOL + 6, 11, 180, 26);
+			photo(jeu, solo, "n2-tapis-rond", 2746, SOL + 8, 7, 180, 48);
+			photo(jeu, solo, "n3-corniche", 2776.5, SOL + 1.6, 3.4, 150, -24);
+			photo(jeu, solo, "n4-chaises", 2712, SOL + 2.4, 13.4, 180, 16);
+			solo.getServer().runOnServer(serveur -> {
+				ServerLevel monde = serveur.overworld();
+				Block sol = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE);
+				for (int x = 0; x < 96; x++) for (int z = 0; z < 96; z++) monde.setBlock(new BlockPos(2850 + x, SOL - 1, z - 80), sol.defaultBlockState(), Block.UPDATE_CLIENTS);
+				long t = System.nanoTime();
+				int n = 0;
+				for (int k = 0; k < 5; k++) for (int x = 0; x < 96; x++) for (int z = 0; z < 96; z++) n += fr.ateliers1896.pieces.PieceBloc.facettes(monde, new BlockPos(2850 + x, SOL - 1, z - 80)).size();
+				Ateliers1896.JOURNAL.info("CHARGE SOL : 9216 blocs lus en {} ms, {} faces", (System.nanoTime() - t) / 5e6, n / 5);
+			});
+			photo(jeu, solo, "n5-grand-sol", 2898, SOL + 14, 24, 180, 28);
 			charge(jeu, solo);
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
@@ -120,6 +135,58 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) piece(monde, Piece.TAPIS_ROND_NUIT_PLEIN, 2533 + i, -1, -2 + k, Direction.NORTH, fini("tapis_rond_nuit_plein_parquet"));
 		String[] murs = {"pierre_unie_5", "pierre_moellons_4", "papier_ovale_bleu_or", "bois_peint_blue", "brun_cire", "velours_red", "campan"};
 		for (int i = 0; i < 28; i++) for (int k = 0; k < 9; k++) poser(monde, 2578 + i, SOL + k, 0, bloc(murs[i / 4]).defaultBlockState());
+	}
+
+	/** Meubles bord a bord, tapis rond dans un point de Hongrie, corniche et colonne d'angle. */
+	private static void rattaches(ServerLevel monde) {
+		Direction n = Direction.NORTH;
+		for (int x = 2690; x < 2800; x++) for (int z = -14; z < 24; z++) poser(monde, x, SOL - 1, z, bloc("parquet_brun").defaultBlockState());
+		String[][] rangs = {{"armoire_gothique", "buffet_gothique", "vitrine", "bureau_gothique"}, {"bureau_arcades", "commode", "console", "vitrine_plate"}, {"table_ronde", "table_basse", "bureau_ministre", "commode_simple"}, {"chaise_cuir", "chaise_bois", "chaise_barreaux", "fauteuil_club", "fauteuil_oreilles", "lutrin"}};
+		for (int r = 0; r < 4; r++) {
+			int x = 2700;
+			for (String nom : rangs[r]) {
+				fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(nom);
+				int l = m.desc.large(), fois = r == 3 ? 1 : l == 1 ? 3 : 2;
+				for (int k = 0; k < fois; k++) {
+					BlockPos p = new BlockPos(x + l - 1, SOL, -8 + 5 * r + (r == 3 ? 3 : 0));
+					monde.setBlock(p, tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+					m.completer(monde, p, tourne(m, Direction.SOUTH));
+					x += l;
+				}
+				x += r == 3 ? 1 : 2;
+			}
+		}
+		// un livre sur un bureau a gradin, des papiers au mur
+		monde.setBlock(new BlockPos(2721, SOL + 1, -8), tourne(bloc("grimoire"), Direction.SOUTH), Block.UPDATE_ALL);
+		for (int x = 0; x < 16; x++) for (int y = 0; y < 5; y++) poser(monde, 2738 + x, SOL + y, -6, bloc("papier_ovale_vert").defaultBlockState());
+		String[] papiers = {"papier_lettre", "papier_affiche", "papiers_meles", "papier_double", "papier_enveloppes", "papier_ruban", "papier_note"};
+		for (int i = 0; i < 7; i++) poser(monde, 2739 + 2 * i, SOL + 1, -5, tourne(bloc(papiers[i]), Direction.SOUTH));
+		for (int x = 0; x < 16; x++) for (int z = 0; z < 10; z++) {
+			poser(monde, 2738 + x, SOL - 1, -5 + z, Blocks.AIR.defaultBlockState());
+			piece(monde, Piece.SOL_HONGRIE, 2738 + x, -1, -5 + z, n, parquetHongrie());
+		}
+		for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) {
+			poser(monde, 2740 + x, SOL - 1, -2 + z, Blocks.AIR.defaultBlockState());
+			piece(monde, Piece.TAPIS_ROND_NUIT_PLEIN, 2740 + x, -1, -2 + z, n, fini("tapis_rond_nuit_plein_parquet"));
+		}
+		for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) {
+			poser(monde, 2749 + x, SOL - 1, -1 + z, Blocks.AIR.defaultBlockState());
+			piece(monde, Piece.TAPIS_ROND_SAPIN_PLEIN, 2749 + x, -1, -1 + z, n, fini("tapis_rond_sapin_plein_parquet"));
+		}
+		// un angle de salle : colonne torse dans le coin, corniche des deux cotes
+		for (int i = 0; i < 8; i++) for (int y = 0; y < 5; y++) {
+			poser(monde, 2774 + i, SOL + y, -1, bloc("papier_ovale_vert").defaultBlockState());
+			poser(monde, 2773, SOL + y, i - 1, bloc("papier_ovale_vert").defaultBlockState());
+		}
+		for (int y = 0; y < 4; y++) piece(monde, Piece.COLONNE_LEGERE_TORSE, 2774, y, 0, n, fr.ateliers1896.pieces.PieceObjet.TOUS.stream().filter(o -> o.piece == Piece.COLONNE_LEGERE_TORSE).findFirst().orElseThrow().matieres());
+		for (int i = 1; i < 7; i++) {
+			piece(monde, Piece.CORNICHE_LEGERE, 2774 + i, 3, 0, n, fini("corniche_legere_brun_sobre"));
+			piece(monde, Piece.CORNICHE_LEGERE, 2774, 3, i, n, fini("corniche_legere_brun_sobre"));
+		}
+	}
+
+	private static BlockState[] parquetHongrie() {
+		return fr.ateliers1896.pieces.PieceObjet.TOUS.stream().filter(o -> o.piece == Piece.SOL_HONGRIE).findFirst().orElseThrow().matieres();
 	}
 
 	/** Un chateau plein de meubles de toutes les couleurs : memoire, temps du serveur, images. */

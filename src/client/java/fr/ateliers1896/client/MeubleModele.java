@@ -46,7 +46,8 @@ public class MeubleModele implements BlockStateModel {
 		for (int i = 0; i < dos.length; i++) dos[i] = 0xFF000000 | (int) ((teintes[i] >> 16 & 255) * 0.5f) << 16 | (int) ((teintes[i] >> 8 & 255) * 0.5f) << 8 | (int) ((teintes[i] & 255) * 0.5f);
 		TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
 		int tour = Meuble.tour(etat);
-		float bas = b.descente(vue, pos), cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0;
+		float[] ecart = b.decalage(vue, pos);
+		float cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0;
 		float[] p = new float[12];
 		for (Meubles.Modele m : l) for (Meubles.Face f : Meubles.faces(m.nom)) {
 			for (int i = 0; i < 4; i++) {
@@ -56,9 +57,9 @@ public class MeubleModele implements BlockStateModel {
 					z = x;
 					x = n;
 				}
-				p[3 * i] = x + 0.5f;
-				p[3 * i + 1] = f.p()[3 * i + 1] + m.place[1] + bas;
-				p[3 * i + 2] = z + 0.5f;
+				p[3 * i] = x + 0.5f + ecart[0];
+				p[3 * i + 1] = f.p()[3 * i + 1] + m.place[1] + ecart[1];
+				p[3 * i + 2] = z + 0.5f + ecart[2];
 			}
 			if (planches[f.planche()] == null) planches[f.planche()] = Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/planche_" + f.planche())));
 			for (int s = 0; s < (f.double_() ? 2 : 1); s++) {

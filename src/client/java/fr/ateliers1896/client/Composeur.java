@@ -56,7 +56,7 @@ final class Composeur {
 	/** Images deja faites, par contenu : deux carreaux identiques partagent une place. */
 	private static final Map<Integer, List<Image>> FAITES = new HashMap<>();
 	/** Attente entre deux menages, en millisecondes : si la vue demande vraiment trop d'images, on ne recommence pas sans arret. */
-	private static final long REPOS = 20000;
+	private static final long REPOS = 120000;
 	private static volatile boolean plein;
 	private static boolean panne;
 	private static int prises, tour;
@@ -75,9 +75,9 @@ final class Composeur {
 	/** Petits morceaux qui ne se prolongent pas d'un bloc a l'autre. */
 	private static final String[] SEULES = {"corniche_de", "volute", "corbeille_", "balustre_", "tete_", "poteau", "godrons", "panneau_socle"};
 
-	/** Longueur sur laquelle la matiere defile : un dessin qui se repete tous les 3 blocs multiplierait les images par 8. */
+	/** Longueur sur laquelle la matiere defile : celle du dessin d'un sol, 4 blocs ailleurs. Plus long, chaque dessin demanderait 4 a 16 fois plus d'images. */
 	private static int pas(int periode) {
-		return periode % 8 == 0 || periode % 3 != 0 ? 8 : periode == 3 ? 6 : 4;
+		return periode;
 	}
 
 	/** Place du bloc dans la grande texture de la matiere, dans le sens ou l'image court sur cette face. axe : 0 largeur, 1 hauteur de l'image. */
@@ -104,7 +104,7 @@ final class Composeur {
 		boolean libre = t.couleur() || t.palette() >= 0 || t.moyenne(), fut = t.nom().startsWith("fut_");
 		if (!libre && !fut) for (String x : SEULES) libre |= t.nom().startsWith(x);
 		int[] per = Toiles.periode(t.nom());
-		int dx = libre || fut ? 0 : decalage(f, pos, 0, pas(per == null ? 1 : per[0])), dy = libre ? 0 : decalage(f, pos, 1, pas(per == null ? 1 : per[1]));
+		int dx = libre || fut ? 0 : decalage(f, pos, 0, pas(per == null ? 4 : per[0])), dy = libre ? 0 : decalage(f, pos, 1, pas(per == null ? 4 : per[1]));
 		boolean sombre = (m & Toiles.SOMBRE) != 0;
 		int n = Math.clamp((int) (255 * (sombre ? 0.5f : 1) * Math.min(1, f.nuance())), 0, 255), teinte = 0xFF000000 | n * 0x10101;
 		int place = place(new Cle(m & ~Toiles.SOMBRE, List.of(b), dx, dy));
@@ -317,7 +317,9 @@ final class Composeur {
 			GpuTexture planche = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTexture();
 			CommandEncoder c = RenderSystem.getDevice().createCommandEncoder();
 			int l = planche.getWidth(0), h = planche.getHeight(0), n = 0;
-			for (Envoi e = ENVOIS.poll(); e != null; e = ENVOIS.poll()) {
+			// au plus quatre millisecondes par image affichee : pas de saccade en arrivant dans une grande salle
+			long fin = System.nanoTime() + 4_000_000L;
+			for (Envoi e = ENVOIS.poll(); e != null; e = System.nanoTime() < fin ? ENVOIS.poll() : null) {
 				if (e.tour != tour) continue;
 				TextureAtlasSprite s = reserve(e.place / (N * N));
 				int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * C, y = Math.round(s.getV0() * h) + q / N * C;
@@ -332,7 +334,7 @@ final class Composeur {
 				}
 				n++;
 			}
-			Ateliers1896.JOURNAL.info("Toiles : {} images composees, {} places prises sur {}", n, prises, PLACES);
+			Ateliers1896.JOURNAL.debug("Toiles : {} images composees, {} places prises sur {}", n, prises, PLACES);
 		} catch (RuntimeException e) {
 			panne = true;
 			Ateliers1896.JOURNAL.error("Les toiles ne peuvent pas etre envoyees a la carte graphique", e);

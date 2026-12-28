@@ -61,7 +61,7 @@ public class PieceBloc extends Block implements EntityBlock {
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState etat) {
-		return new PieceEntite(pos, etat);
+		return Lot2.leger(piece) && !etat.getValue(Voute.MIROIR) ? null : new PieceEntite(pos, etat);
 	}
 
 	/** Toutes les facons de poser passent par ici : a la main, Effortless Building, Axiom. */
@@ -102,15 +102,33 @@ public class PieceBloc extends Block implements EntityBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Donnees et matieres de la piece a cet endroit, ou null. */
+	public static PieceEntite.Rendu rendu(BlockGetter vue, BlockPos p) {
+		BlockState e = vue.getBlockState(p);
+		if (!(e.getBlock() instanceof PieceBloc b)) return null;
+		PieceEntite.Rendu r;
+		if (vue instanceof Level || !(vue instanceof BlockAndTintGetter v)) r = vue.getBlockEntity(p) instanceof PieceEntite w && w.getRenderData() instanceof PieceEntite.Rendu q ? q : null;
+		else r = v.getBlockEntityRenderData(p) instanceof PieceEntite.Rendu q ? q : null;
+		return r != null ? r : PieceEntite.simple(e);
+	}
+
+	/** Les donnees d'une piece qu'on va repeindre ; un sol ordinaire les recoit a ce moment-la. */
+	public static PieceEntite entite(Level monde, BlockPos p) {
+		if (monde.getBlockEntity(p) instanceof PieceEntite e) return e;
+		BlockState e = monde.getBlockState(p);
+		if (!(e.getBlock() instanceof PieceBloc b) || !Lot2.leger(b.piece)) return null;
+		monde.setBlock(p, e.setValue(Voute.MIROIR, true), UPDATE_CLIENTS);
+		return monde.getBlockEntity(p) instanceof PieceEntite w ? w : null;
+	}
+
 	/** Regarde le monde par les entites, ou par leurs copies de rendu quand il y en a. */
 	public static Voisinage.Monde monde(BlockGetter vue) {
 		return new Voisinage.Monde() {
 			@Override
 			public Voisinage.Donnee lire(int x, int y, int z) {
 				BlockPos p = new BlockPos(x, y, z);
-				if (vue instanceof Level) return vue.getBlockEntity(p) instanceof PieceEntite e ? e.donnee() : null;
-				if (vue instanceof BlockAndTintGetter v) return v.getBlockEntityRenderData(p) instanceof PieceEntite.Rendu r ? r.donnee() : null;
-				return vue.getBlockEntity(p) instanceof PieceEntite e ? e.donnee() : null;
+				PieceEntite.Rendu r = rendu(vue, p);
+				return r == null ? null : r.donnee();
 			}
 
 			@Override
@@ -230,13 +248,14 @@ public class PieceBloc extends Block implements EntityBlock {
 
 	@Override
 	public BlockState getAppearance(BlockState etat, BlockAndTintGetter vue, BlockPos pos, Direction cote, BlockState source, BlockPos posSource) {
-		return vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r ? r.matiere(0) : etat;
+		PieceEntite.Rendu r = rendu(vue, pos);
+		return r != null ? r.matiere(0) : etat;
 	}
 
 	@Override
 	protected void neighborChanged(BlockState etat, Level monde, BlockPos pos, Block source, Orientation sens, boolean piston) {
 		super.neighborChanged(etat, monde, pos, source, sens, piston);
-		if ((source instanceof PieceBloc w && Lot2.ensemble(w.piece, piece) || Lot2.famille(piece) == Lot2.Famille.RAMPANT) && !monde.isClientSide()) rafraichir(monde, pos);
+		if ((source instanceof PieceBloc w && Lot2.ensemble(w.piece, piece) || Lot2.famille(piece) == Lot2.Famille.RAMPANT || Lot2.rond(piece) && source != this) && !monde.isClientSide()) rafraichir(monde, pos);
 	}
 
 	/** Une forme peut dependre de pieces lointaines : redessine toute la rangee et toute la colonne. */
@@ -334,6 +353,29 @@ public class PieceBloc extends Block implements EntityBlock {
 		int l = x1 - x0 + 1, h = z1 - z0 + 1;
 		boolean rect = file.isEmpty() && vus.size() == l * h && l < 63 && h < 63;
 		for (BlockPos p : vus) if (monde.getBlockEntity(p) instanceof PieceEntite e) e.mesurer(rect ? new int[] {l, p.getX() - x0, h, p.getZ() - z0} : new int[] {0, 1, 0, 0});
+		if (Lot2.rond(b.piece)) entourer(monde, vus);
+	}
+
+	/** Autour d'un tapis rond, le sol voisin le plus present continue : ses matieres, et son motif si c'est un sol du mod. */
+	private static void entourer(Level monde, java.util.Set<BlockPos> vus) {
+		Map<PieceEntite.Rendu, Integer> n = new java.util.HashMap<>();
+		Map<BlockState, PieceEntite.Rendu> blocs = new java.util.HashMap<>();
+		for (BlockPos p : vus) for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos q = p.relative(d);
+			if (vus.contains(q)) continue;
+			BlockState e = monde.getBlockState(q);
+			PieceEntite.Rendu r = rendu(monde, q);
+			if (r != null ? !Lot2.sousTapis(r.donnee().piece()) : !PieceObjet.matiere(monde, q, e)) continue;
+			if (r == null) r = blocs.computeIfAbsent(e, k -> new PieceEntite.Rendu(null, new BlockState[] {k, k, k, k}));
+			else if (monde.getBlockEntity(q) != null) {
+				// un sol repeint : compare par ses matieres, pas par bloc
+				PieceEntite.Rendu v = r;
+				r = n.keySet().stream().filter(o -> o.donnee() != null && o.donnee().piece() == v.donnee().piece() && java.util.Arrays.equals(o.matieres(), v.matieres())).findFirst().orElse(v);
+			}
+			n.merge(r, 1, Integer::sum);
+		}
+		PieceEntite.Rendu r = n.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+		if (r != null) for (BlockPos p : vus) if (monde.getBlockEntity(p) instanceof PieceEntite e) e.entourer(r.donnee() == null ? null : r.donnee().piece(), r.matieres());
 	}
 
 	private static void mesurer(Level monde, BlockPos p) {
@@ -345,7 +387,8 @@ public class PieceBloc extends Block implements EntityBlock {
 	protected ItemStack getCloneItemStack(LevelReader monde, BlockPos pos, BlockState etat, boolean donnees) {
 		PieceObjet choix = null;
 		int note = -1;
-		if (monde.getBlockEntity(pos) instanceof PieceEntite e && e.donnee() != null) for (PieceObjet o : PieceObjet.TOUS) {
+		PieceEntite.Rendu e = rendu(monde, pos);
+		if (e != null) for (PieceObjet o : PieceObjet.TOUS) {
 			if (o.piece != piece) continue;
 			int n = (o.incline == e.donnee().pente() ? 1 : 0) + (piece.variantes() > 1 && o.variante == Math.floorMod(e.donnee().i(), piece.variantes()) ? 20 : 0);
 			BlockState[] a = o.matieres(), b = e.matieres();

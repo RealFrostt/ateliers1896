@@ -52,7 +52,7 @@ public final class Toiles {
 	/** Bandes de la corniche : bas, haut, saillie, en pixels sur 32. */
 	private static final Map<String, double[][]> BANDES = new HashMap<>();
 	/** De d'angle : bas, haut, saillie. */
-	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {13, 24, 10.5}));
+	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {19, 28, 7.5}));
 	/** Epaisseur des cadres faits de neuf morceaux. */
 	static final Map<String, Integer> CADRES = new HashMap<>();
 	private static final Map<String, Integer> RANGS = new HashMap<>();
@@ -183,6 +183,7 @@ public final class Toiles {
 
 	private static boolean meme(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
+		if (b != null && b.fond() == d.piece()) return true;
 		return b != null && b.piece() == d.piece() && (d.piece() == Piece.CADRE_PERLES || Lot2.famille(d.piece()) == Lot2.Famille.CADRE ? b.tour() == d.tour() : d.piece() != Piece.FENETRE_GOTHIQUE || b.tour() % 2 == d.tour() % 2);
 	}
 
@@ -202,17 +203,27 @@ public final class Toiles {
 		return new int[] {Math.min(63, g + 1 + suite(m, d, x, y, z, dx, 0, dz)), Math.min(62, g), Math.min(63, j + 1 + suite(m, d, x, y, z, 0, 1, 0)), Math.min(62, j)};
 	}
 
+	/** Voisins de meme sol : est, sud, ouest, nord, puis les coins entre deux voisins. */
+	static int bords(Monde m, Donnee d, int x, int y, int z) {
+		int q = 0;
+		for (int s = 0; s < 4; s++) if (meme(m, d, x + SENS[s][0], y, z + SENS[s][1])) q |= 1 << s;
+		for (int s = 0; s < 4; s++) {
+			int[] a = SENS[s], b = SENS[(s + 1) % 4];
+			if ((q >> s & 1) == 1 && (q >> (s + 1) % 4 & 1) == 1 && meme(m, d, x + a[0] + b[0], y, z + a[1] + b[1])) q |= 16 << s;
+		}
+		return q;
+	}
+
+	/** Carreau d'un sol a cet endroit, dessine aussi autour d'un tapis rond. */
+	static int solHongrie(int q, int x, int z) {
+		return code("sol_hongrie", 0, 0) + MASQUES[q] * 12 + Math.floorMod(z, 4) * 3 + Math.floorMod(x, 3);
+	}
+
 	static Site lire(Monde m, Donnee d, int x, int y, int z) {
 		if (Lot2.famille(d.piece()) != null) return Lot2.lire(m, d, x, y, z);
 		switch (d.piece()) {
 			case SOL_HONGRIE -> {
-				int q = 0;
-				for (int s = 0; s < 4; s++) if (meme(m, d, x + SENS[s][0], y, z + SENS[s][1])) q |= 1 << s;
-				for (int s = 0; s < 4; s++) {
-					int[] a = SENS[s], b = SENS[(s + 1) % 4];
-					if ((q >> s & 1) == 1 && (q >> (s + 1) % 4 & 1) == 1 && meme(m, d, x + a[0] + b[0], y, z + a[1] + b[1])) q |= 16 << s;
-				}
-				return new Site(d.piece(), new int[] {MASQUES[q], Math.floorMod(x, 3), Math.floorMod(z, 4)}, 0, false);
+				return new Site(d.piece(), new int[] {MASQUES[bords(m, d, x, y, z)], Math.floorMod(x, 3), Math.floorMod(z, 4)}, 0, false);
 			}
 			case FENETRE_GOTHIQUE -> {
 				int t = d.tour() % 2, l = Math.max(1, d.large()), g = Math.min(d.i(), l - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1);
@@ -260,7 +271,13 @@ public final class Toiles {
 		if (seule == 1) c = 1 << (3 + d.tour()) % 4;
 		int l = 0;
 		for (int s = 0; s < 4; s++) if (Lot2.colonne(m, x + SENS[s][0], y, z + SENS[s][1])) l |= 1 << s;
-		return new Site(d.piece(), new int[] {c, o, v, l, seule}, 0, false);
+		// une colonne logee dans l'angle : la corniche passe derriere elle et va jusqu'a l'autre mur
+		int coins = 0;
+		for (int s = 0; s < 4; s++) if ((l >> s & 1) == 1 && m.plein(x + 2 * SENS[s][0], y, z + 2 * SENS[s][1])) for (int k = 1; k < 4; k += 2) {
+			int[] w = SENS[(s + k) % 4];
+			if ((c >> (s + k) % 4 & 1) == 1 && m.plein(x + SENS[s][0] + w[0], y, z + SENS[s][1] + w[1])) coins |= 1 << s * 2 + k / 2;
+		}
+		return new Site(d.piece(), new int[] {c, o, v, l, seule, coins}, 0, false);
 	}
 
 	static Site lireCadre(Monde m, Donnee d, int x, int y, int z) {
@@ -320,6 +337,11 @@ public final class Toiles {
 		if (est) g.quad(t(k, x1, y0, 0), t(k, x1, y0, p), t(k, x1, y1, p), t(k, x1, y1, 0), plein, bas, n(k, 1, 0, 0));
 	}
 
+	/** La colonne du cote s est dans un angle, et le mur suivi est le cote mur. */
+	private static boolean coin(int[] a, int s, int mur) {
+		return (a[5] >> s * 2 + Math.floorMod(mur - s, 4) / 2 & 1) == 1;
+	}
+
 	/** Paroi (0 est, 1 sud, 2 ouest, 3 nord) vue du repere k ou elle est au nord. */
 	private static int paroi(int k) {
 		return (k + 3) % 4;
@@ -344,8 +366,9 @@ public final class Toiles {
 			for (double[] b : bandes) {
 				double p = b[2] / 32, x0 = ouest ? p : 0, x1 = est ? 1 - p : 1, bas = b[0] / 32, top = b[1] / 32;
 				latte(g, k, x0, x1, bas, top, p, m, 1 - top, 1 - bas, x0, x1, m, bo && !co, be && !ce, haut);
-				if (co) latte(g, k, -0.5, 0, bas, top, p, m, 1 - top, 1 - bas, 0.5, 1, m, false, false, haut);
-				if (ce) latte(g, k, 1, 1.5, bas, top, p, m, 1 - top, 1 - bas, 0, 0.5, m, false, false, haut);
+				boolean lo = co && coin(a, paroi(k + 3), paroi(k)), le = ce && coin(a, paroi(k + 1), paroi(k));
+				if (co) latte(g, k, lo ? -1 + p : -0.5, 0, bas, top, p, m, 1 - top, 1 - bas, lo ? p : 0.5, 1, m, false, false, haut);
+				if (ce) latte(g, k, 1, le ? 2 - p : 1.5, bas, top, p, m, 1 - top, 1 - bas, 0, le ? 1 - p : 0.5, m, false, false, haut);
 				haut = p;
 				// sans mur derriere, on ferme le dos
 				if (a[4] == 1) g.quad(t(k, 0, bas, 0), t(k, 1, bas, 0), t(k, 1, top, 0), t(k, 0, top, 0), Atelier.P, n(k, 0, 0, -1));

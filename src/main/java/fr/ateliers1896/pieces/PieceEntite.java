@@ -3,6 +3,7 @@ package fr.ateliers1896.pieces;
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.compas.Voute;
 import fr.ateliers1896.forme.Lot2;
+import fr.ateliers1896.forme.Piece;
 import fr.ateliers1896.forme.Voisinage.Donnee;
 import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -25,12 +26,52 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 	/** Null : celles de la finition ecrite dans l'etat du bloc. */
 	private volatile BlockState[] matieres;
 	private volatile int cotes = 1, coupes, large, i, j;
+	/** Tapis rond : le sol qui l'entoure, pris tout seul, ou choisi a l'equerre. */
+	private volatile Piece fond;
+	private volatile boolean fondChoisi;
+	private volatile Rendu photo;
 
 	/** Photo immuable, lisible par les fils de rendu. */
 	public record Rendu(Donnee donnee, BlockState[] matieres) {
 		public BlockState matiere(int n) {
 			return n < matieres.length ? matieres[n] : Blocks.BLACK_CONCRETE.defaultBlockState();
 		}
+	}
+
+	private static final java.util.Map<BlockState, Rendu> SIMPLES = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** Un sol jamais repeint n'a pas de donnees : tout se lit dans son etat. */
+	public static Rendu simple(BlockState e) {
+		if (!(e.getBlock() instanceof PieceBloc b) || !Lot2.leger(b.piece)) return null;
+		return SIMPLES.computeIfAbsent(e, k -> {
+			BlockState[] m = PieceObjet.finition(b.piece, k.getValue(PieceBloc.FINITION));
+			return new Rendu(new Donnee(b.piece, k.getValue(Voute.TOUR), false, 1, 0, 0, 0, 0, Block.getId(m[0])), m);
+		});
+	}
+
+	/** Le sol voisin et ses matieres, autour d'un tapis rond. */
+	void entourer(Piece p, BlockState[] m) {
+		if (fondChoisi || p == fond && java.util.Arrays.equals(m, actuelles())) return;
+		fond = p;
+		matieres = m.clone();
+		changer();
+	}
+
+	/** Un bloc choisi a l'equerre remplace le sol pris tout seul. */
+	void entourer(BlockState m) {
+		fond = null;
+		fondChoisi = true;
+		peindre(0, m);
+	}
+
+	boolean fondChoisi() {
+		return fondChoisi;
+	}
+
+	@Override
+	public void setBlockState(BlockState etat) {
+		super.setBlockState(etat);
+		photo = null;
 	}
 
 	public PieceEntite(BlockPos pos, BlockState etat) {
@@ -90,7 +131,7 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 
 	public Donnee donnee() {
 		BlockState e = getBlockState();
-		return e.getBlock() instanceof PieceBloc b ? new Donnee(b.piece, e.getValue(Voute.TOUR), e.getValue(Voute.MIROIR), Lot2.famille(b.piece) == null ? cotes : cotes & 5 | (e.getValue(Voute.MIROIR) || (cotes & 3) == 2 ? 2 : 0), coupes, large, i, j, Block.getId(actuelles()[0])) : null;
+		return e.getBlock() instanceof PieceBloc b ? new Donnee(b.piece, e.getValue(Voute.TOUR), e.getValue(Voute.MIROIR), Lot2.famille(b.piece) == null ? cotes : cotes & 5 | (e.getValue(Voute.MIROIR) || (cotes & 3) == 2 ? 2 : 0), coupes, large, i, j, Block.getId(actuelles()[0]), fond) : null;
 	}
 
 	public void definir(BlockState[] m, int cotes, int coupes, int large, int i, int j) {
@@ -134,14 +175,17 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 	}
 
 	private void changer() {
+		photo = null;
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
 	@Override
 	public Object getRenderData() {
+		Rendu r = photo;
+		if (r != null) return r;
 		Donnee d = donnee();
-		return d == null ? null : new Rendu(d, actuelles());
+		return photo = d == null ? null : new Rendu(d, actuelles());
 	}
 
 	@Override
@@ -152,6 +196,8 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		sortie.putInt("large", large);
 		sortie.putInt("i", i);
 		sortie.putInt("j", j);
+		if (fond != null) sortie.putString("fond", fond.id);
+		if (fondChoisi) sortie.putInt("fondChoisi", 1);
 		if (matieres != null) for (int n = 0; n < MATIERES; n++) sortie.store("matiere" + n, BlockState.CODEC, matieres[n]);
 	}
 
@@ -163,6 +209,10 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		large = Math.clamp(entree.getIntOr("large", 0), 0, 63);
 		i = Math.max(0, entree.getIntOr("i", 0));
 		j = Math.max(0, entree.getIntOr("j", 0));
+		String nom = entree.getStringOr("fond", "");
+		fond = nom.isEmpty() ? null : java.util.Arrays.stream(Piece.values()).filter(p -> p.id.equals(nom)).findFirst().orElse(null);
+		fondChoisi = entree.getIntOr("fondChoisi", 0) == 1;
+		photo = null;
 		BlockState[] m = new BlockState[MATIERES], base = PieceObjet.SECOURS;
 		boolean propre = false;
 		for (int n = 0; n < MATIERES; n++) {

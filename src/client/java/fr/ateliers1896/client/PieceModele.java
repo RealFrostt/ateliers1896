@@ -31,7 +31,7 @@ public class PieceModele implements BlockStateModel {
 
 	@Override
 	public void emitQuads(QuadEmitter q, BlockAndTintGetter vue, BlockPos pos, BlockState etat, RandomSource hasard, Predicate<Direction> cache) {
-		if (vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), m -> matiere(vue, pos, r, m), Atelier.V, cache, pos);
+		if (PieceBloc.rendu(vue, pos) instanceof PieceEntite.Rendu r) Rendu.emettre(q, PieceBloc.facettes(vue, pos), m -> matiere(vue, pos, r, m), Atelier.V, cache, pos);
 		else attente.emitQuads(q, vue, pos, etat, hasard, cache);
 	}
 
@@ -39,7 +39,7 @@ public class PieceModele implements BlockStateModel {
 	private static BlockState matiere(BlockAndTintGetter vue, BlockPos pos, PieceEntite.Rendu r, int m) {
 		if (m < Atelier.DESSOUS) return r.matiere(m);
 		BlockPos p = m == Atelier.MUR_HAUT ? pos.above() : pos.below();
-		if (vue.getBlockEntityRenderData(p) instanceof PieceEntite.Rendu q) return q.matiere(m < Atelier.MUR_HAUT ? m - Atelier.DESSOUS : 0);
+		if (PieceBloc.rendu(vue, p) instanceof PieceEntite.Rendu q) return q.matiere(m < Atelier.MUR_HAUT ? m - Atelier.DESSOUS : 0);
 		BlockState e = vue.getBlockState(p);
 		return m >= Atelier.MUR_HAUT && e.isSolidRender() && !e.hasBlockEntity() ? e : r.matiere(0);
 	}
@@ -61,7 +61,7 @@ public class PieceModele implements BlockStateModel {
 
 	@Override
 	public TextureAtlasSprite particleSprite(BlockAndTintGetter vue, BlockPos pos, BlockState etat) {
-		return vue.getBlockEntityRenderData(pos) instanceof PieceEntite.Rendu r ? Rendu.texture(r.matiere(0)) : particleIcon();
+		return PieceBloc.rendu(vue, pos) instanceof PieceEntite.Rendu r ? Rendu.texture(r.matiere(0)) : particleIcon();
 	}
 
 	/** Dans l'etat de bloc : "fabric:type": "ateliers1896:piece", et le modele d'attente. */

@@ -74,6 +74,20 @@ public final class Lot2 {
 		return (d.cotes() & 4) != 0;
 	}
 
+	/** Sol ou plafond ordinaire : son etat de bloc suffit, il ne garde des donnees que s'il est repeint. */
+	public static boolean leger(Piece p) {
+		return p == Piece.SOL_HONGRIE || famille(p) == Famille.SOL || famille(p) == Famille.PLAFOND;
+	}
+
+	/** Peut continuer autour d'un tapis rond. */
+	public static boolean sousTapis(Piece p) {
+		return p == Piece.SOL_HONGRIE || famille(p) == Famille.SOL;
+	}
+
+	public static boolean rond(Piece p) {
+		return p.id.startsWith("tapis_rond_");
+	}
+
 	/** Le miroir de l'etat de bloc dit : contre un mur. */
 	public static boolean murale(Piece p) {
 		Famille f = famille(p);
@@ -87,6 +101,7 @@ public final class Lot2 {
 
 	private static boolean meme(Monde m, Donnee d, int x, int y, int z) {
 		Donnee b = m.lire(x, y, z);
+		if (b != null && b.fond() == d.piece()) return true;
 		// un panneau plat au milieu de son bloc se raccorde dans tous les sens
 		if (b != null && b.piece() == d.piece() && famille(d.piece()) == Famille.PLAT && !mur(b) && !mur(d)) return true;
 		return b != null && ensemble(b.piece(), d.piece()) && (d.piece().genre.plein() || famille(d.piece()) == Famille.TAPIS || famille(d.piece()) == Famille.CORNICHE || b.tour() == d.tour() && mur(b) == mur(d));
@@ -229,6 +244,20 @@ public final class Lot2 {
 				int b = ferme(d) && !p.id.startsWith("tapis_rond_") ? 1 : 0;
 				if ((l < 2 || h < 2) && !p.id.startsWith("tapis_rond_") || b == 1) l = 0;
 				int[] a = {v, l, l == 0 ? 0 : Math.min(d.i(), l - 1), l == 0 ? 0 : h, l == 0 ? 0 : Math.min(d.j(), h - 1), Math.floorMod(x, 6), Math.floorMod(z, 6), b, Math.floorMod(-y, 6), 0, 0, 0, 0};
+				if (p.id.startsWith("tapis_rond_")) {
+					// autour du disque, le sol voisin continue, motif et bordure compris
+					Piece s = d.fond();
+					int[] r = {v, l, a[2], a[3], a[4], 0, 0, 0, 0};
+					if (s != null) {
+						int[] q = s == Piece.SOL_HONGRIE ? new int[] {3, 4} : Toiles.PERIODES.get(sol(s));
+						Donnee e = new Donnee(s, 0, false, 1, 0, 0, 0, 0, d.teinte(), null);
+						r[5] = s.ordinal() + 1;
+						r[6] = s == Piece.SOL_HONGRIE ? Toiles.bords(m, e, x, y, z) : voisins(m, e, x, y, z);
+						r[7] = Math.floorMod(x, q[0]);
+						r[8] = Math.floorMod(z, q[1]);
+					}
+					return new Site(p, r, 0, false);
+				}
 				if (p.genre.plein()) for (int k = 0; k < 4; k++) a[9 + k] = voisinsPan(m, d, x, y, z, k);
 				return new Site(p, a, 0, false);
 			}
@@ -569,8 +598,13 @@ public final class Lot2 {
 
 	/** Un disque au milieu du rectangle pose ; autour, le bloc garde sa matiere, celle du sol. */
 	private static void rond(Geo g, int[] a, Piece p) {
-		bloc(g, true);
-		g.sol(0, 0, 1, 1, 0, P, false);
+		bloc(g, a[5] == 0);
+		if (a[5] == 0) g.sol(0, 0, 1, 1, 0, P, false);
+		else {
+			Piece s = Piece.values()[a[5] - 1];
+			int[] q = Toiles.PERIODES.get(s == Piece.SOL_HONGRIE ? "" : sol(s));
+			dessus(g, 1, s == Piece.SOL_HONGRIE ? Toiles.solHongrie(a[6], a[7], a[8]) : Toiles.carreau(sol(s), (Toiles.MASQUES[a[6]] * q[1] + a[8]) * q[0] + a[7]), false, false, false);
+		}
 		int l = Math.max(1, a[1]), h = Math.max(1, a[3]), d = Math.min(ROND, Math.min(l, h)), i = a[1] == 0 ? 0 : a[2] - (l - d) / 2, j = a[1] == 0 ? 0 : a[4] - (h - d) / 2;
 		if (i < 0 || j < 0 || i >= d || j >= d) return;
 		int m = Toiles.index("tapis_rond_" + d)[j * d + i];

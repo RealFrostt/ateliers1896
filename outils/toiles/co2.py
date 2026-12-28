@@ -25,14 +25,15 @@ def motif(mo,h):
     if mo in('uni',): k[0]=1.22;k[-1]=.64
     if mo in('gorge','tore'): k=np.round(k*12)/12
     return k,p
-C2={'1. Moulurée':[(26,32,14,'uni'),(22,26,11,'tore'),(12,22,6,'gorge'),(9,12,4,'uni'),(4,9,2,'uni')],
- '2. Denticules':[(27,32,14,'uni'),(23,27,11,'tore'),(14,23,8,'denticules'),(11,14,6,'uni'),(4,11,2,'uni')],
- '3. Modillons':[(27,32,17,'uni'),(24,27,14,'tore'),(11,24,10,'modillons'),(8,11,5,'uni'),(3,8,2,'uni')],
- '4. Oves':[(27,32,14,'uni'),(23,27,11,'uni'),(11,23,8,'oves'),(7,11,5,'tore'),(3,7,2,'uni')],
- '5. Feuilles d’eau':[(27,32,14,'uni'),(24,27,11,'uni'),(9,24,7,'feuilles'),(5,9,4,'tore')],
- '6. Panneaux sculptés':[(28,32,14,'uni'),(25,28,10,'tore'),(4,25,4,'panneaux'),(0,4,6,'uni')],
- '7. Cannelée':[(27,32,14,'uni'),(23,27,10,'tore'),(7,23,5,'cannelures'),(3,7,7,'uni')],
- '8. Arcature gothique':[(27,32,14,'uni'),(24,27,10,'tore'),(5,24,5,'gothique'),(1,5,7,'uni')]}
+# affinees en 0.15.2 : 16 pixels de haut et 9 de saillie, au lieu de 28 et 14
+C2={'1. Moulurée':[(29,32,9,'uni'),(26,29,7,'tore'),(20,26,4,'gorge'),(18,20,2.5,'uni'),(16,18,1.5,'uni')],
+ '2. Denticules':[(29,32,9,'uni'),(27,29,7,'tore'),(20,27,5,'denticules'),(18,20,3.5,'uni'),(16,18,1.5,'uni')],
+ '3. Modillons':[(29,32,11,'uni'),(27,29,9,'tore'),(19,27,6.5,'modillons'),(17,19,3,'uni'),(15,17,1.5,'uni')],
+ '4. Oves':[(29,32,9,'uni'),(27,29,7,'uni'),(18,27,5,'oves'),(16,18,3,'tore'),(14,16,1.5,'uni')],
+ '5. Feuilles d’eau':[(29,32,9,'uni'),(27,29,7,'uni'),(17,27,4.5,'feuilles'),(15,17,2.5,'tore')],
+ '6. Panneaux sculptés':[(29,32,9,'uni'),(27,29,6.5,'tore'),(13,27,2.5,'panneaux'),(11,13,4,'uni')],
+ '7. Cannelée':[(29,32,9,'uni'),(27,29,6.5,'tore'),(17,27,3.5,'cannelures'),(15,17,4.5,'uni')],
+ '8. Arcature gothique':[(29,32,9,'uni'),(27,29,6.5,'tore'),(13,27,3.5,'gothique'),(11,13,4.5,'uni')]}
 def cor(g,nom,mat,path,y0,de=True):
     """suit le mur : path = coins (x,z) en blocs, piece a gauche. de : un de a chaque angle"""
     CR[0]+=1;c=CR[0];bois='b_' in mat[0] or 'bois' in mat[0];n=len(path);D=[];N=[]

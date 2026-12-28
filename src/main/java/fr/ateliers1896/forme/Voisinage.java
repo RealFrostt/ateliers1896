@@ -7,7 +7,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Regarde autour d'une piece pour choisir sa forme : raccords, bouts, angles, bases et chapiteaux. Aucune dependance au jeu. */
 public final class Voisinage {
 	/** Ce qui est pose dans un bloc. cotes et coupes sont donnes avant rotation. */
-	public record Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j, int teinte) {
+	public record Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j, int teinte, Piece fond) {
+		/** fond : pour un tapis rond, le sol dessine autour du disque, ou null. */
+		public Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j, int teinte) {
+			this(piece, tour, miroir, cotes, coupes, large, i, j, teinte, null);
+		}
+
 		/** teinte : numero de la matiere principale ; deux panneaux de matieres differentes ne s'unissent pas. */
 		public Donnee(Piece piece, int tour, boolean miroir, int cotes, int coupes, int large, int i, int j) {
 			this(piece, tour, miroir, cotes, coupes, large, i, j, 0);

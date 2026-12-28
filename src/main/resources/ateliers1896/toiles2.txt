@@ -44,25 +44,25 @@ n plafond_peints plafond_peints 0,1,2,3
 q plafond_peints 2 2
 t plafond_peints 16 1 k 0
 t corniche_moulure 1 1 k 0
-p corniche_moulure 26,32,14 22,26,11 12,22,6 9,12,4 4,9,2
+p corniche_moulure 29,32,9 26,29,7 20,26,4 18,20,2.5 16,18,1.5
 t corniche_modillons 1 1 k 0
-p corniche_modillons 27,32,17 24,27,14 11,24,10 8,11,5 3,8,2
-d corniche_modillons 10 25 12.5
+p corniche_modillons 29,32,11 27,29,9 19,27,6.5 17,19,3 15,17,1.5
+d corniche_modillons 18 28 9.0
 t corniche_oves 1 1 k 0
-p corniche_oves 27,32,14 23,27,11 11,23,8 7,11,5 3,7,2
-d corniche_oves 10 24 10.5
+p corniche_oves 29,32,9 27,29,7 18,27,5 16,18,3 14,16,1.5
+d corniche_oves 17 28 7.5
 t corniche_feuilles 1 1 k 0
-p corniche_feuilles 27,32,14 24,27,11 9,24,7 5,9,4
-d corniche_feuilles 8 25 9.5
+p corniche_feuilles 29,32,9 27,29,7 17,27,4.5 15,17,2.5
+d corniche_feuilles 16 28 7.0
 t corniche_panneaux 1 1 k 0
-p corniche_panneaux 28,32,14 25,28,10 4,25,4 0,4,6
-d corniche_panneaux 3 26 6.5
+p corniche_panneaux 29,32,9 27,29,6.5 13,27,2.5 11,13,4
+d corniche_panneaux 12 28 5.0
 t corniche_cannelee 1 1 k 0
-p corniche_cannelee 27,32,14 23,27,10 7,23,5 3,7,7
-d corniche_cannelee 6 24 7.5
+p corniche_cannelee 29,32,9 27,29,6.5 17,27,3.5 15,17,4.5
+d corniche_cannelee 16 28 6.0
 t corniche_gothique 1 1 k 0
-p corniche_gothique 27,32,14 24,27,10 5,24,5 1,5,7
-d corniche_gothique 4 25 7.5
+p corniche_gothique 29,32,9 27,29,6.5 13,27,3.5 11,13,4.5
+d corniche_gothique 12 28 6.0
 n arche_surbaisse_2 arche_surbaisse 0,1,2,3
 r arche_surbaisse_2 1
 s arche_surbaisse_2 0 10.12,8.12,8.12,5.88 11.12,13.88,10.12,8.12 11.12,17.88,8.12,14.88 24.12,21.88,11.12,17.88 32.00,21.88,24.12,21.88 8.12,14.88,11.12,13.88 8.12,5.88,8.12,0.00
