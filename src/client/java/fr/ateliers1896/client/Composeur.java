@@ -310,6 +310,8 @@ final class Composeur {
 	}
 
 	private static int prechauffe = -1;
+	/** Vrai pendant la preparation : tout part ensuite d'un coup. */
+	private static volatile boolean prepare;
 
 	/** A l'entree dans le monde, toutes les images des sols du mod sont preparees a part : poser ou casser un sol n'en demande plus aucune. */
 	private static void preparer() {
@@ -322,6 +324,7 @@ final class Composeur {
 				BASES.clear();
 			}
 			prechauffe = tour;
+			prepare = true;
 		}
 		Thread t = new Thread(() -> {
 			long debut = System.nanoTime();
@@ -338,57 +341,55 @@ final class Composeur {
 			} catch (RuntimeException e) {
 				Ateliers1896.JOURNAL.warn("Sols : preparation interrompue", e);
 			}
+			prepare = false;
 			Ateliers1896.JOURNAL.info("Sols : {} images preparees en {} ms, {} places prises sur {}", n, (System.nanoTime() - debut) / 1_000_000, prises, PLACES);
 		}, "Ateliers 1896 : sols");
 		t.setDaemon(true);
-		t.setPriority(Thread.MIN_PRIORITY);
 		t.start();
 	}
 
-	/** Images envoyees d'un coup, cote a cote dans une petite texture de passage. */
-	private static final int LOT = 16;
-	private static GpuTexture passage;
+	/** Un rectangle d'images voisines dans la meme reserve : une seule ecriture par niveau, au lieu d'une par image. */
+	private static void ecrire(CommandEncoder c, GpuTexture planche, List<Envoi> lot, int de, int large, int haut) {
+		int l = planche.getWidth(0), h = planche.getHeight(0), q = lot.get(de).place % (N * N);
+		TextureAtlasSprite s = reserve(lot.get(de).place / (N * N));
+		int x = Math.round(s.getU0() * l) + q % N * C, y = Math.round(s.getV0() * h) + q / N * C;
+		int[][] p = new int[large * haut][];
+		for (int i = 0; i < p.length; i++) p[i] = marge(lot.get(de + i).pixels);
+		for (int k = 0; k < planche.getMipLevels() && C % (1 << k) == 0; k++) {
+			int d = C >> k;
+			try (NativeImage i = new NativeImage(d * large, d * haut, false)) {
+				for (int n = 0; n < p.length; n++) {
+					if (k > 0) p[n] = reduire(p[n], d * 2);
+					for (int b = 0; b < d; b++) for (int a = 0; a < d; a++) i.setPixel(n % large * d + a, n / large * d + b, p[n][b * d + a]);
+				}
+				c.writeToTexture(planche, i, k, 0, x >> k, y >> k, d * large, d * haut, 0, 0);
+			}
+		}
+	}
 
-	/**
-	 * Sur le fil de rendu : les images composees depuis la derniere fois vont dans la planche du jeu. Elles passent par une petite texture, que la carte
-	 * graphique recopie elle-meme : ecrire directement dans la planche, en pleine utilisation, obligeait le jeu a l'attendre, d'ou une saccade a chaque pose.
-	 */
+	/** Sur le fil de rendu : copie dans la planche les images composees depuis la derniere fois. */
 	static void envoyer() {
 		menage();
 		preparer();
-		if (ENVOIS.isEmpty() || panne) return;
+		if (ENVOIS.isEmpty() || panne || prepare) return;
 		long debut = System.nanoTime();
 		try {
 			GpuTexture planche = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTexture();
 			CommandEncoder c = RenderSystem.getDevice().createCommandEncoder();
-			int l = planche.getWidth(0), h = planche.getHeight(0), niveaux = Math.min(planche.getMipLevels(), 5);
 			List<Envoi> lot = new ArrayList<>();
-			for (Envoi e = ENVOIS.poll(); e != null; e = lot.size() < LOT ? ENVOIS.poll() : null) if (e.tour == tour) lot.add(e);
-			if (lot.isEmpty()) return;
-			if (passage == null || passage.getMipLevels() != niveaux) {
-				if (passage != null) passage.close();
-				passage = RenderSystem.getDevice().createTexture("Ateliers 1896 : passage", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_COPY_SRC, planche.getFormat(), C * LOT, C, 1, niveaux);
-			}
-			int[][] p = new int[lot.size()][];
-			for (int i = 0; i < p.length; i++) p[i] = marge(lot.get(i).pixels);
-			for (int k = 0; k < niveaux; k++) {
-				int d = C >> k;
-				try (NativeImage i = new NativeImage(d * LOT, d, true)) {
-					for (int n = 0; n < p.length; n++) {
-						if (k > 0) p[n] = reduire(p[n], d * 2);
-						for (int b = 0; b < d; b++) for (int a = 0; a < d; a++) i.setPixel(n * d + a, b, p[n][b * d + a]);
-					}
-					c.writeToTexture(passage, i, k, 0, 0, 0, d * LOT, d, 0, 0);
-				}
-				for (int n = 0; n < p.length; n++) {
-					Envoi e = lot.get(n);
-					TextureAtlasSprite s = reserve(e.place / (N * N));
-					int q = e.place % (N * N), x = Math.round(s.getU0() * l) + q % N * C, y = Math.round(s.getV0() * h) + q / N * C;
-					c.copyTextureToTexture(passage, planche, k, x >> k, y >> k, n * d, 0, d, d);
-				}
+			for (Envoi e = ENVOIS.poll(); e != null; e = ENVOIS.poll()) if (e.tour == tour) lot.add(e);
+			lot.sort(java.util.Comparator.comparingInt(Envoi::place));
+			int ecritures = 0;
+			for (int i = 0; i < lot.size();) {
+				int p = lot.get(i).place, suite = 1;
+				while (i + suite < lot.size() && lot.get(i + suite).place == p + suite && (p + suite) / (N * N) == p / (N * N)) suite++;
+				int colonne = p % (N * N) % N, large = Math.min(suite, N - colonne), haut = colonne == 0 && suite >= N ? suite / N : 1;
+				ecrire(c, planche, lot, i, large, haut);
+				i += large * haut;
+				ecritures++;
 			}
 			long t = (System.nanoTime() - debut) / 1_000_000;
-			if (t > 12) Ateliers1896.JOURNAL.info("Toiles : envoi lent, {} images en {} ms", p.length, t);
+			if (t > 12) Ateliers1896.JOURNAL.info("Toiles : envoi lent, {} images en {} ecritures, {} ms", lot.size(), ecritures, t);
 		} catch (RuntimeException e) {
 			panne = true;
 			Ateliers1896.JOURNAL.error("Les toiles ne peuvent pas etre envoyees a la carte graphique", e);

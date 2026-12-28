@@ -330,9 +330,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Luminaires (outils/rendu/lf.py, planche 5) : douze lampes en silhouettes croisees, 10 a 76 faces. Reverbere et candelabre s'empilent ; lustre et lanterne suspendue s'allongent par le bas ; equerre : lustre centre sur un bloc ou sur quatre.
 - outils/toiles/faire.py efface tout le dossier des toiles : le relancer demande de restaurer les autres images (git checkout).
 
-## 0.15.4 (28 decembre 2026)
+## 0.15.5 (28 decembre 2026)
 - Il demande de corriger aussi ses modeles d'origine, sous tous les angles. `outils/rendu/solide.py` : decoupes en escalier -> polygones droits accroches aux planches voisines ; volumes ouverts -> coeur plein et fond ; les faces debordent d'un rien. Defauts repris un par un dans `reparer` (compiler_meubles.py) : poignee du poele, matelas du lit, piliers des arcades. meubles/recus n'est pas modifie.
 - Raccords refaits (`outils/rendu/jonction.py`) : plus de panneau invente. Le dessin s'elargit jusqu'au voisin, colonnes jumelles, tiroirs repetes, console et vitrine redressees. Lit simple : deux cote a cote font un lit double.
 - Luminaires redessines en petits volumes fermes (les plans croises etaient laids de pres).
-- Sols : cinq contours seulement, assembles par quarts, images preparees a l'entree dans le monde ; envoi a la carte graphique par une petite texture de passage (cause probable du gel a chaque pose). Le journal signale un envoi de plus de 12 ms.
+- Sols : cinq contours seulement, assembles par quarts, images preparees a l'entree dans le monde ; envoi a la carte graphique groupe en rectangles, une ecriture par niveau pour tout le lot (cause probable du gel a chaque pose). copyTextureToTexture abime la planche : ne pas s'en servir. Le journal signale un envoi de plus de 12 ms.
 - Points de vue du controle : par-dessous et tout pres aussi. Resultats gardes dans /tmp/finir.
