@@ -61,6 +61,18 @@ save('cuivre_rose',IN.cuivre(3800,['#8a5747','#9c6655','#ae7664','#be8774','#cd9
 save('laiton',IN.cuivre(3900,['#73591f','#886b2b','#9d7e39','#b0914a','#c2a45d','#d3b874']))
 save('laiton_vieilli',IN.cuivre(4000,['#4a3c1c','#5a4a25','#6a582f','#7b673a','#8c7646','#9d8754'],1,'#2e2515'))
 save('filet_noir',G['pierre_moulure']*hx('#25231f'));save('peint_canard',G['enduit']*hx('#2f5a5c'));save('moulure_claire',G['pierre_moulure']*hx('#cbbd9f'))
+def _velours():
+    """velours ras : poil couche par plaques, tissage a peine visible ; gris, teinte par le jeu"""
+    r=np.random.default_rng(31);y,x=np.mgrid[:128,:128];from cv2 import GaussianBlur as f
+    def b(s,a): g=f(np.tile(r.normal(0,1,(128,128)),(3,3)),(0,0),s)[128:256,128:256];return a*g/g.std()
+    k=.80+b(9,.035)+b(3,.022)+b(.7,.012)+.014*np.where((x+y)%2,1,-1);return np.repeat(np.clip(k,0,1)[...,None],3,2)
+def _bois_peint():
+    """planches peintes : fil du bois sous la peinture, joints, peinture usee aux aretes"""
+    r=np.random.default_rng(32);n=256;y,x=np.mgrid[:n,:n];from cv2 import GaussianBlur as f
+    def b(sx,sy,a): g=f(np.tile(r.normal(0,1,(n,n)),(3,3)),(0,0),sigmaX=sx,sigmaY=sy)[n:2*n,n:2*n];return a*g/g.std()
+    p=x//16;t=r.normal(0,.022,n//16)[p];k=.80+t+b(.7,9,.028)+b(2.5,30,.018)+b(5,5,.012);u=x%16;k=np.where(u==0,k-.24,np.where(u==1,k+.07,np.where(u==15,k-.07,k)))
+    j=(y+p*7*16)%128;k=np.where(j==0,k-.20,np.where(j==1,k+.05,k));return np.repeat(np.clip(k,0,1)[...,None],3,2)
+G['velours']=_velours();G['bois_peint']=_bois_peint()
 def niveau(noms,c):
     """clarte a laquelle dessiner la texture : assez basse pour garder les reflets, assez haute pour la teinte demandee"""
     haut=max(np.percentile(G[n].max(2),99.5) for n in noms);b=min(.97,round(1/haut,2));L=[b]+[x for x in(.86,.97) if x>b+.05]

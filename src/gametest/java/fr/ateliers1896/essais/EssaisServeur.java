@@ -245,6 +245,53 @@ public class EssaisServeur {
 	}
 
 	/** L'equerre coupe et reunit les panneaux, retire le relief d'un cote, et peint la partie visee. */
+	/** Chaque meuble se pose en entier, se teint, se relit, et disparait en entier. */
+	@GameTest(maxTicks = 100)
+	public void meubles(GameTestHelper aide) {
+		net.minecraft.server.level.ServerLevel monde = aide.getLevel();
+		BlockPos o = aide.absolutePos(new BlockPos(3, 1, 3));
+		net.minecraft.world.entity.player.Player joueur = aide.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+		for (fr.ateliers1896.meubles.Meuble m : Ateliers1896.MEUBLES) for (Direction f : new Direction[] {Direction.NORTH, Direction.EAST}) {
+			BlockState e = m.defaultBlockState().setValue(fr.ateliers1896.meubles.Meuble.FACE, f);
+			monde.setBlock(o, e, Block.UPDATE_ALL);
+			m.completer(monde, o, e);
+			int n = 0;
+			for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, 0, -3), o.offset(3, 3, 3))) if (monde.getBlockState(p).is(m)) {
+				n++;
+				verifier(m.base(monde.getBlockState(p), p.immutable()).equals(o), m.desc.id + " : case mal reliee");
+				monde.getBlockState(p).getCollisionShape(monde, p);
+			}
+			verifier(n == (m.desc.bout() ? 1 : m.desc.cases.length), m.desc.id + " : " + n + " cases");
+			verifier(monde.getBlockEntity(o) == null, m.desc.id + " : donnees inutiles sur un meuble non teint");
+			m.teindre(monde, o, 0, 0x7288ae);
+			verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite t && t.teinte(0) == 0x7288ae, m.desc.id + " : pas teint");
+			net.minecraft.nbt.CompoundTag tag = monde.getBlockEntity(o).saveWithFullMetadata(monde.registryAccess());
+			verifier(net.minecraft.world.level.block.entity.BlockEntity.loadStatic(o, monde.getBlockState(o), tag, monde.registryAccess()) instanceof fr.ateliers1896.meubles.MeubleEntite t && t.teinte(0) == 0x7288ae, m.desc.id + " : couleur perdue a la sauvegarde");
+			m.teindre(monde, o, 0, -1);
+			verifier(monde.getBlockEntity(o) == null, m.desc.id + " : donnees gardees");
+			m.playerWillDestroy(monde, o, monde.getBlockState(o), joueur);
+			monde.setBlock(o, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, 0, -3), o.offset(3, 3, 3))) verifier(!monde.getBlockState(p).is(m), m.desc.id + " : morceau restant");
+		}
+		// canape de trois, teint d'un coup a l'equerre
+		fr.ateliers1896.meubles.Meuble c = (fr.ateliers1896.meubles.Meuble) bloc("canape_sculpte");
+		for (int x = 0; x < 3; x++) monde.setBlock(o.offset(x - 1, 0, 0), c.defaultBlockState(), Block.UPDATE_ALL);
+		verifier(monde.getBlockState(o).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.MILIEU, "canape pas raccorde");
+		joueur.setPos(o.getX() + .5, o.getY() + .4, o.getZ() - 1.5);
+		joueur.setXRot(25);
+		joueur.setYRot(0);
+		joueur.setYHeadRot(0);
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
+		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.getCenter(), Direction.NORTH, o, false)));
+		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) instanceof fr.ateliers1896.meubles.MeubleEntite, "canape : morceau " + x + " pas teint");
+		// un mur prend la meme texture dans la couleur de la teinture
+		monde.setBlock(o.above(3), bloc("papier_ovale_vert").defaultBlockState(), Block.UPDATE_ALL);
+		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.above(3).getCenter(), Direction.NORTH, o.above(3), false)));
+		verifier(monde.getBlockState(o.above(3)).is(bloc("papier_ovale_bleu")), "papier pas teint : " + monde.getBlockState(o.above(3)));
+		aide.succeed();
+	}
+
 	@GameTest
 	public void equerrePieces(GameTestHelper aide) {
 		var monde = aide.getLevel();

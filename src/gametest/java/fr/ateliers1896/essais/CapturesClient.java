@@ -32,6 +32,7 @@ public class CapturesClient implements FabricClientGameTest {
 				ServerLevel monde = serveur.overworld();
 				toiles(monde);
 				lot2(monde);
+				meubles(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -39,6 +40,10 @@ public class CapturesClient implements FabricClientGameTest {
 				BlockPos r = new BlockPos(1975, SOL + 2, 0);
 				monde.getBlockState(r).useWithoutItem(monde, null, new net.minecraft.world.phys.BlockHitResult(r.getCenter(), Direction.SOUTH, r, false));
 			});
+			for (int i = 0; i < 5; i++) photo(jeu, solo, "m" + (i + 1) + "-meubles", 2412 + 30 * i, SOL + 9, 19, 180, 27);
+			photo(jeu, solo, "m6-teintes", 2562, SOL + 5, 11, 180, 16);
+			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
+			charge(jeu, solo);
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);
 			photo(jeu, solo, "w3-colonnes", 1908, SOL + 3.4, 11, 180, 2);
@@ -59,6 +64,81 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "w8-sols", 2128, SOL + 9, 17, 180, 42);
 			photo(jeu, solo, "t6-cadres", 1660, SOL + 1.5, 8, 180, 0);
 		}
+	}
+
+	private static BlockState tourne(Block b, Direction f) {
+		return b.defaultBlockState().setValue(fr.ateliers1896.meubles.Meuble.FACE, f);
+	}
+
+	/** Tous les meubles en rangs, face a la camera, puis des meubles teints et des murs en grande texture. */
+	private static void meubles(ServerLevel monde) {
+		int x = 2400, z = 0;
+		for (int i = 2395; i < 2620; i++) for (int k = -16; k < 24; k++) poser(monde, i, SOL - 1, k, bloc("parquet_brun").defaultBlockState());
+		for (int i = 2395; i < 2550; i++) for (int k = 0; k < 7; k++) poser(monde, i, SOL + k, -14, bloc("papier_ovale_creme").defaultBlockState());
+		int rang = 0;
+		for (fr.ateliers1896.meubles.Meuble m : Ateliers1896.MEUBLES) {
+			int l = m.desc.bout() ? 3 : m.desc.sorte.equals("centre") ? 3 : m.desc.cases.length > 1 && !m.desc.id.startsWith("lit") && !m.desc.id.equals("horloge") ? 2 : 1, pas = m.desc.id.startsWith("tapis") ? 6 : l + 1;
+			if (x + pas > 2400 + 30 * (rang / 3) + 25) {
+				rang++;
+				x = 2400 + 30 * (rang / 3);
+				z = -10 + 6 * (rang % 3);
+			}
+			if (rang == 0) z = -10;
+			if (m.desc.bout()) for (int i = 0; i < 3; i++) monde.setBlock(new BlockPos(x + i, SOL, z), tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+			else {
+				BlockPos p = new BlockPos(x + (m.desc.sorte.equals("centre") ? 1 : l == 2 ? 1 : 0), SOL + (m.desc.sorte.equals("mur") ? 1 : 0), z);
+				monde.setBlock(p, tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+				m.completer(monde, p, tourne(m, Direction.SOUTH));
+			}
+			x += pas;
+		}
+		String[] noms = {"canape_sculpte", "chaise_velours", "fauteuil_club", "banquette", "commode"};
+		int[] c = {0x7288ae, 0xb05a4e, 0xd6b870, 0x8a749c, 0x504a48};
+		for (int i = 2550; i < 2575; i++) for (int k = 0; k < 7; k++) poser(monde, i, SOL + k, -3, bloc("velours_green").defaultBlockState());
+		for (int r = 0; r < 2; r++) for (int i = 0; i < 5; i++) {
+			fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(noms[i]);
+			BlockPos p = new BlockPos(2553 + 4 * i, SOL, 4 * r);
+			for (int k = 0; k < (m.desc.bout() ? 2 : 1); k++) monde.setBlock(p.offset(k, 0, 0), tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+			m.completer(monde, p, tourne(m, Direction.SOUTH));
+			for (int k = 0; k < (m.desc.bout() ? 2 : 1); k++) for (int n = 0; n < m.desc.matieres.length; n++) if (!m.desc.noms[n].isEmpty() && !m.desc.matieres[n].equals("or")) m.teindre(monde, p.offset(k, 0, 0), n, m.desc.matieres[n].equals("bois") ? r == 0 ? -1 : c[(i + 2) % 5] : c[(i + r) % 5]);
+		}
+		monde.setBlock(new BlockPos(2571, SOL, 1), tourne(bloc("vase_bleu"), Direction.SOUTH), Block.UPDATE_ALL);
+		monde.setBlock(new BlockPos(2571, SOL + 1, 1), tourne(bloc("bouquet"), Direction.SOUTH), Block.UPDATE_ALL);
+		String[] murs = {"pierre_unie_5", "pierre_moellons_4", "papier_ovale_bleu_or", "bois_peint_blue", "brun_cire", "velours_red", "campan"};
+		for (int i = 0; i < 28; i++) for (int k = 0; k < 9; k++) poser(monde, 2578 + i, SOL + k, 0, bloc(murs[i / 4]).defaultBlockState());
+	}
+
+	/** Un chateau plein de meubles de toutes les couleurs : memoire, temps du serveur, images. */
+	private static void charge(ClientGameTestContext jeu, TestSingleplayerContext solo) {
+		int cote = 96;
+		photo(jeu, solo, "z0-vide", 3048, SOL + 20, 110, 180, 35);
+		jeu.waitTicks(60);
+		int avant = jeu.computeOnClient(c -> c.getFps());
+		solo.getServer().runOnServer(serveur -> {
+			ServerLevel monde = serveur.overworld();
+			System.gc();
+			long m0 = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory(), t0 = System.nanoTime();
+			Random r = new Random(5);
+			int poses = 0, faces = 0, teints = 0;
+			int[] c = {0x7288ae, 0xb05a4e, 0xd6b870, 0x8a749c, 0x504a48, 0x7c9a74, 0xe8e2d4, 0x6f9c9a};
+			for (int y = 0; y < 4; y++) for (int x = 0; x < cote; x += 3) for (int z = 0; z < cote; z += 3) {
+				fr.ateliers1896.meubles.Meuble m = Ateliers1896.MEUBLES.get(r.nextInt(Ateliers1896.MEUBLES.size()));
+				if (m.desc.cases.length > 1 || m.desc.id.startsWith("armure") || m.desc.id.startsWith("tapis")) m = (fr.ateliers1896.meubles.Meuble) bloc("fauteuil_club");
+				BlockPos p = new BlockPos(3000 + x, SOL + 4 * y, z);
+				monde.setBlock(p, tourne(m, Direction.from2DDataValue(r.nextInt(4))), Block.UPDATE_CLIENTS);
+				for (int n = 0; n < m.desc.matieres.length; n++) if (!m.desc.noms[n].isEmpty()) m.teindre(monde, p, n, c[r.nextInt(8)] + r.nextInt(8));
+				poses++;
+				for (fr.ateliers1896.meubles.Meubles.Modele q : m.modeles(monde.getBlockState(p))) faces += fr.ateliers1896.meubles.Meubles.faces(q.nom).length;
+			}
+			long t = System.nanoTime() - t0;
+			System.gc();
+			long m1 = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+			Ateliers1896.JOURNAL.info("CHARGE : {} meubles tous teints, {} faces, pose en {} ms, memoire {} Mo", poses, faces, t / 1000000, (m1 - m0) / 1048576.);
+		});
+		photo(jeu, solo, "z1-charge", 3048, SOL + 20, 110, 180, 35);
+		jeu.waitTicks(120);
+		int apres = jeu.computeOnClient(c -> c.getFps());
+		solo.getServer().runOnServer(serveur -> Ateliers1896.JOURNAL.info("CHARGE : tick du serveur {} ms ; images par seconde ici, sans carte graphique : {} avant, {} apres", serveur.getAverageTickTimeNanos() / 1e6, avant, apres));
 	}
 
 	private static void photo(ClientGameTestContext jeu, TestSingleplayerContext solo, String nom, double x, double y, double z, float lacet, float tangage) {

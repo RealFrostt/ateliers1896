@@ -42,6 +42,16 @@ public final class Peinture {
 		if (joueur == null || !(monde.getBlockEntity(pos) instanceof PieceEntite) && !(monde.getBlockEntity(pos) instanceof VouteEntite)) return false;
 		if (monde.isClientSide()) return true;
 		BlockState autre = PieceObjet.bloc(joueur.getItemInHand(c.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+		// une teinture : velours sur les rideaux, bois peint ailleurs
+		net.minecraft.world.item.DyeColor d = fr.ateliers1896.meubles.Teinture.enMain(c);
+		if (d != null) {
+			Donnee p = monde.getBlockEntity(pos) instanceof PieceEntite e ? e.donnee() : null;
+			if (p != null && Lot2.famille(p.piece()) == Lot2.Famille.TAPIS) {
+				joueur.displayClientMessage(Component.literal("Équerre : ce tapis existe déjà en six couleurs, dans son onglet."), true);
+				return true;
+			}
+			autre = fr.ateliers1896.meubles.Teinture.bloc(p != null && Lot2.famille(p.piece()) == Lot2.Famille.RIDEAU, d);
+		}
 		boolean plein = PieceObjet.matiere(monde, pos, autre), vitre = PieceObjet.vitre(monde, pos, autre);
 		String texte;
 		if (plein || vitre) texte = peindre(monde, pos, joueur.getEyePosition(), joueur.getLookAngle(), autre, vitre, joueur.isShiftKeyDown());

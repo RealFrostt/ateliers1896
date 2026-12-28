@@ -1,0 +1,289 @@
+{
+ "fiches": [
+  {
+   "famille": "teint",
+   "son": "laine",
+   "durete": 0.8,
+   "outil": "",
+   "groupe": "Velours et bois peints",
+   "suite": "velours",
+   "formes": [
+    "plein"
+   ],
+   "declinaisons": [
+    {
+     "id": "velours_white",
+     "nom": "Velours blanc",
+     "teinte": "#99958b",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_orange",
+     "nom": "Velours orange",
+     "teinte": "#845732",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_magenta",
+     "nom": "Velours magenta",
+     "teinte": "#6e495d",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_light_blue",
+     "nom": "Velours bleu clair",
+     "teinte": "#637481",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_yellow",
+     "nom": "Velours jaune",
+     "teinte": "#8d7949",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_lime",
+     "nom": "Velours vert clair",
+     "teinte": "#687245",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_pink",
+     "nom": "Velours rose",
+     "teinte": "#89696c",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_gray",
+     "nom": "Velours gris",
+     "teinte": "#585653",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_light_gray",
+     "nom": "Velours gris clair",
+     "teinte": "#7a766e",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_cyan",
+     "nom": "Velours turquoise",
+     "teinte": "#496665",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_purple",
+     "nom": "Velours violet",
+     "teinte": "#5b4c66",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_blue",
+     "nom": "Velours bleu",
+     "teinte": "#4b5972",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_brown",
+     "nom": "Velours brun",
+     "teinte": "#634b3b",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_green",
+     "nom": "Velours vert",
+     "teinte": "#51654c",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_red",
+     "nom": "Velours rouge",
+     "teinte": "#743b33",
+     "textures": {
+      "p": "velours"
+     }
+    },
+    {
+     "id": "velours_black",
+     "nom": "Velours noir",
+     "teinte": "#34302f",
+     "textures": {
+      "p": "velours"
+     }
+    }
+   ]
+  },
+  {
+   "famille": "teint",
+   "son": "bois",
+   "durete": 1.5,
+   "outil": "hache",
+   "groupe": "Velours et bois peints",
+   "suite": "bois_peint",
+   "formes": [
+    "plein",
+    "escalier",
+    "dalle",
+    "dalle_v"
+   ],
+   "declinaisons": [
+    {
+     "id": "bois_peint_white",
+     "nom": "Bois peint blanc",
+     "teinte": "#a7a298",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_orange",
+     "nom": "Bois peint orange",
+     "teinte": "#905f36",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_magenta",
+     "nom": "Bois peint magenta",
+     "teinte": "#785066",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_light_blue",
+     "nom": "Bois peint bleu clair",
+     "teinte": "#6c7e8d",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_yellow",
+     "nom": "Bois peint jaune",
+     "teinte": "#9a8450",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_lime",
+     "nom": "Bois peint vert clair",
+     "teinte": "#727d4c",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_pink",
+     "nom": "Bois peint rose",
+     "teinte": "#957376",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_gray",
+     "nom": "Bois peint gris",
+     "teinte": "#605e5b",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_light_gray",
+     "nom": "Bois peint gris clair",
+     "teinte": "#858178",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_cyan",
+     "nom": "Bois peint turquoise",
+     "teinte": "#4f706e",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_purple",
+     "nom": "Bois peint violet",
+     "teinte": "#635370",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_blue",
+     "nom": "Bois peint bleu",
+     "teinte": "#52617d",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_brown",
+     "nom": "Bois peint brun",
+     "teinte": "#6c5240",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_green",
+     "nom": "Bois peint vert",
+     "teinte": "#596e53",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_red",
+     "nom": "Bois peint rouge",
+     "teinte": "#7e4038",
+     "textures": {
+      "p": "bois_peint"
+     }
+    },
+    {
+     "id": "bois_peint_black",
+     "nom": "Bois peint noir",
+     "teinte": "#393533",
+     "textures": {
+      "p": "bois_peint"
+     }
+    }
+   ]
+  }
+ ]
+}

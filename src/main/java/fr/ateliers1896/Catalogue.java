@@ -21,6 +21,11 @@ public class Catalogue {
 	/** Matieres des anciens panneaux de bois et de marbre, pour les repeindre a l'equerre : "brun_cire_lambris" -> quatre blocs. */
 	public Map<String, String[]> panneaux;
 	static Map<String, String[]> anciens = Map.of();
+	/** Materiau vers le meme dans les seize couleurs, dans l'ordre des teintures. */
+	public Map<String, String[]> gammes;
+	/** Couleur moyenne des blocs pleins. */
+	public Map<String, Integer> moyennes;
+	static Map<String, Integer> couleurs = Map.of();
 
 	/** Une piece dans une matiere : un objet de l'inventaire. */
 	public static class Objet {
@@ -49,6 +54,8 @@ public class Catalogue {
 			if (flux == null) throw new IllegalStateException("catalogue.json manque : lancer outils/generer.py avant de compiler");
 			Catalogue c = new Gson().fromJson(new InputStreamReader(flux, StandardCharsets.UTF_8), Catalogue.class);
 			anciens = c.panneaux;
+			couleurs = c.moyennes;
+			fr.ateliers1896.meubles.Teinture.gammes = c.gammes;
 			return c;
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);

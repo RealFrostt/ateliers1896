@@ -6,11 +6,13 @@ import fr.ateliers1896.compas.Compas;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedModelDeserializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TransparentBlock;
 
@@ -19,6 +21,8 @@ public class Ateliers1896Client implements ClientModInitializer {
 	public void onInitializeClient() {
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("voute"), VouteModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("piece"), PieceModele.Brut.CODEC);
+		CustomUnbakedBlockStateModel.register(Ateliers1896.id("meuble"), MeubleModele.Brut.CODEC);
+		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) ? new Etalage.Modele(modele) : modele));
 		UnbakedModelDeserializer.register(Ateliers1896.id("piece"), ObjetModele.LECTEUR);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Composeur.envoyer());
 		Compas.menu = () -> Minecraft.getInstance().setScreen(new MenuCompas());

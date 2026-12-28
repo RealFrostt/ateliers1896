@@ -84,14 +84,21 @@ def aspidistra():
             nx=(o.x-x)*s-(o.y-y)*c;o.t[K]=(T+.07*(nx<0)-.03*(np.abs(nx)<.35)+.10*(np.abs(nx)<.3)+.05*t+.025*np.sin(nx*3.2))[K];o.m[K]=pd.NOMS.index('feuille');o.a|=K
         # contour sombre sous chaque feuille
     return croix(M(),o,a=38)
-def bouquet2():
+def bouquet2(vase=True,fleurs=True):
     o=lisse(O(38,54));Y=22;r=np.random.default_rng(5)
-    for i in range(30): a=r.uniform(.05,pi-.05);d=r.uniform(3,12);x,y=d*1.15*cos(a),Y+2+d*1.35*sin(a);o.feuille(x,y,r.uniform(4.5,6.5),a+r.uniform(-.5,.5),t=.24+.011*y)
-    for a,l in((.55,15),(1.2,23),(1.8,24),(2.6,15)):
-        o.trait([(0,Y),(l*.8*cos(a),Y+l*sin(a))],.6,'feuille',.42,bord=0,ombre=.08);[o.boule(l*(.62+.03*j)*cos(a)*1.05+.5*(-1)**j,Y+l*(.76+.045*j)*sin(a),.9,'lavande',0,.52,ombre=.1,bord=.3) for j in range(7)]
-    for f in((-9,Y+8,4,'rose',0),(8.6,Y+9,4,'lin',1),(-4,Y+16.5,4.2,'lin',2),(4.4,Y+18.5,3.7,'rose',.5),(.4,Y+7.4,4.7,'rose',1.4),(12.8,Y+3.4,2.9,'rose',2),(-13,Y+2.4,2.9,'lin',1)): rose(o,*f)
+    if fleurs:
+        for i in range(30): a=r.uniform(.05,pi-.05);d=r.uniform(3,12);x,y=d*1.15*cos(a),Y+2+d*1.35*sin(a);o.feuille(x,y,r.uniform(4.5,6.5),a+r.uniform(-.5,.5),t=.24+.011*y)
+        for a,l in((.55,15),(1.2,23),(1.8,24),(2.6,15)):
+            o.trait([(0,Y),(l*.8*cos(a),Y+l*sin(a))],.6,'feuille',.42,bord=0,ombre=.08);[o.boule(l*(.62+.03*j)*cos(a)*1.05+.5*(-1)**j,Y+l*(.76+.045*j)*sin(a),.9,'lavande',0,.52,ombre=.1,bord=.3) for j in range(7)]
+        for f in((-9,Y+8,4,'rose',0),(8.6,Y+9,4,'lin',1),(-4,Y+16.5,4.2,'lin',2),(4.4,Y+18.5,3.7,'rose',.5),(.4,Y+7.4,4.7,'rose',1.4),(12.8,Y+3.4,2.9,'rose',2),(-13,Y+2.4,2.9,'lin',1)): rose(o,*f)
+    if not vase:
+        for x in(-2.4,-1.2,0,1.2,2.4): o.trait([(x*.45,Y+3),(x*.7,Y-9.6)],.8,'feuille',.36+.03*x,bord=0,ombre=.08)
+        o.rect(-1.9,Y-3.4,1.9,Y-1.8,.6,'lin',bord=.7);o.trait([(1.4,Y-2.8),(3,Y-5.4)],.6,'lin',.56,bord=0,ombre=0)
+        m=croix(M(),o,a=42);m.f=[(q-[0,(Y-10)/2,0],*w) for q,*w in m.f];return m
     M_,n=o.tour(0,[(0,5),(1.2,5.2),(2.6,3.4),(5,4.8),(9.6,8.4),(13.4,8.6),(17.4,5.4),(20,3.4),(22.4,4.8)],'lin',.22,.66,grain=.008);w=np.arcsin(np.clip(n,-.98,.98));v=o.y;t=o.t.copy()-.16;q=np.hypot(w*6.6,v-11.6)
-    K=M_&(((v>.4)&(v<1.2))|((v>18.6)&(v<19.6))|((v>21.2))|((q<4.4)&(q>3.6))|((q<2.6)&(np.cos(np.arctan2(v-11.6,w*6.6)*5)>-.1)&(q>.8))|((np.abs(np.abs(w)-1.05)<.07)&(v>7)&(v<16)));o.pose(K,t,'bleu',bord=0,ombre=0,grain=0);return croix(M(),o,a=42)
+    K=M_&(((v>.4)&(v<1.2))|((v>18.6)&(v<19.6))|((v>21.2))|((q<4.4)&(q>3.6))|((q<2.6)&(np.cos(np.arctan2(v-11.6,w*6.6)*5)>-.1)&(q>.8))|((np.abs(np.abs(w)-1.05)<.07)&(v>7)&(v<16)));o.pose(K,t,'bleu',bord=0,ombre=0,grain=0)
+    return croix(M(),o,a=42)
+def vase2(): return bouquet2(fleurs=False)
 # ------------------------------------------------ lampes
 def flamme(o,x,y,k=1.):
     P=[(x-1.2*k,y+.8*k),(x-1.3*k,y+2*k),(x-.4*k,y+4*k),(x+.2*k,y+5.6*k),(x+.7*k,y+3.8*k),(x+1.3*k,y+2*k),(x+1.1*k,y+.8*k),(x,y)];o.poly(P,.62,'flamme',bord=0,ombre=0);o.pose(((o.x-x)/(.75*k))**2+((o.y-y-1.9*k)/(1.5*k))**2<1,.95,'flamme',bord=0,ombre=0);o.trait([(x,y-.4),(x,y+.8*k)],.5,'noir',.1,bord=0,ombre=0)

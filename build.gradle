@@ -44,8 +44,6 @@ dependencies {
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	// seulement pour lancer le jeu ici : n'est pas inclus dans le mod
-	modRuntimeOnly "maven.modrinth:continuity:${project.continuity_version}"
 }
 
 processResources {

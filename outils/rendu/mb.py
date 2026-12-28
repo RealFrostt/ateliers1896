@@ -77,7 +77,7 @@ class M:
         for i in range(n):
             a,b=[2*pi*(i+j+dec)/n for j in(0,1)];q=lambda t,p:(c[0]+p[1]*sin(t),p[0],c[1]+p[1]*cos(t))
             for k,(p,r) in enumerate(zip(P,P[1:])): s.f.append((np.array([q(a,p),q(b,p),q(b,r),q(a,r)]),im,np.array([(i/n,1-L[k]),((i+1)/n,1-L[k]),((i+1)/n,1-L[k+1]),(i/n,1-L[k+1])]),0))
-def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.):
+def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.,sol=True):
     S=2;w,h=W*S,H*S;V=np.concatenate([f[0] for f in m.f]);lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;R=np.linalg.norm(hi-lo)/2;d=R/sin(radians(fov/2))*1.0/zoom;a,b=radians(lac),radians(tan_)
     f=np.array([-sin(a)*cos(b),-sin(b),-cos(a)*cos(b)]);r=np.array([cos(a),0,-sin(a)]);u=np.cross(r,f);C=c-f*d;k=h/2/tan(radians(fov/2))
     # sol et ombre
@@ -93,6 +93,7 @@ def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.):
     Mk=np.asarray(Mk.filter(ImageFilter.GaussianBlur(3)))/255.;g=np.dstack([np.asarray(I)*(1-.75*Mk)[...,None]*.92,np.full(Mk.shape,255.)]).astype('uint8');e=G*16;F=m.f
     im=np.ones((h,w,3))*np.array(fond);zb=np.full((h,w),1e9);gy,gx=np.mgrid[0:h,0:w]+.5;D3=f+((gx-w/2)/k)[...,None]*r-((gy-h/2)/k)[...,None]*u;t=(y-C[1])/np.where(D3[...,1]<-1e-6,D3[...,1],-1e-6);X=C[0]+t*D3[...,0]-org[0];Z=C[2]+t*D3[...,2]-org[1]
     ii,jj=((X+e)/16*px).astype(int),((Z+e)/16*px).astype(int);Kf=(ii>=0)&(jj>=0)&(ii<g.shape[1])&(jj<g.shape[0]);nuit=np.clip(1.15-np.hypot(X,Z)/(R*2.6),0,1)[...,None];im[Kf]=(g[jj[Kf],ii[Kf],:3]*nuit[Kf]+np.array(fond)*(1-nuit[Kf]));zb[Kf]=(t*1.0)[Kf]
+    if not sol: im[:]=0;zb[:]=1e9
     for q,tx,uv,db in F:
         nr=np.cross(q[1]-q[0],q[2]-q[0])+np.cross(q[2]-q[0],q[3]-q[0]);l=np.linalg.norm(nr)
         if l<1e-9: continue
@@ -112,7 +113,8 @@ def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.):
             gy,gx=np.mgrid[j0:j1,i0:i1]+.5;A=((y_[1]-y_[2])*(gx-x_[2])+(x_[2]-x_[1])*(gy-y_[2]))/de;B=((y_[2]-y_[0])*(gx-x_[2])+(x_[0]-x_[2])*(gy-y_[2]))/de;E=1-A-B;In=(A>=-1e-6)&(B>=-1e-6)&(E>=-1e-6)
             if not In.any(): continue
             iz=A/z_[0]+B/z_[1]+E/z_[2];zz=1/np.where(iz==0,1,iz);u_=(A*U[0,0]/z_[0]+B*U[1,0]/z_[1]+E*U[2,0]/z_[2])*zz;v_=(A*U[0,1]/z_[0]+B*U[1,1]/z_[1]+E*U[2,1]/z_[2])*zz
-            c_=tx[np.clip((v_*tx.shape[0]).astype(int),0,tx.shape[0]-1),np.clip((u_*tx.shape[1]).astype(int),0,tx.shape[1]-1)];K=In&(c_[...,3]>127)&(zz<zb[j0:j1,i0:i1]);im[j0:j1,i0:i1][K]=c_[K][:,:3]*sh;zb[j0:j1,i0:i1][K]=zz[K]
+            c_=tx[np.clip((v_*tx.shape[0]).astype(int),0,tx.shape[0]-1),np.clip((u_*tx.shape[1]).astype(int),0,tx.shape[1]-1)];K=In&(c_[...,3]>127)&(zz<=zb[j0:j1,i0:i1]*1.000001);im[j0:j1,i0:i1][K]=c_[K][:,:3]*sh;zb[j0:j1,i0:i1][K]=zz[K]
+    if not sol: return Image.fromarray(np.dstack([np.clip(im,0,255),np.where(zb<1e8,255,0)]).astype('uint8')).resize((W,H),Image.BOX)
     loin=zb>=1e8;return Image.fromarray(np.clip(im,0,255).astype('uint8')).resize((W,H),Image.BOX)
 SOL='/home/claude/ateliers1896/src/main/generated/assets/ateliers1896/textures/block/parquet.png'
 rond=lambda cx,cy,rx,ry,a,b,n:[(cx+rx*cos(t),cy+ry*sin(t)) for t in np.linspace(a,b,n)]

@@ -47,6 +47,8 @@ public class Ateliers1896 implements ModInitializer {
 	public static BlockEntityType<VouteEntite> VOUTE_ENTITE;
 	public static final Map<Piece, PieceBloc> PIECES = new EnumMap<>(Piece.class);
 	public static BlockEntityType<PieceEntite> PIECE_ENTITE;
+	public static final List<fr.ateliers1896.meubles.Meuble> MEUBLES = new ArrayList<>();
+	public static BlockEntityType<fr.ateliers1896.meubles.MeubleEntite> MEUBLE_ENTITE;
 
 	public static Identifier id(String chemin) {
 		return Identifier.fromNamespaceAndPath(ID, chemin);
@@ -86,6 +88,25 @@ public class Ateliers1896 implements ModInitializer {
 			Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id(cle), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID + "." + cle)).icon(() -> new ItemStack(objets.get(0))).displayItems((contexte, sortie) -> {
 				sortie.accept(EQUERRE);
 				sortie.accept(COMPAS);
+				for (Item objet : objets) sortie.accept(objet);
+			}).build());
+		}
+
+		List<List<Item>> meubles = new ArrayList<>();
+		for (String o : fr.ateliers1896.meubles.Meubles.TOUS.onglets) meubles.add(new ArrayList<>());
+		for (fr.ateliers1896.meubles.Meubles.Desc d : fr.ateliers1896.meubles.Meubles.TOUS.meubles) {
+			ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, id(d.id));
+			fr.ateliers1896.meubles.Meuble m = Registry.register(BuiltInRegistries.BLOCK, cle, fr.ateliers1896.meubles.Meuble.creer(BlockBehaviour.Properties.of().setId(cle).strength(1, 4).sound(d.mou == 1 ? SoundType.WOOL : SoundType.WOOD).noOcclusion().lightLevel(e -> d.lumiere), d));
+			MEUBLES.add(m);
+			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(d.id));
+			meubles.get(d.onglet).add(Registry.register(BuiltInRegistries.ITEM, cleObjet, new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
+		}
+		MEUBLE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("meuble"), FabricBlockEntityTypeBuilder.create(fr.ateliers1896.meubles.MeubleEntite::new, MEUBLES.toArray(new Block[0])).build());
+		for (int i = 0; i < meubles.size(); i++) {
+			List<Item> objets = meubles.get(i);
+			String cle = "meubles_" + i;
+			Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id(cle), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID + "." + cle)).icon(() -> new ItemStack(objets.get(0))).displayItems((contexte, sortie) -> {
+				sortie.accept(EQUERRE);
 				for (Item objet : objets) sortie.accept(objet);
 			}).build());
 		}

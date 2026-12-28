@@ -238,15 +238,29 @@ final class Composeur {
 		return BASES.computeIfAbsent(e, k -> {
 			Identifier nom = Rendu.texture(k).contents().name();
 			String court = nom.getPath().substring(nom.getPath().lastIndexOf('/') + 1);
-			int c = 1;
-			while (c < 16 && lire(Identifier.fromNamespaceAndPath(nom.getNamespace(), "optifine/ctm/" + court + "/" + (c * c) + ".png")).isPresent()) c++;
-			int[][] l = new int[c * c][];
-			for (int i = 0; i < l.length; i++) l[i] = image(c > 1 ? Identifier.fromNamespaceAndPath(nom.getNamespace(), "optifine/ctm/" + court + "/" + i + ".png") : Identifier.fromNamespaceAndPath(nom.getNamespace(), "textures/" + nom.getPath() + ".png"));
+			int[][] l = grande(nom, court);
+			int c = (int) Math.round(Math.sqrt(l.length));
 			int teinte = Ateliers1896.TEINTES.getOrDefault(k.getBlock(), -1);
 			float[] q = {(teinte >> 16 & 255) / 255f, (teinte >> 8 & 255) / 255f, (teinte & 255) / 255f}, m = new float[3];
 			for (int[] i : l) for (int o : i) for (int z = 0; z < 3; z++) m[z] += (o >> 16 - 8 * z & 255) * q[z] / (l.length * T * T);
 			return new Base(c, l, m, q, court.contains("bois") || court.contains("menuiserie") || court.contains("parquet") || court.contains("planks"));
 		});
+	}
+
+	/** Carreaux de la grande image d'une matiere du mod, ou la seule texture du bloc. */
+	private static int[][] grande(Identifier nom, String court) {
+		Optional<Resource> g = lire(Identifier.fromNamespaceAndPath(nom.getNamespace(), "textures/block/grand/" + court + ".png"));
+		Identifier petite = Identifier.fromNamespaceAndPath(nom.getNamespace(), "textures/" + nom.getPath() + ".png");
+		if (g.isEmpty() || !nom.getNamespace().equals(Ateliers1896.ID)) return new int[][] {image(petite)};
+		try (InputStream a = g.get().open(); NativeImage i = NativeImage.read(a); InputStream b = lire(petite).orElseThrow().open(); NativeImage p = NativeImage.read(b)) {
+			int l = p.getWidth(), c = i.getWidth() / l;
+			int[][] r = new int[c * c][T * T];
+			for (int k = 0; k < c * c; k++) for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) r[k][y * T + x] = i.getPixel(k % c * l + x * l / T, k / c * l + y * l / T);
+			return r;
+		} catch (IOException e) {
+			Ateliers1896.JOURNAL.warn("Texture illisible : {}", nom, e);
+			return new int[][] {image(petite)};
+		}
 	}
 
 	private static Optional<Resource> lire(Identifier chemin) {

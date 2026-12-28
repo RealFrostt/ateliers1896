@@ -85,6 +85,13 @@ public class Equerre extends Item {
 		return r.isEmpty() ? nom : r;
 	}
 
+	/** Ton clair d'un bloc, pour teindre un meuble de sa couleur. */
+	private static int couleur(BlockState e, Level monde, BlockPos pos) {
+		int c = Catalogue.couleurs.getOrDefault(BuiltInRegistries.BLOCK.getKey(e.getBlock()).getPath(), e.getMapColor(monde, pos).col), r = c >> 16 & 255, v = c >> 8 & 255, b = c & 255;
+		double k = Math.min(1.5, 255. / Math.max(1, Math.max(r, Math.max(v, b))));
+		return (int) (r * k) << 16 | (int) (v * k) << 8 | (int) (b * k);
+	}
+
 	@Override
 	public InteractionResult useOn(UseOnContext contexte) {
 		Level monde = contexte.getLevel();
@@ -92,7 +99,20 @@ public class Equerre extends Item {
 		BlockState avant = monde.getBlockState(contexte.getClickedPos());
 		boolean accroupi = joueur != null && joueur.isShiftKeyDown();
 		if (joueur != null && !joueur.getAbilities().instabuild) return InteractionResult.PASS;
+		BlockState enMain = joueur == null ? null : PieceObjet.bloc(joueur.getItemInHand(contexte.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+		if (fr.ateliers1896.meubles.Meuble.cliquer(contexte, enMain, enMain == null ? 0 : couleur(enMain, monde, contexte.getClickedPos()))) return InteractionResult.SUCCESS;
 		if (Peinture.cliquer(contexte)) return InteractionResult.SUCCESS;
+		// une teinture dans l'autre main : le meme materiau dans cette couleur, s'il existe
+		net.minecraft.world.item.DyeColor teinture = fr.ateliers1896.meubles.Teinture.enMain(contexte);
+		if (teinture != null && FICHES.containsKey(avant.getBlock())) {
+			if (!monde.isClientSide()) {
+				String[] g = fr.ateliers1896.meubles.Teinture.gammes.get(FICHES.get(avant.getBlock()).materiau);
+				String texte = "Équerre : ce matériau n'existe pas en " + fr.ateliers1896.meubles.Teinture.nom(teinture) + ".";
+				if (g != null && g[teinture.getId()] != null) texte = repeindre(monde, contexte.getClickedPos(), BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(g[teinture.getId()])).defaultBlockState(), joueur.getEyePosition(), joueur.getLookAngle(), accroupi);
+				joueur.displayClientMessage(Component.literal(texte), true);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		// un bloc dans l'autre main : on repeint, meme les blocs ordinaires du mod
 		if (joueur != null && FICHES.containsKey(avant.getBlock())) {
 			BlockState autre = PieceObjet.bloc(joueur.getItemInHand(contexte.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));

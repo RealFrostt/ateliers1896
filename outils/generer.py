@@ -30,7 +30,7 @@ for f in fiches:
             t=d['textures'].get('f') or d['textures'].get('m') or d['textures']['p'];n=t+'_fut'
             if n not in textures.T: b=np.asarray(textures.T[t],float)[:32,:32,:3];b=b-b.mean(1,keepdims=True)+b.mean((0,1));textures.save(n,np.clip(b,0,255)*_c[...,None])  # sans les joints horizontaux
             d['textures']['f']=n
-ORDRE=['pierre','brique','ardoise','marbre','cadre','verre','enduit','metal','dallage','bois','parquet','papier','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
+ORDRE=['pierre','brique','ardoise','marbre','cadre','verre','enduit','metal','dallage','bois','parquet','papier','teint','meuble'];fiches.sort(key=lambda f:ORDRE.index(f['famille']) if f['famille'] in ORDRE else 99)
 blocs=[];fr={};total=0;par_forme={}
 for f in fiches:
     for d in f['declinaisons']:
@@ -49,18 +49,15 @@ if G.exists(): shutil.rmtree(G)
 def ecrire(p,o):
     p=G/p;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(o,ensure_ascii=False,separators=(',',':')),'utf8')
 A=f'assets/{ID}/';D=f'data/{ID}/'
-# --- textures, decoupees en carreaux de 32 pixels et etalees par Continuity
+# --- textures, le premier carreau de 32 pixels, et la grande image etalee sur plusieurs blocs
 utiles={t for *_,d,_ in blocs for t in d['textures'].values()}
 for t in sorted(utiles):
     a=textures.T[t];px=textures.FINESSE.get(t,32);c=a.shape[0]//px;im=Image.fromarray(a)
     if t=='verre': im.putalpha(95)
     elif t in textures.ALPHA: im.putalpha(Image.fromarray(textures.ALPHA[t]))
     else: im=im.quantize(256,dither=0) if len(im.getcolors(65536) or range(999))<=256 else im
-    b=G/A/'textures/block';o=G/A/'optifine/ctm'/t;b.mkdir(parents=True,exist_ok=True);o.mkdir(parents=True,exist_ok=True)
-    for k in range(c*c):
-        x,y=k%c*px,k//c*px;q=im.crop((x,y,x+px,y+px));q.save(o/f'{k}.png',optimize=False)
-        if k==0:q.save(b/f'{t}.png')
-    (o/f'{t}.properties').write_text(f'method=repeat\nmatchTiles={ID}:block/{t}\ntiles=0-{c*c-1}\nwidth={c}\nheight={c}\n')
+    b=G/A/'textures/block';(b/'grand').mkdir(parents=True,exist_ok=True);im.crop((0,0,px,px)).save(b/f'{t}.png')
+    if c>1: im.save(b/f'grand/{t}.png')                                          # etalee sur c blocs par Etalage.java
 # --- modeles communs a tous les materiaux
 FACES={'north':(2,0),'south':(5,16),'west':(0,0),'east':(3,16),'down':(1,0),'up':(4,16)}
 for s,sous in F.M.items():
@@ -165,9 +162,27 @@ for n,(a,m) in peintre.IMAGES.items():
     if not n.startswith('vitrail'): continue                                     # le reste sert aux pieces retirees, voir Piece.retiree
     Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
 for k in range(8): Image.new('RGBA',(1024,1024)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
+ME=json.loads((R/'src/main/resources/ateliers1896/meubles.json').read_text('utf8'))
+for m in ME['meubles']:
+    i=m['id'];assert i not in ids and all(x['id']!=i for x in objets) and i not in {q for q,_ in PIECES.values()},i
+    ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:meuble','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});ecrire(f'{A}models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{ID}:item/meubles/{i}'}});ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}'}});ecrire(f'{D}loot_table/blocks/{i}.json',loot(i,''));fr[f'block.{ID}.{i}']=m['nom'];T['axe'].append(f'{ID}:{i}')
+for k,n in enumerate(ME['onglets']): fr[f'itemGroup.{ID}.meubles_{k}']='Ateliers 1896 : '+n
+# --- couleurs : ordre des seize teintures du jeu
+TEINTURES='white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()
+FAM=[dict(zip(TEINTURES,'creme ocre prune turquoise ocre vert rose gris gris turquoise prune bleu brun vert rouge noir'.split())),dict(zip(TEINTURES,'laiteux ambre prune canard ambre bouteille prune laiteux laiteux canard prune nuit ambre bouteille prune nuit'.split())),dict(zip(TEINTURES,'grise ocre prune bleue ocre verte rouge grise grise bleue prune bleue ocre verte rouge grise'.split())),{t:t for t in TEINTURES}]
+MATS={d['id'] for f in fiches for d in f['declinaisons']};gammes={}
+for a in MATS:
+    for deb,fam in(('papier_ovale_',0),('papier_feuillage_',0),('verre_',1),('toit_',2),('velours_',3),('bois_peint_',3)):
+        if not a.startswith(deb): continue
+        r=a[len(deb):];v=next((x for x in sorted(set(FAM[fam].values()),key=len,reverse=True) if r==x or r.startswith(x+'_')),None)
+        if v is None: continue
+        q=r[len(v):];gammes[a]=[next((x for x in(deb+FAM[fam][t]+q,deb+FAM[fam][t]) if x in MATS),None) for t in TEINTURES]
+moyennes={}
+for i,x in PLEINS.items():
+    z=teinte(x) if 'teinte' in x else -1;q=np.asarray(textures.T[x['textures']['p']],float)[...,:3].mean((0,1));moyennes[i]=sum(int(min(255,q[k]*(z>>(16-8*k)&255)/255))<<(16-8*k) for k in range(3))
 for k,n in enumerate(onglets): fr[f'itemGroup.{ID}.pieces_{k}']='Ateliers 1896 : '+n
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr);ecrire('data/minecraft/tags/block/mineable/pickaxe.json',{'values':T['pickaxe']+[f'{ID}:voute']});ecrire('data/minecraft/tags/block/mineable/axe.json',{'values':T['axe']+[f'{ID}:{i}' for i,_ in PIECES.values()]})
-ecrire('ateliers1896/catalogue.json',{'panneaux':{k:[f[c] for c in CLES] for k,f in FINIT.items() if f.get('ancien')},'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
+ecrire('ateliers1896/catalogue.json',{'gammes':gammes,'moyennes':moyennes,'panneaux':{k:[f[c] for c in CLES] for k,f in FINIT.items() if f.get('ancien')},'groupes':groupes,'blocs':liste,'onglets':onglets,'objets':objets,'formes':{s:{n:[list(b[:6]) for b in bs] for n,bs in v.items()} for s,v in {**F.M,**F.SOLIDES}.items()}})
 # --- controles
 err=[]
 for p in (G/A/'blockstates').glob('*.json'):
