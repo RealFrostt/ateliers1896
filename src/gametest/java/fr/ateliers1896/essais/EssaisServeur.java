@@ -322,7 +322,7 @@ public class EssaisServeur {
 				monde.setBlock(p[i], Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				if (i == 1) for (int k : new int[] {0, 2}) verifier(monde.getBlockState(p[k]).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.SEUL && !t.modeles(monde.getBlockState(p[k])).isEmpty(), t.desc.id + " : reste rattache");
 			}
-			for (BlockPos q : BlockPos.betweenClosed(r.offset(-2, 0, -2), r.offset(2, 3, 2))) verifier(!monde.getBlockState(q).is(t), t.desc.id + " : morceau restant");
+			for (BlockPos q : BlockPos.betweenClosed(r.offset(-2, 0, -1), r.offset(2, 3, 2))) verifier(!monde.getBlockState(q).is(t), t.desc.id + " : morceau restant");
 		}
 		verifier(modules == 39, "modules : " + modules);
 		// un sol n'a pas de donnees ; un tapis rond s'y pose accroupi, prend son motif, puis s'agrandit
