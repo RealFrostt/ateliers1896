@@ -336,3 +336,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Luminaires redessines en petits volumes fermes (les plans croises etaient laids de pres).
 - Sols : cinq contours seulement, assembles par quarts, images preparees a l'entree dans le monde ; envoi a la carte graphique groupe en rectangles, une ecriture par niveau pour tout le lot (cause probable du gel a chaque pose). copyTextureToTexture abime la planche : ne pas s'en servir. Le journal signale un envoi de plus de 12 ms.
 - Points de vue du controle : par-dessous et tout pres aussi. Resultats gardes dans /tmp/finir.
+
+## 0.16.0 (28 decembre 2026)
+- Modeles refaits par l'autre chat (`meubles/modeles`, zip ateliers1896_reprise) : pris tels quels, sans retouche. solide.py, jonction.py, forme.py et les corrections par meuble sont retires.
+- 39 meubles en modules d'un bloc (`_seul _gauche _milieu _droite`, `joint` = 1), y compris fauteuils, chaises, bureaux, armoires, vitrine et les deux lits. Plus aucun meuble de deux blocs de large, sauf le tableau triple (trois). Un module pose a cote prend les couleurs du voisin ; l'equerre agit sur toute la rangee.
+- Echiquier : objet a part, a poser sur une table. Feu du poele : texture a part, jamais teintee.
+- Les meubles larges poses avec une version precedente gardent une case de trop : les casser et les reposer.
+- Controle d'un modele recu : `python3 meubles/outil/controle.py dossier`.

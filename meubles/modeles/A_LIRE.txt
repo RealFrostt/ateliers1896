@@ -1,0 +1,14 @@
+Ateliers 1896 - reprise des meubles (pour l'integration)
+
+39 meubles en modules : <id>_seul, _gauche, _milieu, _droite (gauche = est, ouvert en x=0 ; droite ouverte en x=16).
+Meubles de plus de 2 blocs : chaque module est coupe en _bas et _haut (le _haut se pose un bloc plus haut).
+34 objets corriges sans modules, noms d'origine. echiquier est NOUVEAU : pose a y=0, a mettre sur une table.
+table_echecs n'a plus d'echiquier.
+
+Textures : une par meuble (<id>.png), sauf :
+- lit_baldaquin : lit_baldaquin_bas.png et lit_baldaquin_haut.png
+- poele : poele.png et poele_feu.png (le feu a part)
+
+Hauteur d'assise : 10 a 11 px partout, sauf tabouret_haut (16 px, inchange).
+Avant au nord, sol a y=0, shade false, elements entre -16 et 32.
+Les .bbmodel s'ouvrent dans Blockbench ; ils ne servent pas au jeu.

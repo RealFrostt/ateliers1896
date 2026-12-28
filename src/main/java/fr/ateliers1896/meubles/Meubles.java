@@ -41,7 +41,7 @@ public final class Meubles {
 		/** pose : petit objet, qui descend sur un meuble bas. dessus : hauteur du plateau d'un meuble bas, en pixels, ou 0. */
 		public int pose;
 		public float dessus;
-		/** joint : se rattache au meme meuble pose a cote. avance : un objet pose dessus vient devant le gradin, en pixels. ancien : nombre de cases dans une version precedente. */
+		/** joint : module d'un bloc de large, qui s'allonge avec le meme meuble pose a cote (modeles _seul, _gauche, _milieu, _droite). avance : un objet pose dessus vient devant le gradin, en pixels. ancien : nombre de cases dans une version precedente. */
 		public int joint, ancien;
 		/** quatre : l'equerre le centre sur un bloc, ou sur le coin de quatre blocs. */
 		public int quatre;
@@ -54,13 +54,6 @@ public final class Meubles {
 		public float[][] corrections;
 		public Map<String, double[][]> volumes;
 
-		/** Largeur au sol, en blocs. */
-		public int large() {
-			int n = 0;
-			for (int[] c : cases) n = Math.max(n, c[0]);
-			return n + 1;
-		}
-
 		/** S'allonge en hauteur : pile posee au sol, ou luminaire pendu au bout de sa chaine. */
 		public boolean pile() {
 			return sorte.equals("pile") || sorte.equals("pend");
@@ -68,16 +61,12 @@ public final class Meubles {
 
 		/** L'etat garde sa place dans l'ensemble. */
 		public boolean place() {
-			return bout() || joint == 1 || pile();
+			return joint == 1 || pile();
 		}
 
 		/** Le morceau qui porte la lumiere : en haut d'une pile, en bas d'une chaine. */
 		public String lampe() {
 			return sorte.equals("pend") ? "droite" : "gauche";
-		}
-
-		public boolean bout() {
-			return sorte.equals("bout");
 		}
 
 		/** Couleur des sommets pour une teinture. */

@@ -53,7 +53,7 @@ public class Meuble extends Block implements EntityBlock {
 	private final IntegerProperty partie;
 	private final Volumes volumes;
 	private final Map<BlockState, VoxelShape> formes = new HashMap<>();
-	private final Map<Banc.Place, List<Meubles.Modele>> joints = new java.util.concurrent.ConcurrentHashMap<>();
+	private final Map<Banc.Place, List<Meubles.Modele>> places = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private Meuble(Properties proprietes, Meubles.Desc d) {
 		super(proprietes);
@@ -149,7 +149,7 @@ public class Meuble extends Block implements EntityBlock {
 	private VoxelShape forme(BlockState e) {
 		synchronized (formes) {
 			return formes.computeIfAbsent(e, k -> {
-				VoxelShape v = desc.mou == 1 && !desc.sorte.equals("mur") ? Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.) : volumes.lire(desc.bout() || desc.pile() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
+				VoxelShape v = desc.mou == 1 && !desc.sorte.equals("mur") ? Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.) : volumes.lire(desc.pile() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
 				Direction d = k.getValue(FACE).getCounterClockWise();
 				if (!k.getValue(CENTRE)) return v;
 				Direction f = k.getValue(FACE).getOpposite();
@@ -198,11 +198,6 @@ public class Meuble extends Block implements EntityBlock {
 			if (v != null) e = e.setValue(CENTRE, v.getValue(CENTRE));
 			return raccorder(e, monde, pos);
 		}
-		if (desc.bout()) {
-			// un nouveau morceau suit le decalage de son voisin
-			for (Direction s : new Direction[] {f.getClockWise(), f.getCounterClockWise()}) if (mien(monde.getBlockState(pos.relative(s)), e)) e = e.setValue(CENTRE, monde.getBlockState(pos.relative(s)).getValue(CENTRE));
-			return raccorder(e, monde, pos);
-		}
 		// la case visee, ou une autre case du bas si le meuble ne tient pas
 		for (int i = 0; i < desc.cases.length; i++) {
 			if (desc.cases[i][1] != 0) continue;
@@ -216,7 +211,7 @@ public class Meuble extends Block implements EntityBlock {
 				e = partie == null ? e : e.setValue(partie, i);
 				if (desc.joint == 1) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
 					BlockState v = monde.getBlockState(pos.relative(s));
-					if (mien(v, e) && partie(v) != i) e = e.setValue(CENTRE, v.getValue(CENTRE));
+					if (mien(v, e)) e = e.setValue(CENTRE, v.getValue(CENTRE));
 				}
 				return raccorder(e, monde, pos);
 			}
@@ -235,7 +230,7 @@ public class Meuble extends Block implements EntityBlock {
 	/** A cote du meme meuble, on prend son sens : la rangee continue meme si l'on regarde d'ailleurs. */
 	private Direction aligner(Level monde, BlockPos pos, Direction f) {
 		if (desc.pile()) return dessous(monde, pos) instanceof BlockState v ? v.getValue(FACE) : f;
-		if (!desc.bout() && desc.joint == 0) return f;
+		if (desc.joint == 0) return f;
 		for (Direction s : new Direction[] {f.getClockWise(), f.getCounterClockWise(), f, f.getOpposite()}) {
 			BlockState v = monde.getBlockState(pos.relative(s));
 			if (v.is(this) && v.getValue(FACE).getAxis() != s.getAxis()) return v.getValue(FACE);
@@ -259,9 +254,12 @@ public class Meuble extends Block implements EntityBlock {
 			}
 		}
 		completer(monde, pos, e);
-		// une pile qui grandit garde ses couleurs
-		if (!monde.isClientSide() && desc.pile()) for (BlockPos p : new BlockPos[] {pos.below(), pos.above()}) if (monde.getBlockState(p).is(this) && monde.getBlockEntity(p) instanceof MeubleEntite v) {
-			for (int i = 0; i < desc.matieres.length; i++) if (v.teinte(i) >= 0) teindre(monde, pos, i, v.teinte(i));
+		// un ensemble qui grandit garde ses couleurs
+		if (monde.isClientSide() || !desc.place()) return;
+		BlockPos b = base(e, pos);
+		Direction g = desc.pile() ? Direction.UP : e.getValue(FACE).getClockWise();
+		for (Direction s : new Direction[] {g, g.getOpposite()}) if (mien(monde.getBlockState(b.relative(s)), e) && monde.getBlockEntity(b.relative(s)) instanceof MeubleEntite v) {
+			for (int i = 0; i < desc.matieres.length; i++) if (v.teinte(i) >= 0) teindre(monde, b, i, v.teinte(i));
 			return;
 		}
 	}
@@ -307,41 +305,33 @@ public class Meuble extends Block implements EntityBlock {
 		if (monde.isLoaded(b) && (!mien(monde.getBlockState(b), e) || partie(monde.getBlockState(b)) != 0)) monde.removeBlock(pos, false);
 	}
 
-	/** Canape, banc, table : les bouts restent aux deux extremites. */
+	/** Les bouts restent aux deux extremites de la rangee. */
 	private BlockState raccorder(BlockState e, LevelReader monde, BlockPos pos) {
 		if (!desc.place() || perimee(e)) return e;
 		if (desc.pile()) {
 			BlockState h = monde.getBlockState(pos.above()), b = monde.getBlockState(pos.below());
 			return place(e, mien(h, e) && h.getValue(CENTRE) == e.getValue(CENTRE), mien(b, e) && b.getValue(CENTRE) == e.getValue(CENTRE));
 		}
-		if (desc.joint == 1) {
-			// un meuble de plusieurs blocs regarde les cases juste apres ses deux bouts
-			BlockPos b = base(e, pos);
-			int l = desc.large();
-			return place(e, voisin(monde, b.offset(tourner(new int[] {l, 0, 0}, tour(e))), e, 0), voisin(monde, b.offset(tourner(new int[] {-1, 0, 0}, tour(e))), e, l - 1));
-		}
-		Direction gauche = e.getValue(FACE).getClockWise();
-		boolean g = mien(monde.getBlockState(pos.relative(gauche)), e), d = mien(monde.getBlockState(pos.relative(gauche.getOpposite())), e);
-		return place(e, g, d);
+		// chaque case regarde les deux modules d'a cote, a la case de sol du meuble
+		BlockPos b = base(e, pos);
+		Direction g = e.getValue(FACE).getClockWise();
+		return place(e, voisin(monde, b.relative(g), e), voisin(monde, b.relative(g.getOpposite()), e));
 	}
 
 	private static BlockState place(BlockState e, boolean g, boolean d) {
 		return e.setValue(PLACE, g ? d ? Banc.Place.MILIEU : Banc.Place.DROITE : d ? Banc.Place.GAUCHE : Banc.Place.SEUL);
 	}
 
-	/** Le meme meuble, dans le meme sens et le meme decalage, par la case de sol numero x. */
-	private boolean voisin(LevelReader monde, BlockPos p, BlockState e, int x) {
+	/** Le meme meuble, dans le meme sens et le meme decalage. */
+	private boolean voisin(LevelReader monde, BlockPos p, BlockState e) {
 		BlockState v = monde.getBlockState(p);
-		if (!mien(v, e) || perimee(v) || v.getValue(CENTRE) != e.getValue(CENTRE)) return false;
-		int[] c = desc.cases[partie(v)];
-		return c[0] == x && c[1] == 0;
+		return mien(v, e) && partie(v) == 0 && v.getValue(CENTRE) == e.getValue(CENTRE);
 	}
 
 	/** Recalcule les raccords d'un meuble et de ses deux voisins. */
 	private void rejoindre(Level monde, BlockPos b, BlockState e) {
 		if (desc.joint == 0) return;
-		int l = desc.large();
-		for (int k = -l; k <= l; k += l) for (int[] c : desc.cases) {
+		for (int k = -1; k <= 1; k++) for (int[] c : desc.cases) {
 			BlockPos p = b.offset(tourner(new int[] {c[0] + k, c[1], c[2]}, tour(e)));
 			BlockState v = monde.getBlockState(p);
 			if (mien(v, e)) monde.setBlock(p, raccorder(v, monde, p), Block.UPDATE_CLIENTS);
@@ -356,7 +346,7 @@ public class Meuble extends Block implements EntityBlock {
 	@Override
 	protected BlockState mirror(BlockState e, Mirror m) {
 		BlockState r = m == Mirror.NONE ? e : e.setValue(FACE, m.mirror(e.getValue(FACE)));
-		if (m == Mirror.NONE || !desc.bout() && desc.joint == 0) return r;
+		if (m == Mirror.NONE || desc.joint == 0) return r;
 		Banc.Place p = e.getValue(PLACE);
 		return r.setValue(PLACE, p == Banc.Place.GAUCHE ? Banc.Place.DROITE : p == Banc.Place.DROITE ? Banc.Place.GAUCHE : p);
 	}
@@ -369,18 +359,11 @@ public class Meuble extends Block implements EntityBlock {
 	/** Modeles a dessiner pour cet etat. */
 	public List<Meubles.Modele> modeles(BlockState e) {
 		if (partie(e) != 0) return List.of();
-		if (desc.joint == 1 && e.getValue(PLACE) != Banc.Place.SEUL) return joints.computeIfAbsent(e.getValue(PLACE), k -> Arrays.stream(desc.modeles).map(m -> {
-			Meubles.Modele n = new Meubles.Modele();
-			n.nom = m.nom + "+" + k.getSerializedName();
-			n.place = m.place;
-			return n;
-		}).toList());
-		if (desc.pile()) return joints.computeIfAbsent(e.getValue(PLACE), k -> Arrays.stream(desc.modeles).filter(m -> m.nom.equals(desc.id + "_" + k.getSerializedName())).toList());
-		if (!desc.bout()) return Arrays.asList(desc.modeles);
-		List<Meubles.Modele> r = new ArrayList<>();
-		String p = e.getValue(PLACE).getSerializedName();
-		for (Meubles.Modele m : desc.modeles) if (m.nom.endsWith("_" + p) || p.equals("seul") && !m.nom.endsWith("_milieu")) r.add(m);
-		return r;
+		if (!desc.place()) return Arrays.asList(desc.modeles);
+		return places.computeIfAbsent(e.getValue(PLACE), k -> {
+			String n = desc.id + "_" + k.getSerializedName();
+			return Arrays.stream(desc.modeles).filter(m -> m.nom.equals(n) || m.nom.startsWith(n + "_")).toList();
+		});
 	}
 
 	/** Matiere visee, ou -1. */
@@ -435,14 +418,15 @@ public class Meuble extends Block implements EntityBlock {
 		rejoindre(monde, b, monde.getBlockState(b));
 	}
 
-	/** Un canape ou un banc se regle sur toute sa longueur ; ses morceaux ont les memes matieres. */
+	/** Un meuble allonge se regle sur toute sa longueur : ses modules ont les memes matieres. */
 	private List<BlockPos> rangee(Level monde, BlockPos b, BlockState e) {
 		List<BlockPos> r = new ArrayList<>(List.of(b));
-		if (desc.pile()) for (Direction s : new Direction[] {Direction.UP, Direction.DOWN}) for (BlockPos p = b.relative(s); r.size() < 400 && mien(monde.getBlockState(p), e); p = p.relative(s)) r.add(p);
-		// une table allongee aussi ; deux armoires cote a cote se peignent chacune a part
-		if (desc.bout() || desc.joint == 1 && (desc.id.startsWith("table") || desc.id.equals("lit_simple"))) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
+		if (!desc.place()) return r;
+		Direction g = desc.pile() ? Direction.UP : e.getValue(FACE).getClockWise();
+		int max = desc.pile() ? 400 : 64;
+		for (Direction s : new Direction[] {g, g.getOpposite()}) {
 			BlockPos p = b.relative(s);
-			for (int i = 0; i < 64 && mien(monde.getBlockState(p), e); i++, p = p.relative(s)) r.add(p);
+			for (int i = 0; i < max && mien(monde.getBlockState(p), e); i++, p = p.relative(s)) r.add(p);
 		}
 		return r;
 	}

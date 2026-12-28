@@ -261,7 +261,7 @@ public class EssaisServeur {
 				verifier(m.base(monde.getBlockState(p), p.immutable()).equals(o), m.desc.id + " : case mal reliee");
 				monde.getBlockState(p).getCollisionShape(monde, p);
 			}
-			verifier(n == (m.desc.bout() ? 1 : m.desc.cases.length), m.desc.id + " : " + n + " cases");
+			verifier(n == m.desc.cases.length, m.desc.id + " : " + n + " cases");
 			verifier(monde.getBlockEntity(o) == null, m.desc.id + " : donnees inutiles sur un meuble non teint");
 			m.teindre(monde, o, 0, 0x7288ae);
 			verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite t && t.teinte(0) == 0x7288ae, m.desc.id + " : pas teint");
@@ -298,26 +298,33 @@ public class EssaisServeur {
 		joueur.setShiftKeyDown(false);
 		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) == null, "canape : couleur d'origine pas rendue");
 		net.minecraft.world.phys.shapes.VoxelShape assise = monde.getBlockState(o).getCollisionShape(monde, o);
-		verifier(Math.abs(assise.max(Direction.Axis.Y) - .5) < 1e-6 && assise.toAabbs().size() == 1, "canape : la hitbox n'est pas une dalle");
+		verifier(Math.abs(assise.max(Direction.Axis.Y) - 9.5 / 16) < 1e-6 && assise.toAabbs().size() == 1, "canape : la hitbox n'est pas une dalle");
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
-		// deux tables et deux vitrines se rattachent, puis se separent
+		// chaque meuble en modules : trois cote a cote se rattachent, puis se separent ; tous leurs modeles existent
 		BlockPos r = o.offset(0, 0, 2);
-		for (String nom : new String[] {"table_ronde", "vitrine_plate", "lit_simple"}) {
-			fr.ateliers1896.meubles.Meuble t = (fr.ateliers1896.meubles.Meuble) bloc(nom);
-			int l = t.desc.large();
-			BlockPos a = r.offset(-2, 0, 0), b = a.offset(l, 0, 0);
-			for (BlockPos p : new BlockPos[] {a, b}) {
-				monde.setBlock(p, t.defaultBlockState(), Block.UPDATE_ALL);
-				t.completer(monde, p, t.defaultBlockState());
+		int modules = 0;
+		for (fr.ateliers1896.meubles.Meuble t : Ateliers1896.MEUBLES) if (t.desc.joint == 1) {
+			modules++;
+			BlockPos[] p = {r.offset(-1, 0, 0), r, r.offset(1, 0, 0)};
+			for (BlockPos q : p) {
+				monde.setBlock(q, t.defaultBlockState(), Block.UPDATE_ALL);
+				t.completer(monde, q, t.defaultBlockState());
 			}
-			verifier(monde.getBlockState(a).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.DROITE && monde.getBlockState(b).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.GAUCHE, nom + " : pas rattachee, " + monde.getBlockState(a) + " " + monde.getBlockState(b));
-			for (fr.ateliers1896.meubles.Meubles.Modele q : t.modeles(monde.getBlockState(a))) verifier(fr.ateliers1896.meubles.Meubles.faces(q.nom) != null, q.nom + " : modele absent");
-			t.playerWillDestroy(monde, b, monde.getBlockState(b), joueur);
-			monde.setBlock(b, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-			verifier(monde.getBlockState(a).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.SEUL, nom + " : reste rattachee");
-			t.playerWillDestroy(monde, a, monde.getBlockState(a), joueur);
-			monde.setBlock(a, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			fr.ateliers1896.blocs.Banc.Place[] v = {fr.ateliers1896.blocs.Banc.Place.DROITE, fr.ateliers1896.blocs.Banc.Place.MILIEU, fr.ateliers1896.blocs.Banc.Place.GAUCHE};
+			for (int i = 0; i < 3; i++) {
+				BlockState q = monde.getBlockState(p[i]);
+				verifier(q.getValue(fr.ateliers1896.meubles.Meuble.PLACE) == v[i], t.desc.id + " : pas rattache, " + q);
+				verifier(!t.modeles(q).isEmpty(), t.desc.id + " : rien a dessiner pour " + v[i]);
+				for (fr.ateliers1896.meubles.Meubles.Modele d : t.modeles(q)) verifier(fr.ateliers1896.meubles.Meubles.faces(d.nom) != null, d.nom + " : modele absent");
+			}
+			for (int i : new int[] {1, 0, 2}) {
+				t.playerWillDestroy(monde, p[i], monde.getBlockState(p[i]), joueur);
+				monde.setBlock(p[i], Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				if (i == 1) for (int k : new int[] {0, 2}) verifier(monde.getBlockState(p[k]).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.SEUL && !t.modeles(monde.getBlockState(p[k])).isEmpty(), t.desc.id + " : reste rattache");
+			}
+			for (BlockPos q : BlockPos.betweenClosed(r.offset(-2, 0, -2), r.offset(2, 3, 2))) verifier(!monde.getBlockState(q).is(t), t.desc.id + " : morceau restant");
 		}
+		verifier(modules == 39, "modules : " + modules);
 		// un sol n'a pas de donnees ; un tapis rond s'y pose accroupi, prend son motif, puis s'agrandit
 		BlockPos s = o.offset(0, 4, 0);
 		BlockState parquet = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE).defaultBlockState();

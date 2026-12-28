@@ -47,16 +47,16 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "m8-dos", 2404, SOL + 1.6, -13.2, 0, 24);
 			photo(jeu, solo, "m6-teintes", 2562, SOL + 3.2, 8.4, 180, 16);
 			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
-			photo(jeu, solo, "n1-rattaches", 2711, SOL + 4.5, 7.5, 180, 24);
+			photo(jeu, solo, "n1-rattaches", 2714, SOL + 9, 25, 180, 26);
 			photo(jeu, solo, "n2-tapis-rond", 2746, SOL + 8, 7, 180, 48);
 			photo(jeu, solo, "n3-corniche", 2776.5, SOL + 1.6, 3.4, 150, -24);
-			photo(jeu, solo, "n4-chaises", 2706, SOL + 2.6, 15.5, 180, 16);
-			photo(jeu, solo, "n6-armoires", 2702.5, SOL + 1.4, -3.4, 180, 2);
-			photo(jeu, solo, "n7-bureaux", 2706, SOL + 2.2, 0.6, 180, 26);
+			photo(jeu, solo, "n4-chaises", 2714, SOL + 2.6, 20, 180, 10);
+			photo(jeu, solo, "n6-armoires", 2705, SOL + 2.2, -2.6, 180, 6);
+			photo(jeu, solo, "n7-bureaux", 2711, SOL + 3.4, 11, 180, 18);
 			photo(jeu, solo, "o3-poele", 3012.3, SOL + 2.2, 2.6, 142, 26);
 			photo(jeu, solo, "o4-lits", 3041.5, SOL + 1.9, 4.2, 180, 26);
 			photo(jeu, solo, "o5-banquier", 3009.2, SOL + 1.9, 0.6, 180, 16);
-			photo(jeu, solo, "n8-pieds", 2709, SOL + 0.5, 13.4, 172, -4);
+			photo(jeu, solo, "n8-pieds", 2722, SOL + 0.6, 14, 172, -4);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "o1-lampes", 3007, SOL + 2.6, 5.5, 180, 8);
 			photo(jeu, solo, "o2-reverberes", 3027, SOL + 2.8, 9, 180, 2);
@@ -117,16 +117,15 @@ public class CapturesClient implements FabricClientGameTest {
 		int rang = 0;
 		for (fr.ateliers1896.meubles.Meuble m : Ateliers1896.MEUBLES) {
 			if (m.desc.onglet == 4) continue;
-			int l = m.desc.bout() ? 3 : m.desc.sorte.equals("centre") ? 3 : m.desc.cases.length > 1 && !m.desc.id.startsWith("lit") && !m.desc.id.equals("horloge") ? 2 : 1, pas = m.desc.id.startsWith("tapis") ? 6 : l + 1;
+			int l = m.desc.joint == 1 || m.desc.sorte.equals("centre") ? 3 : 1, pas = m.desc.id.startsWith("tapis") ? 6 : l + 1;
 			if (x + pas > 2400 + 30 * (rang / 3) + 25) {
 				rang++;
 				x = 2400 + 30 * (rang / 3);
 				z = -10 + 6 * (rang % 3);
 			}
 			if (rang == 0) z = -10;
-			if (m.desc.bout()) for (int i = 0; i < 3; i++) monde.setBlock(new BlockPos(x + i, SOL, z), tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
-			else {
-				BlockPos p = new BlockPos(x + (m.desc.sorte.equals("centre") ? 1 : l == 2 ? 1 : 0), SOL + (m.desc.sorte.equals("mur") ? 1 : 0), z);
+			for (int i = 0; i < (m.desc.joint == 1 ? 3 : 1); i++) {
+				BlockPos p = new BlockPos(x + i + (m.desc.sorte.equals("centre") ? 1 : 0), SOL + (m.desc.sorte.equals("mur") ? 1 : 0), z);
 				monde.setBlock(p, tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
 				m.completer(monde, p, tourne(m, Direction.SOUTH));
 			}
@@ -138,9 +137,8 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int r = 0; r < 2; r++) for (int i = 0; i < 5; i++) {
 			fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(noms[i]);
 			BlockPos p = new BlockPos(2553 + 4 * i, SOL, 4 * r);
-			for (int k = 0; k < (m.desc.bout() ? 2 : 1); k++) monde.setBlock(p.offset(k, 0, 0), tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
-			m.completer(monde, p, tourne(m, Direction.SOUTH));
-			for (int k = 0; k < (m.desc.bout() ? 2 : 1); k++) for (int n = 0; n < m.desc.matieres.length; n++) if (!m.desc.noms[n].isEmpty() && !m.desc.matieres[n].equals("or")) m.teindre(monde, p.offset(k, 0, 0), n, m.desc.matieres[n].equals("bois") ? r == 0 ? -1 : c[(i + 2) % 5] : c[(i + r) % 5]);
+			for (int k = 0; k < (m.desc.joint == 1 ? 2 : 1); k++) monde.setBlock(p.offset(k, 0, 0), tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+			for (int k = 0; k < (m.desc.joint == 1 ? 2 : 1); k++) for (int n = 0; n < m.desc.matieres.length; n++) if (!m.desc.noms[n].isEmpty() && !m.desc.matieres[n].equals("or")) m.teindre(monde, p.offset(k, 0, 0), n, m.desc.matieres[n].equals("bois") ? r == 0 ? -1 : c[(i + 2) % 5] : c[(i + r) % 5]);
 		}
 		monde.setBlock(new BlockPos(2571, SOL, 1), tourne(bloc("vase_bleu"), Direction.SOUTH), Block.UPDATE_ALL);
 		monde.setBlock(new BlockPos(2571, SOL + 1, 1), tourne(bloc("bouquet"), Direction.SOUTH), Block.UPDATE_ALL);
@@ -164,23 +162,24 @@ public class CapturesClient implements FabricClientGameTest {
 	private static void rattaches(ServerLevel monde) {
 		Direction n = Direction.NORTH;
 		for (int x = 2690; x < 2800; x++) for (int z = -14; z < 24; z++) poser(monde, x, SOL - 1, z, bloc("parquet_brun").defaultBlockState());
-		String[][] rangs = {{"armoire_gothique", "buffet_gothique", "vitrine", "bureau_gothique"}, {"bureau_arcades", "commode", "console", "vitrine_plate"}, {"table_ronde", "table_basse", "bureau_ministre", "commode_simple"}, {"chaise_cuir", "chaise_bois", "chaise_barreaux", "fauteuil_club", "fauteuil_oreilles", "lutrin"}};
+		// chaque ligne : un seul, deux, puis trois du meme meuble
+		String[][] rangs = {{"armoire_gothique", "vitrine", "bureau_gothique"}, {"fauteuil_club", "commode", "console"}, {"lit_simple", "lit_baldaquin", "table_ronde"}, {"bureau_ministre", "chaise_velours", "canape_sculpte"}};
 		for (int r = 0; r < 4; r++) {
-			int x = 2700;
+			int x = 2696;
 			for (String nom : rangs[r]) {
 				fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(nom);
-				int l = m.desc.large(), fois = r == 3 ? 1 : l == 1 ? 3 : 2;
-				for (int k = 0; k < fois; k++) {
-					BlockPos p = new BlockPos(x + l - 1, SOL, -8 + 5 * r + (r == 3 ? 3 : 0));
-					monde.setBlock(p, tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
-					m.completer(monde, p, tourne(m, Direction.SOUTH));
-					x += l;
+				for (int fois = 1; fois <= 3; fois++) {
+					for (int k = 0; k < fois; k++) {
+						BlockPos p = new BlockPos(x++, SOL, -8 + 6 * r);
+						monde.setBlock(p, tourne(m, Direction.SOUTH), Block.UPDATE_ALL);
+						m.completer(monde, p, tourne(m, Direction.SOUTH));
+					}
+					x += 2;
 				}
-				x += r == 3 ? 1 : 2;
 			}
 		}
 		// un livre sur un bureau a gradin, des papiers au mur
-		monde.setBlock(new BlockPos(2721, SOL + 1, -8), tourne(bloc("grimoire"), Direction.SOUTH), Block.UPDATE_ALL);
+		monde.setBlock(new BlockPos(2720, SOL + 1, -8), tourne(bloc("grimoire"), Direction.SOUTH), Block.UPDATE_ALL);
 		for (int x = 0; x < 16; x++) for (int y = 0; y < 5; y++) poser(monde, 2738 + x, SOL + y, -6, bloc("papier_ovale_vert").defaultBlockState());
 		String[] papiers = {"papier_lettre", "papier_affiche", "papiers_meles", "papier_double", "papier_enveloppes", "papier_ruban", "papier_note"};
 		for (int i = 0; i < 7; i++) poser(monde, 2739 + 2 * i, SOL + 1, -5, tourne(bloc(papiers[i]), Direction.SOUTH));
