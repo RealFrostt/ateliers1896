@@ -294,3 +294,11 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Retires : assiettes, peau de bete, planche botanique, carte, fioles en 3D. Moyens mais gardes : pendule, buches, sablier, herbes sechees, feuilles eparses. Fioles, plantes, pots et lampes : images croisees. Grimoire : pages plates. Papiers au mur : sobres. Tapis rond : motifs des autres tapis.
 - Teinture dans l'autre main : d'accord, a etendre aux autres blocs. Il craint la memoire et le lag sur un serveur entier.
 - Mesures : planche d'images 8192x8192, dont 6141 images de textures continues (25 Mpx avec marges). Images des meubles : 41 % remplies.
+
+## 0.15.0 (28 decembre 2026)
+- Textures de murs : une grande image par matiere (`block/grand`), etalee par `Etalage.java`. Continuity ne sert plus. Planche du jeu : 8192x8192 -> 8192x4096.
+- 73 meubles recus et 22 petits decors, compiles par `outils/rendu/compiler_meubles.py` (a relancer a la main apres un changement). Images neutres, couleur portee par les sommets : aucune image par couleur. Un meuble non teint n'a aucune donnee.
+- Equerre : teinture dans l'autre main ; bloc dans l'autre main = sa couleur ; mains vides = couleur suivante ; accroupi = origine. Murs : meme materiau dans la couleur s'il existe. Blocs neufs : velours et bois peints, 16 couleurs.
+- Bouquet et vase separes : un bouquet pose sur un vase descend dedans.
+- Essai de charge : 4096 meubles teints, 652 000 faces, 1,2 ms par tick, 95 ms de pose.
+- Planche 3 (`outils/rendu/dd.py`) : plantes, pots, lampes, papiers refaits d'apres ses captures. A valider, hors du mod.

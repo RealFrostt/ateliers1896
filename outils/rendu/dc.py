@@ -139,7 +139,7 @@ def tapis2(D=5,C0='Bordeaux et noir',champ=True):
 # ------------------------------------------------ papiers sobres
 def feuille_(w,h,g,t=.76):
     """papier fin : ecriture en mots, plis legers, bord irregulier d'un pixel"""
-    r=np.random.default_rng(g);o=lisse(O(w,h));e=np.minimum(np.minimum(w/2-np.abs(o.x),o.y),h-o.y);b=flou(o,1.2,1);o.pose(e>.02+.45*(b>1.1),t+flou(o,5,.028)-.10*np.exp(-e/1.1)+.015*(o.y/h),'parch',bord=0,ombre=0,grain=0)
+    r=np.random.default_rng(g);o=lisse(O(w,h));e=np.minimum(np.minimum(w/2-np.abs(o.x),o.y),h-o.y);b=flou(o,1.2,1);o.pose(e>.02+.45*(b>1.75),t+flou(o,5,.028)-.10*np.exp(-e/1.1)+.015*(o.y/h),'parch',bord=0,ombre=0,grain=0)
     x=np.argmax(o.a,1);o.t[(np.roll(o.a,1,1)==0)&o.a]+=.05;o.t[(np.roll(o.a,-1,0)==0)&o.a]-=.10;return o,r
 def lignes(o,r,x0,x1,y0,y1,pas=1.8,t=.40,al=0):
     y=y0

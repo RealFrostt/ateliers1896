@@ -102,6 +102,10 @@ HAUT={}
 for k,v in RAMPES.items():
     if ALIAS.get(k,k) not in HAUT: HAUT[ALIAS.get(k,k)]=np.asarray(v[12],float).round()
 HAUT['fixe']=np.array([255,255,255.])
+CORR={'fixe':[1,1,1]}   # une teinture doit rester de sa couleur dans les tons moyens, quelle que soit la matiere d'origine
+for k,v in RAMPES.items():
+    k=ALIAS.get(k,k)
+    if k not in CORR: q=(np.asarray(v,float)[4:9]/HAUT[k]).mean(0);CORR[k]=[round(float(x),3) for x in (q@[.3,.59,.11])/q]
 _an={}
 def analyser(im):
     """image -> (matiere par pixel, couleur neutre, alpha)"""
@@ -196,7 +200,7 @@ def ajouter(i,d,modeles,boites,lumiere=0,mou=0,**k):
     else: vol={f'p{n}':volume(boites,14,c) for n,c in enumerate(cases)}
     if d['sorte']=='objet' or mou: vol={a:[] for a in vol};mou=1
     else: mou=0
-    lo,hi=P.min(0),P.max(0);SORTIE.append(dict(id=i,nom=d['nom'],onglet=d['onglet'],sorte=d['sorte'],cases=cases,modeles=[dict(nom=n,case=c) for n,c,_ in modeles],matieres=list(mats),noms=[NOM_MAT.get(m,'Matière') if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],volumes=vol,mou=mou,boite=[float(x) for x in(*lo,*hi)],lumiere=lumiere,**k))
+    lo,hi=P.min(0),P.max(0);SORTIE.append(dict(id=i,nom=d['nom'],onglet=d['onglet'],sorte=d['sorte'],cases=cases,modeles=[dict(nom=n,case=c) for n,c,_ in modeles],matieres=list(mats),noms=[NOM_MAT.get(m,'Matière') if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes=vol,mou=mou,boite=[float(x) for x in(*lo,*hi)],lumiere=lumiere,**k))
 LUM=dict(poele=12)
 for i,d in D.items():
     f=REC/i;js=sorted(p.stem for p in f.glob('*.json'));tx={};MO=[];BO=[];BB={}

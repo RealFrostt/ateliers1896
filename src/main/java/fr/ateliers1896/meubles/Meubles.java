@@ -42,10 +42,18 @@ public final class Meubles {
 		public int[][] cases;
 		public Modele[] modeles;
 		public String[] matieres, noms, hauts;
+		/** Par matiere : ce qui rend ses ombres neutres, pour qu'une teinture garde sa couleur. */
+		public float[][] corrections;
 		public Map<String, double[][]> volumes;
 
 		public boolean bout() {
 			return sorte.equals("bout");
+		}
+
+		/** Couleur des sommets pour une teinture. */
+		public int teindre(int m, int c) {
+			float[] k = corrections[m];
+			return Math.min(255, (int) ((c >> 16 & 255) * k[0])) << 16 | Math.min(255, (int) ((c >> 8 & 255) * k[1])) << 8 | Math.min(255, (int) ((c & 255) * k[2]));
 		}
 
 		public int teinte(int m) {

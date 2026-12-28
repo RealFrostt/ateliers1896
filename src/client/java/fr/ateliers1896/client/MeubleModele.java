@@ -41,7 +41,7 @@ public class MeubleModele implements BlockStateModel {
 		if (l.isEmpty()) return;
 		Meubles.Desc d = b.desc;
 		int[] teintes = new int[d.matieres.length], choix = vue.getBlockEntityRenderData(pos) instanceof int[] t ? t : new int[0];
-		for (int i = 0; i < teintes.length; i++) teintes[i] = 0xFF000000 | (i < choix.length && choix[i] >= 0 ? choix[i] : d.teinte(i));
+		for (int i = 0; i < teintes.length; i++) teintes[i] = 0xFF000000 | (i < choix.length && choix[i] >= 0 ? d.teindre(i, choix[i]) : d.teinte(i));
 		TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
 		int tour = Meuble.tour(etat);
 		// un bouquet descend dans le vase du dessous

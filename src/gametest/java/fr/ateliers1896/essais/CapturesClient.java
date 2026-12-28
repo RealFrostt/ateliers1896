@@ -40,8 +40,8 @@ public class CapturesClient implements FabricClientGameTest {
 				BlockPos r = new BlockPos(1975, SOL + 2, 0);
 				monde.getBlockState(r).useWithoutItem(monde, null, new net.minecraft.world.phys.BlockHitResult(r.getCenter(), Direction.SOUTH, r, false));
 			});
-			for (int i = 0; i < 5; i++) photo(jeu, solo, "m" + (i + 1) + "-meubles", 2412 + 30 * i, SOL + 9, 19, 180, 27);
-			photo(jeu, solo, "m6-teintes", 2562, SOL + 5, 11, 180, 16);
+			for (int i = 0; i < 5; i++) photo(jeu, solo, "m" + (i + 1) + "-meubles", 2411 + 30 * i, SOL + 5.5, 9, 180, 24);
+			photo(jeu, solo, "m6-teintes", 2562, SOL + 3.2, 8.4, 180, 16);
 			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
 			charge(jeu, solo);
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);

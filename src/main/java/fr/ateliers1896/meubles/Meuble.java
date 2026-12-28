@@ -261,7 +261,10 @@ public class Meuble extends Block implements EntityBlock {
 		if (monde.getBlockEntity(b) instanceof MeubleEntite v) for (int i = 0; i < t.length; i++) t[i] = v.teinte(i);
 		t[m] = teinte;
 		boolean teint = Arrays.stream(t).anyMatch(x -> x >= 0);
+		// les joueurs recoivent d'abord les couleurs d'origine, puis les donnees disparaissent
+		if (!teint && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t);
 		if (e.getValue(TEINT) != teint) monde.setBlock(b, e.setValue(TEINT, teint), Block.UPDATE_CLIENTS);
+		if (!teint) monde.removeBlockEntity(b);
 		if (teint && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t);
 	}
 
