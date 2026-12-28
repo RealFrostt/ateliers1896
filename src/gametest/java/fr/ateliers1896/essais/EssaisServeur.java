@@ -324,7 +324,7 @@ public class EssaisServeur {
 			}
 			for (BlockPos q : BlockPos.betweenClosed(r.offset(-2, 0, -1), r.offset(2, 3, 2))) verifier(!monde.getBlockState(q).is(t), t.desc.id + " : morceau restant");
 		}
-		verifier(modules == 39, "modules : " + modules);
+		verifier(modules == 42, "modules : " + modules);
 		// un sol n'a pas de donnees ; un tapis rond s'y pose accroupi, prend son motif, puis s'agrandit
 		BlockPos s = o.offset(0, 4, 0);
 		BlockState parquet = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE).defaultBlockState();

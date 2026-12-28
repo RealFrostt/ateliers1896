@@ -343,3 +343,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Echiquier : objet a part, a poser sur une table. Feu du poele : texture a part, jamais teintee.
 - Les meubles larges poses avec une version precedente gardent une case de trop : les casser et les reposer.
 - Controle d'un modele recu : `python3 meubles/outil/controle.py dossier`.
+
+## 0.17.0 (28 decembre 2026)
+- Carres sombres au bord des plafonds et des sols : le jeu donne les ombres d'angle coin par coin dans un ordre fixe ; nos faces commencaient a un autre coin. `Rendu.depart` les remet dans l'ordre.
+- Bibliotheque (`outils/rendu/bl.py`) : lampe a petrole, lampe a bras, applique tulipe, lampadaire, lanterne hexagonale, grand lustre ; pupitre a livres, table a consoles et grille en modules ; piedestal, vase, fleche. Maquette dans `CapturesClient.bibliotheque`.

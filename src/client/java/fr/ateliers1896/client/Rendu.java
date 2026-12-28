@@ -43,12 +43,36 @@ final class Rendu {
 		return Ateliers1896.id("block/peint/" + Peintre.IMAGES.get(m - Peintre.IMAGE));
 	}
 
+	/**
+	 * Premier sommet a envoyer. Le jeu donne ses ombres d'angle dans un ordre fixe, coin par coin, sans regarder ou sont les sommets :
+	 * une face droite doit donc commencer au meme coin que celles des blocs ordinaires, sinon l'ombre du mur part dans le mauvais sens.
+	 */
+	static int depart(Facette f) {
+		float x = f.nx(), y = f.ny(), z = f.nz(), a = Math.abs(x), b = Math.abs(y), c = Math.abs(z);
+		if (Math.max(a, Math.max(b, c)) < 0.999f * (a + b + c)) return 0;
+		int r = 0;
+		float mieux = Float.NEGATIVE_INFINITY;
+		for (int i = 0; i < 4; i++) {
+			float px = f.p()[3 * i], py = f.p()[3 * i + 1], pz = f.p()[3 * i + 2], v;
+			if (b > 0.5f) v = y > 0 ? -px - pz : -px + pz;
+			else if (c > 0.5f) v = z > 0 ? py - px : py + px;
+			else v = x > 0 ? py + pz : py - pz;
+			if (v > mieux + 1e-4f) {
+				mieux = v;
+				r = i;
+			}
+		}
+		return r;
+	}
+
 	/** Une image peinte : livres, verre, tissu, tapis. */
 	private static void image(QuadEmitter q, Facette f, int m) {
 		TextureAtlasSprite t = Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, chemin(m)));
+		int d = depart(f);
 		for (int i = 0; i < 4; i++) {
-			q.pos(i, f.p()[3 * i], f.p()[3 * i + 1], f.p()[3 * i + 2]);
-			q.uv(i, f.uv()[2 * i], f.uv()[2 * i + 1]);
+			int s = i + d & 3;
+			q.pos(i, f.p()[3 * s], f.p()[3 * s + 1], f.p()[3 * s + 2]);
+			q.uv(i, f.uv()[2 * s], f.uv()[2 * s + 1]);
 			q.normal(i, f.nx(), f.ny(), f.nz());
 			q.color(i, -1);
 		}
@@ -89,9 +113,11 @@ final class Rendu {
 			// une couleur ne peut pas eclaircir : pour une arete claire, on retire plutot l'ombre d'orientation du jeu
 			if (arete) k *= orientation(f);
 			int t = teintes[m], c = 0xFF000000 | Math.min(255, (int) ((t >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((t >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((t & 255) * k));
+			int d = depart(f);
 			for (int i = 0; i < 4; i++) {
-				q.pos(i, p[3 * i], p[3 * i + 1], p[3 * i + 2]);
-				q.uv(i, uv[2 * i], uv[2 * i + 1]);
+				int s = i + d & 3;
+				q.pos(i, p[3 * s], p[3 * s + 1], p[3 * s + 2]);
+				q.uv(i, uv[2 * s], uv[2 * s + 1]);
 				q.normal(i, f.nx(), f.ny(), f.nz());
 				q.color(i, c);
 			}

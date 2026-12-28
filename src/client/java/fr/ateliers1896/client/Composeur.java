@@ -108,24 +108,25 @@ final class Composeur {
 		boolean sombre = (m & Toiles.SOMBRE) != 0;
 		int n = Math.clamp((int) (255 * (sombre ? 0.5f : 1) * Math.min(1, f.nuance())), 0, 255), teinte = 0xFF000000 | n * 0x10101;
 		int place = place(new Cle(m & ~Toiles.SOMBRE, List.of(b), dx, dy));
+		int s0 = Rendu.depart(f);
 		if (place < 0) {
 			// plus de place : la matiere principale, sans le dessin
-			for (int i = 0; i < 4; i++) sommet(q, f, i, f.uv()[2 * i], f.uv()[2 * i + 1], teinte);
+			for (int i = 0; i < 4; i++) sommet(q, f, i, s0 + i & 3, f.uv()[2 * (s0 + i & 3)], f.uv()[2 * (s0 + i & 3) + 1], teinte);
 			q.spriteBake(Rendu.texture(b[t.couleur() ? 3 : 0]), MutableQuadView.BAKE_NORMALIZED);
 			q.emit();
 			return;
 		}
 		int c = place % (N * N), x = c % N, y = c / N;
 		float e = 0.02f;
-		for (int i = 0; i < 4; i++) sommet(q, f, i, (x * C + M + Math.clamp(f.uv()[2 * i] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * i + 1] * T, e, T - e)) / COTE, teinte);
+		for (int i = 0; i < 4; i++) sommet(q, f, i, s0 + i & 3, (x * C + M + Math.clamp(f.uv()[2 * (s0 + i & 3)] * T, e, T - e)) / COTE, (y * C + M + Math.clamp(f.uv()[2 * (s0 + i & 3) + 1] * T, e, T - e)) / COTE, teinte);
 		q.spriteBake(reserve(place / (N * N)), MutableQuadView.BAKE_NORMALIZED);
 		if (f.bord() >= 0) q.cullFace(null);
 		if (!t.nom().startsWith("sol_")) q.renderLayer(ChunkSectionLayer.CUTOUT);
 		q.emit();
 	}
 
-	private static void sommet(QuadEmitter q, Facette f, int i, float u, float v, int teinte) {
-		q.pos(i, f.p()[3 * i], f.p()[3 * i + 1], f.p()[3 * i + 2]);
+	private static void sommet(QuadEmitter q, Facette f, int i, int s, float u, float v, int teinte) {
+		q.pos(i, f.p()[3 * s], f.p()[3 * s + 1], f.p()[3 * s + 2]);
 		q.uv(i, u, v);
 		q.normal(i, f.nx(), f.ny(), f.nz());
 		q.color(i, teinte);

@@ -35,6 +35,7 @@ public class CapturesClient implements FabricClientGameTest {
 				meubles(monde);
 				rattaches(monde);
 				lampes(monde);
+				bibliotheque(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -57,7 +58,15 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "o4-lits", 3041.5, SOL + 1.9, 4.2, 180, 26);
 			photo(jeu, solo, "o5-banquier", 3009.2, SOL + 1.9, 0.6, 180, 16);
 			photo(jeu, solo, "n8-pieds", 2722, SOL + 0.6, 14, 172, -4);
+			photo(jeu, solo, "b1-nef", 3193.5, SOL + 3.2, 0.5, -90, -6);
+			photo(jeu, solo, "b2-galerie", 3201.5, SOL + 9.6, 8.6, -118, 8);
+			photo(jeu, solo, "b3-bas-cote", 3201, SOL + 1.8, -6.6, -112, 2);
+			photo(jeu, solo, "b4-table", 3201.5, SOL + 1.6, 3.6, -122, 12);
+			photo(jeu, solo, "b5-plafond", 3207.5, SOL + 1.2, -7, -150, -48);
+			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
+			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
+			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
 			photo(jeu, solo, "o1-lampes", 3007, SOL + 2.6, 5.5, 180, 8);
 			photo(jeu, solo, "o2-reverberes", 3027, SOL + 2.8, 9, 180, 2);
 			solo.getServer().runCommand("time set 3000");
@@ -234,6 +243,106 @@ public class CapturesClient implements FabricClientGameTest {
 			for (int y = 5; y > 3 - i; y--) monde.setBlock(new BlockPos(3028 + 4 * i, SOL + y, 0), tourne(bloc("lustre_fer"), Direction.SOUTH).setValue(fr.ateliers1896.meubles.Meuble.CENTRE, i == 1), Block.UPDATE_ALL);
 			for (int y = 5; y > 2; y--) monde.setBlock(new BlockPos(3035 + i, SOL + y, -2), tourne(bloc("lanterne_suspendue"), Direction.SOUTH), Block.UPDATE_ALL);
 		}
+	}
+
+	private static void objet(ServerLevel monde, String id, int x, int y, int z, Direction f) {
+		fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(id);
+		BlockPos p = new BlockPos(x, SOL + y, z);
+		monde.setBlock(p, tourne(m, f), Block.UPDATE_ALL);
+		m.completer(monde, p, monde.getBlockState(p));
+	}
+
+	/** Maquette : grande bibliotheque sous une verriere. Les arcades portent une galerie, la nef reste ouverte sur le verre. */
+	private static void bibliotheque(ServerLevel monde) {
+		int o = 3200, fond = 20;
+		Direction n = Direction.NORTH, s = Direction.SOUTH, e = Direction.EAST;
+		BlockState bois = bloc("brun_cire_champ").defaultBlockState(), pierre = bloc("pierre_grand_appareil_5").defaultBlockState(), fer = Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState();
+		BlockState[] brun = fini("biblio_mele_brun"), sobre = fini("corniche_legere_brun_sobre"), tapis = fini("tapis_nuit_parquet"), carreaux = fini("sol_leger_carrelage_carrelage"), hongrie = fini("sol_hongrie_parquet");
+		for (int x = -8; x <= fond; x++) for (int z = -11; z <= 11; z++) {
+			if (Math.abs(z) < 6) piece(monde, Piece.SOL_LEGER_CARRELAGE, o + x, -1, z, n, carreaux);
+			else piece(monde, Piece.SOL_HONGRIE, o + x, -1, z, n, hongrie);
+		}
+		for (int c = -1; c < 2; c += 2) {
+			Direction dehors = c < 0 ? n : s, dedans = dehors.getOpposite();
+			for (int x = 0; x < fond; x++) {
+				boolean pile = x % 5 == 0;
+				for (int y = 0; y < 20; y++) poser(monde, o + x, SOL + y, 11 * c, pierre);
+				for (int y = 0; y < 9; y++) if (pile || y > 5) poser(monde, o + x, SOL + y, 6 * c, bois);
+				poser(monde, o + x, SOL + 19, 6 * c, bois);
+				for (int z = 7; z < 11; z++) {
+					piece(monde, Piece.PLAFOND_LEGER_PETITS, o + x, 7, z * c, n, brun);
+					piece(monde, Piece.SOL_HONGRIE, o + x, 8, z * c, n, hongrie);
+				}
+				if (pile) for (int y = 0; y < 7; y++) poser(monde, o + x, SOL + y, 10 * c, bois);
+				for (int y = 0; y < 14; y++) if (y < 6 && !pile || y > 8) piece(monde, x % 5 == 3 && y % 9 == 2 ? Piece.BIBLIO_PARCHEMINS : Piece.BIBLIO_MELE, o + x, y, 10 * c, dehors, brun);
+			}
+			for (int x = 0; x < fond; x += 5) {
+				piece(monde, Piece.ARCHE_T_ANSE, o + x + 2, 0, 6 * c, n, fini("arche_t_ogive_brun_sobre"));
+				for (int i = 1; i < 4; i++) for (int y = 14; y < 19; y++) poser(monde, o + x + i + (x == 0 ? 0 : 0), SOL + y, 11 * c, Blocks.AIR.defaultBlockState());
+				piece(monde, Piece.FENETRE_GOTHIQUE, o + x + 2, 15, 11 * c, n, fini("fenetre_gothique_pierre"), true);
+				for (int y = 0; y < 19; y++) poserSur(monde, Piece.COLONNE_LEGERE_CANNELE, o + x, y, 5 * c, dedans, brun, 0);
+				piece(monde, Piece.POTEAU_LEGER, o + x, 9, 6 * c, n, brun);
+				for (int i = 1; i < 5; i++) {
+					piece(monde, Piece.BALUSTRADE_ENTRELACS, o + x + i, 9, 6 * c, n, brun);
+					piece(monde, Piece.CORNICHE_LEGERE, o + x + i, 8, 5 * c, dehors, sobre);
+					poserSur(monde, Piece.PLAT_FRISE, o + x + i, 7, 5 * c, dedans, brun, 0);
+				}
+				// lanternes de la galerie basse, sous le plafond
+				for (int y = 6; y > 4; y--) objet(monde, "lanterne_hexa", o + x + 2, y, 8 * c, s);
+			}
+		}
+		// mur du fond : rayonnages, puis grande fenetre
+		for (int z = -11; z <= 11; z++) for (int y = 0; y < 21; y++) poser(monde, o + fond, SOL + y, z, y < 9 ? bois : pierre);
+		for (int z = -5; z <= 5; z++) for (int y = 0; y < 8; y++) piece(monde, Piece.BIBLIO_MELE, o + fond - 1, y, z, e, brun);
+		for (int z = -3; z <= 3; z++) for (int y = 10; y < 20; y++) poser(monde, o + fond, SOL + y, z, Blocks.AIR.defaultBlockState());
+		piece(monde, Piece.FENETRE_GOTHIQUE, o + fond, 12, 0, e, fini("fenetre_gothique_pierre"), true);
+		// verriere a deux pentes
+		for (int x = 0; x <= fond; x++) for (int z = -11; z <= 11; z++) {
+			int y = 20 + (11 - Math.abs(z)) * 2 / 3;
+			poser(monde, o + x, SOL + y, z, x % 5 == 0 || z == 0 || Math.abs(z) == 11 ? fer : Blocks.GLASS.defaultBlockState());
+			if (x == fond) for (int k = 20; k < y; k++) poser(monde, o + x, SOL + k, z, pierre);
+		}
+		// nef : grande table de lecture, puis pupitres dos a dos
+		for (int x = 1; x < 9; x++) for (int z = -4; z < 4; z++) piece(monde, Piece.TAPIS_BORDEAUX, o + x, 0, z, n, tapis);
+		for (int x = 2; x < 8; x++) {
+			objet(monde, "banc_ecole", o + x, 0, -3, n);
+			objet(monde, "banc_ecole", o + x, 0, 2, s);
+			objet(monde, "bureau_ministre", o + x, 0, -1, n);
+			objet(monde, "bureau_ministre", o + x, 0, 0, s);
+		}
+		objet(monde, "lampe_opaline", o + 3, 1, -1, s);
+		objet(monde, "lampe_opaline", o + 6, 1, 0, s);
+		objet(monde, "grimoire", o + 4, 1, 0, s);
+		objet(monde, "encrier_parchemins", o + 2, 1, 0, s);
+		objet(monde, "pile_livres", o + 7, 1, 0, n);
+		objet(monde, "globe_sur_pied", o + 10, 0, 0, s);
+		for (int x = 12; x < 17; x++) {
+			objet(monde, "pupitre_livres", o + x, 0, -1, n);
+			objet(monde, "pupitre_livres", o + x, 0, 0, s);
+		}
+		for (int c = -1; c < 2; c += 2) for (int x = 5; x < 16; x += 5) {
+			objet(monde, "gaine", o + x, 0, 4 * c, c < 0 ? s : n);
+			objet(monde, "urne", o + x, 1, 4 * c, c < 0 ? s : n);
+		}
+		// bas-cotes : table de lecture contre les livres, lampes a bras ; fauteuils en face
+		for (int x = 0; x < 10; x += 5) {
+			for (int i = 1; i < 5; i++) objet(monde, "tablette_lecture", o + x + i, 0, -9, s);
+			for (int i = 1; i < 5; i += 3) objet(monde, "applique_bras", o + x + i, 1, -9, s);
+			objet(monde, "chaise_cuir", o + x + 2, 0, -8, n);
+			objet(monde, "chaise_cuir", o + x + 3, 0, -8, n);
+			objet(monde, "grimoire", o + x + 2, 1, -9, s);
+			objet(monde, "fauteuil_oreilles", o + x + 1, 0, 8, n);
+			objet(monde, "fauteuil_oreilles", o + x + 4, 0, 8, n);
+			objet(monde, "table_chevet", o + x + 2, 0, 8, n);
+			objet(monde, "lampe_opaline", o + x + 2, 1, 8, n);
+		}
+		for (int i = 1; i < 5; i++) objet(monde, "grille", o + 10 + i, 0, 6, s);
+		objet(monde, "lampadaire", o + 10, 0, 2, s);
+		objet(monde, "lutrin", o + 11, 0, 3, n);
+		for (int x : new int[] {5, 15}) for (int y = 26; y > 12; y--) objet(monde, "lustre_cage", o + x, y, 0, s);
+		for (int x = 0; x < fond; x += 5) for (int c = -1; c < 2; c += 2) objet(monde, "fleche", o + x, 10, 6 * c, s);
+		// les appliques tulipe, sur un pan de mur a part
+		for (int i = 0; i < 2; i++) objet(monde, "applique_tulipe", o + fond - 2, 9, i == 0 ? -4 : 4, Direction.WEST);
 	}
 
 	private static BlockState[] parquetHongrie() {

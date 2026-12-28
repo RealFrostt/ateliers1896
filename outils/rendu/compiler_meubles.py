@@ -5,7 +5,7 @@ import numpy as np
 from math import *
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-import dc,mj,pd,boucher,raccords,de,oeil,lf
+import dc,mj,pd,boucher,raccords,de,oeil,lf,bl
 from mj import *
 R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'meubles/modeles'
 OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires']
@@ -276,7 +276,11 @@ def papier(i,nom,k):
     m=dict(de.CAT4)[k]();P=np.concatenate([np.asarray(v,float) for v,*_ in m.f]);dy=8-(P[:,1].min()+P[:,1].max())/2;dx=-(P[:,0].min()+P[:,0].max())/2;m.f=[(np.asarray(v,float)+[dx,dy,-8],im,uv,3) for v,im,uv,_ in m.f];decor(i,nom,m,'mur',1)
 for i,nom,k in(('papier_lettre','Lettre et ticket','Lettre et ticket'),('papier_affiche','Affiche','Affiche'),('papiers_meles','Papiers mêlés','Papiers mêlés'),('papier_double','Double page','Double page'),('papier_enveloppes','Enveloppes','Enveloppes'),('papier_ruban','Feuille au ruban','Feuille au ruban'),('papier_note','Note cornée','Note cornée')): papier(i,nom,k)
 # ------------------------------------------------ luminaires (lf.py) : trois dimensions tres legeres, metaux a peindre
-for c in lf.CAT:
+for i,nom,og,sorte,f,mod,k in bl.CAT:                          # bibliotheque : lampes a petrole et mobilier de lecture (bl.py)
+    if mod: MODULES.add(i)
+    if sorte=='objet': POSE.append(i)
+    ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
+for c in lf.CAT+bl.PEND:
     i,nom,sorte,_f,lum,vol=c[:6];mats={};MD=[(n,dessine(m)) for n,m in lf.modeles(c)]
     for n,q in MD: modele(n,q,mats)
     P=np.concatenate([v for v,*_ in MD[0][1]]);lo,hi=P.min(0),P.max(0);V=dict(seul=vol['bas'],droite=vol['bas'],milieu=vol.get('milieu',vol['haut']),gauche=vol['haut']) if len(MD)>1 else dict(p0=vol)
