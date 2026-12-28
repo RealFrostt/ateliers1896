@@ -1296,7 +1296,7 @@ b arche_16 63 ffffffffffffffff
 b arche_16 47 ffffffffffffffff
 b arche_16 31 ffffffffffffffff
 b arche_16 15 ffffffffffffffff
-t sol_hongrie 24 24 k 1
+t sol_hongrie 24 16 k 1
 n fenetre_1_3 fenetre_1 0,1,2
 n fenetre_1_3_verre fenetre_1_verre 0,1,2
 n fenetre_1_4 fenetre_1 3,4,1,2

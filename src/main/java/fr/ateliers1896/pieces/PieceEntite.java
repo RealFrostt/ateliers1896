@@ -57,6 +57,14 @@ public class PieceEntite extends BlockEntity implements RenderDataBlockEntity {
 		changer();
 	}
 
+	/** Un sol du mod glisse sous le tapis, choisi par le joueur. */
+	void glisser(Piece p, BlockState[] m) {
+		fond = p;
+		fondChoisi = true;
+		matieres = m.clone();
+		changer();
+	}
+
 	/** Un bloc choisi a l'equerre remplace le sol pris tout seul. */
 	void entourer(BlockState m) {
 		fond = null;

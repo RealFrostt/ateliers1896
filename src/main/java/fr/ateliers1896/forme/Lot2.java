@@ -249,7 +249,7 @@ public final class Lot2 {
 					Piece s = d.fond();
 					int[] r = {v, l, a[2], a[3], a[4], 0, 0, 0, 0};
 					if (s != null) {
-						int[] q = s == Piece.SOL_HONGRIE ? new int[] {3, 4} : Toiles.PERIODES.get(sol(s));
+						int[] q = s == Piece.SOL_HONGRIE ? new int[] {2, 4} : Toiles.PERIODES.get(sol(s));
 						Donnee e = new Donnee(s, 0, false, 1, 0, 0, 0, 0, d.teinte(), null);
 						r[5] = s.ordinal() + 1;
 						r[6] = s == Piece.SOL_HONGRIE ? Toiles.bords(m, e, x, y, z) : voisins(m, e, x, y, z);

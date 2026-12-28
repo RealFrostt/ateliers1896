@@ -92,6 +92,11 @@ public class PieceObjet extends BlockItem {
 
 	@Override
 	public InteractionResult useOn(UseOnContext contexte) {
+		// un sol pose sur un tapis rond passe dessous ; accroupi, il se pose dessus
+		if ((contexte.getPlayer() == null || !contexte.getPlayer().isShiftKeyDown()) && contexte.getClickedFace() == Direction.UP && PieceBloc.glisser(contexte.getLevel(), contexte.getClickedPos(), this)) {
+			if (!contexte.getLevel().isClientSide() && contexte.getPlayer() != null) contexte.getPlayer().displayClientMessage(Component.literal(piece.nom + " : glissé sous le tapis rond."), true);
+			return InteractionResult.SUCCESS;
+		}
 		InteractionResult sol = dansLeSol(contexte);
 		if (sol != null) return sol;
 		if (simple(contexte.getPlayer())) return super.useOn(contexte);

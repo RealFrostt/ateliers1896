@@ -356,6 +356,20 @@ public class PieceBloc extends Block implements EntityBlock {
 		if (Lot2.rond(b.piece)) entourer(monde, vus);
 	}
 
+	/** Glisse un sol sous tout le tapis rond vise. */
+	static boolean glisser(Level monde, BlockPos pos, PieceObjet sol) {
+		if (!(monde.getBlockState(pos).getBlock() instanceof PieceBloc b) || !Lot2.rond(b.piece) || !Lot2.sousTapis(sol.piece)) return false;
+		if (monde.isClientSide()) return true;
+		java.util.Set<BlockPos> vus = new java.util.HashSet<>(java.util.Set.of(pos));
+		java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>(vus);
+		while (!file.isEmpty() && vus.size() < 4096) {
+			BlockPos p = file.poll();
+			if (monde.getBlockEntity(p) instanceof PieceEntite e) e.glisser(sol.piece, sol.matieres());
+			for (Direction d : Direction.Plane.HORIZONTAL) if (monde.getBlockState(p.relative(d)).getBlock() == b && vus.add(p.relative(d))) file.add(p.relative(d));
+		}
+		return true;
+	}
+
 	/** Autour d'un tapis rond, le sol voisin le plus present continue : ses matieres, et son motif si c'est un sol du mod. */
 	private static void entourer(Level monde, java.util.Set<BlockPos> vus) {
 		Map<PieceEntite.Rendu, Integer> n = new java.util.HashMap<>();

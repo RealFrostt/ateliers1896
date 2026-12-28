@@ -34,6 +34,7 @@ public class CapturesClient implements FabricClientGameTest {
 				lot2(monde);
 				meubles(monde);
 				rattaches(monde);
+				lampes(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -50,6 +51,13 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "n2-tapis-rond", 2746, SOL + 8, 7, 180, 48);
 			photo(jeu, solo, "n3-corniche", 2776.5, SOL + 1.6, 3.4, 150, -24);
 			photo(jeu, solo, "n4-chaises", 2706, SOL + 2.6, 15.5, 180, 16);
+			photo(jeu, solo, "n6-armoires", 2704, SOL + 3, -2.5, 180, 10);
+			photo(jeu, solo, "n7-bureaux", 2703, SOL + 2.6, 1.2, 180, 24);
+			photo(jeu, solo, "o3-poele", 3011.6, SOL + 1.7, 1.9, 145, 14);
+			solo.getServer().runCommand("time set 18000");
+			photo(jeu, solo, "o1-lampes", 3007, SOL + 2.6, 5.5, 180, 8);
+			photo(jeu, solo, "o2-reverberes", 3027, SOL + 2.8, 9, 180, 2);
+			solo.getServer().runCommand("time set 3000");
 			solo.getServer().runOnServer(serveur -> {
 				ServerLevel monde = serveur.overworld();
 				Block sol = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE);
@@ -105,6 +113,7 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int i = 2395; i < 2550; i++) for (int k = 0; k < 7; k++) poser(monde, i, SOL + k, -14, bloc("papier_ovale_creme").defaultBlockState());
 		int rang = 0;
 		for (fr.ateliers1896.meubles.Meuble m : Ateliers1896.MEUBLES) {
+			if (m.desc.onglet == 4) continue;
 			int l = m.desc.bout() ? 3 : m.desc.sorte.equals("centre") ? 3 : m.desc.cases.length > 1 && !m.desc.id.startsWith("lit") && !m.desc.id.equals("horloge") ? 2 : 1, pas = m.desc.id.startsWith("tapis") ? 6 : l + 1;
 			if (x + pas > 2400 + 30 * (rang / 3) + 25) {
 				rang++;
@@ -193,6 +202,30 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int i = 1; i < 7; i++) {
 			piece(monde, Piece.CORNICHE_LEGERE, 2774 + i, 3, 0, n, fini("corniche_legere_brun_sobre"));
 			piece(monde, Piece.CORNICHE_LEGERE, 2774, 3, i, n, fini("corniche_legere_brun_sobre"));
+		}
+	}
+
+	/** Luminaires : au mur, poses, et piles de toutes les hauteurs ; un lustre sur un bloc, l'autre sur quatre. */
+	private static void lampes(ServerLevel monde) {
+		for (int x = 2995; x < 3045; x++) for (int z = -10; z < 14; z++) poser(monde, x, SOL - 1, z, bloc("parquet_brun").defaultBlockState());
+		for (int x = 2998; x < 3040; x++) for (int y = 0; y < 7; y++) poser(monde, x, SOL + y, -4, bloc("papier_ovale_vert").defaultBlockState());
+		String[] mur = {"lanterne_potence", "bougies_trois", "bougies_deux"}, table = {"lanterne_posee", "bougeoir", "chandelier", "lampe_abatjour", "lampe_banquier"};
+		for (int i = 0; i < 3; i++) poser(monde, 3003 + 3 * i, SOL + 3, -3, tourne(bloc(mur[i]), Direction.SOUTH));
+		for (int i = 0; i < 5; i++) {
+			poser(monde, 3002 + 2 * i, SOL, -2, tourne(bloc("table_chevet"), Direction.SOUTH));
+			poser(monde, 3002 + 2 * i, SOL + 1, -2, tourne(bloc(table[i]), Direction.SOUTH));
+		}
+		poser(monde, 3010, SOL, 0, tourne(bloc("poele"), Direction.SOUTH));
+		fr.ateliers1896.meubles.Meuble poele = (fr.ateliers1896.meubles.Meuble) bloc("poele");
+		poele.completer(monde, new BlockPos(3010, SOL, 0), tourne(poele, Direction.SOUTH));
+		int[] h = {1, 2, 3, 5};
+		for (int i = 0; i < 4; i++) for (int y = 0; y < h[i]; y++) {
+			monde.setBlock(new BlockPos(3018 + 2 * i, SOL + y, -1), tourne(bloc("reverbere"), Direction.SOUTH), Block.UPDATE_ALL);
+			if (i < 3) monde.setBlock(new BlockPos(3027 + 2 * i, SOL + y, -1), tourne(bloc("candelabre"), Direction.SOUTH), Block.UPDATE_ALL);
+		}
+		for (int i = 0; i < 2; i++) {
+			for (int y = 5; y > 3 - i; y--) monde.setBlock(new BlockPos(3028 + 4 * i, SOL + y, 0), tourne(bloc("lustre_fer"), Direction.SOUTH).setValue(fr.ateliers1896.meubles.Meuble.CENTRE, i == 1), Block.UPDATE_ALL);
+			for (int y = 5; y > 2; y--) monde.setBlock(new BlockPos(3035 + i, SOL + y, -2), tourne(bloc("lanterne_suspendue"), Direction.SOUTH), Block.UPDATE_ALL);
 		}
 	}
 

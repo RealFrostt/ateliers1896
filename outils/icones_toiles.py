@@ -22,7 +22,7 @@ def icone(p,mats):
         a=poser('sol_hongrie',mats,True);bon=[m for m in range(256) if all(not m>>(4+d)&1 or (m>>d&1 and m>>((d+1)%4)&1) for d in range(4))];r=np.zeros((64,64,4))
         for j in range(2):
             for i in range(2):
-                m=(1 if i==0 else 4)|(2 if j==0 else 8);m|={(0,0):16,(1,0):32,(1,1):64,(0,1):128}[(i,j)];n=bon.index(m)*12+j*3+i;b,c=n//24*32,n%24*32;r[j*32:j*32+32,i*32:i*32+32]=a[b:b+32,c:c+32]
+                m=(1 if i==0 else 4)|(2 if j==0 else 8);m|={(0,0):16,(1,0):32,(1,1):64,(0,1):128}[(i,j)];n=bon.index(m)*8+j*2+i;b,c=n//24*32,n%24*32;r[j*32:j*32+32,i*32:i*32+32]=a[b:b+32,c:c+32]
     elif p=='FENETRE_GOTHIQUE': c=poser('fenetre_3_5',mats);v=verre('fenetre_3_5_verre',mats);r=np.where(c[...,3:]>0,c,v)
     elif p=='CORNICHE_LEGERE': c=poser('corniche_denticules',mats);r=np.concatenate([c,c],1)
     elif p=='CADRE_PERLES':

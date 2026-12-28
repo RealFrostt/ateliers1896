@@ -61,7 +61,7 @@ public class Meuble extends Block implements EntityBlock {
 		partie = partie(d);
 		volumes = new Volumes(d.volumes);
 		BlockState e = defaultBlockState().setValue(FACE, Direction.NORTH).setValue(TEINT, false).setValue(CENTRE, false);
-		if (d.bout() || d.joint == 1) e = e.setValue(PLACE, Banc.Place.SEUL);
+		if (d.place()) e = e.setValue(PLACE, Banc.Place.SEUL);
 		if (partie != null) e = e.setValue(partie, 0);
 		registerDefaultState(e);
 	}
@@ -82,8 +82,15 @@ public class Meuble extends Block implements EntityBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
 		liste.add(FACE, TEINT, CENTRE);
-		if (enCours.bout() || enCours.joint == 1) liste.add(PLACE);
+		if (enCours.place()) liste.add(PLACE);
 		if (partie(enCours) != null) liste.add(partie(enCours));
+	}
+
+	/** Une pile n'eclaire que par sa lampe. */
+	public static int lumiere(Meubles.Desc d, BlockState e) {
+		if (!d.pile()) return d.lumiere;
+		String p = e.getValue(PLACE).getSerializedName();
+		return p.equals("seul") || p.equals(d.lampe()) ? d.lumiere : 0;
 	}
 
 	/** Quarts de tour horaires depuis le nord. */
@@ -142,9 +149,11 @@ public class Meuble extends Block implements EntityBlock {
 	private VoxelShape forme(BlockState e) {
 		synchronized (formes) {
 			return formes.computeIfAbsent(e, k -> {
-				VoxelShape v = desc.mou == 1 && !desc.sorte.equals("mur") ? Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.) : volumes.lire(desc.bout() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
+				VoxelShape v = desc.mou == 1 && !desc.sorte.equals("mur") ? Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.) : volumes.lire(desc.bout() || desc.pile() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
 				Direction d = k.getValue(FACE).getCounterClockWise();
-				return k.getValue(CENTRE) ? v.move(d.getStepX() / 2., 0, d.getStepZ() / 2.) : v;
+				if (!k.getValue(CENTRE)) return v;
+				Direction f = k.getValue(FACE).getOpposite();
+				return v.move((d.getStepX() + f.getStepX() * desc.quatre) / 2., 0, (d.getStepZ() + f.getStepZ() * desc.quatre) / 2.);
 			});
 		}
 	}
@@ -173,7 +182,7 @@ public class Meuble extends Block implements EntityBlock {
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState e, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
-		if (desc.mou == 1) return Shapes.empty();
+		if (desc.mou > 0) return Shapes.empty();
 		return getShape(e, monde, pos, contexte);
 	}
 
@@ -184,6 +193,11 @@ public class Meuble extends Block implements EntityBlock {
 		Level monde = c.getLevel();
 		BlockPos pos = c.getClickedPos();
 		e = e.setValue(FACE, aligner(monde, pos, f));
+		if (desc.pile()) {
+			BlockState v = dessous(monde, pos);
+			if (v != null) e = e.setValue(CENTRE, v.getValue(CENTRE));
+			return raccorder(e, monde, pos);
+		}
 		if (desc.bout()) {
 			// un nouveau morceau suit le decalage de son voisin
 			for (Direction s : new Direction[] {f.getClockWise(), f.getCounterClockWise()}) if (mien(monde.getBlockState(pos.relative(s)), e)) e = e.setValue(CENTRE, monde.getBlockState(pos.relative(s)).getValue(CENTRE));
@@ -211,8 +225,16 @@ public class Meuble extends Block implements EntityBlock {
 		return null;
 	}
 
+	/** Le meme luminaire juste au-dessous ou au-dessus, ou null. */
+	private BlockState dessous(BlockGetter monde, BlockPos pos) {
+		BlockState v = monde.getBlockState(pos.below());
+		if (!v.is(this)) v = monde.getBlockState(pos.above());
+		return v.is(this) ? v : null;
+	}
+
 	/** A cote du meme meuble, on prend son sens : la rangee continue meme si l'on regarde d'ailleurs. */
 	private Direction aligner(Level monde, BlockPos pos, Direction f) {
+		if (desc.pile()) return dessous(monde, pos) instanceof BlockState v ? v.getValue(FACE) : f;
 		if (!desc.bout() && desc.joint == 0) return f;
 		for (Direction s : new Direction[] {f.getClockWise(), f.getCounterClockWise(), f, f.getOpposite()}) {
 			BlockState v = monde.getBlockState(pos.relative(s));
@@ -237,6 +259,11 @@ public class Meuble extends Block implements EntityBlock {
 			}
 		}
 		completer(monde, pos, e);
+		// une pile qui grandit garde ses couleurs
+		if (!monde.isClientSide() && desc.pile()) for (BlockPos p : new BlockPos[] {pos.below(), pos.above()}) if (monde.getBlockState(p).is(this) && monde.getBlockEntity(p) instanceof MeubleEntite v) {
+			for (int i = 0; i < desc.matieres.length; i++) if (v.teinte(i) >= 0) teindre(monde, pos, i, v.teinte(i));
+			return;
+		}
 	}
 
 	/** Pose les autres cases. */
@@ -282,7 +309,11 @@ public class Meuble extends Block implements EntityBlock {
 
 	/** Canape, banc, table : les bouts restent aux deux extremites. */
 	private BlockState raccorder(BlockState e, LevelReader monde, BlockPos pos) {
-		if (!desc.bout() && desc.joint == 0 || perimee(e)) return e;
+		if (!desc.place() || perimee(e)) return e;
+		if (desc.pile()) {
+			BlockState h = monde.getBlockState(pos.above()), b = monde.getBlockState(pos.below());
+			return place(e, mien(h, e) && h.getValue(CENTRE) == e.getValue(CENTRE), mien(b, e) && b.getValue(CENTRE) == e.getValue(CENTRE));
+		}
 		if (desc.joint == 1) {
 			// un meuble de plusieurs blocs regarde les cases juste apres ses deux bouts
 			BlockPos b = base(e, pos);
@@ -344,6 +375,7 @@ public class Meuble extends Block implements EntityBlock {
 			n.place = m.place;
 			return n;
 		}).toList());
+		if (desc.pile()) return joints.computeIfAbsent(e.getValue(PLACE), k -> Arrays.stream(desc.modeles).filter(m -> m.nom.equals(desc.id + "_" + k.getSerializedName())).toList());
 		if (!desc.bout()) return Arrays.asList(desc.modeles);
 		List<Meubles.Modele> r = new ArrayList<>();
 		String p = e.getValue(PLACE).getSerializedName();
@@ -363,7 +395,7 @@ public class Meuble extends Block implements EntityBlock {
 		double loin = Double.POSITIVE_INFINITY;
 		int r = -1;
 		for (Meubles.Modele m : modeles(e)) {
-			double[] t = Meubles.toucher(m.nom, new double[] {o[0] + 0.5 + (e.getValue(CENTRE) ? 0.5 : 0) - m.place[0], o[1] - m.place[1], o[2] + 0.5 - m.place[2]}, d);
+			double[] t = Meubles.toucher(m.nom, new double[] {o[0] + 0.5 + (e.getValue(CENTRE) ? 0.5 : 0) - m.place[0], o[1] - m.place[1], o[2] + 0.5 - (e.getValue(CENTRE) ? 0.5 * desc.quatre : 0) - m.place[2]}, d);
 			if (t == null || t[0] > loin + 1e-6) continue;
 			loin = t[0];
 			r = (int) t[1];
@@ -406,6 +438,7 @@ public class Meuble extends Block implements EntityBlock {
 	/** Un canape ou un banc se regle sur toute sa longueur ; ses morceaux ont les memes matieres. */
 	private List<BlockPos> rangee(Level monde, BlockPos b, BlockState e) {
 		List<BlockPos> r = new ArrayList<>(List.of(b));
+		if (desc.pile()) for (Direction s : new Direction[] {Direction.UP, Direction.DOWN}) for (BlockPos p = b.relative(s); r.size() < 400 && mien(monde.getBlockState(p), e); p = p.relative(s)) r.add(p);
 		// une table allongee aussi ; deux armoires cote a cote se peignent chacune a part
 		if (desc.bout() || desc.joint == 1 && desc.id.startsWith("table")) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
 			BlockPos p = b.relative(s);
@@ -433,7 +466,7 @@ public class Meuble extends Block implements EntityBlock {
 				if (origine) m.origine(monde, p);
 				else m.decaler(monde, p, centre);
 			}
-			joueur.displayClientMessage(Component.literal(origine ? "Équerre : couleurs d'origine." : centre ? "Équerre : décalé d'un demi-bloc." : "Équerre : remis dans le bloc."), true);
+			joueur.displayClientMessage(Component.literal(origine ? "Équerre : couleurs d'origine." : m.desc.quatre == 1 ? centre ? "Équerre : centré sur quatre blocs." : "Équerre : centré sur un bloc." : centre ? "Équerre : décalé d'un demi-bloc." : "Équerre : remis dans le bloc."), true);
 			return true;
 		}
 		if (n < 0 || m.desc.noms[n].isEmpty()) {

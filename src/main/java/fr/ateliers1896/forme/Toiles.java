@@ -216,14 +216,14 @@ public final class Toiles {
 
 	/** Carreau d'un sol a cet endroit, dessine aussi autour d'un tapis rond. */
 	static int solHongrie(int q, int x, int z) {
-		return code("sol_hongrie", 0, 0) + MASQUES[q] * 12 + Math.floorMod(z, 4) * 3 + Math.floorMod(x, 3);
+		return code("sol_hongrie", 0, 0) + MASQUES[q] * 8 + Math.floorMod(z, 4) * 2 + Math.floorMod(x, 2);
 	}
 
 	static Site lire(Monde m, Donnee d, int x, int y, int z) {
 		if (Lot2.famille(d.piece()) != null) return Lot2.lire(m, d, x, y, z);
 		switch (d.piece()) {
 			case SOL_HONGRIE -> {
-				return new Site(d.piece(), new int[] {MASQUES[bords(m, d, x, y, z)], Math.floorMod(x, 3), Math.floorMod(z, 4)}, 0, false);
+				return new Site(d.piece(), new int[] {MASQUES[bords(m, d, x, y, z)], Math.floorMod(x, 2), Math.floorMod(z, 4)}, 0, false);
 			}
 			case FENETRE_GOTHIQUE -> {
 				int t = d.tour() % 2, l = Math.max(1, d.large()), g = Math.min(d.i(), l - 1), h = Math.max(1, d.coupes()), j = Math.min(d.j(), h - 1);
@@ -491,7 +491,7 @@ public final class Toiles {
 			case SOL_HONGRIE -> {
 				for (int k = 0; k < 4; k++) g.quad(t(k, 0, 0, 0), t(k, 1, 0, 0), t(k, 1, 1, 0), t(k, 0, 1, 0), Atelier.P, n(k, 0, 0, -1));
 				g.sol(0, 0, 1, 1, 0, Atelier.P, false);
-				int c = a[0] * 12 + a[2] * 3 + a[1];
+				int c = a[0] * 8 + a[2] * 2 + a[1];
 				g.quad(v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1), code("sol_hongrie", 0, 0) + c, new double[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}, v(0, 1, 0));
 			}
 			case FENETRE_GOTHIQUE -> fenetre(g, a);

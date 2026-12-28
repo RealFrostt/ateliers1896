@@ -29,6 +29,11 @@ def lisser(Q):
         T=np.linalg.solve(S,v[:3]);h,w=al.shape
         # un bord droit suit deja les pixels : seuls les bords en pente comptent
         J=np.linalg.pinv(T[:2].T);e=(B-A)@J.T;e=np.abs(e)/np.maximum(np.abs(e).max(1),1e-9)[:,None];t&=e.min(1)>.06
+        # la planche doit longer le bord peint : sinon elle ne fait que traverser cette face, et on ne touche a rien
+        import cv2
+        ct=cv2.dilate(np.pad(al,2).astype('u1'),np.ones((3,3),'u1'))-cv2.erode(np.pad(al,2).astype('u1'),np.ones((3,3),'u1'));dc=cv2.distanceTransform((ct==0).astype('u1'),cv2.DIST_L2,3)
+        for k in np.nonzero(t)[0]:
+            g=np.linspace(.08,.92,12)[:,None];pt=((A[k]+(B[k]-A[k])*g)-T[2])@np.linalg.pinv(T[:2]);u=np.clip(np.round(pt+1.5).astype(int),0,[w+3,h+3]);t[k]=dc[u[:,1],u[:,0]].mean()<1.1 and dc[u[:,1],u[:,0]].max()<3
         if not t.any(): out.append(Q[i]);continue
         yy,xx=np.mgrid[:h*K,:w*K];X=(xx.ravel()+.5)/K;Y=(yy.ravel()+.5)/K;W=np.c_[X,Y,np.ones_like(X)]@T
         lo=al[np.clip(Y.astype(int),0,h-1),np.clip(X.astype(int),0,w-1)];texel=max(1/64,min(np.linalg.norm(T[0]),np.linalg.norm(T[1])));a,b=A[t],B[t];ne=NE[t]-np.outer(NE[t]@n,n);ne/=np.linalg.norm(ne,axis=1)[:,None]

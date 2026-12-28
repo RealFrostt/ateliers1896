@@ -337,6 +337,28 @@ public class EssaisServeur {
 			verifier(n == cote * cote, "tapis rond : " + n + " blocs au lieu de " + cote * cote);
 		}
 		joueur.setShiftKeyDown(false);
+		// un autre sol en main, clique sur le tapis : il passe dessous
+		PieceObjet dessous = PieceObjet.TOUS.stream().filter(q -> q.piece != Piece.SOL_HONGRIE && fr.ateliers1896.forme.Lot2.sousTapis(q.piece)).findFirst().orElseThrow();
+		dessous.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dessous), new net.minecraft.world.phys.BlockHitResult(s.getCenter().add(0, .5, 0), Direction.UP, s, false)));
+		verifier(monde.getBlockEntity(s) instanceof PieceEntite w && w.donnee().fond() == dessous.piece, "tapis rond : sol pas glisse dessous");
+		verifier(monde.getBlockState(s.above()).isAir(), "tapis rond : sol pose au-dessus");
+		for (BlockPos p : BlockPos.betweenClosed(s.offset(-2, 0, -2), s.offset(2, 0, 2))) monde.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// un reverbere de trois blocs : pied, fut, lanterne ; seule la lanterne eclaire, et le tout se peint d'un coup
+		for (String nom : new String[] {"reverbere", "lustre_fer"}) {
+			fr.ateliers1896.meubles.Meuble t = (fr.ateliers1896.meubles.Meuble) bloc(nom);
+			for (int y = 0; y < 3; y++) monde.setBlock(s.above(y), t.defaultBlockState(), Block.UPDATE_ALL);
+			fr.ateliers1896.blocs.Banc.Place[] v = {fr.ateliers1896.blocs.Banc.Place.DROITE, fr.ateliers1896.blocs.Banc.Place.MILIEU, fr.ateliers1896.blocs.Banc.Place.GAUCHE};
+			int lampe = nom.equals("lustre_fer") ? 0 : 2;
+			for (int y = 0; y < 3; y++) {
+				BlockState q = monde.getBlockState(s.above(y));
+				verifier(q.getValue(fr.ateliers1896.meubles.Meuble.PLACE) == v[y] && t.modeles(q).size() == 1, nom + " : morceau " + y + ", " + q);
+				verifier(q.getLightEmission() > 0 == (y == lampe), nom + " : lumiere du morceau " + y);
+			}
+			joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
+			Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(s.getCenter(), Direction.NORTH, s, false)));
+			for (int y = 0; y < 3; y++) verifier(monde.getBlockState(s.above(y)).getValue(fr.ateliers1896.meubles.Meuble.CENTRE) && monde.getBlockState(s.above(y)).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == v[y], nom + " : pas decale d'un bloc");
+			for (int y = 0; y < 3; y++) monde.setBlock(s.above(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		// un mur prend la meme texture dans la couleur de la teinture

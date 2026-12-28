@@ -320,3 +320,12 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Corniches affinees (16 pixels de haut, 9 de saillie) ; elles passent derriere une colonne d'angle.
 - Papiers de la planche 4 dans le mod.
 - Planche 5 (outils/rendu/df.py) : lampes d'apres ses references. En attente de validation.
+
+## 0.15.3 (28 decembre 2026)
+- Cause des trous de 0.15.2 : le lissage effacait des pixels peints la ou une planche croise une autre face. Il est maintenant controle a l'oeil (outils/rendu/oeil.py, vraie perspective) et annule si quelque chose s'ouvre. Faces manquantes remises seulement la ou l'on voit au travers.
+- Sieges et lits a l'echelle d'un joueur assis (15 px de large), proportions gardees : largeur, hauteur et profondeur ensemble. Lit a baldaquin : deux blocs sur trois. Hauteur d'assise propre a chaque siege.
+- Meubles rattaches : vrai prolongement (JOINT dans compiler_meubles.py), sans pieds ni joues au milieu ; un seul montant entre deux armoires.
+- Poele : le feu s'arrete au montant et ne se teint plus.
+- Point de Hongrie : un chevron = un bloc, joints plus doux ; periode de 2 x 4 blocs. Un sol en main, clique sur un tapis rond, passe dessous (accroupi : il se pose dessus).
+- Luminaires (outils/rendu/lf.py, planche 5) : douze lampes en silhouettes croisees, 10 a 76 faces. Reverbere et candelabre s'empilent ; lustre et lanterne suspendue s'allongent par le bas ; equerre : lustre centre sur un bloc ou sur quatre.
+- outils/toiles/faire.py efface tout le dossier des toiles : le relancer demande de restaurer les autres images (git checkout).

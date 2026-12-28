@@ -43,6 +43,8 @@ public final class Meubles {
 		public float dessus;
 		/** joint : se rattache au meme meuble pose a cote. avance : un objet pose dessus vient devant le gradin, en pixels. ancien : nombre de cases dans une version precedente. */
 		public int joint, ancien;
+		/** quatre : l'equerre le centre sur un bloc, ou sur le coin de quatre blocs. */
+		public int quatre;
 		public float avance;
 		/** Cases occupees, la premiere porte le meuble. */
 		public int[][] cases;
@@ -57,6 +59,21 @@ public final class Meubles {
 			int n = 0;
 			for (int[] c : cases) n = Math.max(n, c[0]);
 			return n + 1;
+		}
+
+		/** S'allonge en hauteur : pile posee au sol, ou luminaire pendu au bout de sa chaine. */
+		public boolean pile() {
+			return sorte.equals("pile") || sorte.equals("pend");
+		}
+
+		/** L'etat garde sa place dans l'ensemble. */
+		public boolean place() {
+			return bout() || joint == 1 || pile();
+		}
+
+		/** Le morceau qui porte la lumiere : en haut d'une pile, en bas d'une chaine. */
+		public String lampe() {
+			return sorte.equals("pend") ? "droite" : "gauche";
 		}
 
 		public boolean bout() {

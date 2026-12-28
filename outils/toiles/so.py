@@ -38,7 +38,8 @@ def sol(st,M,ox=0,oy=0):
     """M : cases de la piece (blocs). renvoie l'image"""
     H,W=M.shape[0]*32,M.shape[1]*32;yy,xx=np.mgrid[:H,:W];X_,Y_=xx+ox,yy+oy;k=np.ones((H,W))
     if st=='hongrie':
-        C=24;c=X_//C;u=X_%C;s=np.where(c%2==0,1,-1);w=np.where(s>0,u,C-1-u);v=Y_+w;i=((v//8)%16)*31+(c%4)*977+5000;im=bois_l(w*1.4+((v//8)%16)*19,(v%8),i);k=joint(k,i,1.10,.60)
+        C=32;                                                  # un chevron = un bloc : la bordure ne le coupe jamais de travers
+        c=X_//C;u=X_%C;s=np.where(c%2==0,1,-1);w=np.where(s>0,u,C-1-u);v=Y_+w;i=((v//8)%16)*31+(c%2)*977+5000;im=bois_l(w*1.4+((v//8)%16)*19,(v%8),i);m_=im.mean((0,1));im=m_+(im-m_)*.72;k=joint(k,i,1.06,.74)
     elif st=='batons':
         l,n=8,4;i,j=X_//l,Y_//l;q=(i-j)%(2*n);ho=q<n;id_=np.where(ho,((i-q+400)%16)*911+((j+400)%16)*7,((i+400)%16)*577+((j-(2*n-1-q)+400)%16)*13+3);al=np.where(ho,X_-(i-q)*l,Y_-(j-(2*n-1-q))*l);ac=np.where(ho,Y_%l,X_%l);im=bois_l(al,ac,id_);k=joint(k,id_,1.10,.60)
     elif st=='versailles':

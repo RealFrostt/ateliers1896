@@ -48,10 +48,11 @@ public class MeubleModele implements BlockStateModel {
 		int tour = Meuble.tour(etat);
 		float[] ecart = b.decalage(vue, pos);
 		float cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0;
+		float fond = cote * d.quatre;
 		float[] p = new float[12];
 		for (Meubles.Modele m : l) for (Meubles.Face f : Meubles.faces(m.nom)) {
 			for (int i = 0; i < 4; i++) {
-				float x = f.p()[3 * i] + m.place[0] - 0.5f - cote, z = f.p()[3 * i + 2] + m.place[2] - 0.5f;
+				float x = f.p()[3 * i] + m.place[0] - 0.5f - cote, z = f.p()[3 * i + 2] + m.place[2] - 0.5f + fond;
 				for (int k = 0; k < tour; k++) {
 					float n = -z;
 					z = x;

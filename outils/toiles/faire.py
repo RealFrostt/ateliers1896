@@ -90,19 +90,19 @@ def arches():
                     if t1-t0>1e-6: seg.append(','.join(f'{v:.2f}' for v in(x0+(x1-x0)*t0-X0,y0+(y1-y0)*t0-Y0,x0+(x1-x0)*t1-X0,y0+(y1-y0)*t1-Y0)))
                 if seg: T.append(f's {n} {t*w+i} '+' '.join(seg))
                 c=M[H-Y0-32:H-Y0,X0:X0+32];su=.5 if any(c[4*r:4*r+4,4*q_:4*q_+4].mean()>.5 for r in range(8) for q_ in range(8)) else 0;g=''.join('1' if c[4*r:4*r+4,4*q_:4*q_+4].mean()>su else '0' for r in range(8) for q_ in range(8));T.append(f'b {n} {t*w+i} {int(g,2):x}')
-# ------------------------------------------------ 5. sol point de Hongrie : 47 contours x 12 places
+# ------------------------------------------------ 5. sol point de Hongrie : 47 contours x 8 places
 import so
 def sol():
     bon=[m for m in range(256) if all(not m>>(4+d)&1 or (m>>d&1 and m>>((d+1)%4)&1) for d in range(4))];assert len(bon)==47   # 0 est, 1 sud, 2 ouest, 3 nord, puis se, so, no, ne
-    V=[(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)];N=len(bon)*12;C=24;Rn=ceil(N/C);K=np.ones((Rn*32,C*32));P=np.zeros((Rn*32,C*32),int)
+    V=[(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)];N=len(bon)*8;C=24;Rn=ceil(N/C);K=np.ones((Rn*32,C*32));P=np.zeros((Rn*32,C*32),int)
     moy=so.T_('parquet').mean((0,1))
     for q,m in enumerate(bon):
         G=np.zeros((3,3),bool);G[1,1]=True
         for d in range(8): G[1+V[d][1],1+V[d][0]]=m>>d&1
         for z in range(4):
-            for x in range(3):
-                im=so.sol('hongrie',G,x*32+96-32,z*32+128*3-32);o,_=so.bordure(im,G,'bois');e=o[32:64,32:64];ch=np.abs(e-im[32:64,32:64]).max(-1)>.5;l=e.mean(-1)/moy.mean()
-                or_=(e[...,1]/np.maximum(e[...,0],1)>.80);p=np.where(or_,2,np.where(ch,1,0));l=np.where(p==2,e.mean(-1)/158.,np.where(p==1,l/.72,l));n=q*12+z*3+x;a,b=n//C*32,n%C*32;K[a:a+32,b:b+32]=l;P[a:a+32,b:b+32]=p
+            for x in range(2):
+                im=so.sol('hongrie',G,x*32+64-32,z*32+128*3-32);o,_=so.bordure(im,G,'bois');e=o[32:64,32:64];ch=np.abs(e-im[32:64,32:64]).max(-1)>.5;l=e.mean(-1)/moy.mean()
+                or_=(e[...,1]/np.maximum(e[...,0],1)>.80);p=np.where(or_,2,np.where(ch,1,0));l=np.where(p==2,e.mean(-1)/158.,np.where(p==1,l/.72,l));n=q*8+z*2+x;a,b=n//C*32,n%C*32;K[a:a+32,b:b+32]=l;P[a:a+32,b:b+32]=p
     sk('sol_hongrie',K,P,np.ones(K.shape,bool),1)
 cadre();corniche();arches();sol();fenetres()
 (R/'ateliers1896').mkdir(exist_ok=True);(R/'ateliers1896/toiles.txt').write_text('\n'.join(T)+'\n');print(len(T),'lignes')
