@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Composeur {
 	/** Image de T pixels, entouree d'une marge M qui repete son bord : sans elle, les images voisines deborderaient au loin. */
-	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 1024, N = COTE / C, RESERVES = 8, PLACES = N * N * RESERVES;
+	private static final int T = 32, M = 8, C = T + 2 * M, COTE = 1024, N = COTE / C, RESERVES = 7, PLACES = N * N * RESERVES;
 
 	private record Cle(int m, List<BlockState> matieres, int dx, int dy) {
 	}

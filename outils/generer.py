@@ -161,7 +161,7 @@ import peintre
 for n,(a,m) in peintre.IMAGES.items():
     if not n.startswith('vitrail'): continue                                     # le reste sert aux pieces retirees, voir Piece.retiree
     Image.fromarray(a if m else a[...,:3]).save(G/A/f'textures/block/peint/{n}.png')
-for k in range(8): Image.new('RGBA',(1024,1024)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
+for k in range(7): Image.new('RGBA',(1024,1024)).save(G/A/f'textures/block/peint/reserve_{k}.png')          # places ou le jeu compose les toiles, voir Composeur.java
 ME=json.loads((R/'src/main/resources/ateliers1896/meubles.json').read_text('utf8'))
 for m in ME['meubles']:
     i=m['id'];assert i not in ids and all(x['id']!=i for x in objets) and i not in {q for q,_ in PIECES.values()},i

@@ -309,4 +309,14 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Equerre : seule = decalage d'un demi-bloc ; accroupi = couleurs d'origine ; teinture = couleur ; bloc = sa couleur. Le defilement des couleurs est retire.
 - Tapis ronds : ce sont des blocs du sol, extensibles jusqu'a 11 blocs. Les 12 anciens meubles tapis_rond_* sont retires (ceux deja poses disparaissent).
 - Petits objets : descendent sur les meubles bas (forme dynamique).
-- Planche 4 (outils/rendu/de.py) : plantes, lampes, papiers. En attente de validation, rien n'est dans le mod.
+- Planche 4 (outils/rendu/de.py) : papiers valides, plantes abandonnees pour l'instant, lampes refusees.
+
+## 0.15.2 (28 decembre 2026)
+- Meubles : les contours en escalier suivent le bord exact des planches (outils/rendu/raccords.py) : plus de trous, et les faces ajoutees en 0.15.1 disparaissent. Les faces que personne ne voit sont retirees.
+- Chaises, fauteuils et lits agrandis ; lit a baldaquin de deux blocs sur deux.
+- Meubles qui se rattachent (etat place) : tables, bureaux, commodes, armoires, buffets, vitrines, consoles, etageres. Les bureaux n'occupent plus que le sol.
+- Sols et plafonds : plus de donnees par bloc tant qu'ils ne sont pas repeints (miroir de l'etat = repeint). Finitions gardees en memoire. Quatre fois moins d'images composees.
+- Tapis ronds : prennent le motif et les matieres du sol voisin ; grandissent d'un clic, accroupi pour prendre la place du sol.
+- Corniches affinees (16 pixels de haut, 9 de saillie) ; elles passent derriere une colonne d'angle.
+- Papiers de la planche 4 dans le mod.
+- Planche 5 (outils/rendu/df.py) : lampes d'apres ses references. En attente de validation.

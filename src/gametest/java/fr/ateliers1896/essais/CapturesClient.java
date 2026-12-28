@@ -46,10 +46,10 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "m8-dos", 2404, SOL + 1.6, -13.2, 0, 24);
 			photo(jeu, solo, "m6-teintes", 2562, SOL + 3.2, 8.4, 180, 16);
 			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
-			photo(jeu, solo, "n1-rattaches", 2712, SOL + 6, 11, 180, 26);
+			photo(jeu, solo, "n1-rattaches", 2711, SOL + 4.5, 7.5, 180, 24);
 			photo(jeu, solo, "n2-tapis-rond", 2746, SOL + 8, 7, 180, 48);
 			photo(jeu, solo, "n3-corniche", 2776.5, SOL + 1.6, 3.4, 150, -24);
-			photo(jeu, solo, "n4-chaises", 2712, SOL + 2.4, 13.4, 180, 16);
+			photo(jeu, solo, "n4-chaises", 2706, SOL + 2.6, 15.5, 180, 16);
 			solo.getServer().runOnServer(serveur -> {
 				ServerLevel monde = serveur.overworld();
 				Block sol = Ateliers1896.PIECES.get(Piece.SOL_HONGRIE);
@@ -60,6 +60,17 @@ public class CapturesClient implements FabricClientGameTest {
 				Ateliers1896.JOURNAL.info("CHARGE SOL : 9216 blocs lus en {} ms, {} faces", (System.nanoTime() - t) / 5e6, n / 5);
 			});
 			photo(jeu, solo, "n5-grand-sol", 2898, SOL + 14, 24, 180, 28);
+			// le grand sol contre le meme en planches du jeu, puis on degage la vue
+			jeu.waitTicks(80);
+			int hongrie = jeu.computeOnClient(c -> c.getFps());
+			for (Block b : new Block[] {Blocks.OAK_PLANKS, Blocks.AIR}) {
+				solo.getServer().runOnServer(serveur -> {
+					for (int x = 0; x < 96; x++) for (int z = 0; z < 96; z++) serveur.overworld().setBlock(new BlockPos(2850 + x, SOL - 1, z - 80), b.defaultBlockState(), Block.UPDATE_CLIENTS);
+				});
+				jeu.waitTicks(120);
+				int f = jeu.computeOnClient(c -> c.getFps());
+				Ateliers1896.JOURNAL.info("CHARGE SOL : {} images par seconde en point de Hongrie, {} avec {}", hongrie, f, b);
+			}
 			charge(jeu, solo);
 			photo(jeu, solo, "w1-tapis", 1817, SOL + 17, 22, 180, 58);
 			photo(jeu, solo, "w2-balustrades", 1866, SOL + 4, 13, 180, 14);

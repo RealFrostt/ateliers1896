@@ -253,7 +253,7 @@ DESSUS=dict(table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='boites_chapeau v
 TAILLE=dict(fauteuil_club=(1.12,1.08,1.1),fauteuil_club_haut=(1.16,1.08,1.12),fauteuil_oreilles=(1.16,1.08,1.12),fauteuil_balustres=(1.1,1.06,1.08),fauteuil_bureau=(1.28,1.1,1.25),chaise_velours=(1.2,1.12,1.18),chaise_cuir=(1.3,1.1,1.22),chaise_bois=(1.3,1.1,1.28),chaise_barreaux=(1.3,1.1,1.24),lit_simple=(1.3,1.1,1.1),lit_baldaquin=(1.27,1.06,1.0),tabouret=(1.12,1.0,1.12),tabouret_simple=(1.25,1.05,1.25),pouf=(1.08,1.05,1.08))
 # meubles qui se rattachent : c = colles bord a bord, sinon (pied garde sous cette hauteur, longueur de pli) pour une table qui s'allonge
 JOINT=dict(console='c',bureau_ministre='c',bureau_cuir='c',bureau_simple='c',bureau_arcades='c',bureau_gothique='c',armoire_gothique='c',armoire_simple='c',buffet_gothique='c',cabinet_gothique='c',commode='c',commode_simple='c',vitrine_plate='c',vitrine='c',etagere_murale='c',table_ronde=(.70,5/16),table_basse=(-1,5/16))
-AVANCE=dict(bureau_gothique=4.5,bureau_cuir=2.5)   # le plateau devant le gradin : un objet pose dessus avance
+AVANCE=dict(bureau_gothique=3,bureau_cuir=2)   # le plateau devant le gradin : un objet pose dessus avance
 def simple(i,d,P,c):
     """une seule boite par case : une dalle pour s'asseoir, un bloc pour une table, sinon une boite autour de l'objet"""
     if any(i.startswith(x) for x in DALLE) and i!='tabouret_haut': return [[0,0,0,16,10 if i=='lit_baldaquin' else 9 if i in TAILLE else 8,16]] if c[1]==0 else []

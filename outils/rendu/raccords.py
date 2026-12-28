@@ -2,7 +2,7 @@
 Une face : (points en blocs 4x3, image RGBA, uv 0-1, deux cotes, ombre)."""
 import numpy as np
 from math import *
-K=3                                   # finesse du bord decoupe : la couleur garde ses pixels, seul le contour est plus fin
+K=2                                   # finesse du bord decoupe : la couleur garde ses pixels, seul le contour est plus fin
 def normale(v):
     n=np.cross(v[1]-v[0],v[2]-v[0])+np.cross(v[2]-v[0],v[3]-v[0]);l=np.linalg.norm(n);return n/l if l>1e-9 else None
 def region(im,uv):
@@ -71,7 +71,8 @@ def prolonger(Q,cotes,garde,pli):
     for s in(-1,1):
         if s not in cotes: o+=[p for q in H for p in couper(q,.5,s)];continue
         for q in H:
-            v=q[0];d=v[:,0]-.5
+            # la coupe se prend un rien avant le milieu : certains plateaux sont faits de deux moities
+            v=q[0];d=v[:,0]-(.5-s*.02)
             if d.min()>-.01 or d.max()<.01: continue
             P=[]
             for i in range(4):
@@ -92,7 +93,7 @@ def prolonger(Q,cotes,garde,pli):
                 m=np.nonzero(k.all(1))[0]
                 if len(m): bad=np.nonzero(~k.all(1))[0];tr[bad]=tr[[m[np.abs(m-x).argmin()] for x in bad]]
                 else: continue
-            e=ax*.5*s;g=np.array([a,b,b+e,a+e]);uv=np.array([(0,0),(0,1),(1,1),(1,0)],float)
+            e=ax*.5*s;a=a+ax*.02*s;b=b+ax*.02*s;g=np.array([a,b,b+e,a+e]);uv=np.array([(0,0),(0,1),(1,1),(1,0)],float)
             if normale(g)@n<0: g=g[::-1];uv=uv[::-1]
             o.append((g,tr,uv.copy(),*q[3:]))
     return o
