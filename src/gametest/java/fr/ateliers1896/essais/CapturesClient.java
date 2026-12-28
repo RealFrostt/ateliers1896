@@ -116,8 +116,8 @@ public class CapturesClient implements FabricClientGameTest {
 		monde.setBlock(pb.above(), tourne(bloc("grimoire"), Direction.SOUTH), Block.UPDATE_ALL);
 		monde.setBlock(new BlockPos(2535, SOL, 0), tourne(bloc("table_basse"), Direction.SOUTH), Block.UPDATE_ALL);
 		monde.setBlock(new BlockPos(2535, SOL + 1, 0), tourne(bloc("service_the"), Direction.SOUTH), Block.UPDATE_ALL);
-		for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) poser(monde, 2533 + x, SOL - 1, -2 + z, Blocks.AIR.defaultBlockState());
-		for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) piece(monde, Piece.TAPIS_ROND_NUIT_PLEIN, 2533 + x, -1, -2 + z, Direction.NORTH, fini("tapis_rond_nuit_plein_parquet"));
+		for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) poser(monde, 2533 + i, SOL - 1, -2 + k, Blocks.AIR.defaultBlockState());
+		for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) piece(monde, Piece.TAPIS_ROND_NUIT_PLEIN, 2533 + i, -1, -2 + k, Direction.NORTH, fini("tapis_rond_nuit_plein_parquet"));
 		String[] murs = {"pierre_unie_5", "pierre_moellons_4", "papier_ovale_bleu_or", "bois_peint_blue", "brun_cire", "velours_red", "campan"};
 		for (int i = 0; i < 28; i++) for (int k = 0; k < 9; k++) poser(monde, 2578 + i, SOL + k, 0, bloc(murs[i / 4]).defaultBlockState());
 	}

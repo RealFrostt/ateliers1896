@@ -302,3 +302,11 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Bouquet et vase separes : un bouquet pose sur un vase descend dedans.
 - Essai de charge : 4096 meubles teints, 652 000 faces, 1,2 ms par tick, 95 ms de pose.
 - Planche 3 (`outils/rendu/dd.py`) : plantes, pots, lampes, papiers refaits d'apres ses captures. A valider, hors du mod.
+
+## 0.15.1 (28 decembre 2026)
+- Meubles : faces manquantes remises (outils/rendu/boucher.py), dos des faces assombris, verifie en rendu sous tous les angles.
+- Hitbox : une boite par case. Demi-dalle pour assises, lits, table basse ; bloc plein pour tables, bureaux, armoires.
+- Equerre : seule = decalage d'un demi-bloc ; accroupi = couleurs d'origine ; teinture = couleur ; bloc = sa couleur. Le defilement des couleurs est retire.
+- Tapis ronds : ce sont des blocs du sol, extensibles jusqu'a 11 blocs. Les 12 anciens meubles tapis_rond_* sont retires (ceux deja poses disparaissent).
+- Petits objets : descendent sur les meubles bas (forme dynamique).
+- Planche 4 (outils/rendu/de.py) : plantes, lampes, papiers. En attente de validation, rien n'est dans le mod.

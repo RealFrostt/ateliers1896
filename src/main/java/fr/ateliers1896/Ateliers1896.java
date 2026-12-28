@@ -96,7 +96,7 @@ public class Ateliers1896 implements ModInitializer {
 		for (String o : fr.ateliers1896.meubles.Meubles.TOUS.onglets) meubles.add(new ArrayList<>());
 		for (fr.ateliers1896.meubles.Meubles.Desc d : fr.ateliers1896.meubles.Meubles.TOUS.meubles) {
 			ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, id(d.id));
-			fr.ateliers1896.meubles.Meuble m = Registry.register(BuiltInRegistries.BLOCK, cle, fr.ateliers1896.meubles.Meuble.creer(BlockBehaviour.Properties.of().setId(cle).strength(1, 4).sound(d.mou == 1 ? SoundType.WOOL : SoundType.WOOD).noOcclusion().lightLevel(e -> d.lumiere), d));
+			fr.ateliers1896.meubles.Meuble m = Registry.register(BuiltInRegistries.BLOCK, cle, fr.ateliers1896.meubles.Meuble.creer((d.pose == 0 ? BlockBehaviour.Properties.of() : BlockBehaviour.Properties.of().dynamicShape()).setId(cle).strength(1, 4).sound(d.mou == 1 ? SoundType.WOOL : SoundType.WOOD).noOcclusion().lightLevel(e -> d.lumiere), d));
 			MEUBLES.add(m);
 			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(d.id));
 			meubles.get(d.onglet).add(Registry.register(BuiltInRegistries.ITEM, cleObjet, new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
