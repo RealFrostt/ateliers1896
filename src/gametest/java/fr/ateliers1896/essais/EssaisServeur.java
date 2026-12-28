@@ -277,6 +277,7 @@ public class EssaisServeur {
 		fr.ateliers1896.meubles.Meuble c = (fr.ateliers1896.meubles.Meuble) bloc("canape_sculpte");
 		for (int x = 0; x < 3; x++) monde.setBlock(o.offset(x - 1, 0, 0), c.defaultBlockState(), Block.UPDATE_ALL);
 		verifier(monde.getBlockState(o).getValue(fr.ateliers1896.meubles.Meuble.PLACE) == fr.ateliers1896.blocs.Banc.Place.MILIEU, "canape pas raccorde");
+		joueur.getAbilities().instabuild = true;
 		joueur.setPos(o.getX() + .5, o.getY() + .4, o.getZ() - 1.5);
 		joueur.setXRot(25);
 		joueur.setYRot(0);
@@ -284,6 +285,8 @@ public class EssaisServeur {
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.getCenter(), Direction.NORTH, o, false)));
+		int vise = c.viser(monde.getBlockState(o), o, joueur.getEyePosition(), joueur.getLookAngle());
+		verifier(vise >= 0 && c.desc.matieres[vise].equals("vert"), "canape : matiere visee " + vise + ", oeil " + joueur.getEyePosition().subtract(o.getX(), o.getY(), o.getZ()) + ", regard " + joueur.getLookAngle());
 		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) instanceof fr.ateliers1896.meubles.MeubleEntite, "canape : morceau " + x + " pas teint");
 		// un mur prend la meme texture dans la couleur de la teinture
 		monde.setBlock(o.above(3), bloc("papier_ovale_vert").defaultBlockState(), Block.UPDATE_ALL);
