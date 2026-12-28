@@ -60,6 +60,8 @@ public final class Toiles {
 	/** Couleurs des tapis. */
 	public static final List<int[]> PALETTES = new ArrayList<>();
 	static final int[] MASQUES = new int[256];
+	/** Contour d'origine de chaque numero de MASQUES. */
+	private static final int[] CONTOURS = new int[47];
 	private static final int[][] SENS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
 	static {
@@ -98,6 +100,7 @@ public final class Toiles {
 		for (int q = 0; q < 256; q++) {
 			boolean bon = true;
 			for (int d = 0; d < 4; d++) bon &= (q >> 4 + d & 1) == 0 || (q >> d & 1) == 1 && (q >> (d + 1) % 4 & 1) == 1;
+			if (bon) CONTOURS[n] = q;
 			MASQUES[q] = bon ? n++ : -1;
 		}
 	}
@@ -203,6 +206,47 @@ public final class Toiles {
 		return new int[] {Math.min(63, g + 1 + suite(m, d, x, y, z, dx, 0, dz)), Math.min(62, g), Math.min(63, j + 1 + suite(m, d, x, y, z, 0, 1, 0)), Math.min(62, j)};
 	}
 
+	/** Les cinq seuls contours dessines : plein, angles rentrants, deux bandes, bloc isole. Les autres s'assemblent par quarts. */
+	public static final int[] CINQ = {255, 15, 5, 10, 0};
+
+	/** Contour qui donne ce quart : cx 1 a l'est, cz 1 au sud. */
+	private static int quart(int q, int cx, int cz) {
+		int a = q >> (cx == 1 ? 0 : 2) & 1, b = q >> (cz == 1 ? 1 : 3) & 1, c = q >> (cx == 1 ? cz == 1 ? 4 : 7 : cz == 1 ? 5 : 6) & 1;
+		return a + b == 2 ? c == 1 ? 255 : 15 : a == 1 ? 5 : b == 1 ? 10 : 0;
+	}
+
+	/**
+	 * Dessus d'un sol. masque : numero du contour, place : rang du bloc dans le motif, n : taille du motif.
+	 * Poser ou retirer un bloc ne demande jamais une image nouvelle : toutes sont pretes des l'entree dans le monde.
+	 */
+	static void sol(Geo g, int base, int masque, int place, int n) {
+		int q = CONTOURS[masque];
+		int[] k = new int[4];
+		boolean un = true;
+		for (int i = 0; i < 4; i++) {
+			k[i] = quart(q, i % 2, i / 2);
+			un &= k[i] == k[0];
+		}
+		for (int i = 0; i < (un ? 1 : 4); i++) {
+			double x = un ? 0 : i % 2 * 0.5, z = un ? 0 : i / 2 * 0.5, l = un ? 1 : 0.5;
+			g.quad(v(x, 1, z), v(x + l, 1, z), v(x + l, 1, z + l), v(x, 1, z + l), base + MASQUES[k[i]] * n + place, new double[][] {{x, z}, {x + l, z}, {x + l, z + l}, {x, z + l}}, v(0, 1, 0));
+		}
+	}
+
+	/** Images a preparer pour un sol : {carreau, x, z}. */
+	public static List<int[]> sols(Piece p) {
+		boolean h = p == Piece.SOL_HONGRIE;
+		int[] q = h ? HONGRIE : PERIODES.get(Lot2.sol(p));
+		List<int[]> r = new ArrayList<>();
+		for (int m : CINQ) for (int z = 0; z < q[1]; z++) for (int x = 0; x < q[0]; x++) {
+			int c = h ? code("sol_hongrie", 0, 0) + (MASQUES[m] * q[1] + z) * q[0] + x : carreau(Lot2.sol(p), (MASQUES[m] * q[1] + z) * q[0] + x);
+			if (c >= 0) r.add(new int[] {c, x, z});
+		}
+		return r;
+	}
+
+	static final int[] HONGRIE = {2, 4};
+
 	/** Voisins de meme sol : est, sud, ouest, nord, puis les coins entre deux voisins. */
 	static int bords(Monde m, Donnee d, int x, int y, int z) {
 		int q = 0;
@@ -212,11 +256,6 @@ public final class Toiles {
 			if ((q >> s & 1) == 1 && (q >> (s + 1) % 4 & 1) == 1 && meme(m, d, x + a[0] + b[0], y, z + a[1] + b[1])) q |= 16 << s;
 		}
 		return q;
-	}
-
-	/** Carreau d'un sol a cet endroit, dessine aussi autour d'un tapis rond. */
-	static int solHongrie(int q, int x, int z) {
-		return code("sol_hongrie", 0, 0) + MASQUES[q] * 8 + Math.floorMod(z, 4) * 2 + Math.floorMod(x, 2);
 	}
 
 	static Site lire(Monde m, Donnee d, int x, int y, int z) {
@@ -491,8 +530,7 @@ public final class Toiles {
 			case SOL_HONGRIE -> {
 				for (int k = 0; k < 4; k++) g.quad(t(k, 0, 0, 0), t(k, 1, 0, 0), t(k, 1, 1, 0), t(k, 0, 1, 0), Atelier.P, n(k, 0, 0, -1));
 				g.sol(0, 0, 1, 1, 0, Atelier.P, false);
-				int c = a[0] * 8 + a[2] * 2 + a[1];
-				g.quad(v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1), code("sol_hongrie", 0, 0) + c, new double[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}, v(0, 1, 0));
+				sol(g, code("sol_hongrie", 0, 0), a[0], a[2] * 2 + a[1], 8);
 			}
 			case FENETRE_GOTHIQUE -> fenetre(g, a);
 			case CORNICHE_LEGERE -> corniche(g, a, "corniche_denticules");

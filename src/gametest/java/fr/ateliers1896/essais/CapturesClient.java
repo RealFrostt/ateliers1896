@@ -51,9 +51,12 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "n2-tapis-rond", 2746, SOL + 8, 7, 180, 48);
 			photo(jeu, solo, "n3-corniche", 2776.5, SOL + 1.6, 3.4, 150, -24);
 			photo(jeu, solo, "n4-chaises", 2706, SOL + 2.6, 15.5, 180, 16);
-			photo(jeu, solo, "n6-armoires", 2704, SOL + 3, -2.5, 180, 10);
-			photo(jeu, solo, "n7-bureaux", 2703, SOL + 2.6, 1.2, 180, 24);
-			photo(jeu, solo, "o3-poele", 3011.6, SOL + 1.7, 1.9, 145, 14);
+			photo(jeu, solo, "n6-armoires", 2703, SOL + 1.8, -4.2, 180, -2);
+			photo(jeu, solo, "n7-bureaux", 2706, SOL + 2.2, 0.6, 180, 26);
+			photo(jeu, solo, "o3-poele", 3012.3, SOL + 2.2, 2.6, 142, 26);
+			photo(jeu, solo, "o4-lits", 3041.5, SOL + 2.4, 5.6, 180, 24);
+			photo(jeu, solo, "o5-banquier", 3010.2, SOL + 2.0, -0.6, 170, 14);
+			photo(jeu, solo, "n8-pieds", 2709, SOL + 0.5, 13.4, 172, -4);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "o1-lampes", 3007, SOL + 2.6, 5.5, 180, 8);
 			photo(jeu, solo, "o2-reverberes", 3027, SOL + 2.8, 9, 180, 2);
@@ -218,6 +221,11 @@ public class CapturesClient implements FabricClientGameTest {
 		poser(monde, 3010, SOL, 0, tourne(bloc("poele"), Direction.SOUTH));
 		fr.ateliers1896.meubles.Meuble poele = (fr.ateliers1896.meubles.Meuble) bloc("poele");
 		poele.completer(monde, new BlockPos(3010, SOL, 0), tourne(poele, Direction.SOUTH));
+		for (int i = 0; i < 2; i++) {
+			fr.ateliers1896.meubles.Meuble lit = (fr.ateliers1896.meubles.Meuble) bloc("lit_simple");
+			monde.setBlock(new BlockPos(3041 + i, SOL, 1), tourne(lit, Direction.SOUTH), Block.UPDATE_ALL);
+			lit.completer(monde, new BlockPos(3041 + i, SOL, 1), tourne(lit, Direction.SOUTH));
+		}
 		int[] h = {1, 2, 3, 5};
 		for (int i = 0; i < 4; i++) for (int y = 0; y < h[i]; y++) {
 			monde.setBlock(new BlockPos(3018 + 2 * i, SOL + y, -1), tourne(bloc("reverbere"), Direction.SOUTH), Block.UPDATE_ALL);

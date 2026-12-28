@@ -370,7 +370,7 @@ public final class Lot2 {
 		return false;
 	}
 
-	private static String sol(Piece p) {
+	static String sol(Piece p) {
 		return "sol_" + p.id.substring(10);
 	}
 
@@ -394,7 +394,7 @@ public final class Lot2 {
 			case SOL -> {
 				int[] q = Toiles.PERIODES.get(sol(p));
 				bloc(g, false);
-				dessus(g, 1, Toiles.carreau(sol(p), (a[0] * q[1] + a[2]) * q[0] + a[1]), false, false, false);
+				Toiles.sol(g, Toiles.base(sol(p)), a[0], a[2] * q[0] + a[1], q[0] * q[1]);
 			}
 			case PLAFOND -> {
 				String n = plafond(p);
@@ -602,8 +602,8 @@ public final class Lot2 {
 		if (a[5] == 0) g.sol(0, 0, 1, 1, 0, P, false);
 		else {
 			Piece s = Piece.values()[a[5] - 1];
-			int[] q = Toiles.PERIODES.get(s == Piece.SOL_HONGRIE ? "" : sol(s));
-			dessus(g, 1, s == Piece.SOL_HONGRIE ? Toiles.solHongrie(a[6], a[7], a[8]) : Toiles.carreau(sol(s), (Toiles.MASQUES[a[6]] * q[1] + a[8]) * q[0] + a[7]), false, false, false);
+			int[] q = s == Piece.SOL_HONGRIE ? Toiles.HONGRIE : Toiles.PERIODES.get(sol(s));
+			Toiles.sol(g, Toiles.base(s == Piece.SOL_HONGRIE ? "sol_hongrie" : sol(s)), Toiles.MASQUES[a[6]], a[8] * q[0] + a[7], q[0] * q[1]);
 		}
 		int l = Math.max(1, a[1]), h = Math.max(1, a[3]), d = Math.min(ROND, Math.min(l, h)), i = a[1] == 0 ? 0 : a[2] - (l - d) / 2, j = a[1] == 0 ? 0 : a[4] - (h - d) / 2;
 		if (i < 0 || j < 0 || i >= d || j >= d) return;

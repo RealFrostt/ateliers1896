@@ -302,7 +302,7 @@ public class EssaisServeur {
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		// deux tables et deux vitrines se rattachent, puis se separent
 		BlockPos r = o.offset(0, 0, 2);
-		for (String nom : new String[] {"table_ronde", "vitrine_plate"}) {
+		for (String nom : new String[] {"table_ronde", "vitrine_plate", "lit_simple"}) {
 			fr.ateliers1896.meubles.Meuble t = (fr.ateliers1896.meubles.Meuble) bloc(nom);
 			int l = t.desc.large();
 			BlockPos a = r.offset(-2, 0, 0), b = a.offset(l, 0, 0);

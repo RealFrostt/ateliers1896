@@ -38,12 +38,14 @@ class Oeil:
         return (i.reshape(H,W),z.reshape(H,W),rgb.reshape(H,W,3) if coul else None)
     def points(s,mur=False,n=16):
         """positions d'oeil d'un joueur : tout autour, assis, debout, au-dessus, loin et pres"""
-        for d in(1.5,2.6):
-            for y in(.35,1.0,1.62,2.6)+((3.6,) if s.hi[1]>1.4 else ()):
+        for d in(1.1,2.6):
+            for y in(-1.1,-.35,.35,1.0,1.62,2.6)+((3.6,) if s.hi[1]>1.4 else ()):
                 for k in range(n):
-                    t=2*pi*(k+.31)/n;E=np.array([s.c[0]+sin(t)*(s.R*.75+d*.55),y if not mur else y-.4,s.c[2]+cos(t)*(s.R*.75+d*.55)])
+                    t=2*pi*(k+.31+(d>2)*.5)/n;R=s.R*.72+d*.5 if y>=0 else s.R*.45+d*.25;E=np.array([s.c[0]+sin(t)*R,y if not mur else y-.4,s.c[2]+cos(t)*R])
                     if mur and E[2]>.85: continue
-                    yield E,np.array([s.c[0],min(max(s.c[1],min(y,s.hi[1])*.55),s.hi[1]),s.c[2]])
+                    if ((E>s.lo-.1)&(E<s.hi+.1)).all(): continue
+                    yield E,np.array([s.c[0],min(max(s.c[1],min(y,s.hi[1])*.55),s.hi[1]) if y>=0 else s.lo[1]+.25*(s.hi[1]-s.lo[1]),s.c[2]])
+        if not mur: yield s.c-[0.01,s.R*1.9,.01],s.c
         if not mur: yield s.c+[0.01,s.R*2.2,.01],s.c
     def trous(s,mur=False,W=300):
         """par face : points ou l'on voit son envers en premier (somme), et le pire point de vue"""

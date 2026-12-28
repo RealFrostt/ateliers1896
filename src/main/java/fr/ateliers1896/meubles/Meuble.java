@@ -440,7 +440,7 @@ public class Meuble extends Block implements EntityBlock {
 		List<BlockPos> r = new ArrayList<>(List.of(b));
 		if (desc.pile()) for (Direction s : new Direction[] {Direction.UP, Direction.DOWN}) for (BlockPos p = b.relative(s); r.size() < 400 && mien(monde.getBlockState(p), e); p = p.relative(s)) r.add(p);
 		// une table allongee aussi ; deux armoires cote a cote se peignent chacune a part
-		if (desc.bout() || desc.joint == 1 && desc.id.startsWith("table")) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
+		if (desc.bout() || desc.joint == 1 && (desc.id.startsWith("table") || desc.id.equals("lit_simple"))) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
 			BlockPos p = b.relative(s);
 			for (int i = 0; i < 64 && mien(monde.getBlockState(p), e); i++, p = p.relative(s)) r.add(p);
 		}

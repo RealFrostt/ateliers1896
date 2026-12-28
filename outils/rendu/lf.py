@@ -1,137 +1,145 @@
-"""Luminaires du mod, en 3D tres legere (planche 5 validee, df.py) : le metal est une silhouette dessinee sur deux plans croises, seuls la cire, le verre et les abat-jour ont un volume.
+"""Luminaires du mod, en 3D legere (planche 5, df.py) : petits volumes fermes, peu de pans, modele par la lumiere peinte ; seules les volutes de fer plat et les flammes sont des plans.
 Un modele : 16 px par bloc, y=0 au sol, le mur en z=-8. pile : morceaux empilables (seul, droite=bas, milieu, gauche=haut) ; pend : pareil mais accroches au plafond (droite=le luminaire, au-dessus=la chaine)."""
 import numpy as np
 from math import *
 from mb import M
 import df
-from df import q,rgba,metal,fer_plat,spirale,courbe,flamme,sprite,vitre,FER,LAI,CUI,ARG,VER,FEU,ABJ,CIR
+from df import q,rgba,fer_plat,spirale,courbe,sprite,FER,LAI,CUI,ARG,VER,FEU,ABJ,CIR
 RAMPES=dict(ferl=FER,laiton=LAI,cuivrel=CUI,etain=ARG,verrel=VER,abat=ABJ);NOMS=dict(ferl='Fer',laiton='Laiton',cuivrel='Cuivre',etain='Étain',verrel='Abat-jour',abat='Abat-jour')
-def silh(L,mat,t=3.,H=None,W=None,graine=3):
-    """silhouette tournee : L = [(y, rayon)] en px ; 4 pixels par unite, lumiere a gauche, moulures marquees"""
-    y0,y1=L[0][0],L[-1][0];R=W/2 if W else max(r for _,r in L);h=int(round((y1-y0)*4));w=max(2,2*int(round(R*4)));ys=np.array([l[0] for l in L]);rs=np.array([l[1] for l in L]);yy=y1-(np.arange(h)+.5)/4;r=np.interp(yy,ys,rs);r=np.maximum(.25,np.round(r*4)/4)
-    x=(np.arange(w)+.5)/4-w/8;u=x[None]/r[:,None];k=t+.9-1.7*(u+.25)**2-.9*u;d=np.r_[r[1:]-r[:-1],0][:,None];k=k+np.where(d>.01,1.1,0)+np.where(np.r_[0,r[:-1]-r[1:]][:,None]>.01,-1.0,0)*1.;g=np.random.default_rng(graine).random((h,w));k+=np.where(g>.9,.7,np.where(g<.1,-.7,0));im=rgba(mat[np.clip(np.round(k),0,6).astype(int)]);im[np.abs(u)>1]=0;return im
-def croix(m,x,y,z,im,a0=pi/4,n=2):
-    h,w=im.shape[0]/4,im.shape[1]/8
-    for i in range(n): a=a0+pi*i/n;c,s=cos(a)*w,sin(a)*w;q(m,[(x-c,y,z-s),(x+c,y,z+s),(x+c,y+h,z+s),(x-c,y+h,z-s)],im,5)
+T8=2*pi/8
+def lisse(w,h,mat,k):
+    """plaque de metal poli : k(u,v) donne le ton, u de gauche a droite, v de bas en haut ; aucun bruit"""
+    w,h=max(1,int(round(w*4))),max(1,int(round(h*4)));y,x=np.mgrid[:h,:w];return rgba(mat[np.clip(np.round(np.broadcast_to(k((x+.5)/w,1-(y+.5)/h),(h,w))),0,6).astype(int)])
+def tourne(m,x,y,z,L,mat,n=6,t=3.,ph=.5,bas=1,haut=0,d=0):
+    """piece tournee, fermee : L = [(hauteur, rayon)] ; lumiere en haut a gauche, arete claire en haut de chaque moulure"""
+    P=lambda i,h,r:(x+r*sin(2*pi*(i+ph)/n),y+h,z+r*cos(2*pi*(i+ph)/n))
+    for (y0,r0),(y1,r1) in zip(L,L[1:]):
+        l=hypot(y1-y0,r1-r0);pente=(r0-r1)/l
+        for i in range(n):
+            a=2*pi*(i+ph+.5)/n;b=t+1.15*cos(a+.75)+1.1*pente;w=max(.3,2*max(r0,r1)*sin(pi/n));e=.8 if l>.9 else 0
+            q(m,[P(i,y0,r0),P(i+1,y0,r0),P(i+1,y1,r1),P(i,y1,r1)],lisse(w,max(.25,l),mat,lambda u,v,b=b,e=e,l=l:b+e*(v>1-.26/l)-e*.8*(v<.26/l)*(l>1.2)-.35*(u>.8)),d)
+    for c,(h,r),s_ in((bas,L[0],-1),(haut,L[-1],1)):
+        if not c or r<.2: continue
+        im=lisse(2*r,r,mat,lambda u,v,s_=s_:np.full(np.shape(u+v),t+(1.2 if s_>0 else -1.6)))
+        for i in range(0,n//2-1): f=[P(i,h,r),P(i+1,h,r),P(n-2-i,h,r),P(n-1-i,h,r)];q(m,f if s_>0 else f[::-1],im,d)
+def bloc(m,x0,y0,z0,x1,y1,z1,mat,t=3.,d=0,sans=''):
+    F=dict(f=([(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)],x1-x0,y1-y0,.6),b=([(x1,y0,z0),(x0,y0,z0),(x0,y1,z0),(x1,y1,z0)],x1-x0,y1-y0,-.3),l=([(x0,y0,z0),(x0,y0,z1),(x0,y1,z1),(x0,y1,z0)],z1-z0,y1-y0,.3),r=([(x1,y0,z1),(x1,y0,z0),(x1,y1,z0),(x1,y1,z1)],z1-z0,y1-y0,-.6),u=([(x0,y1,z1),(x1,y1,z1),(x1,y1,z0),(x0,y1,z0)],x1-x0,z1-z0,1.2),d=([(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)],x1-x0,z1-z0,-1.6))
+    for c,(p,w,h,b) in F.items():
+        if c in sans: continue
+        q(m,p,lisse(w,h,mat,lambda u,v,b=b,h=h:t+b+.8*(v>1-.26/max(h,.3))*(h>.8)-.3*(u>.8)),d)
+def bougie(m,x,y,z,h,r=1.,n=0): df.cire(m,x,y,z,h,r,n)
+def coupelle(m,x,y,z,mat,h=1.5,r=1.95,t=3.):
+    """porte-bougie : une coupe carree fermee, cinq faces"""
+    c=2**.5;P=lambda i,Y,R:(x+R*c*sin(2*pi*(i+.5)/4),y+Y,z+R*c*cos(2*pi*(i+.5)/4))
+    for i in range(4):
+        b=t+1.*cos(2*pi*(i+1)/4+.75);q(m,[P(i,0,.65),P(i+1,0,.65),P(i+1,h,r),P(i,h,r)],lisse(2*r,h*1.3,mat,lambda u,v,b=b:b-.9+2.4*(v>.68)-1.2*((v>.55)&(v<=.68))),0)
+    q(m,[P(0,h,r),P(1,h,r),P(2,h,r),P(3,h,r)] if False else [(x-r,y+h,z+r),(x+r,y+h,z+r),(x+r,y+h,z-r),(x-r,y+h,z-r)],lisse(2*r,2*r,mat,lambda u,v:t+1.2-1.1*((np.abs(u-.5)<.36)&(np.abs(v-.5)<.36))),0)
+def porte(m,x,y,z,h,n,mat=FER): coupelle(m,x,y,z,mat);bougie(m,x,y+1.5,z,h,1,n)
 def plan(m,x,y,z,im,a=0):
     h,w=im.shape[0]/4,im.shape[1]/8;c,s=cos(a)*w,sin(a)*w;q(m,[(x-c,y,z-s),(x+c,y,z+s),(x+c,y+h,z+s),(x-c,y+h,z-s)],im,5)
-def disque(m,x,y,z,r,mat,t=3.6,creux=0):
-    """plateau : une seule face, vue dessus et dessous"""
-    n=max(4,int(round(r*8)));yy,xx=np.mgrid[:n,:n];u,v=(xx-(n-1)/2)/(n/2),(yy-(n-1)/2)/(n/2);o=np.maximum(np.maximum(np.abs(u),np.abs(v)),(np.abs(u)+np.abs(v))/1.36);k=t+np.where(o>1-2.6/n*1.3,1.,0)-.8*(u+v)*.6-np.where((o<.62)&(creux>0),.9,0);im=rgba(mat[np.clip(np.round(k),0,6).astype(int)]);im[o>1]=0;q(m,[(x-r,y,z+r),(x+r,y,z+r),(x+r,y,z-r),(x-r,y,z-r)],im,5)
-def bougie(m,x,y,z,h,r=1.,n=0): df.cire(m,x,y,z,h,r,n)
-def pans(m,x,z,L,n,mat,im,d=0,ph=.5):
-    """tronc a n pans, une image pour toute la hauteur d'un pan ; L : deux (y, rayon)"""
-    P=lambda i,y,r:(x+r*sin(2*pi*(i+ph)/n),y,z+r*cos(2*pi*(i+ph)/n));(y0,r0),(y1,r1)=L
-    for i in range(n): q(m,[P(i,y0,r0),P(i+1,y0,r0),P(i+1,y1,r1),P(i,y1,r1)],im(i) if callable(im) else im,d)
-def bandes(w,h,mat,B,t=3.):
-    """pan de metal mouluree : B = [(hauteur 0-1, ton)]"""
-    im=metal(w*4,h*4,mat,t);H_=im.shape[0];y=1-(np.arange(H_)+.5)/H_;k=np.interp(y,[b[0] for b in B],[b[1] for b in B]);g=np.random.default_rng(5).random(im.shape[:2]);s=np.round(k[:,None]+np.where(g>.9,.7,np.where(g<.1,-.7,0))+np.where(np.arange(im.shape[1])==0,.7,0)[None]).astype(int);return rgba(mat[np.clip(s,0,6)])
-def lanterne(m,x,y,z,mat=FER,r0=2.,r1=2.9,h=6.4,culot=1):
-    C=2**.5
-    if culot: croix(m,x,y-3.4,z,silh([(0,.25),(.5,.6),(1,.3),(1.7,.8),(2.3,.4),(2.5,.5),(3.4,2.)],mat));y0=y
-    q(m,[(x-r0-.4,y,z-r0-.4),(x+r0+.4,y,z-r0-.4),(x+r0+.4,y,z+r0+.4),(x-r0-.4,y,z+r0+.4)],metal((r0+.4)*8,(r0+.4)*8,mat,2.2),1)
-    v=vitre((r0+r1)*4,h*4,mat);v=np.vstack([v,np.repeat(metal(v.shape[1],3,mat,3.4),1,0)]);pans(m,x,z,[(y,r0*C),(y+h+.7,r1*C)],4,mat,v,3)
-    T=y+h+.7;t=bandes(2*(r1+.9),3,mat,[(0,4.6),(.12,2.2),(.2,3.8),(.45,3.),(.5,4.),(.95,2.4),(1,4)]);pans(m,x,z,[(T,(r1+.9)*C),(T+1.9,1.4*C)],4,mat,t,1)
-    s=silh([(0,1.5),(.35,1.6),(.4,1.3),(1.3,1.3),(1.35,1.7),(1.7,1.7),(1.75,1.),(2.4,.7),(2.8,.35),(3.2,.7),(3.6,.6),(3.9,.25)],mat,3.4,graine=4);croix(m,x,T+1.8,z,s,0);return T+5.6
 def chaine(m,y0,y1,x=0,z=0):
-    n=max(2,int(round((y1-y0)*4)));im=sprite([['.aa.','a..b','a..b','.bb.','.ab.','.ab.','.ab.'][i%7] for i in range(n)],{'a':'525a63','b':'2c3138'});croix(m,x,y0,z,im)
+    n=max(2,int(round((y1-y0)*4)));im=sprite([['.aa.','a..b','a..b','.bb.','.ab.','.ab.','.ab.'][i%7] for i in range(n)],{'a':'525a63','b':'2c3138'})
+    for a in(pi/4,-pi/4): plan(m,x,y0,z,im,a)
+def verre4(m,x,y,z,r0,r1,h,mat):
+    """quatre carreaux lumineux dans leurs montants"""
+    c=2**.5;P=lambda i,Y,R:(x+R*c*sin(2*pi*(i+.5)/4),y+Y,z+R*c*cos(2*pi*(i+.5)/4));w=int(round((r0+r1)*4));hh=int(round(h*4));yy,xx=np.mgrid[:hh,:w];u=(xx-(w-1)/2)/(w/2);v=(yy-(hh-1)*.55)/(hh/2);k=6.3-2.6*np.hypot(u,v)**1.6;im=rgba(FEU[np.clip(np.round(k),0,6).astype(int)]);d=np.abs(xx-(w-1)/2)
+    f=(xx<2)|(xx>=w-2)|(yy<2)|(yy>=hh-2)|(yy<2+np.clip((d-w*.18)/(w*.32),0,1)**1.4*hh*.16);g=np.where((xx==0)|(yy==0),4,np.where((xx==1)|(yy>=hh-1),2,3));im[f,:3]=mat[g][f]
+    for i in range(4): q(m,[P(i,0,r0),P(i+1,0,r0),P(i+1,h,r1),P(i,h,r1)],im,3)
+def lanterne(m,x,y,z,mat=FER,r0=2.,r1=2.9,h=6.4,culot=1):
+    c=2**.5
+    if culot: tourne(m,x,y-3,z,[(0,.15),(.9,.75),(1.7,.35),(3,(r0+.5)*c)],mat,4,bas=0)
+    else: tourne(m,x,y-.8,z,[(0,(r0+.6)*c),(.8,(r0+.6)*c)],mat,4,haut=1)
+    verre4(m,x,y,z,r0,r1,h,mat);T=y+h
+    tourne(m,x,T,z,[(0,r1*c),(0,(r1+.9)*c),(.6,(r1+.9)*c),(1.9,(r1-.7)*c),(2.5,1.35*c),(3.4,1.35*c),(3.4,1.6*c),(3.9,1.6*c),(4.6,.6*c),(5.2,.35),(5.8,.62),(6.4,.1)],mat,4,bas=0);return T+6.2
 def potence():
-    m=M();t=lanterne(m,0,2,1.6,r0=1.8,r1=2.6,h=5.6);w,h=12,13
-    im=fer_plat(w,h,[([(0,11.7),(12,12)],3.6),(courbe((0,.8),(4.6,1.2),(6.2,6.2),(9,8),(9.6,11.8)),2.8),(spirale(3.5,7.4,3.1,-pi*.62,1.35),2.4),(spirale(7.2,9.4,1.4,pi*.9,1.1,-1),1.8)],points=[(5.9,4.8,.6),(9.6,11.9,.8)]);q(m,[(0,2.6,-8),(0,2.6,4),(0,15.6,4),(0,15.6,-8)],im,5)
-    q(m,[(-.6,14.65,4),(.6,14.65,4),(.6,14.65,-8),(-.6,14.65,-8)],metal(5,48,FER,3.8),5)
-    for y,g in((12.6,3.4),(2.4,2.4)): q(m,[(-1.2,y,-7.9),(1.2,y,-7.9),(1.2,y+g,-7.9),(-1.2,y+g,-7.9)],metal(10,g*4,FER,3),5)
-    return m
+    m=M();t=lanterne(m,0,2.6,1.4,r0=1.7,r1=2.5,h=5.2);w,h=11,12;y=14.2
+    im=fer_plat(w,h,[(courbe((0,.8),(4.6,1.2),(6.,6.2),(8.4,8),(8.8,11.6)),2.8),(spirale(3.4,7.2,3.,-pi*.62,1.35),2.4),(spirale(6.6,9.2,1.4,pi*.9,1.1,-1),1.8)],points=[(5.7,4.8,.6)]);q(m,[(0,y-11.4,-8),(0,y-11.4,3),(0,y+.6,3),(0,y+.6,-8)],im,5)
+    bloc(m,-.45,y,-7.4,.45,y+.9,2.6,FER,3.4,sans='b');bloc(m,-1.2,y-1.4,-8,1.2,y+1.6,-7.4,FER,3,sans='b');bloc(m,-1.1,2.4,-8,1.1,4.6,-7.4,FER,3,sans='b');return m
 def suspendue(p):
     m=M()
     if p in('milieu','gauche'): chaine(m,0,16);return m
-    t=lanterne(m,0,3.2,0,r0=2,r1=2.9,h=5.6);chaine(m,t-1,16);return m
+    t=lanterne(m,0,3,0,r0=2,r1=2.9,h=5.2);chaine(m,t-.4,16);return m
 def posee():
-    m=M();lanterne(m,0,.75,0,culot=0,r0=2.2,r1=3.1,h=6.6);r=2.6
-    for i in range(4): a=pi/2*i;c,s=cos(a),sin(a);q(m,[(-r*c+r*s,0,r*s+r*c),(r*c+r*s,0,-r*s+r*c),(r*c+r*s,.78,-r*s+r*c),(-r*c+r*s,.78,r*s+r*c)],metal(r*8,3,FER,3.2),0)
-    plan(m,0,9.6,0,fer_plat(6.4,5.6,[(courbe((.6,0),(.2,6.8),(6.2,6.8),(5.8,0)),2.2)]),0);return m
-def porte(m,x,y,z,h,n,mat=FER,pied=2.2,mur=0):
-    """bougie, sa coupelle et son pied"""
-    if pied: croix(m,x,y,z,silh([(0,.5),(pied*.4,.8),(pied*.5,1.3),(pied*.7,1.3),(pied*.75,.7),(pied,.9)],mat,graine=n))
-    disque(m,x,y+pied,z,1.95,mat,3.8,1);bougie(m,x,y+pied+.02,z,h,1,n)
+    m=M();lanterne(m,0,.8,0,culot=0,r0=2.2,r1=3.1,h=6.4);plan(m,0,9.4,0,fer_plat(6.4,5.4,[(courbe((.5,0),(.1,6.6),(6.3,6.6),(5.9,0)),2.6)]),0);return m
 def au_mur(L):
     m=M()
-    for i,(x,y,z,h) in enumerate(L):
-        porte(m,x,y,z,h,i);b=z+8;q(m,[(x,y-.6,-8),(x,y-.6,z),(x,y+1.4,z),(x,y+1.4,-8)],fer_plat(b,2,[(courbe((0,1.5),(b*.5,.2),(b,1.)),2.8)]),5);q(m,[(x-1.1,y-1,-7.9),(x+1.1,y-1,-7.9),(x+1.1,y+2.2,-7.9),(x-1.1,y+2.2,-7.9)],metal(9,13,FER,3),5)
+    for i,(x,y,z,h) in enumerate(L): bloc(m,x-.5,y+.1,-7.4,x+.5,y+1.1,z-.5,FER,3,sans='bf');tourne(m,x,y-1.2,z,[(0,.1),(.7,.6),(1.2,.9)],FER,4,bas=0);porte(m,x,y,z,h,i);bloc(m,x-1.2,y-1.3,-8,x+1.2,y+2.3,-7.4,FER,3,sans='b')
     return m
 def bougeoir():
-    m=M();croix(m,0,0,0,silh([(0,2.8),(.45,2.8),(.6,1.7),(1.4,.9),(2.2,.8),(2.7,1.6),(2.8,2.4),(3.2,3.8)],ARG,3.4));disque(m,0,.3,0,2.7,ARG,3);disque(m,0,3.2,0,3.9,ARG,3.8,1);bougie(m,0,3.22,0,6.2,1.05,1);plan(m,-5.6,.4,0,fer_plat(5,5,[(spirale(1.9,2.4,1.9,.2,1.15,1,.45),2.3),([(3.6,3.4),(5,3.6)],2.3)],ARG));return m
+    m=M();tourne(m,0,0,0,[(0,2.7),(.6,2.7),(1.4,1.),(2.2,.8),(3,2.9),(3.6,3.9),(4,3.9),(3.6,2.9),(3.6,1.5),(4.6,1.4)],ARG,8,3.3,haut=1);bougie(m,0,4.4,0,6,1.,1)
+    im=fer_plat(4.6,4.6,[(spirale(2.3,2.3,1.75,0,1.05,1,.9),2.6)],ARG);plan(m,-5.9,1.2,0,im);return m
+def fut_(m,y0,y1,r=.75,nœuds=(),n=4):
+    L=[(y0,r)]
+    for k in nœuds: L+=[(k-.6,r),(k-.25,r*1.75),(k+.25,r*1.75),(k+.6,r)]
+    tourne(m,0,0,0,L+[(y1,r)],FER,n,bas=0)
+def bras(m,y,dy=0,a=0,w=14):
+    im=fer_plat(w,6.4,[(courbe((1.4,6.4),(1,.6),(w*.4,.4),(w/2,2.6)),3.2),(courbe((w-1.4,6.4),(w-1,.6),(w*.6,.4),(w/2,2.6)),3.2),(spirale(w*.33,3.6,1.3,-pi*.7,1.2),2),(spirale(w*.67,3.6,1.3,-pi*.3,1.2,-1),2)]);plan(m,0,y+dy,0,im,a)
 def chandelier():
-    m=M();r=2.9
-    for i in range(4): a=pi/2*i;c,s=cos(a),sin(a);q(m,[(-r*c+r*s,0,r*s+r*c),(r*c+r*s,0,-r*s+r*c),(r*c+r*s,.8,-r*s+r*c),(-r*c+r*s,.8,r*s+r*c)],metal(r*8,3,FER,3.2),0)
-    q(m,[(-r,.8,r),(r,.8,r),(r,.8,-r),(-r,.8,-r)],metal(r*8,r*8,FER,3.8),0)
-    croix(m,0,.8,0,silh([(0,2.),(.6,1.9),(.7,.9),(2.4,.7),(2.6,1.3),(3.4,1.3),(3.6,.7),(6.4,.7),(6.9,1.3),(7.4,1.3),(7.6,.9)],FER))
-    plan(m,0,2.4,0,fer_plat(13,6,[(courbe((1.5,5.8),(1.3,.4),(5.4,1.2),(6.5,3.2)),2.8),(courbe((11.5,5.8),(11.7,.4),(7.6,1.2),(6.5,3.2)),2.8),(spirale(4.4,3.6,1.1,-pi*.8,1.1),1.6),(spirale(8.6,3.6,1.1,-pi*.2,1.1,-1),1.6)]))
-    porte(m,0,8.4,0,5,0,pied=0);porte(m,-5,8.2,0,3.6,1,pied=0);porte(m,5,8.2,0,3.6,2,pied=0);return m
+    m=M();tourne(m,0,0,0,[(0,4.1),(.7,4.1),(1.3,2.6),(1.9,1.1)],FER,4);fut_(m,1.9,7.6,.75,(4.6,));bras(m,2.2,w=13);porte(m,0,7.6,0,4.8,0);porte(m,-5.1,7.6,0,3.4,1);porte(m,5.1,7.6,0,3.4,2);return m
 def lampe():
-    m=M();disque(m,0,.45,0,2.9,LAI,3);croix(m,0,0,0,silh([(0,2.9),(.6,2.9),(.7,2.1),(1.4,1.7),(2,.6),(3.4,.6),(3.8,1.3),(4.6,1.8),(5.4,1.7),(6.4,.8),(6.6,1.),(7,.5),(13.6,.4),(14.4,.4),(14.5,.8),(15.1,.7),(15.8,.25)],LAI,3.2))
-    f=df.pan(ABJ,LAI);im=f(0,5.9*2*sin(pi/8)*4,25);pans(m,0,0,[(8.2,5.9),(14,3.1)],8,LAI,im,5)
-    k=np.full((22,22),5.6);q(m,[(-2.7,11,2.7),(2.7,11,2.7),(2.7,11,-2.7),(-2.7,11,-2.7)],rgba(FEU[k.astype(int)]),5);return m
+    m=M();tourne(m,0,0,0,[(0,2.9),(.7,2.9),(1.3,1.7),(2.1,.7),(3.4,.6),(4.5,1.8),(5.4,1.6),(6.6,.6),(8.8,.5)],LAI,8,2.8)
+    w=5.9*2*sin(pi/8);H_=int(6.6*4);W_=int(round(w*4));y,x=np.mgrid[:H_,:W_];k=5.6-2.4*np.abs(y/H_-.6)**1.2*1.7-np.where(x%3==0,.9,0);im=rgba(ABJ[np.clip(np.round(k),0,6).astype(int)]);im[:2,:,:3]=LAI[4];im[2,:,:3]=LAI[2];im[-3,:,:3]=LAI[4];im[-2:,:,:3]=np.where((x[-2:]%2==0)[...,None],LAI[5],LAI[3])
+    P=lambda i,h,r:(r*sin(2*pi*(i+.5)/8),h,r*cos(2*pi*(i+.5)/8))
+    for i in range(8): q(m,[P(i,8.2,5.9),P(i+1,8.2,5.9),P(i+1,14,3.1),P(i,14,3.1)],im,5)
+    for i in range(3): q(m,[P(i,13.4,3.1),P(i+1,13.4,3.1),P(6-i,13.4,3.1),P(7-i,13.4,3.1)],lisse(6,2,FEU,lambda u,v:np.full(np.shape(u+v),5.)),5)
+    tourne(m,0,13.4,0,[(0,.5),(.8,.5),(1.2,.9),(1.8,.8),(2.4,.1)],LAI,4,3.4,bas=0);return m
 def banquier():
-    m=M();disque(m,0,.4,-.4,3.2,LAI,3);croix(m,0,0,-.4,silh([(0,3.2),(.6,3.2),(.7,2.2),(1.2,1.6),(1.7,.7),(4,.55),(4.1,1.),(5,1.),(5.1,.55),(10.6,.5)],LAI,3.2));P=[(3.7,8.4),(3,10.7),(0,11.9),(-3,10.7),(-3.7,8.4)];L=6;R0=np.random.default_rng(8)
-    for i,((z0,y0),(z1,y1)) in enumerate(zip(P,P[1:])):
-        w=L*8;h=int(round(hypot(z1-z0,y1-y0)*4));y,x=np.mgrid[:h,:w];k=np.array([3.2,4.2,3.4,2.2])[i]+np.where((np.abs(x-w*.24)<3)&(i<2),1.4,0)+np.where(R0.random((h,w))>.94,.7,0)
-        if i in(0,3): k=np.where(y>=h-3,5.4,k)
-        im=rgba(VER[np.clip(np.round(k),0,6).astype(int)]);im[:,[0,-1],:3]=LAI[4]
-        if i in(0,3): im[-1,:,:3]=LAI[5]
-        q(m,[(-L,y0,z0),(L,y0,z0),(L,y1,z1),(-L,y1,z1)],im,5 if i in(0,3) else 1)
-    pt=np.array(P)
-    for s in(-1,1):
-        w,h=30,14;y,x=np.mgrid[:h,:w];zz=(x+.5)/4-3.75;yy=8.4+(h-y-.5)/4;top=np.interp(zz,pt[::-1,0],pt[::-1,1]);im=rgba(VER[np.clip(np.round(3.2-(yy-8.4)*.3-(s<0)*.6),0,6).astype(int)]);im[(yy>top-.35)|(yy<8.7),:3]=LAI[4];im[yy>top]=0;im[np.abs(zz)>3.72]=0;q(m,[(s*L,8.4,-3.75),(s*L,8.4,3.75),(s*L,11.9,3.75),(s*L,11.9,-3.75)],im,5)
-    y,x=np.mgrid[:28,:48];k=6.2-np.hypot((x-23.5)/24,(y-13.5)/14)*2.4;q(m,[(-L,9.1,3.3),(L,9.1,3.3),(L,9.1,-3.3),(-L,9.1,-3.3)],rgba(FEU[np.clip(np.round(k),0,6).astype(int)]),5);return m
-FR=1.15
-def fut(m,y0,y1):
-    n=6;w=2*FR*sin(pi/n)*4
-    pans(m,0,0,[(y0,FR),(y1,FR)],n,CUI,lambda i:rgba(CUI[np.clip(np.round(metal_ton(w,(y1-y0)*4,2.8+1.*cos(2*pi*(i+1)/n+.7),i)),0,6).astype(int)]))
-def metal_ton(w,h,t,g):
-    w,h=max(1,int(round(w))),max(1,int(round(h)));k=np.full((h,w),float(t));k[:,0]+=.8;k[:,-1]-=.7;r=np.random.default_rng(g).random((h,w));return k+np.where(r>.9,.8,np.where(r<.1,-.8,0))
+    """pied de laiton a gradins, col, bras en etrier et abat-jour de verre vert en demi-cylindre"""
+    m=M();Z=-.3;tourne(m,0,0,Z,[(0,3.3),(.6,3.3),(1.,2.7),(1.5,2.5),(2.1,1.),(3,.6)],LAI,8,2.9);tourne(m,0,3,Z,[(0,.6),(1.8,.5),(2.2,1.),(2.8,1.),(3.2,.5),(7.6,.45)],LAI,6,3.,bas=0)
+    L=5.8;n=7;R=3.5;y0=8.2;P=[(R*cos(pi*i/n),y0+3.1*sin(pi*i/n)) for i in range(n+1)]
+    for i,((z0,a),(z1,b)) in enumerate(zip(P,P[1:])):
+        l=hypot(z1-z0,b-a);s=(i+.5)/n;t=1.5+3.*exp(-((s-.36)/.2)**2)
+        def k(u,v,t=t,i=i): c=t+1.3*np.exp(-((u-.2)/.05)**2)*(i<4)+.5*np.exp(-((u-.27)/.02)**2)*(i<4);return np.where((u<.022)|(u>.978),0,c)
+        im=lisse(2*L,l,VER,k);w=im.shape[1];im[:,[0,1,-2,-1],:3]=LAI[[4,3,3,4]]
+        if i in(0,n-1): im[-1 if i==0 else 0,:,:3]=LAI[5];im[-2 if i==0 else 1,:,:3]=LAI[3]
+        q(m,[(-L,a,z0),(L,a,z0),(L,b,z1),(-L,b,z1)],im,5 if i in(0,n-1) else 1)
+    for s in(-1,1):                                            # joues pleines, cerclees de laiton
+        w,h=28,13;y,x=np.mgrid[:h,:w];zz=(x+.5)/4-3.5;yy=(h-y-.5)/4;d=(zz/3.5)**2+(yy/3.1)**2;im=rgba(VER[np.clip(np.round(2.6-.9*d+(s<0)*.5),0,6).astype(int)]);r=(d>.74)|(yy<.5);im[r,:3]=LAI[np.where(d>.9,4,3)[r]]
+        T=[(s*L,y0+3.1*sin(pi*i/n),R*cos(pi*i/n)) for i in range(n+1)];U=lambda p:((p[2]+3.5)/7,1-(p[1]-y0)/3.25)
+        for i in range(3):
+            f=[T[i],T[i+1],T[n-1-i],T[n-i]];f=f if s<0 else f[::-1];m.f.append((np.array(f,float),im,np.array([U(p) for p in f]),1))
+        tourne(m,s*(L+.25),y0+.5,0,[(0,.55),(1.1,.55)],LAI,4,3.2,haut=1)
+    k=lambda u,v:6.2-np.hypot((u-.5)*2,(v-.5)*2)*2.;q(m,[(-L+.1,y0+.35,3.4),(L-.1,y0+.35,3.4),(L-.1,y0+.35,-3.4),(-L+.1,y0+.35,-3.4)],lisse(2*L,6.8,FEU,k),5)
+    im=sprite(['b','a','b','a','b','a','b','a','b','a','c','c'],{'a':'c99d4e','b':'7d5727','c':'ecca80'});q(m,[(2.2,y0-2.6,2.2),(2.45,y0-2.6,2.2),(2.45,y0+.4,2.2),(2.2,y0+.4,2.2)],im,5);return m
 def reverbere(p):
-    m=M();n=6
-    if p in('seul','droite'):
-        b=0 if p=='droite' else 0;H_=11 if p=='droite' else 2.6
-        if p=='droite':
-            pans(m,0,0,[(0,4.7),(3.4,4.3)],n,CUI,bandes(4.6,3.4,CUI,[(0,2),(.08,4),(.5,3),(.55,4.4),(.62,2),(.7,3.4),(1,4.6)]));pans(m,0,0,[(3.4,3.5),(9.4,2.2)],n,CUI,bandes(3,6,CUI,[(0,2),(.12,3.2),(.8,3),(.86,4.8),(.92,2),(1,4.4)]));disque(m,0,3.4,0,3.9,CUI,3.6);croix(m,0,9.4,0,silh([(0,2.4),(.3,2.8),(1,2.8),(1.2,1.9),(1.6,1.9),(1.8,1.2)],CUI,3.4));fut(m,9.4,16)
-        else: pans(m,0,0,[(0,3.4),(2,2.)],n,CUI,bandes(3.2,2.2,CUI,[(0,2),(.1,4.4),(.5,3),(.6,4.4),(1,3)]))
-    if p=='milieu': fut(m,0,16);return m
-    if p in('seul','gauche'):
-        croix(m,0,0,0,silh([(0,1.15),(.4,1.15),(.5,1.8),(1.1,1.9),(1.2,1.2),(1.9,1.3),(2.1,2.1),(2.8,2.4)],CUI,3.2));disque(m,0,2.75,0,2.5,CUI,2.6);Y=2.75;g=vitre(3.1*4,8*4,CUI,0);g=np.vstack([metal(g.shape[1],2,CUI,3),g]);pans(m,0,0,[(Y,2.4),(Y+8,3.8)],n,CUI,g,3);T=Y+7.9
-        pans(m,0,0,[(T,4.9),(T+1.6,3.5)],n,CUI,bandes(4.6,2.2,CUI,[(0,4.8),(.14,2),(.25,4),(.8,3),(1,4.4)]),1);pans(m,0,0,[(T+1.6,3.),(T+3.4,1.3)],n,CUI,bandes(3,2.4,CUI,[(0,2),(.15,3.8),(.8,3),(1,4.6)]),1);disque(m,0,T+1.55,0,3.2,CUI,3.);croix(m,0,T+3.3,0,silh([(0,1.4),(.3,1.4),(.9,.6),(1.2,.5),(1.7,1.),(2.2,.8),(2.8,.25)],CUI,3.6))
-    return m
+    m=M();n=6;fr=1.1
+    if p=='milieu': tourne(m,0,0,0,[(0,fr),(16,fr)],CUI,n,2.8,bas=0);return m
+    if p=='droite': tourne(m,0,0,0,[(0,4.5),(1.8,4.5),(2.5,3.3),(3.2,3.1),(8.6,2.),(9,2.7),(9.9,2.7),(10.8,fr),(16,fr)],CUI,n,2.7);return m
+    Y=0
+    if p=='seul': tourne(m,0,0,0,[(0,3.6),(1,3.6),(1.8,2.)],CUI,n,2.7,haut=1);Y=.6
+    tourne(m,0,Y,0,[(0,fr),(.8,fr),(1.3,1.9),(1.9,1.9),(2.6,2.5)],CUI,n,3.,bas=0,haut=1);Y+=2.6;h=7.4;r0,r1=2.35,3.7;P=lambda i,H,r:(r*sin(2*pi*(i+.5)/n),H,r*cos(2*pi*(i+.5)/n))
+    w,hh=int(round((r0+r1)*4*sin(pi/n)*1.)),int(h*4);yy,xx=np.mgrid[:hh,:w];k=6.3-2.4*np.hypot((xx-(w-1)/2)/(w/2),(yy-hh*.55)/(hh/2))**1.6;im=rgba(FEU[np.clip(np.round(k),0,6).astype(int)]);f=(xx<1)|(xx>=w-1)|(yy<2)|(yy>=hh-2);im[f,:3]=CUI[np.where((xx==0)|(yy==0),5,3)][f]
+    for i in range(n): q(m,[P(i,Y,r0),P(i+1,Y,r0),P(i+1,Y+h,r1),P(i,Y+h,r1)],im,3)
+    tourne(m,0,Y+h,0,[(0,r1),(0,4.8),(.7,4.8),(1.8,3.3),(2.3,3.3),(3.4,1.5),(4,1.5),(4.8,.5),(5.4,.85),(6,.1)],CUI,n,3.1,bas=0);return m
 def lustre(p):
     m=M()
     if p in('milieu','gauche'): chaine(m,0,16);return m
-    R,n,y=11.,8,.6
+    R,n,y=10.6,8,1.;P=lambda t,r,Y:(r*sin(t),Y,r*cos(t));w=2*R*sin(pi/n)
     for i in range(n):
-        a,b=[2*pi*(i+j)/n for j in(0,1)];p_=lambda t,r,Y:(r*sin(t),Y,r*cos(t));im=metal(2*R*sin(pi/n)*4,8,FER,3.2);im[3,3::8,:3]=FER[6];im[4,3::8,:3]=FER[1];q(m,[p_(a,R,y),p_(b,R,y),p_(b,R,y+2),p_(a,R,y+2)],im,1);x,_,z=p_(a,R,0);disque(m,x,y+2,z,1.95,FER,3.8,1);bougie(m,x,y+2.02,z,[4.6,3.8,5.2][i%3],1,i)
-    A=13.4;W,H_=int(R*8),int((A+.6+1.6)*4)
+        a,b=[2*pi*(i+j)/n for j in(0,1)]
+        def ext(t):
+            im=lisse(w,1.8,FER,lambda u,v:t+1.*(v>.86)-.8*(v<.14));im[3,3::8,:3]=FER[6];im[4,3::8,:3]=FER[1];return im
+        q(m,[P(a,R+.5,y),P(b,R+.5,y),P(b,R+.5,y+1.8),P(a,R+.5,y+1.8)],ext(3.2),0);q(m,[P(b,R-.5,y),P(a,R-.5,y),P(a,R-.5,y+1.8),P(b,R-.5,y+1.8)],ext(2.3),0)
+        for s,Y in((1,y+1.8),(-1,y)): f=[P(a,R+.5,Y),P(b,R+.5,Y),P(b,R-.5,Y),P(a,R-.5,Y)];q(m,f if s>0 else f[::-1],lisse(w,1,FER,lambda u,v:np.full(np.shape(u+v),4.2 if s>0 else 1.4)),0)
+        x,_,z=P(a,R,0);porte(m,x,y+1.8,z,[4.4,3.6,5.][i%3],i)
     for k in range(2):
-        l=[([(0,2),(R*2,2)],3),(spirale(5.2,4.2,1.9,-pi/2,1.2),2),(spirale(R*2-5.2,4.2,1.9,-pi/2,1.2,-1),2)];im=fer_plat(R*2,H_/4,l);c=silh([(0,.25),(.5,.9),(1.2,1.4),(2.4,1.2),(3,.6),(H_/4-1.6,.5),(H_/4-1.5,1.2),(H_/4-.6,1.2),(H_/4,.4)],FER,graine=k);x0=W//2-c.shape[1]//2;s=im[-c.shape[0]:,x0:x0+c.shape[1]];s[c[...,3]>0]=c[c[...,3]>0]
-        for i in range(H_):                                    # deux chainettes tendues de l'anneau au moyeu
-            f=(i-5)/(H_-14)
-            if not 0<=f<=1: continue
-            for s_ in(-1,1):
-                xx=int(W/2+s_*(1.5+f*(W/2-4)));e=FER[4] if i%4<3 else FER[2]
-                for d in(0,1):
-                    if (i%4!=3 or d==0) and 0<=xx+d<W and im[i,xx+d,3]==0: im[i,xx+d]=(*e,255)
-        plan(m,0,y-1.6,0,im,pi/4+pi/2*k)
-    chaine(m,y-1.6+H_/4-.3,16);return m
+        a=pi/4+pi/2*k;im=fer_plat(R*2,6,[([(0,.9),(R*2,.9)],3.4),(spirale(5,3.1,1.9,-pi/2,1.2),2.2),(spirale(R*2-5,3.1,1.9,-pi/2,1.2,-1),2.2)]);plan(m,0,y,0,im,a)
+        for s in(-1,1):                                        # quatre chaines, de l'anneau au moyeu
+            c,d=s*sin(a+pi/2)*R*.97,s*cos(a+pi/2)*R*.97;l=int(hypot(R,12)*4);ch=sprite([['.a.','a.b','a.b','.b.','.a.','.b.'][i%6] for i in range(l)],{'a':'6d747c','b':'2c3138'});ex,ez=cos(a+pi/2)*.4,-sin(a+pi/2)*.4;q(m,[(c-ex,y+1.6,d-ez),(c+ex,y+1.6,d+ez),(ex,14.2,ez),(-ex,14.2,-ez)],ch,5)
+    tourne(m,0,0,0,[(-1,.1),(-.2,.9),(.6,1.5),(2.2,1.2),(3,.5),(13.6,.5),(13.8,1.2),(14.8,1.2),(15.2,.4)],FER,6,3.,bas=0);chaine(m,14.8,16);return m
 def candelabre(p):
-    m=M();pied=lambda h:(lambda im:im)(None)
-    def fus(H_,bas,nœud=1):
-        """pieds et fut sur une meme image"""
-        W=12;L=[(courbe((1,.6),(1.2,4.6),(5,2.2),(6,5.6)),3.2),(courbe((11,.6),(10.8,4.6),(7,2.2),(6,5.6)),3.2)] if bas else [];im=fer_plat(W,H_,L,points=[(1.1,.8,.75),(10.9,.8,.75)] if bas else []);y0=4.4 if bas else 0;prof=[(y0,.8),(H_/2-.6,.75),(H_/2-.5,1.3),(H_/2+.5,1.3),(H_/2+.6,.75),(H_,.8)] if H_>9 else [(y0,.8),(H_,.8)];c=silh(prof,FER);x0=im.shape[1]//2-c.shape[1]//2;s=im[:c.shape[0],x0:x0+c.shape[1]];s[c[...,3]>0]=c[c[...,3]>0]
+    m=M()
+    def pieds():
+        im=fer_plat(12,6,[(courbe((1,.6),(1.2,4.6),(5,2.2),(6,5.6)),3.8),(courbe((11,.6),(10.8,4.6),(7,2.2),(6,5.6)),3.8)],points=[(1.1,.8,.8),(10.9,.8,.8)])
         for a in(pi/4,-pi/4): plan(m,0,0,0,im,a)
-    if p in('droite','milieu'): fus(16,p=='droite');return m
-    if p=='seul': fus(6,1)
-    croix(m,0,0 if p=='gauche' else 5,0,silh([(0,.8),(3,.75),(3.1,1.4),(4.2,1.4),(4.3,.75),(9,.8),(9.4,1.4),(9.9,1.4),(10,.9)] if p=='gauche' else [(0,.8),(3.6,.8),(4,1.4),(4.9,1.4),(5,.9)],FER));B=10 if p=='gauche' else 10
-    im=fer_plat(14,7,[(courbe((1.4,6.8),(1,.6),(5.6,.4),(7,3)),2.8),(courbe((12.6,6.8),(13,.6),(8.4,.4),(7,3)),2.8),(spirale(4.6,3.9,1.3,-pi*.7,1.2),1.8),(spirale(9.4,3.9,1.3,-pi*.3,1.2,-1),1.8)]);porte(m,0,B,0,4.6,0,pied=0)
-    for j,(a,dy) in enumerate(((0,0),(pi/2,-1.6))):
-        plan(m,0,B-7.6+dy,0,im,a)
-        for i,k in enumerate((-1,1)): porte(m,k*cos(a)*5.6,B-.8+dy,k*sin(a)*5.6,3.4+.6*i,n=i+2*j+1,pied=0)
+        tourne(m,0,3.6,0,[(0,.2),(.7,1.1),(1.4,.8)],FER,6,bas=0)
+    if p=='droite': pieds();fut_(m,5,16,.8,(10,),6);return m
+    if p=='milieu': fut_(m,0,16,.8,(8,),6);return m
+    if p=='seul': pieds();fut_(m,5,9.4,.8,(),6);B=9.4
+    else: fut_(m,0,9.4,.8,(3.4,),6);B=9.4
+    porte(m,0,B,0,4.4,0);bras(m,B-7.2);bras(m,B-8.8,a=pi/2)
+    for j,(a,dy) in enumerate(((0,-.9),(pi/2,-2.5))):
+        for i,k in enumerate((-1,1)): porte(m,k*cos(a)*5.6,B+dy,k*sin(a)*5.6,3.2+.6*i,i+2*j+1)
     return m
 # id, nom, sorte, fonction, lumiere, volumes (en pixels, avant au nord), pose, lumiere seulement en haut (pile) ou en bas (pend)
 _=lambda *b:[list(b)]
