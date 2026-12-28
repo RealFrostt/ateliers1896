@@ -289,3 +289,8 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - `meubles/recus` : modeles et textures (version 15, voir LISEZMOI.txt). Chaque pixel est exactement un des 13 tons d'une matiere de `teintes.json` : repeinture possible par couleur ou par bloc, sans retoucher les modeles (essai : `outils/rendu/mj.py`).
 - Demande : l'equerre doit peindre avec une texture de bloc, mais aussi changer seulement la couleur (velours bleu sans bloc de velours). Propose : teinture vanilla dans l'autre main.
 - References de qualite : lit a baldaquin et canape sculpte. 16 petits decors d'essai a valider.
+
+### Avis sur les petits decors (28 decembre) et memoire
+- Retires : assiettes, peau de bete, planche botanique, carte, fioles en 3D. Moyens mais gardes : pendule, buches, sablier, herbes sechees, feuilles eparses. Fioles, plantes, pots et lampes : images croisees. Grimoire : pages plates. Papiers au mur : sobres. Tapis rond : motifs des autres tapis.
+- Teinture dans l'autre main : d'accord, a etendre aux autres blocs. Il craint la memoire et le lag sur un serveur entier.
+- Mesures : planche d'images 8192x8192, dont 6141 images de textures continues (25 Mpx avec marges). Images des meubles : 41 % remplies.
