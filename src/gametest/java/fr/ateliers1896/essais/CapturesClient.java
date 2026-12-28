@@ -40,7 +40,9 @@ public class CapturesClient implements FabricClientGameTest {
 				BlockPos r = new BlockPos(1975, SOL + 2, 0);
 				monde.getBlockState(r).useWithoutItem(monde, null, new net.minecraft.world.phys.BlockHitResult(r.getCenter(), Direction.SOUTH, r, false));
 			});
-			for (int i = 0; i < 5; i++) photo(jeu, solo, "m" + (i + 1) + "-meubles", 2411 + 30 * i, SOL + 5.5, 9, 180, 24);
+			for (int i = 0; i < 4; i++) photo(jeu, solo, "m" + (i + 1) + "-meubles", 2411 + 30 * i, SOL + 5.5, 9, 180, 24);
+			photo(jeu, solo, "m5-reglages", 2538, SOL + 4.2, 6.4, 180, 32);
+			photo(jeu, solo, "m8-dos", 2404, SOL + 1.6, -13.2, 0, 24);
 			photo(jeu, solo, "m6-teintes", 2562, SOL + 3.2, 8.4, 180, 16);
 			photo(jeu, solo, "m7-murs", 2592, SOL + 6, 16, 180, 8);
 			charge(jeu, solo);
@@ -104,6 +106,18 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 		monde.setBlock(new BlockPos(2571, SOL, 1), tourne(bloc("vase_bleu"), Direction.SOUTH), Block.UPDATE_ALL);
 		monde.setBlock(new BlockPos(2571, SOL + 1, 1), tourne(bloc("bouquet"), Direction.SOUTH), Block.UPDATE_ALL);
+		// bureau centre sur sa chaise, objets sur une table basse, tapis rond dans le sol
+		fr.ateliers1896.meubles.Meuble bu = (fr.ateliers1896.meubles.Meuble) bloc("bureau_ministre");
+		BlockPos pb = new BlockPos(2540, SOL, -2);
+		monde.setBlock(pb, tourne(bu, Direction.SOUTH), Block.UPDATE_ALL);
+		bu.completer(monde, pb, tourne(bu, Direction.SOUTH));
+		bu.decaler(monde, pb, true);
+		monde.setBlock(pb.offset(0, 0, 1), tourne(bloc("chaise_cuir"), Direction.NORTH), Block.UPDATE_ALL);
+		monde.setBlock(pb.above(), tourne(bloc("grimoire"), Direction.SOUTH), Block.UPDATE_ALL);
+		monde.setBlock(new BlockPos(2535, SOL, 0), tourne(bloc("table_basse"), Direction.SOUTH), Block.UPDATE_ALL);
+		monde.setBlock(new BlockPos(2535, SOL + 1, 0), tourne(bloc("service_the"), Direction.SOUTH), Block.UPDATE_ALL);
+		for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) poser(monde, 2533 + x, SOL - 1, -2 + z, Blocks.AIR.defaultBlockState());
+		for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) piece(monde, Piece.TAPIS_ROND_NUIT_PLEIN, 2533 + x, -1, -2 + z, Direction.NORTH, fini("tapis_rond_nuit_plein_parquet"));
 		String[] murs = {"pierre_unie_5", "pierre_moellons_4", "papier_ovale_bleu_or", "bois_peint_blue", "brun_cire", "velours_red", "campan"};
 		for (int i = 0; i < 28; i++) for (int k = 0; k < 9; k++) poser(monde, 2578 + i, SOL + k, 0, bloc(murs[i / 4]).defaultBlockState());
 	}

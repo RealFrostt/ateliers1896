@@ -224,6 +224,18 @@ def tapis():
                 I[~m]=0;nm=f'tapis_{t}_{wi}_{py}';P.range(I,nm);T.append(f'm {nm} {I.shape[1]//32} {I.shape[0]//32}')
         if wi>=4:
             ex=wi*32*.30;ey=wi*32*.38;W2,H2=ceil(ex/32+.4)*32,ceil(ey/32+.4)*32;L,_=decoupe(lambda g:tb.ecoin(g,W2,H2,ex,ey,tb.CR),W2,H2);A,B=L;al=np.abs(A.astype(int)-B).max(-1)<12;A2=np.where(al[...,None],A,np.array(c[tb.CH],'uint8')).astype('uint8');I=index(A2);m=cv2.resize(al.astype('float32'),(W2,H2),interpolation=cv2.INTER_AREA)>.5;I[~m]=0;P.range(I,f'tapis_coin_{wi}');T.append(f'm tapis_coin_{wi} {W2//32} {H2//32}')
+    # tapis ronds, de 1 a 11 blocs : le meme bandeau, le meme champ et le meme medaillon, en cercle
+    for D in range(1,12):
+        N=D*32;H=N*k8;F=tc.champ_libre(tu,N,N,0,0)[:H,:H].astype('uint8');yy,xx=np.mgrid[:H,:H];X,Y=(xx+.5)/k8-N/2,(yy+.5)/k8-N/2;r=np.hypot(X,Y);an=np.arctan2(Y,X)%(2*pi);e={1:4,2:11,3:19,4:24}.get(D,29);R=N/2-1;rx=min(118,(R-e)*.62)
+        def f(g):
+            if D==1: tb.fleur(g,0,0,10,8,tb.NO,tb.NO);tb.fleur(g,0,0,8.6,8,tb.CR,tb.RO)
+            elif rx<14: tb.fleur(g,0,0,12.5,8,tb.NO,tb.NO);tb.fleur(g,0,0,11,8,tb.CR,tb.RO)
+            else: tb.medaillon(g,rx,rx,False)
+        W=ceil(N/2);L,s=decoupe(f,W,W);A,B=[s(q)[:H,:H] for q in L];al=np.abs(A.astype(int)-B).max(-1)<12;F[al]=A[al]
+        Z=r>R-e;n_=b.shape[0]
+        if D==1: F[Z]=c[tb.OR]
+        else: rep=max(6,round(2*pi*(R-e/2)/e));F[Z]=b[np.clip((R-r)/e*n_,0,n_-1).astype(int),(an/(2*pi)*rep%1*n_).astype(int)%n_][Z]
+        F[(r>R-e-1.1)&(r<=R-e)]=c[tb.OR];F[r>R]=c[tb.CR];I=index(F);y,x=np.mgrid[:N,:N]+.5-N/2;q=np.hypot(x,y);I[(q>R+1)|((q>R)&(np.floor(np.arctan2(y,x)*N/1.5)%2==0))]=0;P.range(I,f'tapis_rond_{D}')
     ids='bordeaux sapin nuit tabac ivoire sarcelle'.split();P.fin([(f'tapis_{i}',f'p{j} 0') for j,i in enumerate(ids)])
     for i,q in zip(ids,tb.COUL.values()): T.append('c '+i+' '+','.join('%02x%02x%02x'%tuple(int(min(255,v)) for v in z) for z in pal(tb.hx(q))))
 # ------------------------------------------------ murs d'escalier, panneaux plats, rideau ferme

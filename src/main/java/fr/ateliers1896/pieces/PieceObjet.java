@@ -279,7 +279,7 @@ public class PieceObjet extends BlockItem {
 	/** Clic sur le plat d'une piece semblable : on la prolonge du cote vise, au lieu de poser devant elle. */
 	@Override
 	public BlockPlaceContext updatePlacementContext(BlockPlaceContext c) {
-		if (!simple(c.getPlayer()) || c.replacingClickedOnBlock() || piece.genre.plein()) return c;
+		if (!simple(c.getPlayer()) || c.replacingClickedOnBlock() || piece.genre.plein() && !piece.id.startsWith("tapis_rond_")) return c;
 		Level monde = c.getLevel();
 		Direction f = c.getClickedFace();
 		BlockPos v = c.getClickedPos().relative(f.getOpposite());

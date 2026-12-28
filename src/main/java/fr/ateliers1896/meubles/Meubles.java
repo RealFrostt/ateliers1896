@@ -26,7 +26,7 @@ public final class Meubles {
 	private static final int COTE = 1024;
 
 	/** m : numero de matiere. p : quatre points en blocs, avant du meuble au nord. uv : dans la planche, de 0 a 1. */
-	public record Face(int m, int planche, boolean double_, boolean ombre, float[] p, float[] uv) {
+	public record Face(int m, int planche, boolean double_, boolean ombre, boolean dos, float[] p, float[] uv) {
 	}
 
 	public static class Modele {
@@ -38,6 +38,9 @@ public final class Meubles {
 	public static class Desc {
 		public String id, nom, sorte;
 		public int onglet, mou, lumiere, vase, fleurs;
+		/** pose : petit objet, qui descend sur un meuble bas. dessus : hauteur du plateau d'un meuble bas, en pixels, ou 0. */
+		public int pose;
+		public float dessus;
 		/** Cases occupees, la premiere porte le meuble. */
 		public int[][] cases;
 		public Modele[] modeles;
@@ -84,7 +87,7 @@ public final class Meubles {
 					float[] p = new float[12], uv = new float[8];
 					for (int j = 0; j < 12; j++) p[j] = d.readFloat();
 					for (int j = 0; j < 8; j++) uv[j] = d.readFloat();
-					f[k] = new Face(m, planche, (g & 1) != 0, (g & 2) != 0, p, uv);
+					f[k] = new Face(m, planche, (g & 1) != 0, (g & 2) != 0, (g & 4) != 0, p, uv);
 				}
 				FACES.put(new String(nom, StandardCharsets.UTF_8), f);
 			}

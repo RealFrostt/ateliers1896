@@ -44,6 +44,8 @@ public class Meuble extends Block implements EntityBlock {
 	public static final EnumProperty<Direction> FACE = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<Banc.Place> PLACE = Banc.PLACE;
 	public static final BooleanProperty TEINT = BooleanProperty.create("teint");
+	/** Decale d'un demi-bloc sur le cote : un bureau de deux blocs se centre sur un seul, une chaise se met a cheval sur deux. */
+	public static final BooleanProperty CENTRE = BooleanProperty.create("centre");
 	private static final IntegerProperty[] PARTIES = new IntegerProperty[16];
 	private static Meubles.Desc enCours;
 
@@ -57,7 +59,7 @@ public class Meuble extends Block implements EntityBlock {
 		desc = d;
 		partie = partie(d);
 		volumes = new Volumes(d.volumes);
-		BlockState e = defaultBlockState().setValue(FACE, Direction.NORTH).setValue(TEINT, false);
+		BlockState e = defaultBlockState().setValue(FACE, Direction.NORTH).setValue(TEINT, false).setValue(CENTRE, false);
 		if (d.bout()) e = e.setValue(PLACE, Banc.Place.SEUL);
 		if (partie != null) e = e.setValue(partie, 0);
 		registerDefaultState(e);
@@ -78,7 +80,7 @@ public class Meuble extends Block implements EntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> liste) {
-		liste.add(FACE, TEINT);
+		liste.add(FACE, TEINT, CENTRE);
 		if (enCours.bout()) liste.add(PLACE);
 		if (partie(enCours) != null) liste.add(partie(enCours));
 	}
@@ -118,19 +120,33 @@ public class Meuble extends Block implements EntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState e, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
+		VoxelShape v = forme(e);
+		float d = descente(monde, pos);
+		return d == 0 ? v : v.move(0, d, 0);
+	}
+
+	private VoxelShape forme(BlockState e) {
 		synchronized (formes) {
 			return formes.computeIfAbsent(e, k -> {
-				if (desc.mou == 1) return Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("tapis") || desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.);
-				VoxelShape v = volumes.lire(desc.bout() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
-				return v.isEmpty() ? Shapes.box(6 / 16., 0, 6 / 16., 10 / 16., 4 / 16., 10 / 16.) : v;
+				VoxelShape v = desc.mou == 1 ? Shapes.box(1 / 16., 0, 1 / 16., 15 / 16., desc.id.startsWith("feuilles") ? 1 / 16. : 14 / 16., 15 / 16.) : volumes.lire(desc.bout() ? k.getValue(PLACE).getSerializedName() : "p" + partie(k), tour(k));
+				Direction d = k.getValue(FACE).getCounterClockWise();
+				return k.getValue(CENTRE) ? v.move(d.getStepX() / 2., 0, d.getStepZ() / 2.) : v;
 			});
 		}
+	}
+
+	/** Un petit objet descend sur un meuble bas, un bouquet dans le vase du dessous. */
+	public float descente(BlockGetter monde, BlockPos pos) {
+		if (desc.pose == 0 || !(monde.getBlockState(pos.below()).getBlock() instanceof Meuble v)) return 0;
+		float h = desc.fleurs == 1 && v.desc.vase > 0 ? v.desc.vase : v.desc.dessus;
+		if (h == 0) return v.desc.pose == 1 ? v.descente(monde, pos.below()) : 0;
+		return h / 16 - 1 + (v.desc.pose == 1 ? v.descente(monde, pos.below()) : 0);
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState e, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
 		if (desc.mou == 1) return Shapes.empty();
-		return desc.bout() ? getShape(e, monde, pos, contexte) : volumes.lire("p" + partie(e), tour(e));
+		return getShape(e, monde, pos, contexte);
 	}
 
 	@Override
@@ -139,7 +155,11 @@ public class Meuble extends Block implements EntityBlock {
 		BlockState e = defaultBlockState().setValue(FACE, f);
 		Level monde = c.getLevel();
 		BlockPos pos = c.getClickedPos();
-		if (desc.bout()) return raccorder(e, monde, pos);
+		if (desc.bout()) {
+			// un nouveau morceau suit le decalage de son voisin
+			for (Direction s : new Direction[] {f.getClockWise(), f.getCounterClockWise()}) if (mien(monde.getBlockState(pos.relative(s)), e)) e = e.setValue(CENTRE, monde.getBlockState(pos.relative(s)).getValue(CENTRE));
+			return raccorder(e, monde, pos);
+		}
 		// la case visee, ou une autre case du bas si le meuble ne tient pas
 		for (int i = 0; i < desc.cases.length; i++) {
 			if (desc.cases[i][1] != 0) continue;
@@ -233,8 +253,8 @@ public class Meuble extends Block implements EntityBlock {
 	}
 
 	/** Matiere visee, ou -1. */
-	public int viser(BlockState e, BlockPos b, Vec3 oeil, Vec3 regard) {
-		double[] o = {oeil.x - b.getX() - 0.5, oeil.y - b.getY(), oeil.z - b.getZ() - 0.5}, d = {regard.x, regard.y, regard.z};
+	public int viser(BlockState e, BlockPos b, Vec3 oeil, Vec3 regard, float bas) {
+		double[] o = {oeil.x - b.getX() - 0.5, oeil.y - b.getY() - bas, oeil.z - b.getZ() - 0.5}, d = {regard.x, regard.y, regard.z};
 		// on tourne le regard au lieu du meuble
 		for (int i = 0; i < tour(e); i++) for (double[] v : new double[][] {o, d}) {
 			double x = v[0];
@@ -244,7 +264,7 @@ public class Meuble extends Block implements EntityBlock {
 		double loin = Double.POSITIVE_INFINITY;
 		int r = -1;
 		for (Meubles.Modele m : modeles(e)) {
-			double[] t = Meubles.toucher(m.nom, new double[] {o[0] + 0.5 - m.place[0], o[1] - m.place[1], o[2] + 0.5 - m.place[2]}, d);
+			double[] t = Meubles.toucher(m.nom, new double[] {o[0] + 0.5 + (e.getValue(CENTRE) ? 0.5 : 0) - m.place[0], o[1] - m.place[1], o[2] + 0.5 - m.place[2]}, d);
 			if (t == null || t[0] > loin + 1e-6) continue;
 			loin = t[0];
 			r = (int) t[1];
@@ -268,6 +288,31 @@ public class Meuble extends Block implements EntityBlock {
 		if (teint && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t);
 	}
 
+	/** Toutes les matieres reprennent leur couleur. */
+	public void origine(Level monde, BlockPos b) {
+		for (int i = 0; i < desc.matieres.length; i++) teindre(monde, b, i, -1);
+	}
+
+	/** Toutes les cases du meuble glissent ensemble ; les couleurs restent. */
+	public void decaler(Level monde, BlockPos b, boolean centre) {
+		BlockState e = monde.getBlockState(b);
+		for (int[] c : desc.cases) {
+			BlockPos p = b.offset(tourner(c, tour(e)));
+			BlockState q = monde.getBlockState(p);
+			if (mien(q, e)) monde.setBlock(p, q.setValue(CENTRE, centre), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** Un canape ou un banc se regle sur toute sa longueur ; ses morceaux ont les memes matieres. */
+	private List<BlockPos> rangee(Level monde, BlockPos b, BlockState e) {
+		List<BlockPos> r = new ArrayList<>(List.of(b));
+		if (desc.bout()) for (Direction s : new Direction[] {e.getValue(FACE).getClockWise(), e.getValue(FACE).getCounterClockWise()}) {
+			BlockPos p = b.relative(s);
+			for (int i = 0; i < 64 && mien(monde.getBlockState(p), e); i++, p = p.relative(s)) r.add(p);
+		}
+		return r;
+	}
+
 	/** Equerre : vrai si le bloc vise est un meuble. */
 	public static boolean cliquer(UseOnContext c, BlockState bloc, int couleurBloc) {
 		Level monde = c.getLevel();
@@ -278,34 +323,32 @@ public class Meuble extends Block implements EntityBlock {
 		if (monde.isClientSide()) return true;
 		BlockPos b = m.base(e, pos);
 		BlockState f = monde.getBlockState(b);
-		int n = f.is(m) ? m.viser(f, b, joueur.getEyePosition(), joueur.getLookAngle()) : -1;
+		int n = f.is(m) ? m.viser(f, b, joueur.getEyePosition(), joueur.getLookAngle(), m.descente(monde, b)) : -1;
+		DyeColor d = Teinture.enMain(c);
+		// l'equerre seule : decaler, ou rendre les couleurs d'origine
+		if (d == null && bloc == null && f.is(m)) {
+			boolean origine = joueur.isShiftKeyDown(), centre = !f.getValue(CENTRE);
+			for (BlockPos p : m.rangee(monde, b, f)) {
+				if (origine) m.origine(monde, p);
+				else m.decaler(monde, p, centre);
+			}
+			joueur.displayClientMessage(Component.literal(origine ? "Équerre : couleurs d'origine." : centre ? "Équerre : décalé d'un demi-bloc." : "Équerre : remis dans le bloc."), true);
+			return true;
+		}
 		if (n < 0 || m.desc.noms[n].isEmpty()) {
 			joueur.displayClientMessage(Component.literal(n < 0 ? "Équerre : vise une partie du meuble." : "Équerre : cette partie ne se teint pas."), true);
 			return true;
 		}
-		DyeColor d = Teinture.enMain(c);
-		int avant = monde.getBlockEntity(b) instanceof MeubleEntite v ? v.teinte(n) : -1, t;
+		int t;
 		String nom;
 		if (d != null) {
 			t = Teinture.clair(d);
 			nom = Teinture.nom(d);
-		} else if (bloc != null) {
+		} else {
 			t = couleurBloc;
 			nom = "couleur de " + bloc.getBlock().getName().getString();
-		} else if (joueur.isShiftKeyDown()) {
-			t = -1;
-			nom = "d'origine";
-		} else {
-			d = avant < 0 ? DyeColor.byId(0) : Teinture.suivante(avant);
-			t = d == null ? -1 : Teinture.clair(d);
-			nom = d == null ? "d'origine" : Teinture.nom(d);
 		}
-		m.teindre(monde, b, n, t);
-		// un canape ou un banc se teint sur toute sa longueur ; ses morceaux ont les memes matieres
-		if (m.desc.bout()) for (Direction s : new Direction[] {f.getValue(FACE).getClockWise(), f.getValue(FACE).getCounterClockWise()}) {
-			BlockPos p = b.relative(s);
-			for (int i = 0; i < 64 && m.mien(monde.getBlockState(p), f); i++, p = p.relative(s)) m.teindre(monde, p, n, t);
-		}
+		for (BlockPos p : m.rangee(monde, b, f)) m.teindre(monde, p, n, t);
 		joueur.displayClientMessage(Component.literal(m.desc.noms[n] + " : " + nom + "."), true);
 		return true;
 	}

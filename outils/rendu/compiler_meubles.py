@@ -5,7 +5,7 @@ import numpy as np
 from math import *
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-import dc,mj,pd
+import dc,mj,pd,boucher
 from mj import *
 R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'meubles/recus'
 OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors']
@@ -151,11 +151,40 @@ def modele(nom,quads,mats):
         for r,i in enumerate(o):
             px=np.dstack([N,np.where(A if r==0 else A&(M_==i),255,0)]).astype('uint8')
             if r: px[px[...,3]==0]=0
-            Q.append((v,ilot(px),(uv*[w,h]-[x0,y0]),mats.setdefault(noms[i],len(mats)),(1 if dbl else 0)|(2 if omb else 0)));stat['couches']+=r>0
+            Q.append((v,ilot(px),(uv*[w,h]-[x0,y0]),mats.setdefault(noms[i],len(mats)),(1 if dbl==1 else 0)|(2 if omb else 0)|(4 if dbl==2 else 0)));stat['couches']+=r>0
         stat['faces']+=1
     MODELES.append((nom,Q,mats));return Q
+OPP=dict(north='south',south='north',east='west',west='east',up='down',down='up')
+def decaler(px,d):
+    """plus clair ou plus sombre de d tons, dans la meme matiere"""
+    o=px.copy()
+    for c in np.unique(px[px[...,3]>0][:,:3],axis=0):
+        q=CODE.get(tuple(int(x) for x in c))
+        if q: n=min(12,max(0,q[1]+d));K=(px[...,:3]==c).all(-1);o[K,:3]=np.asarray(RAMPES.get(q[0],RAMPES.get({'or':'or_','cuir':'cognac'}.get(q[0]))) [n]).round()
+    return o
+def remettre(e,F,tx):
+    """faces absentes d'une boite : elles prennent le dessin de la face d'en face, ou un morceau de la plus grande face"""
+    D_=np.array(e['to'],float)-e['from']
+    if min(D_)<.08 or len(e['faces'])==6 or not e['faces']: return []
+    H,W=tx.shape[:2];reg={}
+    for k,f in e['faces'].items():
+        u=[q*W/16 for q in f['uv']];x0,x1=sorted((u[0],u[2]));y0,y1=sorted((u[1],u[3]));reg[k]=tx[int(floor(y0+1e-3)):max(int(floor(y0+1e-3))+1,int(ceil(y1-1e-3))),int(floor(x0+1e-3)):max(int(floor(x0+1e-3))+1,int(ceil(x1-1e-3)))]
+        if reg[k].size==0 or (reg[k][...,3]==0).any(): return []          # decoupe : ce n'est pas une boite pleine
+    o=[];g=max(reg,key=lambda k:reg[k].shape[0]*reg[k].shape[1])
+    for k in OPP:
+        if k in e['faces']: continue
+        w,h={'n':(D_[0],D_[1]),'s':(D_[0],D_[1]),'e':(D_[2],D_[1]),'w':(D_[2],D_[1]),'u':(D_[0],D_[2]),'d':(D_[0],D_[2])}[k[0]];w,h=max(1,int(round(w*4))),max(1,int(round(h*4)))
+        if OPP[k] in reg: px=reg[OPP[k]][:,::-1];t={'d':-3,'u':2}.get(k[0],0)
+        else:
+            s=reg[g];s=s.transpose(1,0,2) if (s.shape[1]>s.shape[0])!=(w>h) else s
+            if k[0] in 'ud': s=s[:max(1,s.shape[0]*2//3)]
+            px=s[np.arange(h)%s.shape[0]][:,np.arange(w)%s.shape[1]];t={'d':-3,'u':1}.get(k[0],0)
+        px=decaler(px,t);v=np.array(F[k],float);n={'n':(0,0,1),'s':(0,0,-1),'e':(-1,0,0),'w':(1,0,0),'u':(0,-1,0),'d':(0,1,0)}[k[0]];v=v+np.array(n)*.015
+        if 'rotation' in e: v=rot(v,e['rotation'])
+        o.append((v/16,px,np.array([(0,1),(1,1),(1,0),(0,0)],float),0,e.get('shade',True)))
+    return o
 def lire_json(f,tx):
-    j=json.load(open(f));o=[]
+    j=json.load(open(f));o=[];cand=[]
     for e in j['elements']:
         (x0,y0,z0),(x1,y1,z1)=e['from'],e['to']
         F=dict(north=[(x1,y0,z0),(x0,y0,z0),(x0,y1,z0),(x1,y1,z0)],south=[(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)],west=[(x0,y0,z0),(x0,y0,z1),(x0,y1,z1),(x0,y1,z0)],east=[(x1,y0,z1),(x1,y0,z0),(x1,y1,z0),(x1,y1,z1)],up=[(x0,y1,z1),(x1,y1,z1),(x1,y1,z0),(x0,y1,z0)],down=[(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)])
@@ -163,12 +192,13 @@ def lire_json(f,tx):
             u0,v0,u1,v1=[q/16 for q in f_['uv']];uv=np.roll(np.array([(u0,v1),(u1,v1),(u1,v0),(u0,v0)]),-(f_.get('rotation',0)//90),0);v=np.array(F[k],float)
             if 'rotation' in e: v=rot(v,e['rotation'])
             o.append((v/16,tx,uv,0,e.get('shade',True)))
+        cand+=remettre(e,F,tx)
     b=[]
     for e in j['elements']:
         c=np.array([[e['from'][0] if i&1 else e['to'][0],e['from'][1] if i&2 else e['to'][1],e['from'][2] if i&4 else e['to'][2]] for i in range(8)],float)
         if 'rotation' in e: c=rot(c,e['rotation'])
         b.append((c.min(0)/16,c.max(0)/16))
-    return o,b
+    return o,b,cand
 def dessine(m):
     """decor de mj.py ou dc.py : avant vers nous, centre -> avant au nord, dans le bloc"""
     return [((v*[-1,1,-1]+[8,0,8])/16,im,np.asarray(uv,float),d in(1,5),d in(0,1)) for v,im,uv,d in m.f]
@@ -189,28 +219,59 @@ def volume(boites,ch,cell):
             r[x:X,y:Y,z:Z_]=False;o.append([float(q*16/n) for q in(x,y,z,X,Y,Z_)])
         if len(o)<=ch: return o
     return o
-SORTIE=[]
-def ajouter(i,d,modeles,boites,lumiere=0,mou=0,**k):
+SEUIL=14;DET=[];SORTIE=[];bilan=dict(remises=0,dos=0,ecartees=0,trous_avant=0,trous_apres=0)
+def reparer(d,modeles,cand):
+    """remet les faces visibles, puis dessine l'envers de celles qu'on voit de dos"""
+    G=[[(i,)] for i in range(len(modeles))] if d['sorte']=='bout' else [[tuple(range(len(modeles)))]]
+    if d['sorte']=='bout':                                    # les morceaux se jugent assembles, comme en jeu
+        N=[m[0].rsplit('_',1)[-1] for m in modeles];O={'droite':0,'milieu':1,'gauche':2};G=[[tuple(range(len(modeles)))]];dec=[np.array((O[x],0,0.)) for x in N]
+    else: dec=[np.array(m[1],float) for m in modeles]
+    base,src=[],[]
+    for a,(n,c,q) in enumerate(modeles):
+        q,k=boucher.ecarter(q);bilan['ecartees']+=k;modeles[a]=(n,c,q)
+        for b,x in enumerate(q): base.append((x[0]+dec[a],*x[1:]));src.append((a,b))
+    cd=[((x[0]+dec[a],*x[1:]),a,x) for a,L in enumerate(cand) for x in L];mur=d['sorte']=='mur'
+    dbl=np.array([x[3] for x in base],bool);_,t=boucher.Scene(base).vues(mur);bilan['trous_avant']+=int(t[~dbl].sum())
+    if cd:
+        for _ in range(8):                                    # une face remise ne cache jamais ce qu'on voyait
+            bon,mal=boucher.Scene(base+[x for x,_,_ in cd]).ajouts(len(base),dbl,mur);g=[i for i in range(len(cd)) if mal[i]<=.12*bon[i]+3];fin=len(g)==len(cd)
+            if fin or not g: break
+            cd=[cd[i] for i in g]
+        g=[i for i in range(len(cd)) if fin and bon[i]>=12];bilan['remises']+=len(g)
+        for i in g: a=cd[i][1];modeles[a][2].append(cd[i][2]);base.append(cd[i][0]);src.append((a,len(modeles[a][2])-1))
+    dbl=np.array([x[3] for x in base],bool);_,t=boucher.Scene(base).vues(mur)
+    g=np.nonzero((t>=SEUIL)&~dbl)[0]
+    for i in g: a,b=src[i];x=modeles[a][2][b];modeles[a][2].append((x[0][::-1].copy(),x[1],x[2][::-1].copy(),2,x[4]))
+    bilan['dos']+=len(g);bilan['trous_apres']+=int(t[(t<SEUIL)&~dbl].sum());DET.append((d['nom'],sum(len(m[2]) for m in modeles),len(g)));return modeles
+DALLE='fauteuil_ chaise_ canape_ banquette banc_ pouf tabouret lit_ table_basse'.split();BLOC='table_ gueridon console bureau_ armoire_ buffet_ cabinet_ vitrine horloge commode lutrin tabouret_haut'.split()
+DESSUS=dict(table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='boites_chapeau valises service_the encrier_parchemins pile_livres pile_livres_haute livres_rangee grimoire fioles sablier pendule vase_bleu bouquet coupe_argent coupe_couverte coupe_torsadee cloche_papillon casque_plume feuilles_eparses'.split()
+def simple(i,d,P,c):
+    """une seule boite par case : une dalle pour s'asseoir, un bloc pour une table, sinon une boite autour de l'objet"""
+    if any(i.startswith(x) for x in DALLE) and i!='tabouret_haut': return [[0,0,0,16,8,16]] if c[1]==0 else []
+    haut=min(16,max(1,round((P[:,1].max()-c[1])*16)))
+    if any(i.startswith(x) for x in BLOC): return [[0,0,0,16,16 if c[1]==0 else haut,16]]
+    lo,hi=(P.min(0)-c)*16,(P.max(0)-c)*16;x0,z0=[int(min(7,max(0,round(lo[k]))))for k in(0,2)];x1,z1=[int(max(9,min(16,round(hi[k])))) for k in(0,2)];return [[x0,0,z0,x1,haut,z1]]
+def ajouter(i,d,modeles,boites,lumiere=0,mou=0,cand=None,**k):
     """modeles : [(nom, case, faces)]"""
-    mats={}
+    mats={};modeles=reparer(d,modeles,cand or [[] for _ in modeles])
     for nom,case,q in modeles: modele(nom,q,mats)
-    P=np.concatenate([v.reshape(-1,3)+np.array(c) for _,c,q in modeles for v,*_ in q]);h=max(1,int((P[:,1].max()*16+10)//16)) if d['sorte']!='objet' else 1
+    P=np.concatenate([v.reshape(-1,3)+np.array(c) for _,c,q in modeles for v,*_ in q]);h=max(1,int((P[:,1].max()*16+10)//16)) if d['sorte'] not in('objet','bout') and not i.startswith('lit_') else 1
     cases=[[x,y,z] for y in range(h) for z in range(d['d']) for x in (range(-1,2) if d['sorte']=='centre' else range(d['l']))];cases.sort(key=lambda c:(c!=[0,0,0]))
-    if d['sorte']=='bout': vol={b:volume(boites[b],14,(0,0,0)) for b in boites};cases=[[0,0,0]]
-    else: vol={f'p{n}':volume(boites,14,c) for n,c in enumerate(cases)}
+    if d['sorte']=='bout': vol={b:simple(i,d,P,(0,0,0)) for b in boites};cases=[[0,0,0]]
+    else: vol={f'p{n}':simple(i,d,P,c) for n,c in enumerate(cases)}
     if d['sorte']=='objet' or mou: vol={a:[] for a in vol};mou=1
     else: mou=0
-    lo,hi=P.min(0),P.max(0);SORTIE.append(dict(id=i,nom=d['nom'],onglet=d['onglet'],sorte=d['sorte'],cases=cases,modeles=[dict(nom=n,case=c) for n,c,_ in modeles],matieres=list(mats),noms=[NOM_MAT.get(m,'Matière') if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes=vol,mou=mou,boite=[float(x) for x in(*lo,*hi)],lumiere=lumiere,**k))
+    lo,hi=P.min(0),P.max(0);SORTIE.append(dict(id=i,nom=d['nom'],onglet=d['onglet'],sorte=d['sorte'],cases=cases,modeles=[dict(nom=n,case=c) for n,c,_ in modeles],matieres=list(mats),noms=[NOM_MAT.get(m,'Matière') if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes=vol,mou=mou,boite=[float(x) for x in(*lo,*hi)],lumiere=lumiere,dessus=DESSUS.get(i,0),pose=int(i in POSE),**k))
 LUM=dict(poele=12)
 for i,d in D.items():
-    f=REC/i;js=sorted(p.stem for p in f.glob('*.json'));tx={};MO=[];BO=[];BB={}
+    f=REC/i;js=sorted(p.stem for p in f.glob('*.json'));tx={};MO=[];BO=[];BB={};CD=[]
     for n in js:
         t=json.load(open(f/f'{n}.json'))['textures']['0'].split('/')[-1]
         if t not in tx: tx[t]=np.asarray(Image.open(f/f'{t}.png').convert('RGBA'))
         case=(0,1,0) if n.rsplit('_',1)[-1] in('haut','rideaux','ciel') and n!=i else (0,0,0)
-        q,b=lire_json(f/f'{n}.json',tx[t]);MO.append((n,case,q));BB[n.rsplit('_',1)[-1]]=b;BO+=[(lo+np.array(case),hi+np.array(case)) for lo,hi in b]
-    if d['sorte']=='bout': BB['seul']=BB['gauche']+BB['droite'];ajouter(i,d,MO,{k:BB[k] for k in('seul','gauche','milieu','droite')})
-    else: ajouter(i,d,MO,BO,LUM.get(i,0))
+        q,b,cd=lire_json(f/f'{n}.json',tx[t]);MO.append((n,case,q));CD.append(cd);BB[n.rsplit('_',1)[-1]]=b;BO+=[(lo+np.array(case),hi+np.array(case)) for lo,hi in b]
+    if d['sorte']=='bout': BB['seul']=BB['gauche']+BB['droite'];ajouter(i,d,MO,{k:BB[k] for k in('seul','gauche','milieu','droite')},cand=CD)
+    else: ajouter(i,d,MO,BO,LUM.get(i,0),cand=CD)
 # ------------------------------------------------ petits decors valides
 def bouquet_seul():
     """fleurs sans vase : les tiges descendent, liees d'un ruban"""
@@ -220,9 +281,6 @@ def decor(i,nom,m,sorte='',mou=0,**k):
 decor('livres_rangee','Rangée de livres',dc.rangee2());decor('grimoire','Grimoire ouvert',dc.grimoire2());decor('fioles','Fioles',mj.fioles());decor('sablier','Sablier',dc.sablier2());decor('pendule','Pendule',mj.pendule());decor('buches','Bûches',mj.buches())
 decor('herbes_sechees','Herbes séchées',mj.herbes(),'objet');decor('feuilles_eparses','Feuilles éparses',mj.feuilles(),'objet')
 decor('vase_bleu','Vase bleu et blanc',dc.vase2(),vase=11);decor('bouquet','Bouquet',bouquet_seul(),'objet',fleurs=1)
-import tb
-for q,(c,n) in zip('bordeaux sapin nuit tabac ivoire sarcelle'.split(),zip(tb.COUL,'bordeaux sapin nuit tabac ivoire sarcelle'.split())):
-    for t in(3,5): decor(f'tapis_rond_{q}_{t}',f'Tapis rond {n}, {t} blocs',dc.tapis2(t,c),'objet')
 # ------------------------------------------------ ecriture
 pos=ranger(FILE);(S/'assets/ateliers1896/textures/block/meubles').mkdir(parents=True,exist_ok=True)
 for p in (S/'assets/ateliers1896/textures/block/meubles').glob('*.png'): p.unlink()
@@ -233,7 +291,7 @@ for nom,Q,_ in MODELES:
     for v,il,uv,mt,fl in Q:
         p,x,y=pos[il];o+=struct.pack('>BBB12f8f',mt,p,fl,*v.ravel(),*((uv+[x,y])/COTE).ravel())
 (S/'ateliers1896/meubles.bin').write_bytes(gzip.compress(bytes(o),9,mtime=0));(S/'ateliers1896/meubles.json').write_text(json.dumps(dict(onglets=OG,planches=len(planches),meubles=SORTIE),ensure_ascii=False,separators=(',',':')),'utf8')
-print(len(SORTIE),'meubles',len(MODELES),'modeles',stat,len(FILE),'ilots',len(planches),'planches, dernieres lignes',int(np.argwhere(planches[-1][...,3].any(1)).max()),'max matieres',max(len(m['matieres']) for m in SORTIE),'cases max',max(len(m['cases']) for m in SORTIE),'boites max',max(len(v) for m in SORTIE for v in m['volumes'].values()))
+print(sorted(DET,key=lambda x:-x[2])[:45]);print(bilan);print(len(SORTIE),'meubles',len(MODELES),'modeles',stat,len(FILE),'ilots',len(planches),'planches, dernieres lignes',int(np.argwhere(planches[-1][...,3].any(1)).max()),'max matieres',max(len(m['matieres']) for m in SORTIE),'cases max',max(len(m['cases']) for m in SORTIE),'boites max',max(len(v) for m in SORTIE for v in m['volumes'].values()))
 # ------------------------------------------------ icones
 if 'sans' not in sys.argv:
     I=S/'assets/ateliers1896/textures/item/meubles';I.mkdir(parents=True,exist_ok=True)
@@ -243,4 +301,5 @@ if 'sans' not in sys.argv:
         for n,c in L:
             for v,il,uv,mt,fl in next(q for a,q,_ in MODELES if a==n):
                 px=FILE[il].astype(float).copy();px[...,:3]*=np.array([int(m['hauts'][mt][z:z+2],16) for z in(0,2,4)])/255;t.f.append(((v+np.array(c)-[.5,0,.5])*[-16,16,-16],px.astype('uint8'),uv/[px.shape[1],px.shape[0]],(1 if fl&1 else 0) if fl&2 else 5 if fl&1 else 3))
+                if fl&4: q_=t.f[-1];g=q_[1].copy();g[...,:3]=(g[...,:3]*.42).astype('uint8');t.f[-1]=(q_[0],g,q_[2],3)
         plat=m['id'].startswith(('tapis','feuilles'));mb.rendu(t,192,192,lac=28,tan_=55 if plat else 22,zoom=1.12,sol=False).resize((64,64),Image.BOX).save(I/f"{m['id']}.png")

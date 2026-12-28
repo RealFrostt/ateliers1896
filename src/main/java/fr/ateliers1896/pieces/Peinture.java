@@ -143,6 +143,7 @@ public final class Peinture {
 		if (d == null) return "";
 		// apres une copie d'Axiom ou de WorldEdit, un clic remet la fenetre a sa taille
 		if (Toiles.est(d.piece())) PieceBloc.rafraichir(monde, pos);
+		if (d.piece().id.startsWith("tapis_rond_")) return "Équerre : un bloc dans l'autre main change le sol autour du tapis.";
 		if (Lot2.famille(d.piece()) == Lot2.Famille.TAPIS) {
 			int f = Lot2.ferme(d) ? 0 : 4;
 			Set<BlockPos> vus = new HashSet<>(Set.of(pos));

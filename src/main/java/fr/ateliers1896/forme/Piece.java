@@ -135,7 +135,14 @@ public enum Piece {
 	PLAT_CLAIRE("plat_claire", "Claire-voie gothique plate", Genre.LIBRE),
 	PLAT_PICS("plat_pics", "Pics plats", Genre.LIBRE),
 	PLAT_CRETE("plat_crete", "Crête plate", Genre.LIBRE),
-	PLAT_FRISE("plat_frise", "Frise ajourée plate", Genre.LIBRE);
+	PLAT_FRISE("plat_frise", "Frise ajourée plate", Genre.LIBRE),
+	// tapis ronds dans le sol, de la taille de l'ensemble pose
+	TAPIS_ROND_BORDEAUX_PLEIN("tapis_rond_bordeaux_plein", "Tapis rond en bloc, bordeaux et noir", Genre.SOL),
+	TAPIS_ROND_SAPIN_PLEIN("tapis_rond_sapin_plein", "Tapis rond en bloc, vert sapin et noir", Genre.SOL),
+	TAPIS_ROND_NUIT_PLEIN("tapis_rond_nuit_plein", "Tapis rond en bloc, bleu nuit et bordeaux", Genre.SOL),
+	TAPIS_ROND_TABAC_PLEIN("tapis_rond_tabac_plein", "Tapis rond en bloc, brun tabac et noir", Genre.SOL),
+	TAPIS_ROND_IVOIRE_PLEIN("tapis_rond_ivoire_plein", "Tapis rond en bloc, ivoire et bordeaux", Genre.SOL),
+	TAPIS_ROND_SARCELLE_PLEIN("tapis_rond_sarcelle_plein", "Tapis rond en bloc, sarcelle et brun", Genre.SOL);
 
 	public enum Genre {
 		/** Bloc plein dont une face ou plus porte le relief. */

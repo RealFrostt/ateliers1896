@@ -226,8 +226,8 @@ public final class Lot2 {
 			case TAPIS -> {
 				int l = d.large(), h = d.coupes(), v = voisins(m, d, x, y, z);
 				// sans bordure, seulement le champ, comme un papier peint
-				int b = ferme(d) ? 1 : 0;
-				if (l < 2 || h < 2 || b == 1) l = 0;
+				int b = ferme(d) && !p.id.startsWith("tapis_rond_") ? 1 : 0;
+				if ((l < 2 || h < 2) && !p.id.startsWith("tapis_rond_") || b == 1) l = 0;
 				int[] a = {v, l, l == 0 ? 0 : Math.min(d.i(), l - 1), l == 0 ? 0 : h, l == 0 ? 0 : Math.min(d.j(), h - 1), Math.floorMod(x, 6), Math.floorMod(z, 6), b, Math.floorMod(-y, 6), 0, 0, 0, 0};
 				if (p.genre.plein()) for (int k = 0; k < 4; k++) a[9 + k] = voisinsPan(m, d, x, y, z, k);
 				return new Site(p, a, 0, false);
@@ -564,7 +564,24 @@ public final class Lot2 {
 		g.quad(Toiles.t(k, 0, 0, 0), Toiles.t(k, 1, 0, 0), Toiles.t(k, 1, 1, 0), Toiles.t(k, 0, 1, 0), base + c[0], uv, Toiles.n(k, 0, 0, -1));
 	}
 
+	/** Plus grand tapis rond d'un seul dessin. */
+	private static final int ROND = 11;
+
+	/** Un disque au milieu du rectangle pose ; autour, le bloc garde sa matiere, celle du sol. */
+	private static void rond(Geo g, int[] a, Piece p) {
+		bloc(g, true);
+		g.sol(0, 0, 1, 1, 0, P, false);
+		int l = Math.max(1, a[1]), h = Math.max(1, a[3]), d = Math.min(ROND, Math.min(l, h)), i = a[1] == 0 ? 0 : a[2] - (l - d) / 2, j = a[1] == 0 ? 0 : a[4] - (h - d) / 2;
+		if (i < 0 || j < 0 || i >= d || j >= d) return;
+		int m = Toiles.index("tapis_rond_" + d)[j * d + i];
+		if (m >= 0) dessus(g, 1 + 1 / 400.0, Toiles.base("tapis_" + p.id.split("_")[2]) + m, false, false, false);
+	}
+
 	private static void tapis(Geo g, int[] a, Piece p) {
+		if (p.id.startsWith("tapis_rond_")) {
+			rond(g, a, p);
+			return;
+		}
 		boolean plein = p.genre.plein();
 		double y = plein ? 1 : 1 / 16.0;
 		int base = Toiles.base("tapis_" + p.id.split("_")[1]), q = a[0];

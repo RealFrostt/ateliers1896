@@ -40,16 +40,17 @@ public class MeubleModele implements BlockStateModel {
 		List<Meubles.Modele> l = b.modeles(etat);
 		if (l.isEmpty()) return;
 		Meubles.Desc d = b.desc;
-		int[] teintes = new int[d.matieres.length], choix = vue.getBlockEntityRenderData(pos) instanceof int[] t ? t : new int[0];
+		int[] teintes = new int[d.matieres.length], choix = etat.getValue(Meuble.TEINT) && vue.getBlockEntityRenderData(pos) instanceof int[] t ? t : new int[0], dos = new int[teintes.length];
 		for (int i = 0; i < teintes.length; i++) teintes[i] = 0xFF000000 | (i < choix.length && choix[i] >= 0 ? d.teindre(i, choix[i]) : d.teinte(i));
+		// l'envers d'une face, vu par une fente : la meme matiere, dans l'ombre
+		for (int i = 0; i < dos.length; i++) dos[i] = 0xFF000000 | (int) ((teintes[i] >> 16 & 255) * 0.5f) << 16 | (int) ((teintes[i] >> 8 & 255) * 0.5f) << 8 | (int) ((teintes[i] & 255) * 0.5f);
 		TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
 		int tour = Meuble.tour(etat);
-		// un bouquet descend dans le vase du dessous
-		float bas = d.fleurs == 1 && vue.getBlockState(pos.below()).getBlock() instanceof Meuble v && v.desc.vase > 0 ? v.desc.vase / 16f - 1 : 0;
+		float bas = b.descente(vue, pos), cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0;
 		float[] p = new float[12];
 		for (Meubles.Modele m : l) for (Meubles.Face f : Meubles.faces(m.nom)) {
 			for (int i = 0; i < 4; i++) {
-				float x = f.p()[3 * i] + m.place[0] - 0.5f, z = f.p()[3 * i + 2] + m.place[2] - 0.5f;
+				float x = f.p()[3 * i] + m.place[0] - 0.5f - cote, z = f.p()[3 * i + 2] + m.place[2] - 0.5f;
 				for (int k = 0; k < tour; k++) {
 					float n = -z;
 					z = x;
@@ -65,7 +66,7 @@ public class MeubleModele implements BlockStateModel {
 					int j = s == 0 ? i : 3 - i;
 					q.pos(i, p[3 * j], p[3 * j + 1], p[3 * j + 2]);
 					q.uv(i, f.uv()[2 * j], f.uv()[2 * j + 1]);
-					q.color(i, teintes[f.m()]);
+					q.color(i, f.dos() ? dos[f.m()] : teintes[f.m()]);
 				}
 				q.spriteBake(planches[f.planche()], MutableQuadView.BAKE_NORMALIZED);
 				q.cullFace(null);

@@ -285,9 +285,21 @@ public class EssaisServeur {
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Ateliers1896.EQUERRE));
 		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.getCenter(), Direction.NORTH, o, false)));
-		int vise = c.viser(monde.getBlockState(o), o, joueur.getEyePosition(), joueur.getLookAngle());
+		int vise = c.viser(monde.getBlockState(o), o, joueur.getEyePosition(), joueur.getLookAngle(), 0);
 		verifier(vise >= 0 && c.desc.matieres[vise].equals("vert"), "canape : matiere visee " + vise + ", oeil " + joueur.getEyePosition().subtract(o.getX(), o.getY(), o.getZ()) + ", regard " + joueur.getLookAngle());
 		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) instanceof fr.ateliers1896.meubles.MeubleEntite, "canape : morceau " + x + " pas teint");
+		// equerre seule : demi-bloc ; accroupi : couleurs d'origine, sur toute la rangee
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		net.minecraft.world.item.context.UseOnContext clic = new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.getCenter(), Direction.NORTH, o, false));
+		Ateliers1896.EQUERRE.useOn(clic);
+		for (int x = 0; x < 3; x++) verifier(monde.getBlockState(o.offset(x - 1, 0, 0)).getValue(fr.ateliers1896.meubles.Meuble.CENTRE) && monde.getBlockEntity(o.offset(x - 1, 0, 0)) instanceof fr.ateliers1896.meubles.MeubleEntite v && java.util.Arrays.stream(v.teintes()).anyMatch(q -> q >= 0), "canape : pas decale, ou couleur perdue");
+		joueur.setShiftKeyDown(true);
+		Ateliers1896.EQUERRE.useOn(clic);
+		joueur.setShiftKeyDown(false);
+		for (int x = 0; x < 3; x++) verifier(monde.getBlockEntity(o.offset(x - 1, 0, 0)) == null, "canape : couleur d'origine pas rendue");
+		net.minecraft.world.phys.shapes.VoxelShape assise = monde.getBlockState(o).getCollisionShape(monde, o);
+		verifier(Math.abs(assise.max(Direction.Axis.Y) - .5) < 1e-6 && assise.toAabbs().size() == 1, "canape : la hitbox n'est pas une dalle");
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_DYE));
 		// un mur prend la meme texture dans la couleur de la teinture
 		monde.setBlock(o.above(3), bloc("papier_ovale_vert").defaultBlockState(), Block.UPDATE_ALL);
 		Ateliers1896.EQUERRE.useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, joueur.getMainHandItem(), new net.minecraft.world.phys.BlockHitResult(o.above(3).getCenter(), Direction.NORTH, o.above(3), false)));

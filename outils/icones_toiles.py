@@ -81,6 +81,8 @@ def lot2(p,mats):
     if n.startswith('rideau_'):
         if 'feston' in n: return _taille('rideau_feston',2,1,mats,True)
         a=_taille(n.replace('_leger',''),2,3,mats,True);return sur(_taille('rideau_portiere_doublure',2,3,mats,True),a) if 'portiere' in n else a
+    if n.startswith('tapis_rond_'):
+        pal=[[int(q[i:i+2],16) for i in(0,2,4)] for q in L[('c',n.split('_')[2])][0].split(',')];a=ensemble('tapis_rond_3',3);o=np.zeros(a.shape,'uint8');o[...,:3]=np.clip(np.array(pal)[a[...,1]]*(a[...,0:1]/100.),0,255);o[...,3]=a[...,3];return o
     if n.startswith('tapis_'):
         c=n.replace('_plein','').split('_')[1];pal=[[int(q[i:i+2],16) for i in(0,2,4)] for q in L[('c',c)][0].split(',')];f=ensemble('tapis_champ_1_1',6);b=ensemble('tapis_bord',3);o=np.zeros((128,128,4),'uint8');o[32:96,32:96]=f[64:128,64:128];t=b[:,:32];a=b[:,32:64]
         for r in range(4): o[:32,32:64]=t;o[:32,64:96]=t;o[:32,:32]=a;o=np.rot90(o).copy()
