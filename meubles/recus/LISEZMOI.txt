@@ -1,0 +1,97 @@
+Ateliers 1896 - notes pour l'integration (version 15, remplace les precedentes)
+- Textures declarees : ateliers1896:block/<meuble> (adapter le namespace a l'id du mod).
+- Rendu : couche CUTOUT obligatoire (bords decoupes). Bloc non opaque.
+- "gauche" = a gauche quand on regarde le meuble de face (modele tourne vers le nord : cote est, x+). Milieu repetable.
+- table_ecole et banc_ecole : une seule texture partagee par les 3 morceaux.
+- table_ecole : tasseau d'arret au fond (cote sud), il monte a 16.75. Le plateau est a 16.
+- fauteuil_oreilles : depasse un bloc en hauteur (environ 20/16), modele en une seule piece.
+- shade=false partout : lumiere et ombres sont peintes dans la texture.
+- Teintes : 13 tons par matiere, de l'ombre a la lumiere, dans teintes.json (les 7 de la palette + les 6 milieux).
+  Variante : remplacer le ton n de la matiere par le ton n de la nouvelle palette. Aucun pixel ne melange bois et tissu.
+- "fonte" (chaudron) : nouvelle matiere, melange des palettes fer, or et bois, pour un fer brun chaud.
+- Hauteur d'assise : 8.8/16 (fauteuil club et banc), 8.9/16 (fauteuil_club_haut), 9.2/16 (fauteuil_oreilles).
+- fauteuil_club_haut : melange du club et du fauteuil a oreilles, haut de 17.6/16, en une seule piece. Memes regles de teinte que les deux autres.
+- chaudron : bord a 12.6/16 ; fond interieur a 5.5/16 (utile pour placer un liquide).
+
+AJOUTS VERSIONS 5 ET 6
+- canape_chesterfield, canape_sculpte : gauche / milieu / droite, milieu repetable, une texture commune. Assise 8.8 et 8.9/16.
+- malle, caisse, globe_sur_pied, sphere_armillaire : un seul modele, un bloc au sol. Le globe et la sphere depassent un bloc en hauteur.
+- chaise_bois, chaise_cuir, chaise_velours, fauteuil_bureau : un seul modele. Assises 9.1 / 9.3 / 9.4 / 9.1. Les dossiers depassent un bloc en hauteur (sauf chaise_velours, presque un bloc).
+- lit_baldaquin : 2 blocs de long (axe z), 1 bloc de large, 3 de haut. Il depasse d'environ 4/16 de chaque cote et au pied. Pied au nord, tete au sud. Matelas a 10/16.
+  Trois modeles, chacun pour le lit ENTIER :
+    lit_baldaquin_bas : dans le bloc du PIED (nord), au sol.
+    lit_baldaquin_rideaux et lit_baldaquin_ciel : un bloc AU-DESSUS du bloc du pied.
+  Le bloc de la tete est juste au sud (z+1).
+- armoire_gothique : 2 blocs de large x 1 x 3 de haut. Deux modeles, chacun pour toute la largeur :
+    armoire_gothique_bas : dans le bloc de DROITE (cote ouest), au sol.
+    armoire_gothique_haut : un bloc AU-DESSUS de celui-ci.
+- Les autres blocs du lit et de l'armoire servent seulement de collision (invisibles). Poser et casser le meuble entier.
+- gauche = cote est (x+), comme pour la table.
+- Matieres ajoutees dans teintes.json : lin, vert, rouge, bleu.
+- Les faces en miroir ont des UV inversees (u1 > u0) : c'est normal.
+- Trace des continents : Natural Earth, domaine public.
+
+ROTATIONS (version 7) - IMPORTANT
+- Exige Minecraft 1.21.11 ou plus recent. Ces modeles utilisent des angles libres et le format multi-axes officiel de la 1.21.11 : "rotation": {"x":..,"y":..,"z":..,"origin":[..]} (ordre X, puis Y, puis Z).
+- Meubles concernes : armure_elfe_lance, armure_elfe_plateau, buffet_gothique, cabinet_gothique, canape_chesterfield, casque_plume, chaise_barreaux, chaise_bois, chaise_velours, chaudron, chaudrons_empiles, cloche_papillon, console, coupe_argent, coupe_couverte, coupe_torsadee, encrier_parchemins, fauteuil_balustres, fauteuil_club, globe_sur_pied, gueridon, lit_baldaquin, lutrin, obelisque, plaque_murale, poele, pouf, service_the, sphere_armillaire, table_ronde, tableau_haut, tableau_triple, tabouret, tabouret_haut, telescope, tonneau, valises.
+- Pour ouvrir les .bbmodel de ces meubles, utiliser une version recente de Blockbench.
+- fauteuil_club : assise 8.9/16. chaise_velours : 9.55/16.
+- Chaudron : bord a 12.6/16, fond interieur a 5.5/16 (inchange).
+
+AJOUTS VERSION 8
+- Un bloc au sol, un modele : pouf, tabouret, tabouret_simple, tonneau, commode_simple. Assises : pouf 8.9/16, tabouret 9.7/16, tabouret_simple 8.8/16.
+- Un bloc au sol, 2 blocs de haut, un seul modele : armoire_simple, poele, telescope, tableau_noir. Le tableau depasse d'environ 3.5/16 de chaque cote.
+- table_ronde (diametre 27/16, hauteur 16) et table_basse (23/16 x 13.6/16, hauteur 8.1) : un modele centre sur UN bloc, qui deborde sur les blocs voisins.
+- 2 blocs de large, un seul modele : bureau_ministre, bureau_cuir, bureau_simple, commode. A afficher dans le bloc de DROITE (cote ouest), le meuble s'etend vers l'est (x+1). bureau_cuir : gradin jusqu'a 22/16.
+- 2 blocs de large x 3 de haut, deux modeles : bureau_gothique, vitrine. _bas dans le bloc de DROITE au sol, _haut un bloc AU-DESSUS (meme principe que armoire_gothique).
+- lit_simple : 1 bloc de large x 2 de long, un seul modele, dans le bloc du PIED (nord). Dessus du lit a 8.2/16.
+- vitrine : pas de vitre dans le modele, les ouvertures sont vides. Pour du verre, ajouter un plan translucide dans le code.
+- poele : ideal avec une lumiere de bloc de 10 a 13. La face arriere est pleine.
+
+VERSION 9 - OPTIMISATION
+- Tous les modeles sont alleges : cubes fusionnes, faces jamais visibles supprimees. Noms et emplacements inchanges.
+- Certaines faces ont des UV inversees en u et/ou en v : c'est normal.
+- Pour limiter le lag : ne pas utiliser de BlockEntityRenderer pour ces meubles, des modeles de bloc normaux suffisent.
+
+VERSION 10 - GAMME SOBRE
+- Refaits, memes noms et memes emplacements : lit_simple, armoire_simple, bureau_simple, commode_simple, table_ronde, table_basse, tabouret_simple, tonneau.
+- Nouveaux, un bloc et un seul modele : table_chevet (hauteur 12.5/16), coffre (hauteur 9.6/16, couvercle fixe), etagere_murale (a accrocher au mur, dos au sud ; planches a 3.8 et 11.2/16).
+
+AJOUTS VERSION 11
+- banc_gothique : gauche / milieu / droite, milieu repetable, une texture commune. 2 blocs de haut, un seul modele par morceau. Assise 8.8/16.
+- banquette : gauche / milieu / droite, milieu repetable, une texture commune. Assise 9.4/16.
+- horloge : 1 bloc de large x 3 de haut, deux modeles : horloge_bas au sol, horloge_haut un bloc AU-DESSUS. Balancier et aiguilles fixes.
+- bureau_arcades : 2 blocs de large, un seul modele, a afficher dans le bloc de DROITE (cote ouest), comme bureau_ministre. Face a arcades au nord, cote chaise au sud. Plateau a 16.
+- table_echecs : un modele centre sur UN bloc, deborde de 2.6/16 de chaque cote. Plateau a 16, pieces par-dessus.
+- chaise_barreaux (assise 8.9/16), lutrin, chaudrons_empiles, casque_plume, pile_livres_haute : un bloc au sol, depassent un bloc en hauteur, un seul modele.
+- boites_chapeau, valises, pile_livres, service_the, encrier_parchemins : un seul modele, un bloc, posables sur une table.
+- gravure_murale : a accrocher au mur, dos au sud. Depasse un bloc en hauteur.
+
+VERSION 12
+- Supprimes : tapis, chaise_medaillon. Refait : casque_plume (bascinet), meme nom.
+- cabinet_gothique (3 blocs de haut) et buffet_gothique (2.5 blocs) : 2 blocs de large, deux modeles. _bas dans le bloc de DROITE (cote ouest) au sol, _haut un bloc AU-DESSUS. Portes fixes.
+- tableau_large et tableau_triple : 3 blocs de large, centres sur le bloc du MILIEU, deux modeles : _bas au sol, _haut un bloc au-dessus. Environ 2.4 blocs de haut.
+- tableau_haut : centre sur un bloc, deborde de 3/16 de chaque cote, environ 2.6 blocs de haut. _bas au sol, _haut un bloc au-dessus.
+- tabouret_haut (assise 15.8/16) : un bloc, un seul modele.
+
+VERSION 13
+- Supprimes : panier, cruche, echelle, console_livres.
+- console : remplace console_livres, sans les livres. 2 blocs de large, un seul modele, dans le bloc de DROITE. Plateau a 15.8/16.
+- buffet_gothique : la pile de livres du bas est retiree. Emplacement inchange.
+- fauteuil_balustres : refait. Un bloc, un seul modele. Assise 9.3/16.
+- Matieres ajoutees dans teintes.json : ocre (tissu du fauteuil_balustres), argent (coupe_argent, verre de cloche_papillon).
+- vitrine_plate : 2 blocs de large, un seul modele, dans le bloc de DROITE. Hauteur 19/16. Pas de vitre dans le modele.
+- gueridon (plateau a 16/16), coupe_couverte, coupe_torsadee, coupe_argent, cloche_papillon : un bloc, un seul modele. Les coupes et la cloche peuvent etre posees sur un meuble.
+- obelisque : un bloc au sol, 2 blocs de haut, un seul modele.
+- plaque_murale : a accrocher au mur, dos au sud. Aucun texte ni blason.
+
+VERSION 14
+- armure_elfe remplacee par deux modeles : armure_elfe_lance et armure_elfe_plateau. Un bloc au sol, 2 blocs de haut, un seul modele chacun. Le plateau deborde vers l'avant (nord).
+- Ces deux armures sont lourdes (439 et 504 cubes, exception voulue) : a poser avec moderation.
+- casque_plume : meme forme, acier gris au lieu du bronze, plume bleu et rose.
+- vitrine_plate : velours vide, rien n'est peint dessus.
+- Matiere ajoutee dans teintes.json : rose (plumes).
+
+VERSION 15
+- armure_elfe_lance, armure_elfe_plateau : refaites (proportions, bras, pieds, casque, lance). Noms et emplacements inchanges.
+- casque_plume : aretes du bec renforcees, plume refaite.

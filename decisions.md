@@ -284,3 +284,8 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## Meubles : essai a comparer (27 decembre 2026, rien dans le mod)
 - Dix meubles d essai dessines par `outils/rendu/mb.py` (64 px par bloc, geometrie libre). Fiche pour un autre chat : `meubles/FICHE.md`. Il comparera les deux.
 - Decors : tri 3D / 3D legere / 2D accepte, petits decors a 64 px, statues et armure a faire par Claude, lampes voulues mais pas en full 3D. Pas de limite de faces pour les meubles, mais le moins possible. Il veut une vraie diversite.
+
+## Meubles recus de l'autre chat (28 decembre 2026, pas encore dans le mod)
+- `meubles/recus` : modeles et textures (version 15, voir LISEZMOI.txt). Chaque pixel est exactement un des 13 tons d'une matiere de `teintes.json` : repeinture possible par couleur ou par bloc, sans retoucher les modeles (essai : `outils/rendu/mj.py`).
+- Demande : l'equerre doit peindre avec une texture de bloc, mais aussi changer seulement la couleur (velours bleu sans bloc de velours). Propose : teinture vanilla dans l'autre main.
+- References de qualite : lit a baldaquin et canape sculpte. 16 petits decors d'essai a valider.

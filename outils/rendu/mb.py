@@ -87,9 +87,9 @@ def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.):
         T=T.crop((0,0,T.width,T.width)).resize((T.width if T.width>=32 else 32,)*2,0)
         for i in range(0,I.width,T.width):
             for j in range(0,I.height,T.width): I.paste(T,(i,j))
-    Mk=Image.new('L',I.size,0);D=ImageDraw.Draw(Mk);org=(c[0],c[2]);y=lo[1]
+    Mk=Image.new('L',I.size,0);D=ImageDraw.Draw(Mk);org=(c[0],c[2]);y=min(0,lo[1])-.05 if lo[1]<3 else lo[1]
     for q,_,_,db in m.f:
-        P=[(px*G+(p[0]-org[0]+(p[1]-y)*.22)/16*px,px*G+(p[2]-org[1]-(p[1]-y)*.10)/16*px) for p in q];D.polygon(P,fill=150 if not db else 60)
+        P=[(px*G+(p[0]-org[0]+(p[1]-y)*.22)/16*px,px*G+(p[2]-org[1]-(p[1]-y)*.10)/16*px) for p in q];D.polygon(P,fill=150 if db in (0,3) else 0 if db==4 else 60)
     Mk=np.asarray(Mk.filter(ImageFilter.GaussianBlur(3)))/255.;g=np.dstack([np.asarray(I)*(1-.75*Mk)[...,None]*.92,np.full(Mk.shape,255.)]).astype('uint8');e=G*16;F=m.f
     im=np.ones((h,w,3))*np.array(fond);zb=np.full((h,w),1e9);gy,gx=np.mgrid[0:h,0:w]+.5;D3=f+((gx-w/2)/k)[...,None]*r-((gy-h/2)/k)[...,None]*u;t=(y-C[1])/np.where(D3[...,1]<-1e-6,D3[...,1],-1e-6);X=C[0]+t*D3[...,0]-org[0];Z=C[2]+t*D3[...,2]-org[1]
     ii,jj=((X+e)/16*px).astype(int),((Z+e)/16*px).astype(int);Kf=(ii>=0)&(jj>=0)&(ii<g.shape[1])&(jj<g.shape[0]);nuit=np.clip(1.15-np.hypot(X,Z)/(R*2.6),0,1)[...,None];im[Kf]=(g[jj[Kf],ii[Kf],:3]*nuit[Kf]+np.array(fond)*(1-nuit[Kf]));zb[Kf]=(t*1.0)[Kf]
@@ -98,9 +98,9 @@ def rendu(m,W=620,H=620,lac=32,tan_=20,fov=26,fond=(38,46,42),zoom=1.):
         if l<1e-9: continue
         nr=nr/l;face=nr@(C-q.mean(0))
         if face<=0:
-            if db==0: continue
+            if db in (0,3,4): continue
             nr=-nr
-        sh=1. if db==2 else min(1,nr[0]**2*.6+nr[1]**2*(3+nr[1])/4+nr[2]**2*.8)
+        sh=1. if db in (2,3,5) else .62 if db==4 else min(1,nr[0]**2*.6+nr[1]**2*(3+nr[1])/4+nr[2]**2*.8)
         if db==1: sh=max(sh,.8)
         p=q-C;z=p@f;X=w/2+k*(p@r)/z;Y=h/2-k*(p@u)/z
         if db==2: z=np.maximum(z,1e-3)
