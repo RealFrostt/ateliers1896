@@ -347,3 +347,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## 0.17.0 (28 decembre 2026)
 - Carres sombres au bord des plafonds et des sols : le jeu donne les ombres d'angle coin par coin dans un ordre fixe ; nos faces commencaient a un autre coin. `Rendu.depart` les remet dans l'ordre.
 - Bibliotheque (`outils/rendu/bl.py`) : lampe a petrole, lampe a bras, applique tulipe, lampadaire, lanterne hexagonale, grand lustre ; pupitre a livres, table a consoles et grille en modules ; piedestal, vase, fleche. Maquette dans `CapturesClient.bibliotheque`.
+
+## 0.18.0 (29 decembre 2026)
+- 57 modeles recus en 24 lots, pris tels quels. 18 en modules. Leurs couleurs ne sont pas celles de `teintes.json` : l'equerre ne les peint pas.
+- `lampe_opaline` recue remplace celle de `bl.py`. Les versions eteintes sont des objets a part. Lits d'infirmerie et a lancettes reculent d'un demi-bloc : deux blocs justes.

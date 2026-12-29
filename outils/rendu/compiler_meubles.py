@@ -11,7 +11,65 @@ R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'me
 OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires']
 # id : nom, onglet, largeur, profondeur, sorte. sorte : module (un bloc de large, s'allonge : _seul _gauche _milieu _droite), centre (3 de large, centre au milieu), mur, objet (sans collision)
 D={}
-for l in '''fauteuil_club|Fauteuil club|0|1|1
+for l in '''archives_gothiques|Archives gothiques|2|1|1
+armoire_fuseau|Armoire à fuseaux|2|1|1
+armille_bronze|Armille de bronze|3
+globe_atlas|Globe atlas|3
+globe_cabinet|Petit globe de cabinet|3
+coffre_ferme|Coffre bombé|2
+livre_debout|Livre debout|3
+livre_ferme|Livre fermé|3
+livres_alignes|Livres alignés|3|1|1
+livres_pile|Tour de livres|3|1|1|pile
+perroquet|Porte-manteau perroquet|2
+vitrine_ogivale|Vitrine ogivale|2|1|1
+banc_chevrons|Banc à chevrons|0|1|1
+coffret_losanges|Coffret à losanges|3
+coiffeuse|Coiffeuse|1|1|1
+meuble_bas|Meuble bas|2|1|1
+applique_crosse|Applique à crosse|4|1|1|mur
+applique_crosse_eteinte|Applique à crosse, éteinte|4|1|1|mur
+dressoir_torsade|Dressoir à torsades|2|1|1
+encrier|Encrier|3|1|1|objet
+encrier_double|Encrier à deux plumes|3|1|1|objet
+encrier_ivoire|Encrier à plume claire|3|1|1|objet
+lettre|Lettre cachetée|3|1|1|objet
+manuels|Pile de manuels|3
+plume|Plume posée|3|1|1|objet
+registre|Registre fermé|3
+globe_emeraude|Globe émeraude|3
+bahut_infirmerie|Bahut d'infirmerie|2|1|1
+balance_medicale|Balance médicale|3
+desserte_soins|Desserte de soins|1
+lit_infirmerie|Lit d'infirmerie|0|1|2
+banc_lecture|Banc de lecture|0|1|1
+table_lecture|Table de lecture|1|1|1
+lampe_opaline|Lampe de lecture en opaline|4|1|1|objet
+lampe_opaline_eteinte|Lampe de lecture, éteinte|4|1|1|objet
+lingere|Lingère|2|1|1
+porte_serviettes|Porte-serviettes|3
+lit_lancettes|Lit à lancettes|0|1|2
+grimoire_jade|Grimoire de jade fermé|3
+lutrin_chapelle|Lutrin de chapelle|3
+lutrin_jade|Lutrin au grimoire de jade|3
+malle_cuir|Malle de cuir|2
+malle_haute|Malle haute|2
+bocal_graines|Bocal de graines|3
+bocal_herbier|Bocal d'herbier|3
+buffet_officine|Buffet d'officine|2|1|1
+ecrin_officine|Écrin d'officine|3
+pharmacie_voyage|Pharmacie de voyage|3
+pot_emeraude|Pot émeraude|3
+potiche_grue|Potiche à la grue|3
+potiche_vagues|Potiche aux vagues|3
+urne_ivoire|Urne d'ivoire|3
+vase_volutes|Vase à volutes|3
+chariot_livres|Chariot à livres|2|1|1
+fauteuil_fleurettes|Fauteuil à fleurettes|0|1|1
+sellette|Sellette|1|1|1
+vase_patine|Vase patiné|3
+banc_ogives|Banc à ogives|0|3|1|centre
+fauteuil_club|Fauteuil club|0|1|1
 fauteuil_club_haut|Fauteuil club haut|0|1|1
 fauteuil_oreilles|Fauteuil à oreilles|0|1|1
 fauteuil_balustres|Fauteuil à balustres|0|1|1
@@ -86,7 +144,7 @@ encrier_parchemins|Encrier et parchemins|3
 pile_livres|Pile de livres|3
 pile_livres_haute|Haute pile de livres|3'''.split('\n'):
     p=l.split('|');D[p[0]]=dict(nom=p[1],onglet=int(p[2]),l=int(p[3]) if len(p)>3 else 1,d=int(p[4]) if len(p)>4 else 1,sorte=p[5] if len(p)>5 else '')
-MODULES={p.name for p in REC.iterdir() if (p/f'{p.name}_milieu.json').exists() or (p/f'{p.name}_milieu_bas.json').exists()}
+MODULES={p.name for p in REC.iterdir() if (p/f'{p.name}_milieu.json').exists() or (p/f'{p.name}_milieu_bas.json').exists()}-{'livres_pile'}
 assert set(D)=={p.name for p in REC.iterdir() if p.is_dir()},set(D)^{p.name for p in REC.iterdir() if p.is_dir()}
 FIXES={'verre','encre','noir','flamme','papier','sable','pambre','pvert','pviolet','ivoire','mer'}
 RAMPES={n:mj.R13[i] for i,n in enumerate(pd.NOMS)}
@@ -222,7 +280,7 @@ def finir_(L,mur=False):
         if t[z]>=36: x0,y0,x1,y1=raccords.region(np.asarray(x[1]),x[2]);plein=(np.asarray(x[1])[y0:y1,x0:x1,3]>0).mean()>.9;S[a].append((x[0][::-1].copy(),x[1],x[2][::-1].copy(),2 if plein else 0,x[4]));nd+=1
     bilan['dos']+=nd;return S
 DALLE='fauteuil_ chaise_ canape_ banquette banc_ pouf tabouret lit_ table_basse'.split();BLOC='table_ gueridon console bureau_ armoire_ buffet_ cabinet_ vitrine horloge commode lutrin tabouret_haut'.split()
-DESSUS=dict(table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='echiquier boites_chapeau valises service_the encrier_parchemins pile_livres pile_livres_haute livres_rangee grimoire fioles sablier pendule vase_bleu bouquet coupe_argent coupe_couverte coupe_torsadee cloche_papillon casque_plume feuilles_eparses'.split()
+DESSUS=dict(table_lecture=15.57,meuble_bas=14.8,desserte_soins=12,coiffeuse=13.9,table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='livre_debout livre_ferme livres_alignes livres_pile coffret_losanges armille_bronze globe_cabinet globe_emeraude encrier encrier_double encrier_ivoire lettre manuels plume registre balance_medicale lampe_opaline lampe_opaline_eteinte grimoire_jade bocal_graines bocal_herbier ecrin_officine pharmacie_voyage pot_emeraude potiche_grue potiche_vagues urne_ivoire vase_volutes vase_patine echiquier boites_chapeau valises service_the encrier_parchemins pile_livres pile_livres_haute livres_rangee grimoire fioles sablier pendule vase_bleu bouquet coupe_argent coupe_couverte coupe_torsadee cloche_papillon casque_plume feuilles_eparses'.split()
 # dessus de la boite d'un siege : un pixel sous l'assise, pour s'asseoir sans flotter
 SIEGE=dict(lit_baldaquin=11,table_basse=8,chaise_cuir=9,chaise_bois=9,chaise_barreaux=9)
 ANCIEN=dict(fauteuil_club_haut=2,fauteuil_oreilles=2,fauteuil_balustres=2,fauteuil_bureau=2,chaise_cuir=2,chaise_barreaux=2,lit_baldaquin=6,console=2,bureau_ministre=2,bureau_cuir=4,bureau_simple=2,bureau_arcades=2,bureau_gothique=6,armoire_gothique=6,buffet_gothique=6,cabinet_gothique=6,commode=2,vitrine=6,vitrine_plate=2,tableau_large=6)   # cases dans une version precedente
@@ -244,10 +302,15 @@ def ajouter(i,d,modeles,lumiere=0,mou=0,recu=0,**plus):
     P=np.concatenate([v.reshape(-1,3)+np.array(c) for n,c,q in modeles if not joint or '_seul' in n for v,*_ in q]);h=max(1,int((P[:,1].max()*16+10)//16)) if d['sorte']!='objet' and not i.startswith('bureau_') and (i=='tabouret_haut' or not any(i.startswith(x) for x in DALLE)) else 1
     cases=[[x,y,z] for y in range(h) for z in range(d['d']) for x in (range(-1,2) if d['sorte']=='centre' else range(d['l']))];cases.sort(key=lambda c:(c!=[0,0,0]))
     vol={f'p{n}':simple(i,d,P,c) for n,c in enumerate(cases)}
+    if d['sorte']=='pile': vol=dict(seul=[[3,0,3,13,6,13]],droite=[[3,0,3,13,16,13]],milieu=[[3,0,3,13,16,13]],gauche=[[3,0,3,13,8,13]])
     if d['sorte']=='objet' or mou: vol={a:[[1,1,14.5,15,15,16]] if d['sorte']=='mur' else [] for a in vol};mou=1
     else: mou=0
     lo,hi=P.min(0),P.max(0);SORTIE.append(dict(id=i,nom=d['nom'],onglet=d['onglet'],sorte=d['sorte'],cases=cases,modeles=[dict(nom=n,case=c) for n,c,_ in modeles],matieres=list(mats),noms=[NOM_MAT.get(m,'Matière') if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes=vol,mou=mou,boite=[float(x) for x in(*lo,*hi)],lumiere=lumiere,dessus=DESSUS.get(i,0),avance=AVANCE.get(i,0),ancien=ANCIEN.get(i,0),joint=joint,pose=int(i in POSE),**plus))
-LUM=dict(poele=12)
+LUM=dict(poele=12,lampe_opaline=15,applique_crosse=14);PLACE_PILE=dict(bas='droite',haut='gauche')
+def mise(i,n,q):
+    """un lit centre sur son bloc recule d'un demi-bloc : il occupe deux blocs justes"""
+    return [(v+np.array([0,0,.5]),*r) for v,*r in q] if i in('lit_infirmerie','lit_lancettes') else q
+def nom_pile(i,n): return f'{i}_{PLACE_PILE.get(n[len(i)+1:],n[len(i)+1:])}' if D[i]['sorte']=='pile' else n
 def image(f,cache):
     def g(t):
         if t not in cache:
@@ -261,7 +324,7 @@ def image(f,cache):
         return cache[t]
     return g
 for i,d in ({k:v for k,v in D.items() if k in SEULS} if (SEULS:=[a for a in sys.argv[1:] if a!="sans"]) else D).items():
-    f=REC/i;tx=image(f,{});ajouter(i,d,[(n,(0,int(n!=i and n.endswith('_haut') and (f/f'{n[:-5]}_bas.json').exists()),0),lire_json(f/f'{n}.json',tx)) for n in sorted(p.stem for p in f.glob('*.json'))],LUM.get(i,0),recu=1)
+    f=REC/i;tx=image(f,{});ajouter(i,d,[(nom_pile(i,n),(0,int(n!=i and n.endswith('_haut') and (f/f'{n[:-5]}_bas.json').exists()),0),mise(i,n,lire_json(f/f'{n}.json',tx))) for n in sorted(p.stem for p in f.glob('*.json'))],LUM.get(i,0),recu=1)
 # ------------------------------------------------ petits decors valides
 def bouquet_seul():
     """fleurs sans vase : les tiges descendent, liees d'un ruban"""

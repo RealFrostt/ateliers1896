@@ -189,7 +189,7 @@ def grille(p):
     return m
 MODS=('seul','gauche','milieu','droite')
 # id, nom, onglet, sorte, fonction, module, options de ajouter
-CAT=[('lampe_opaline',"Lampe à pétrole, globe d'opaline",4,'objet',lampe_opaline,0,dict(lumiere=15)),('applique_bras','Lampe de lecture à bras',4,'mur',applique_bras,0,dict(lumiere=14,mou=1)),('applique_tulipe','Applique tulipe',4,'mur',applique_tulipe,0,dict(lumiere=14,mou=1)),('lampadaire','Lampadaire à pétrole',4,'',lampadaire,0,dict(lumiere=15)),
+CAT=[('applique_bras','Lampe de lecture à bras',4,'mur',applique_bras,0,dict(lumiere=14,mou=1)),('applique_tulipe','Applique tulipe',4,'mur',applique_tulipe,0,dict(lumiere=14,mou=1)),('lampadaire','Lampadaire à pétrole',4,'',lampadaire,0,dict(lumiere=15)),
  ('pupitre_livres','Pupitre à livres',2,'',pupitre_livres,1,{}),('tablette_lecture','Table de lecture à consoles',1,'',tablette_lecture,1,{}),('gaine','Piédestal',3,'',gaine,0,{}),('urne','Grand vase de Chine',3,'',urne,0,{}),('fleche','Flèche gothique',3,'',fleche,0,{}),('grille','Grille de fer forgé',3,'',grille,1,{})]
 _=lambda *b:[list(b)]
 PEND=[('lanterne_hexa','Lanterne hexagonale','pend',lanterne_hexa,15,dict(bas=_(4.5,0,4.5,11.5,16,11.5),haut=_(7,0,7,9,16,9))),('lustre_cage','Grand lustre de bibliothèque','pend',lustre_cage,15,dict(bas=_(2,0,2,14,16,14),haut=_(7,0,7,9,16,9)))]
