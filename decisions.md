@@ -351,3 +351,10 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## 0.18.0 (29 decembre 2026)
 - 57 modeles recus en 24 lots, pris tels quels. 18 en modules. Leurs couleurs ne sont pas celles de `teintes.json` : l'equerre ne les peint pas.
 - `lampe_opaline` recue remplace celle de `bl.py`. Les versions eteintes sont des objets a part. Lits d'infirmerie et a lancettes reculent d'un demi-bloc : deux blocs justes.
+
+## 0.19.0 (30 decembre 2026)
+- Petits objets a combiner (`outils/rendu/po.py`, onglet a part) : 33 objets, surtout deux plans croises. `Composition` : jusqu'a 8 par bloc, poses au point vise, l'un sur l'autre pour livres et coffrets ; clic gauche en retire un. L'equerre ne les teint pas encore.
+- Meubles garnis : a main nue, un meuble ouvert change de contenu (6 assortiments, `Garni`). Les etageres sont mesurees par `rayons()` dans le compilateur.
+- Corniches : les joints des planches ne passent plus dans les moulures (`Composeur.milieu`). « Boiserie d'escalier » renommee « Boiserie de mur » : elle marche aussi sur un mur droit.
+- Piece de reference : bureau de professeur (`CapturesClient.bureau`).
+- Miniaturia et Cocricot : seulement des references d'ambiance, rien n'est copie.

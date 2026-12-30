@@ -49,6 +49,8 @@ public class Ateliers1896 implements ModInitializer {
 	public static BlockEntityType<PieceEntite> PIECE_ENTITE;
 	public static final List<fr.ateliers1896.meubles.Meuble> MEUBLES = new ArrayList<>();
 	public static BlockEntityType<fr.ateliers1896.meubles.MeubleEntite> MEUBLE_ENTITE;
+	public static fr.ateliers1896.meubles.Composition COMPOSITION;
+	public static BlockEntityType<fr.ateliers1896.meubles.CompositionEntite> COMPOSITION_ENTITE;
 
 	public static Identifier id(String chemin) {
 		return Identifier.fromNamespaceAndPath(ID, chemin);
@@ -99,8 +101,12 @@ public class Ateliers1896 implements ModInitializer {
 			fr.ateliers1896.meubles.Meuble m = Registry.register(BuiltInRegistries.BLOCK, cle, fr.ateliers1896.meubles.Meuble.creer((d.pose == 0 ? BlockBehaviour.Properties.of() : BlockBehaviour.Properties.of().dynamicShape()).setId(cle).strength(1, 4).sound(d.onglet == 4 ? SoundType.LANTERN : d.mou == 1 ? SoundType.WOOL : SoundType.WOOD).noOcclusion().lightLevel(e -> fr.ateliers1896.meubles.Meuble.lumiere(d, e)), d));
 			MEUBLES.add(m);
 			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(d.id));
-			meubles.get(d.onglet).add(Registry.register(BuiltInRegistries.ITEM, cleObjet, new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
+			meubles.get(d.onglet).add(Registry.register(BuiltInRegistries.ITEM, cleObjet, d.petit() ? new fr.ateliers1896.meubles.PetitObjet(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()) : new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
 		}
+		ResourceKey<Block> cleComposition = ResourceKey.create(Registries.BLOCK, id("composition"));
+		COMPOSITION = Registry.register(BuiltInRegistries.BLOCK, cleComposition, new fr.ateliers1896.meubles.Composition(BlockBehaviour.Properties.of().setId(cleComposition).strength(0.3f, 1).sound(SoundType.WOOD).noOcclusion().dynamicShape().noLootTable().lightLevel(e -> e.getValue(fr.ateliers1896.meubles.Composition.LUMIERE))));
+		COMPOSITION_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("composition"), FabricBlockEntityTypeBuilder.create(fr.ateliers1896.meubles.CompositionEntite::new, COMPOSITION).build());
+		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register(fr.ateliers1896.meubles.Composition::frapper);
 		MEUBLE_ENTITE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("meuble"), FabricBlockEntityTypeBuilder.create(fr.ateliers1896.meubles.MeubleEntite::new, MEUBLES.toArray(new Block[0])).build());
 		for (int i = 0; i < meubles.size(); i++) {
 			List<Item> objets = meubles.get(i);

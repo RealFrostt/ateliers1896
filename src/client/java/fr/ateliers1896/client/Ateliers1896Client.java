@@ -22,7 +22,8 @@ public class Ateliers1896Client implements ClientModInitializer {
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("voute"), VouteModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("piece"), PieceModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("meuble"), MeubleModele.Brut.CODEC);
-		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) ? new Etalage.Modele(modele) : modele));
+		CustomUnbakedBlockStateModel.register(Ateliers1896.id("composition"), CompositionModele.Brut.CODEC);
+		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) && !(modele instanceof CompositionModele) ? new Etalage.Modele(modele) : modele));
 		UnbakedModelDeserializer.register(Ateliers1896.id("piece"), ObjetModele.LECTEUR);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Composeur.envoyer());
 		Compas.menu = () -> Minecraft.getInstance().setScreen(new MenuCompas());

@@ -273,6 +273,42 @@ public class EssaisServeur {
 			monde.setBlock(o, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, 0, -3), o.offset(3, 3, 3))) verifier(!monde.getBlockState(p).is(m), m.desc.id + " : morceau restant");
 		}
+		// une vitrine se garnit a main nue, garde sa couleur, puis se vide
+		fr.ateliers1896.meubles.Meuble vi = (fr.ateliers1896.meubles.Meuble) bloc("vitrine");
+		monde.setBlock(o, vi.defaultBlockState(), Block.UPDATE_ALL);
+		vi.completer(monde, o, vi.defaultBlockState());
+		int sets = fr.ateliers1896.meubles.Meubles.TOUS.contenus.size();
+		for (int i = 1; i <= sets; i++) {
+			monde.getBlockState(o.above()).useWithoutItem(monde, joueur, new net.minecraft.world.phys.BlockHitResult(o.above().getCenter(), Direction.NORTH, o.above(), false));
+			verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.garni() == i, "vitrine : pas garnie, " + i);
+		}
+		vi.teindre(monde, o, 0, 0x7288ae);
+		vi.teindre(monde, o, 0, -1);
+		verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.garni() == sets, "vitrine : contenu perdu");
+		vi.garnir(monde, o, 0);
+		verifier(monde.getBlockEntity(o) == null, "vitrine : donnees gardees une fois vide");
+		vi.playerWillDestroy(monde, o, monde.getBlockState(o), joueur);
+		monde.setBlock(o, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// quatre petits objets dans un bloc, au-dessus d'un bureau ; les lunettes montent sur le livre
+		monde.setBlock(o, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+		String[] petits = {"livre_ouvert", "lunettes", "chandelle", "tasse"};
+		double[][] ou = {{.35, .35}, {.35, .35}, {.85, .2}, {.8, .8}};
+		for (int i = 0; i < 4; i++) {
+			net.minecraft.world.item.ItemStack pile = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Ateliers1896.id(petits[i])));
+			joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pile);
+			pile.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, pile, new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(o.getX() + ou[i][0], o.getY() + 1, o.getZ() + ou[i][1]), Direction.UP, o, false)));
+			verifier(monde.getBlockEntity(o.above()) instanceof fr.ateliers1896.meubles.CompositionEntite v && v.objets().size() == i + 1, petits[i] + " : pas pose");
+		}
+		fr.ateliers1896.meubles.CompositionEntite co = (fr.ateliers1896.meubles.CompositionEntite) monde.getBlockEntity(o.above());
+		verifier(co.objets().get(1).y() > .05f, "lunettes : pas sur le livre");
+		verifier(monde.getBlockState(o.above()).getLightEmission() == 11, "chandelle : pas de lumiere");
+		net.minecraft.nbt.CompoundTag sac = co.saveWithFullMetadata(monde.registryAccess());
+		verifier(net.minecraft.world.level.block.entity.BlockEntity.loadStatic(o.above(), monde.getBlockState(o.above()), sac, monde.registryAccess()) instanceof fr.ateliers1896.meubles.CompositionEntite v && v.objets().equals(co.objets()), "petits objets perdus a la sauvegarde");
+		for (int i = 3; i > 0; i--) {
+			fr.ateliers1896.meubles.Composition.frapper(joueur, monde, net.minecraft.world.InteractionHand.MAIN_HAND, o.above(), Direction.UP);
+			verifier(co.objets().size() == i, "petit objet pas retire");
+		}
+		for (int i = 0; i < 2; i++) monde.setBlock(o.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		// canape de trois, teint d'un coup a l'equerre
 		fr.ateliers1896.meubles.Meuble c = (fr.ateliers1896.meubles.Meuble) bloc("canape_sculpte");
 		for (int x = 0; x < 3; x++) monde.setBlock(o.offset(x - 1, 0, 0), c.defaultBlockState(), Block.UPDATE_ALL);

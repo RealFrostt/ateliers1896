@@ -47,6 +47,12 @@ final class Composeur {
 
 	/** Texture d'un bloc : c x c carreaux de 32 pixels, et sa teinte moyenne. */
 	private record Base(int c, int[][] carreaux, float[] moyenne, float[] teinte, boolean fil) {
+		int lire(int x, int y) {
+			x = Math.floorMod(x, c * T);
+			y = Math.floorMod(y, c * T);
+			return carreaux[y / T * c + x / T][y % T * T + x % T];
+		}
+
 	}
 
 	private static final Map<Cle, Integer> CLES = new HashMap<>();
@@ -194,11 +200,22 @@ final class Composeur {
 		return Math.clamp((int) (x + 0.5f), 0, 255);
 	}
 
+	private static int clarte(int o) {
+		return 3 * (o >> 16 & 255) + 6 * (o >> 8 & 255) + (o & 255);
+	}
+
+	/** Le ton du milieu de trois. */
+	private static int milieu(int a, int b, int c) {
+		int x = clarte(a), y = clarte(b), z = clarte(c);
+		return x >= y == x <= z ? a : y >= x == y <= z ? b : c;
+	}
+
 	private static int[] composer(Cle cle) {
 		Toiles.Toile t = Toiles.toile(cle.m);
 		int[] p = Toiles.pixels(cle.m), r = new int[T * T];
 		int c = Toiles.carreau(cle.m), x0 = c % t.colonnes() * T, y0 = c / t.colonnes() * T, l = t.colonnes() * T;
 		Base[] b = new Base[4];
+		boolean moulure = t.nom().startsWith("corniche_") || t.nom().equals("rampant_plinthe") || t.nom().equals("rampant_cimaise");
 		for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
 			int v = p[(y0 + y) * l + x0 + x], a = v >>> 24;
 			if (a == 0) continue;
@@ -227,7 +244,9 @@ final class Composeur {
 				}
 				px %= n;
 				py %= n;
-				int o = b[g].carreaux[py / T * b[g].c + px / T][py % T * T + px % T];
+				int o = b[g].lire(px, py);
+				// une moulure est d'une seule piece : les joints des planches n'y passent pas
+				if (moulure) o = milieu(o, b[g].lire(couche ? px : px + 3, couche ? py + 3 : py), b[g].lire(couche ? px : px - 3, couche ? py - 3 : py));
 				w = new float[] {(o >> 16 & 255) * b[g].teinte[0], (o >> 8 & 255) * b[g].teinte[1], (o & 255) * b[g].teinte[2]};
 			}
 			r[y * T + x] = 0xFF000000 | canal(w[0] * k) << 16 | canal(w[1] * k) << 8 | canal(w[2] * k);

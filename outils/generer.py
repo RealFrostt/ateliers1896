@@ -166,6 +166,7 @@ ME=json.loads((R/'src/main/resources/ateliers1896/meubles.json').read_text('utf8
 for m in ME['meubles']:
     i=m['id'];assert i not in ids and all(x['id']!=i for x in objets) and i not in {q for q,_ in PIECES.values()},i
     ecrire(f'{A}blockstates/{i}.json',{'variants':{'':{'fabric:type':f'{ID}:meuble','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});ecrire(f'{A}models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{ID}:item/meubles/{i}'}});ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}'}});ecrire(f'{D}loot_table/blocks/{i}.json',loot(i,''));fr[f'block.{ID}.{i}']=m['nom'];T['axe'].append(f'{ID}:{i}')
+ecrire(f'{A}blockstates/composition.json',{'variants':{'':{'fabric:type':f'{ID}:composition','attente':{'model':f'{ID}:block/brun_cire/plein_cube'}}}});fr[f'block.{ID}.composition']='Petits objets';T['axe'].append(f'{ID}:composition')
 for k,n in enumerate(ME['onglets']): fr[f'itemGroup.{ID}.meubles_{k}']='Ateliers 1896 : '+n
 # --- couleurs : ordre des seize teintures du jeu
 TEINTURES='white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()

@@ -36,6 +36,7 @@ public class CapturesClient implements FabricClientGameTest {
 				rattaches(monde);
 				lampes(monde);
 				bibliotheque(monde);
+				bureau(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -58,6 +59,13 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "o4-lits", 3041.5, SOL + 1.9, 4.2, 180, 26);
 			photo(jeu, solo, "o5-banquier", 3009.2, SOL + 1.9, 0.6, 180, 16);
 			photo(jeu, solo, "n8-pieds", 2722, SOL + 0.6, 14, 172, -4);
+			photo(jeu, solo, "p1-bureau", 3404.5, SOL + 2.7, 10.4, 180, 10);
+			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.1, 5.3, 176, 34);
+			photo(jeu, solo, "p3-vitrines", 3406.4, SOL + 1.9, 3.4, 207, 6);
+			photo(jeu, solo, "p4-the", 3405.8, SOL + 1.8, 4.6, 262, 16);
+			photo(jeu, solo, "p5-corniche", 3404.6, SOL + 1.8, 4.2, 145, -36);
+			photo(jeu, solo, "p6-archives", 3403.6, SOL + 1.8, 4.4, 98, 6);
+			photo(jeu, solo, "p7-objets", 3424.5, SOL + 2.6, 4.6, 180, 32);
 			photo(jeu, solo, "b1-nef", 3193.5, SOL + 3.2, 0.5, -90, -6);
 			photo(jeu, solo, "b2-galerie", 3201.5, SOL + 9.6, 8.6, -118, 8);
 			photo(jeu, solo, "b3-bas-cote", 3201, SOL + 1.8, -6.6, -112, 2);
@@ -65,6 +73,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b5-plafond", 3207.5, SOL + 1.2, -7, -150, -48);
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
+			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 9.6, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
 			photo(jeu, solo, "o1-lampes", 3007, SOL + 2.6, 5.5, 180, 8);
@@ -250,6 +259,81 @@ public class CapturesClient implements FabricClientGameTest {
 		BlockPos p = new BlockPos(x, SOL + y, z);
 		monde.setBlock(p, tourne(m, f), Block.UPDATE_ALL);
 		m.completer(monde, p, monde.getBlockState(p));
+	}
+
+	private static void petits(ServerLevel monde, int x, int y, int z, Object... l) {
+		for (int i = 0; i < l.length; i += 4) {
+			String non = fr.ateliers1896.meubles.Composition.ajouter(monde, new BlockPos(x, SOL + y, z), fr.ateliers1896.meubles.CompositionEntite.petit((String) l[i]), ((Number) l[i + 1]).doubleValue() / 16, ((Number) l[i + 2]).doubleValue() / 16, (Integer) l[i + 3]);
+			if (non != null) Ateliers1896.JOURNAL.warn("Petit objet {} : {}", l[i], non);
+		}
+	}
+
+	private static void garnir(ServerLevel monde, String id, int x, int y, int z, Direction f, int g) {
+		objet(monde, id, x, y, z, f);
+		((fr.ateliers1896.meubles.Meuble) bloc(id)).garnir(monde, new BlockPos(x, SOL + y, z), g);
+	}
+
+	/** Piece de reference : le bureau d'un professeur, neuf blocs sur sept. */
+	private static void bureau(ServerLevel monde) {
+		int o = 3400;
+		Direction n = Direction.NORTH, s = Direction.SOUTH, e = Direction.EAST, w = Direction.WEST;
+		BlockState bas = bloc("brun_cire_lambris").defaultBlockState(), papier = bloc("papier_ovale_vert").defaultBlockState();
+		BlockState[] brun = fini("biblio_mele_brun"), parquet = fini("sol_hongrie_parquet"), tapis = fini("tapis_nuit_parquet"), or = fini("cadre_ovale_dore");
+		for (int x = -1; x < 32; x++) for (int z = -1; z < 13; z++) poser(monde, o + x, SOL - 1, z, bloc("parquet_brun").defaultBlockState());
+		for (int x = 0; x < 9; x++) for (int z = 0; z < 7; z++) {
+			piece(monde, x > 1 && x < 7 && z > 1 && z < 6 ? Piece.TAPIS_BORDEAUX_PLEIN : Piece.SOL_HONGRIE, o + x, -1, z, n, x > 1 && x < 7 && z > 1 && z < 6 ? tapis : parquet);
+			piece(monde, Piece.PLAFOND_LEGER_SOLIVES, o + x, 5, z, n, brun);
+		}
+		for (int y = 0; y < 5; y++) {
+			for (int x = -1; x < 10; x++) poser(monde, o + x, SOL + y, -1, y == 0 ? bas : papier);
+			for (int z = 0; z < 7; z++) for (int x = -1; x < 10; x += 10) poser(monde, o + x, SOL + y, z, y == 0 ? bas : papier);
+		}
+		for (int x = 0; x < 9; x++) piece(monde, Piece.CORNICHE_CANNELEE, o + x, 4, 0, n, brun);
+		for (int z = 1; z < 7; z++) for (int x = 0; x < 9; x += 8) piece(monde, Piece.CORNICHE_CANNELEE, o + x, 4, z, n, brun);
+		// le point fort : la cheminee, un cadre au-dessus, deux appliques
+		for (int x : new int[] {3, 6}) {
+			poserSur(monde, Piece.CHEMINEE_K_PIED, o + x, 0, 0, s, brun, 0);
+			poserSur(monde, Piece.CHEMINEE_K_TETE, o + x, 1, 0, s, brun, 0);
+		}
+		for (int x = 4; x < 6; x++) {
+			poserSur(monde, Piece.CHEMINEE_K_FOYER, o + x, 0, 0, s, brun, 0);
+			poserSur(monde, x == 4 ? Piece.CHEMINEE_K_LINTEAU : Piece.CHEMINEE_K_MILIEU, o + x, 1, 0, s, brun, 0);
+		}
+		for (int x = 3; x < 7; x++) poserSur(monde, Piece.CHEMINEE_K_TABLETTE, o + x, 2, 0, s, brun, 0);
+		// rangements garnis
+		garnir(monde, "vitrine", o, 0, 0, s, 5);
+		garnir(monde, "vitrine", o + 1, 0, 0, s, 5);
+		garnir(monde, "vitrine_ogivale", o + 7, 0, 0, s, 1);
+		garnir(monde, "vitrine_ogivale", o + 8, 0, 0, s, 6);
+		for (int z = 3; z < 5; z++) garnir(monde, "archives_gothiques", o, 0, z, e, 1);
+		// le bureau : le professeur tourne le dos au feu
+		for (int x = 3; x < 6; x++) objet(monde, "bureau_ministre", o + x, 0, 3, n);
+		objet(monde, "fauteuil_bureau", o + 4, 0, 2, s);
+		petits(monde, o + 3, 1, 3, "lampe_vitrail", 5, 6, 0, "livres_travers", 12, 11, 1, "sonnette", 4, 13, 0);
+		petits(monde, o + 4, 1, 3, "lettres", 11, 10, 2, "livre_ouvert", 5, 7, 9, "lunettes", 6, 7, 10, "plume_encrier", 13, 3, 0);
+		petits(monde, o + 5, 1, 3, "tasse", 4, 5, 3, "cadre_photo", 11, 4, 7, "loupe", 5, 12, 5, "rouleaux", 11.5, 11, 2);
+		// le coin du the, un journal oublie
+		objet(monde, "fauteuil_oreilles", o + 8, 0, 5, w);
+		objet(monde, "gueridon", o + 8, 0, 3, w);
+		petits(monde, o + 8, 1, 3, "chandelle", 12, 4, 0, "theiere", 6, 5, 2, "tasse", 5, 12, 5, "biscuits", 11, 11, 0);
+		petits(monde, o + 7, 0, 6, "journal", 6, 6, 3);
+		petits(monde, o, 0, 6, "valise", 7, 8, 3, "livre_cuir", 8, 14, 1);
+		objet(monde, "globe_sur_pied", o + 1, 0, 6, s);
+		for (int x = 2; x < 8; x += 5) objet(monde, "applique_tulipe", o + x, 2, 0, s);
+		objet(monde, "papiers_meles", o + 8, 2, 4, w);
+		contre2(monde, Piece.CADRE_LAURIER, o + 8, 2, 5, w, or);
+		// tous les petits objets, sur des tables
+		int k = 0;
+		for (fr.ateliers1896.meubles.Meubles.Desc d : fr.ateliers1896.meubles.Meubles.TOUS.meubles) if (d.onglet == 5) {
+			int x = 20 + k / 4 % 9, z = -1 + 2 * (k / 36);
+			poser(monde, o + x, SOL, z, bloc("parquet_brun").defaultBlockState());
+			petits(monde, o + x, 1, z, d.id, 4 + 8 * (k % 2), 4 + 8 * (k / 2 % 2), 0);
+			k++;
+		}
+	}
+
+	private static void contre2(ServerLevel monde, Piece p, int x, int y, int z, Direction face, BlockState[] m) {
+		for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) poserSur(monde, p, x, y + b, z + a, face, m, 0);
 	}
 
 	/** Maquette : grande bibliotheque sous une verriere. Les arcades portent une galerie, la nef reste ouverte sur le verre. */

@@ -1,0 +1,72 @@
+package fr.ateliers1896.client;
+
+import fr.ateliers1896.Ateliers1896;
+import fr.ateliers1896.meubles.Meubles;
+import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
+
+/** Envoie les faces des modeles compiles. */
+final class Traceur {
+	private final QuadEmitter q;
+	private final TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
+	private final float[] p = new float[12];
+
+	Traceur(QuadEmitter q) {
+		this.q = q;
+	}
+
+	/**
+	 * angle : rotation libre du modele autour de son propre centre, pour un petit objet ; le modele est alors amene a l'origine.
+	 * x, y, z : place, avant les quarts de tour. cx, cy, cz : place finale, apres eux.
+	 */
+	void tracer(String modele, int[] couleurs, float angle, float x, float y, float z, int quarts, float cx, float cy, float cz) {
+		tracer(modele, couleurs, angle, false, x, y, z, quarts, cx, cy, cz);
+	}
+
+	void objet(String modele, int[] couleurs, float angle, float x, float y, float z, int quarts, float cx, float cy, float cz) {
+		tracer(modele, couleurs, angle, true, x, y, z, quarts, cx, cy, cz);
+	}
+
+	private void tracer(String modele, int[] couleurs, float angle, boolean centre, float x, float y, float z, int quarts, float cx, float cy, float cz) {
+		Meubles.Face[] faces = Meubles.faces(modele);
+		if (faces == null) return;
+		float c = (float) Math.cos(angle), s = (float) Math.sin(angle), o = centre ? 0.5f : 0;
+		for (Meubles.Face f : faces) {
+			for (int i = 0; i < 4; i++) {
+				float a = f.p()[3 * i] - o, b = f.p()[3 * i + 2] - o, u = a * c - b * s + x, v = a * s + b * c + z;
+				for (int k = 0; k < quarts; k++) {
+					float n = -v;
+					v = u;
+					u = n;
+				}
+				p[3 * i] = u + cx;
+				p[3 * i + 1] = f.p()[3 * i + 1] + y + cy;
+				p[3 * i + 2] = v + cz;
+			}
+			if (planches[f.planche()] == null) planches[f.planche()] = Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/planche_" + f.planche())));
+			int t = couleurs[f.m()];
+			// l'envers d'une face, vu par une fente : la meme matiere, dans l'ombre
+			if (f.dos()) t = t >> 1 & 0x7F7F7F;
+			for (int d = 0; d < (f.double_() ? 2 : 1); d++) {
+				for (int i = 0; i < 4; i++) {
+					int j = d == 0 ? i : 3 - i;
+					q.pos(i, p[3 * j], p[3 * j + 1], p[3 * j + 2]);
+					q.uv(i, f.uv()[2 * j], f.uv()[2 * j + 1]);
+					q.color(i, 0xFF000000 | t);
+				}
+				q.spriteBake(planches[f.planche()], MutableQuadView.BAKE_NORMALIZED);
+				q.cullFace(null);
+				q.diffuseShade(f.ombre() && !f.double_());
+				q.ambientOcclusion(TriState.FALSE);
+				q.renderLayer(ChunkSectionLayer.CUTOUT);
+				q.emit();
+			}
+		}
+	}
+}

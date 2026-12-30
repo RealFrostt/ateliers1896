@@ -5,20 +5,14 @@ import java.util.function.Predicate;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.meubles.Meuble;
+import fr.ateliers1896.meubles.MeubleEntite;
 import fr.ateliers1896.meubles.Meubles;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
-import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.util.TriState;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,43 +34,37 @@ public class MeubleModele implements BlockStateModel {
 		List<Meubles.Modele> l = b.modeles(etat);
 		if (l.isEmpty()) return;
 		Meubles.Desc d = b.desc;
-		int[] teintes = new int[d.matieres.length], choix = etat.getValue(Meuble.TEINT) && vue.getBlockEntityRenderData(pos) instanceof int[] t ? t : new int[0], dos = new int[teintes.length];
-		for (int i = 0; i < teintes.length; i++) teintes[i] = 0xFF000000 | (i < choix.length && choix[i] >= 0 ? d.teindre(i, choix[i]) : d.teinte(i));
-		// l'envers d'une face, vu par une fente : la meme matiere, dans l'ombre
-		for (int i = 0; i < dos.length; i++) dos[i] = 0xFF000000 | (int) ((teintes[i] >> 16 & 255) * 0.5f) << 16 | (int) ((teintes[i] >> 8 & 255) * 0.5f) << 8 | (int) ((teintes[i] & 255) * 0.5f);
-		TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
+		MeubleEntite.Donnees n = etat.getValue(Meuble.TEINT) && vue.getBlockEntityRenderData(pos) instanceof MeubleEntite.Donnees t ? t : new MeubleEntite.Donnees(new int[0], 0);
+		int[] teintes = new int[d.matieres.length];
+		for (int i = 0; i < teintes.length; i++) teintes[i] = i < n.teintes().length && n.teintes()[i] >= 0 ? d.teindre(i, n.teintes()[i]) : d.teinte(i);
 		int tour = Meuble.tour(etat);
 		float[] ecart = b.decalage(vue, pos);
-		float cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0;
-		float fond = cote * d.quatre;
-		float[] p = new float[12];
-		for (Meubles.Modele m : l) for (Meubles.Face f : Meubles.faces(m.nom)) {
-			for (int i = 0; i < 4; i++) {
-				float x = f.p()[3 * i] + m.place[0] - 0.5f - cote, z = f.p()[3 * i + 2] + m.place[2] - 0.5f + fond;
-				for (int k = 0; k < tour; k++) {
-					float n = -z;
-					z = x;
-					x = n;
-				}
-				p[3 * i] = x + 0.5f + ecart[0];
-				p[3 * i + 1] = f.p()[3 * i + 1] + m.place[1] + ecart[1];
-				p[3 * i + 2] = z + 0.5f + ecart[2];
-			}
-			if (planches[f.planche()] == null) planches[f.planche()] = Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/planche_" + f.planche())));
-			for (int s = 0; s < (f.double_() ? 2 : 1); s++) {
-				for (int i = 0; i < 4; i++) {
-					int j = s == 0 ? i : 3 - i;
-					q.pos(i, p[3 * j], p[3 * j + 1], p[3 * j + 2]);
-					q.uv(i, f.uv()[2 * j], f.uv()[2 * j + 1]);
-					q.color(i, f.dos() ? dos[f.m()] : teintes[f.m()]);
-				}
-				q.spriteBake(planches[f.planche()], MutableQuadView.BAKE_NORMALIZED);
-				q.cullFace(null);
-				q.diffuseShade(f.ombre() && !f.double_());
-				q.ambientOcclusion(TriState.FALSE);
-				q.renderLayer(ChunkSectionLayer.CUTOUT);
-				q.emit();
-			}
+		float cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0, fond = cote * d.quatre;
+		Traceur r = new Traceur(q);
+		for (Meubles.Modele m : l) {
+			r.tracer(m.nom, teintes, 0, m.place[0] - 0.5f - cote, m.place[1], m.place[2] - 0.5f + fond, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
+			if (n.garni() == 0 || n.garni() > Meubles.TOUS.contenus.size() || m.rayons == null) continue;
+			Meubles.Assortiment s = Meubles.TOUS.contenus.get(n.garni() - 1);
+			RandomSource h = RandomSource.create(net.minecraft.util.Mth.getSeed(pos) * 31 + m.nom.hashCode());
+			for (float[] e : m.rayons) garnir(r, s, e, h, m, cote, fond, tour);
+		}
+	}
+
+	/** Remplit une etagere de gauche a droite, avec quelques vides. Toujours pareil pour un meme bloc. */
+	private static void garnir(Traceur r, Meubles.Assortiment s, float[] e, RandomSource h, Meubles.Modele m, float cote, float fond, int tour) {
+		float x = e[0] + 0.4f + h.nextFloat(), prof = e[5] - e[4] - 2.6f;
+		String avant = "";
+		for (int essai = 0; essai < 40 && x < e[1] - 2; essai++) {
+			Meubles.Contenu c = s.objets.get(h.nextInt(s.objets.size()));
+			float w = c.taille[0], p = c.taille[2];
+			boolean livres = c.nom.startsWith("ga_livres") || c.nom.startsWith("ga_linge");
+			if (x + w > e[1] - 0.2f || c.taille[1] > e[3] - 0.4f || p > prof + 0.6f || c.nom.equals(avant) && !livres) continue;
+			avant = c.nom;
+			int[] t = new int[c.teintes.length];
+			for (int i = 0; i < t.length; i++) t[i] = Integer.parseInt(c.teintes[i], 16);
+			float jeu = Math.max(0, prof - p), z = e[4] + 2.6f + p / 2 + (livres ? Math.min(jeu, 0.6f + h.nextFloat() * 0.6f) : jeu * (0.15f + 0.5f * h.nextFloat()));
+			r.objet(c.nom, t, livres ? 0 : (h.nextFloat() - 0.5f) * 0.5f, m.place[0] - 0.5f - cote + (x + w / 2) / 16, m.place[1] + e[2] / 16, m.place[2] - 0.5f + fond + z / 16, tour, 0.5f, 0, 0.5f);
+			x += w + (livres ? h.nextFloat() < 0.75f ? 0.05f : 1.5f + 2 * h.nextFloat() : 0.5f + 1.6f * h.nextFloat());
 		}
 	}
 

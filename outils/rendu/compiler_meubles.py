@@ -5,10 +5,11 @@ import numpy as np
 from math import *
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-import dc,mj,pd,boucher,raccords,de,oeil,lf,bl
+EMPILE=set('livre_cuir livre_vert livre_rouge livres_travers journal lettres livre_ouvert coffret_bijoux valise livre_ferme registre manuels coffret_losanges grimoire grimoire_jade'.split())
+import dc,mj,pd,boucher,raccords,de,oeil,lf,bl,po
 from mj import *
 R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'meubles/modeles'
-OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires']
+OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires','Petits objets à combiner']
 # id : nom, onglet, largeur, profondeur, sorte. sorte : module (un bloc de large, s'allonge : _seul _gauche _milieu _droite), centre (3 de large, centre au milieu), mur, objet (sans collision)
 D={}
 for l in '''archives_gothiques|Archives gothiques|2|1|1
@@ -343,12 +344,59 @@ for i,nom,og,sorte,f,mod,k in bl.CAT:                          # bibliotheque : 
     if mod: MODULES.add(i)
     if sorte=='objet': POSE.append(i)
     ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
+for i,nom,f,lum in po.CAT:                                    # petits objets a combiner (po.py)
+    POSE.append(i);ajouter(i,dict(nom=nom,onglet=5,l=1,d=1,sorte='objet'),[(i,(0,0,0),dessine(f()))],lum,recu=1)
+GA={}
+for i,f in po.GARNI: qd=dessine(f());modele(i,qd,GA)            # contenu des meubles garnis : sans objet a poser
 for c in lf.CAT+bl.PEND:
     i,nom,sorte,_f,lum,vol=c[:6];mats={};MD=[(n,dessine(m)) for n,m in lf.modeles(c)]
     for n,q in MD: modele(n,q,mats)
     P=np.concatenate([v for v,*_ in MD[0][1]]);lo,hi=P.min(0),P.max(0);V=dict(seul=vol['bas'],droite=vol['bas'],milieu=vol.get('milieu',vol['haut']),gauche=vol['haut']) if len(MD)>1 else dict(p0=vol)
     if sorte=='objet': POSE.append(i)
     SORTIE.append(dict(id=i,nom=nom,onglet=4,sorte=sorte,cases=[[0,0,0]],modeles=[dict(nom=n,case=[0,0,0]) for n,_ in MD],matieres=list(mats),noms=[NOM_MAT[m] if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes={k:[[float(x) for x in b] for b in v] for k,v in V.items()},mou=dict(pile=0,pend=2).get(sorte,1),boite=[float(x) for x in(*lo,*hi)],lumiere=lum,dessus=0,avance=0,ancien=0,joint=0,pose=int(sorte=='objet'),quatre=int(sorte=='pend')))
+# ------------------------------------------------ rayons des meubles ouverts : le vide derriere la facade, avec une planche dessous
+def rayons(Q):
+    """[(x0,x1,y0,hauteur,z avant,z fond)] en pixels ; mesure en regardant le modele de face, au demi-pixel"""
+    P=np.concatenate([v for v,*_ in Q])*16;zf=np.quantile(P[:,2],.06);H=int(P[:,1].max()*2)+2;Z=np.full((H,32),99.);Z0=np.full((H,32),99.);sol=np.zeros((H+2,32),bool)
+    for v,im,uv,*_ in Q:
+        v=v*16;a=v[1]-v[0];b=v[3]-v[0];n=[max(2,int(np.linalg.norm(w)*3)) for w in(a,b)];s,t=np.meshgrid((np.arange(n[0])+.5)/n[0],(np.arange(n[1])+.5)/n[1]);s,t=s.ravel()[:,None],t.ravel()[:,None]
+        X=v[0]*(1-s)*(1-t)+v[1]*s*(1-t)+v[2]*s*t+v[3]*(1-s)*t;U=uv[0]*(1-s)*(1-t)+uv[1]*s*(1-t)+uv[2]*s*t+uv[3]*(1-s)*t;h,w=im.shape[:2];X=X[im[np.clip((U[:,1]*h).astype(int),0,h-1),np.clip((U[:,0]*w).astype(int),0,w-1),3]>0]
+        i,j=(X[:,1]*2+1e-3).astype(int),(X[:,0]*2).astype(int);k=(i>=0)&(i<H)&(j>=0)&(j<32);i,j,z=i[k],j[k],X[k,2]
+        np.minimum.at(Z0,(i,j),z);g=z>zf+2.4;np.minimum.at(Z,(i[g],j[g]),z[g])
+        if abs(a[1])<.02 and abs(b[1])<.02 and abs(np.cross(a,b)[1])>8: g=(z>zf+2)&(z<zf+9);sol[i[g],j[g]]=1
+    vide=(Z-zf>6.5)&(Z<90);o=[]
+    from scipy import ndimage as nd
+    vide=nd.binary_closing(np.pad(vide,((0,0),(4,4)),mode='edge'),np.ones((1,5)))[:,4:-4]
+    while 1:
+        best=(0,)
+        ht=np.zeros(32,int)
+        for y in range(H-1,-1,-1):
+            ht=np.where(vide[y],ht+1,0)
+            for x0 in range(32):
+                m_=999
+                for x1 in range(x0,32):
+                    m_=min(m_,ht[x1])
+                    if m_<9: break
+                    ar=(x1-x0+1)*m_
+                    if ar>best[0] and x1-x0>=9 and sol[max(0,y-2):y+1,x0:x1+1].any(0).mean()>.6: best=(ar,x0,x1+1,y,m_)
+        if best[0]<100: break
+        _,x0,x1,y,h=best;d=Z[y:y+h,x0:x1]
+        if (Z0[y:y+h,x0:x1]-zf>6).mean()<.3: vide[y:y+h,x0:x1]=0;continue        # une porte pleine devant
+        zb=float(np.quantile(d[d<90],.3)) if (d<90).any() else zf+12;o.append([x0/2,x1/2,y/2,h/2,float(zf),zb]);vide[y:y+h,x0:x1]=0
+    return [[round(float(v),2) for v in r] for r in o]
+GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lingere chariot_livres etagere_murale dressoir_torsade cabinet_gothique meuble_bas desserte_soins vitrine_plate buffet_gothique'.split())
+for m in SORTIE:
+    if m['id'] not in GARNISSABLES: continue
+    tx=image(REC/m['id'],{});nb=0
+    for a in m['modeles']: a['rayons']=rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx));nb+=len(a['rayons'])
+    m['garni']=int(nb>0);print('rayons',m['id'],{a['nom'][len(m['id'])+1:]:a['rayons'] for a in m['modeles'] if 'seul' in a['nom'] or len(m['modeles'])==1})
+TAILLE={n:(lambda P:[round(float(P[:,0].max()-P[:,0].min()),2),round(float(P[:,1].max()),2),round(float(P[:,2].max()-P[:,2].min()),2)])(np.concatenate([v for v,*_ in Q])*16) for n,Q,_ in MODELES if Q}
+MATS={m['id']:m for m in SORTIE}
+def plein(n):
+    """un contenu : son modele, sa taille et ses couleurs d'origine"""
+    ma=GA if n.startswith('ga_') else MATS[n]['matieres'];return dict(nom=n,taille=TAILLE[n],teintes=['%02x%02x%02x'%tuple(int(x) for x in HAUT[k]) for k in ma])
+for m in SORTIE: m['empile']=int(m['id'] in EMPILE)
+CONTENUS=[dict(nom=a,objets=[plein(n) for n in b.split()]) for a,b in po.SETS]
 # ------------------------------------------------ ecriture
 pos=ranger(FILE);(S/'assets/ateliers1896/textures/block/meubles').mkdir(parents=True,exist_ok=True)
 for p in (S/'assets/ateliers1896/textures/block/meubles').glob('*.png'): p.unlink()
@@ -358,7 +406,7 @@ for nom,Q,_ in MODELES:
     b=nom.encode();o+=struct.pack('>H',len(b))+b+struct.pack('>i',len(Q))
     for v,il,uv,mt,fl in Q:
         p,x,y=pos[il];o+=struct.pack('>BBB12f8f',mt,p,fl,*v.ravel(),*((uv+[x,y])/COTE).ravel())
-(S/'ateliers1896/meubles.bin').write_bytes(gzip.compress(bytes(o),9,mtime=0));(S/'ateliers1896/meubles.json').write_text(json.dumps(dict(onglets=OG,planches=len(planches),meubles=SORTIE),ensure_ascii=False,separators=(',',':')),'utf8')
+(S/'ateliers1896/meubles.bin').write_bytes(gzip.compress(bytes(o),9,mtime=0));(S/'ateliers1896/meubles.json').write_text(json.dumps(dict(onglets=OG,contenus=CONTENUS,planches=len(planches),meubles=SORTIE),ensure_ascii=False,separators=(',',':')),'utf8')
 print(sorted(DET,key=lambda x:-x[1])[:12]);print(bilan);print(len(SORTIE),'meubles',len(MODELES),'modeles',stat,len(FILE),'ilots',len(planches),'planches, dernieres lignes',int(np.argwhere(planches[-1][...,3].any(1)).max()),'max matieres',max(len(m['matieres']) for m in SORTIE),'cases max',max(len(m['cases']) for m in SORTIE),'boites max',max(len(v) for m in SORTIE for v in m['volumes'].values()))
 # ------------------------------------------------ icones
 if 'sans' not in sys.argv:

@@ -33,6 +33,21 @@ public final class Meubles {
 		public String nom;
 		@com.google.gson.annotations.SerializedName("case")
 		public int[] place;
+		/** Etageres ouvertes : gauche, droite, planche, hauteur libre, avant, fond, en pixels. */
+		public float[][] rayons;
+	}
+
+	/** Un objet range dans un meuble : taille en pixels, couleurs d'origine. */
+	public static class Contenu {
+		public String nom;
+		public float[] taille;
+		public String[] teintes;
+	}
+
+	/** Ce que l'on peut mettre dans un meuble. */
+	public static class Assortiment {
+		public String nom;
+		public List<Contenu> objets;
 	}
 
 	public static class Desc {
@@ -46,6 +61,10 @@ public final class Meubles {
 		/** quatre : l'equerre le centre sur un bloc, ou sur le coin de quatre blocs. */
 		public int quatre;
 		public float avance;
+		/** garni : a des etageres ouvertes. empile : on peut poser un objet dessus. */
+		public int garni, empile;
+		/** Encombrement en blocs : deux coins. */
+		public float[] boite;
 		/** Cases occupees, la premiere porte le meuble. */
 		public int[][] cases;
 		public Modele[] modeles;
@@ -57,6 +76,11 @@ public final class Meubles {
 		/** S'allonge en hauteur : pile posee au sol, ou luminaire pendu au bout de sa chaine. */
 		public boolean pile() {
 			return sorte.equals("pile") || sorte.equals("pend");
+		}
+
+		/** Se pose librement, a plusieurs dans le meme bloc. */
+		public boolean petit() {
+			return pose == 1 && cases.length == 1 && joint == 0 && !pile() && !sorte.equals("mur") && vase == 0 && fleurs == 0;
 		}
 
 		/** L'etat garde sa place dans l'ensemble. */
@@ -84,6 +108,7 @@ public final class Meubles {
 		public List<String> onglets;
 		public int planches;
 		public List<Desc> meubles;
+		public List<Assortiment> contenus;
 	}
 
 	public static final Fichier TOUS;

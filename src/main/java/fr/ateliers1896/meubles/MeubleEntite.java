@@ -16,6 +16,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 	/** Par matiere ; -1 : couleur d'origine. */
 	private volatile int[] teintes = {};
+	/** Ce qui remplit les etageres : 0, vide, ou un assortiment. */
+	private volatile int garni;
+
+	public record Donnees(int[] teintes, int garni) {
+	}
 
 	public MeubleEntite(BlockPos pos, BlockState etat) {
 		super(Ateliers1896.MEUBLE_ENTITE, pos, etat);
@@ -30,27 +35,34 @@ public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 		return teintes.clone();
 	}
 
-	public void teindre(int[] t) {
+	public int garni() {
+		return garni;
+	}
+
+	public void teindre(int[] t, int g) {
 		teintes = t.clone();
+		garni = g;
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
 	@Override
 	public Object getRenderData() {
-		return teintes;
+		return new Donnees(teintes, garni);
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput sortie) {
 		super.saveAdditional(sortie);
 		sortie.putIntArray("teintes", teintes);
+		if (garni > 0) sortie.putInt("garni", garni);
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput entree) {
 		super.loadAdditional(entree);
 		teintes = entree.getIntArray("teintes").orElse(new int[0]);
+		garni = entree.getIntOr("garni", 0);
 		if (level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
 	}
 

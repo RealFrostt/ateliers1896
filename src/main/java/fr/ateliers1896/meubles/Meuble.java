@@ -388,18 +388,53 @@ public class Meuble extends Block implements EntityBlock {
 
 	/** teinte -1 : couleur d'origine. */
 	public void teindre(Level monde, BlockPos b, int m, int teinte) {
-		BlockState e = monde.getBlockState(b);
-		if (!e.is(this)) return;
+		if (!monde.getBlockState(b).is(this)) return;
+		int[] t = new int[desc.matieres.length];
+		Arrays.fill(t, -1);
+		int g = 0;
+		if (monde.getBlockEntity(b) instanceof MeubleEntite v) {
+			for (int i = 0; i < t.length; i++) t[i] = v.teinte(i);
+			g = v.garni();
+		}
+		t[m] = teinte;
+		noter(monde, b, t, g);
+	}
+
+	/** Remplit les etageres : 0 les vide. */
+	public void garnir(Level monde, BlockPos b, int garni) {
+		if (!monde.getBlockState(b).is(this)) return;
 		int[] t = new int[desc.matieres.length];
 		Arrays.fill(t, -1);
 		if (monde.getBlockEntity(b) instanceof MeubleEntite v) for (int i = 0; i < t.length; i++) t[i] = v.teinte(i);
-		t[m] = teinte;
-		boolean teint = Arrays.stream(t).anyMatch(x -> x >= 0);
-		// les joueurs recoivent d'abord les couleurs d'origine, puis les donnees disparaissent
-		if (!teint && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t);
-		if (e.getValue(TEINT) != teint) monde.setBlock(b, e.setValue(TEINT, teint), Block.UPDATE_CLIENTS);
-		if (!teint) monde.removeBlockEntity(b);
-		if (teint && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t);
+		noter(monde, b, t, garni);
+	}
+
+	private void noter(Level monde, BlockPos b, int[] t, int garni) {
+		BlockState e = monde.getBlockState(b);
+		boolean garde = garni > 0 || Arrays.stream(t).anyMatch(x -> x >= 0);
+		// les joueurs recoivent d'abord l'etat d'origine, puis les donnees disparaissent
+		if (!garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t, 0);
+		if (e.getValue(TEINT) != garde) monde.setBlock(b, e.setValue(TEINT, garde), Block.UPDATE_CLIENTS);
+		if (!garde) monde.removeBlockEntity(b);
+		if (garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t, garni);
+	}
+
+	/** A main nue, un meuble ouvert change de contenu ; accroupi, toute la rangee. */
+	@Override
+	protected net.minecraft.world.InteractionResult useWithoutItem(BlockState e, Level monde, BlockPos pos, Player joueur, net.minecraft.world.phys.BlockHitResult touche) {
+		if (desc.garni == 0 || !joueur.getMainHandItem().isEmpty() || !joueur.mayBuild()) return net.minecraft.world.InteractionResult.PASS;
+		if (monde.isClientSide()) return net.minecraft.world.InteractionResult.SUCCESS;
+		BlockPos b = base(e, pos);
+		List<Meubles.Assortiment> l = Meubles.TOUS.contenus;
+		int g = ((monde.getBlockEntity(b) instanceof MeubleEntite v ? v.garni() : 0) + 1) % (l.size() + 1);
+		for (BlockPos p : joueur.isShiftKeyDown() ? rangee(monde, b, monde.getBlockState(b)) : List.of(b)) garnir(monde, p, g);
+		joueur.displayClientMessage(Component.literal(desc.nom + " : " + (g == 0 ? "vide" : l.get(g - 1).nom.toLowerCase(java.util.Locale.ROOT)) + "."), true);
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
+	/** Hauteur, en blocs, d'un objet pose librement au-dessus d'un meuble bas : 0 sur un bloc entier. */
+	public static float appui(BlockGetter monde, BlockPos pos) {
+		return monde.getBlockState(pos.below()).getBlock() instanceof Meuble v && v.desc.dessus > 0 ? v.desc.dessus / 16 - 1 : 0;
 	}
 
 	/** Toutes les matieres reprennent leur couleur. */
