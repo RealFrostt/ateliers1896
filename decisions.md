@@ -358,3 +358,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Corniches : les joints des planches ne passent plus dans les moulures (`Composeur.milieu`). « Boiserie d'escalier » renommee « Boiserie de mur » : elle marche aussi sur un mur droit.
 - Piece de reference : bureau de professeur (`CapturesClient.bureau`).
 - Miniaturia et Cocricot : seulement des references d'ambiance, rien n'est copie.
+
+## 0.20.0 (30 decembre 2026)
+- Petits objets de la 0.19 juges trop simplistes : refaits par cuisson (`cuire.py`, `lu.py`, `ob.py`). Une forme detaillee est eclairee (reflets du metal, creux), puis ramenee a 64 pixels par bloc sur une forme legere. Les tons des matieres du mod restent exacts.
+- Les 58 modeles recus de l'autre IA repartent a refaire : archive et consignes donnees a l'auteur.

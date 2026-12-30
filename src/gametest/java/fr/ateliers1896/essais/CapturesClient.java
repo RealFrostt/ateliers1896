@@ -65,7 +65,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "p4-the", 3405.8, SOL + 1.8, 4.6, 262, 16);
 			photo(jeu, solo, "p5-corniche", 3404.6, SOL + 1.8, 4.2, 145, -36);
 			photo(jeu, solo, "p6-livres", 3404.6, SOL + 1.8, 4.6, 112, 14);
-			photo(jeu, solo, "p7-objets", 3420, SOL + 4.2, 8.4, 180, 32);
+			for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) photo(jeu, solo, "q" + (i * 2 + k + 1) + "-objets", 3417 + 6 * k, SOL + 2.5, 2.4 + 2 * i, 180, 30);
 			photo(jeu, solo, "b1-nef", 3193.5, SOL + 3.2, 0.5, -90, -6);
 			photo(jeu, solo, "b2-galerie", 3201.5, SOL + 9.6, 8.6, -118, 8);
 			photo(jeu, solo, "b3-bas-cote", 3201, SOL + 1.8, -6.6, -112, 2);
@@ -73,6 +73,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b5-plafond", 3207.5, SOL + 1.2, -7, -150, -48);
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
+			photo(jeu, solo, "q7-lampes", 3415.5, SOL + 1.7, 1.9, 180, 12);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
@@ -310,7 +311,7 @@ public class CapturesClient implements FabricClientGameTest {
 		// le bureau : le professeur tourne le dos au feu
 		for (int x = 3; x < 6; x++) objet(monde, "bureau_ministre", o + x, 0, 3, n);
 		objet(monde, "fauteuil_bureau", o + 4, 0, 2, s);
-		petits(monde, o + 3, 1, 3, "lampe_vitrail", 6, 7, 0, "sonnette", 14, 13, 0, "montre", 13, 4, 2);
+		petits(monde, o + 3, 1, 3, "lampe_vitrail", 6, 7, 0, "sonnette", 14, 13, 0);
 		petits(monde, o + 4, 1, 3, "lettres", 11, 10, 2, "livre_ouvert", 5, 7, 9, "lunettes", 6, 7, 10, "plume_encrier", 13, 3, 0);
 		petits(monde, o + 5, 1, 3, "tasse", 4, 5, 3, "cadre_photo", 11, 4, 7, "loupe", 5, 12, 5, "rouleaux", 11.5, 11, 2);
 		// le coin du the, un journal oublie
