@@ -38,7 +38,7 @@ public class PetitObjet extends BlockItem {
 		if (!joueur.mayUseItemAt(pos, f, c.getItemInHand()) || !monde.isInWorldBounds(pos)) return InteractionResult.FAIL;
 		if (monde.isClientSide()) return InteractionResult.SUCCESS;
 		double x = c.getClickLocation().x - pos.getX(), z = c.getClickLocation().z - pos.getZ();
-		int tour = Math.round((joueur.getYRot() + 180) / (joueur.isShiftKeyDown() ? 90 : 22.5f)) * (joueur.isShiftKeyDown() ? 4 : 1) & 15;
+		int tour = Math.round(joueur.getYRot() / (joueur.isShiftKeyDown() ? 90 : 22.5f)) * (joueur.isShiftKeyDown() ? 4 : 1) & 15;
 		if (dessus && f.getAxis().isHorizontal()) {
 			// vise sur le cote d'un objet : on pose a cote de lui
 			float r = new CompositionEntite.Objet(desc, 0, 0, 0, tour).demi(f.getAxis() == Direction.Axis.X);

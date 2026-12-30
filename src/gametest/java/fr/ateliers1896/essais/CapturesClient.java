@@ -65,7 +65,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "p4-the", 3405.8, SOL + 1.8, 4.6, 262, 16);
 			photo(jeu, solo, "p5-corniche", 3404.6, SOL + 1.8, 4.2, 145, -36);
 			photo(jeu, solo, "p6-livres", 3404.6, SOL + 1.8, 4.6, 112, 14);
-			for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) photo(jeu, solo, "q" + (i * 2 + k + 1) + "-objets", 3417 + 6 * k, SOL + 2.5, 2.4 + 2 * i, 180, 30);
+			for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) photo(jeu, solo, "q" + (i * 3 + k + 1) + "-objets", 3416 + 4 * k, SOL + 1.0, 2.2 + 2 * i, 180, 28);
 			photo(jeu, solo, "b1-nef", 3193.5, SOL + 3.2, 0.5, -90, -6);
 			photo(jeu, solo, "b2-galerie", 3201.5, SOL + 9.6, 8.6, -118, 8);
 			photo(jeu, solo, "b3-bas-cote", 3201, SOL + 1.8, -6.6, -112, 2);
@@ -73,7 +73,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b5-plafond", 3207.5, SOL + 1.2, -7, -150, -48);
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
-			photo(jeu, solo, "q7-lampes", 3415.5, SOL + 1.7, 1.9, 180, 12);
+			photo(jeu, solo, "q0-lampes", 3416.5, SOL + .6, 2.4, 180, 14);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
@@ -332,7 +332,7 @@ public class CapturesClient implements FabricClientGameTest {
 		for (fr.ateliers1896.meubles.Meubles.Desc d : fr.ateliers1896.meubles.Meubles.TOUS.meubles) if (d.onglet == 5) {
 			int x = 14 + k % 12, z = 2 * (k / 12);
 			poser(monde, o + x, SOL, z, bloc("parquet_brun").defaultBlockState());
-			petits(monde, o + x, 1, z, d.id, 8, 8, 0);
+			petits(monde, o + x, 1, z, d.id, 8, 8, 8);
 			k++;
 		}
 	}
