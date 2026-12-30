@@ -385,10 +385,13 @@ def rayons(Q,ouvert=0):
         zb=float(np.quantile(d[d<90],.3)) if (d<90).any() else zf+12;o.append([x0/2,x1/2,y/2,h/2,float(zf),zb]);vide[y:y+h,x0:x1]=0
     return [[round(float(v),2) for v in r] for r in o]
 GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lingere chariot_livres etagere_murale dressoir_torsade cabinet_gothique meuble_bas desserte_soins vitrine_plate buffet_gothique'.split())
+# meubles que la mesure ne sait pas lire : dit a la main
+DIT={'dressoir_torsade_seul_haut':[[.5,15.5,.4,16.5,2.,11.5]],'desserte_soins':[[1.5,14.5,2.2,4.4,4.2,11.8],[1.5,14.5,6.9,4.4,4.2,11.8]]}
+for k in 'gauche milieu droite'.split(): DIT[f'dressoir_torsade_{k}_haut']=DIT['dressoir_torsade_seul_haut']
 for m in SORTIE:
     if m['id'] not in GARNISSABLES: continue
     tx=image(REC/m['id'],{});nb=0
-    for a in m['modeles']: a['rayons']=rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx),m['id'] in('chariot_livres','desserte_soins','dressoir_torsade'));nb+=len(a['rayons'])
+    for a in m['modeles']: a['rayons']=DIT.get(a['nom']) or rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx),m['id'] in('chariot_livres',));nb+=len(a['rayons'])
     m['garni']=int(nb>0);print('rayons',m['id'],{a['nom'][len(m['id'])+1:]:a['rayons'] for a in m['modeles'] if 'seul' in a['nom'] or len(m['modeles'])==1})
 TAILLE={n:(lambda P:[round(float(P[:,0].max()-P[:,0].min()),2),round(float(P[:,1].max()),2),round(float(P[:,2].max()-P[:,2].min()),2)])(np.concatenate([v for v,*_ in Q])*16) for n,Q,_ in MODELES if Q}
 MATS={m['id']:m for m in SORTIE}
