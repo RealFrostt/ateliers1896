@@ -310,7 +310,7 @@ def ajouter(i,d,modeles,lumiere=0,mou=0,recu=0,**plus):
 LUM=dict(poele=12,lampe_opaline=15,applique_crosse=14);PLACE_PILE=dict(bas='droite',haut='gauche')
 def mise(i,n,q):
     """un lit centre sur son bloc recule d'un demi-bloc : il occupe deux blocs justes"""
-    return [(v+np.array([0,0,.5]),*r) for v,*r in q] if i in('lit_infirmerie','lit_lancettes') else q
+    return q
 def nom_pile(i,n): return f'{i}_{PLACE_PILE.get(n[len(i)+1:],n[len(i)+1:])}' if D[i]['sorte']=='pile' else n
 def image(f,cache):
     def g(t):
@@ -355,7 +355,7 @@ for c in lf.CAT+bl.PEND:
     if sorte=='objet': POSE.append(i)
     SORTIE.append(dict(id=i,nom=nom,onglet=4,sorte=sorte,cases=[[0,0,0]],modeles=[dict(nom=n,case=[0,0,0]) for n,_ in MD],matieres=list(mats),noms=[NOM_MAT[m] if m!='fixe' else '' for m in mats],hauts=['%02x%02x%02x'%tuple(int(x) for x in HAUT[m]) for m in mats],corrections=[CORR[m] for m in mats],volumes={k:[[float(x) for x in b] for b in v] for k,v in V.items()},mou=dict(pile=0,pend=2).get(sorte,1),boite=[float(x) for x in(*lo,*hi)],lumiere=lum,dessus=0,avance=0,ancien=0,joint=0,pose=int(sorte=='objet'),quatre=int(sorte=='pend')))
 # ------------------------------------------------ rayons des meubles ouverts : le vide derriere la facade, avec une planche dessous
-def rayons(Q):
+def rayons(Q,ouvert=0):
     """[(x0,x1,y0,hauteur,z avant,z fond)] en pixels ; mesure en regardant le modele de face, au demi-pixel"""
     P=np.concatenate([v for v,*_ in Q])*16;zf=np.quantile(P[:,2],.06);H=int(P[:,1].max()*2)+2;Z=np.full((H,32),99.);Z0=np.full((H,32),99.);sol=np.zeros((H+2,32),bool)
     for v,im,uv,*_ in Q:
@@ -364,7 +364,7 @@ def rayons(Q):
         i,j=(X[:,1]*2+1e-3).astype(int),(X[:,0]*2).astype(int);k=(i>=0)&(i<H)&(j>=0)&(j<32);i,j,z=i[k],j[k],X[k,2]
         np.minimum.at(Z0,(i,j),z);g=z>zf+2.4;np.minimum.at(Z,(i[g],j[g]),z[g])
         if abs(a[1])<.02 and abs(b[1])<.02 and abs(np.cross(a,b)[1])>8: g=(z>zf+2)&(z<zf+9);sol[i[g],j[g]]=1
-    vide=(Z-zf>6.5)&(Z<90);o=[]
+    vide=(Z-zf>6.5)&((Z<90)|(ouvert>0));o=[]
     from scipy import ndimage as nd
     vide=nd.binary_closing(np.pad(vide,((0,0),(4,4)),mode='edge'),np.ones((1,5)))[:,4:-4]
     while 1:
@@ -388,7 +388,7 @@ GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lin
 for m in SORTIE:
     if m['id'] not in GARNISSABLES: continue
     tx=image(REC/m['id'],{});nb=0
-    for a in m['modeles']: a['rayons']=rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx));nb+=len(a['rayons'])
+    for a in m['modeles']: a['rayons']=rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx),m['id'] in('chariot_livres','desserte_soins','dressoir_torsade'));nb+=len(a['rayons'])
     m['garni']=int(nb>0);print('rayons',m['id'],{a['nom'][len(m['id'])+1:]:a['rayons'] for a in m['modeles'] if 'seul' in a['nom'] or len(m['modeles'])==1})
 TAILLE={n:(lambda P:[round(float(P[:,0].max()-P[:,0].min()),2),round(float(P[:,1].max()),2),round(float(P[:,2].max()-P[:,2].min()),2)])(np.concatenate([v for v,*_ in Q])*16) for n,Q,_ in MODELES if Q}
 MATS={m['id']:m for m in SORTIE}

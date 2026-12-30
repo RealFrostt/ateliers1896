@@ -363,3 +363,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Petits objets de la 0.19 juges trop simplistes : refaits par cuisson (`cuire.py`, `lu.py`, `ob.py`). Une forme detaillee est eclairee (reflets du metal, creux), puis ramenee a 64 pixels par bloc sur une forme legere. Les tons des matieres du mod restent exacts.
 - Les 58 modeles recus de l'autre IA repartent a refaire : archive et consignes donnees a l'auteur.
 - Un petit objet pose presente maintenant sa face au joueur (il etait tourne de dos).
+
+## 0.21.0 (30 decembre 2026)
+- Les 58 modeles refaits par l'autre chat remplacent ceux de la 0.18 (memes identifiants). Le mod passe de 66 700 a 43 200 faces. Lits livres de z = 0 a 32 : plus de decalage dans le compilateur.
+- Les petits objets cuits de la 0.20 ne plaisent toujours pas a l'auteur : ils partent chez l'autre chat avec une consigne, il les rendra refaits.
