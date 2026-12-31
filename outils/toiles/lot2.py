@@ -179,6 +179,12 @@ def rideaux():
                     k,p=kp(im);P.range(bande(np.minimum(k,1.5),p,al),f"rideau_{n}{'_doublure' if i else ''}_{w}_{h}")
         T.append(f'z rideau_{n} {W} {H}');P.fin()
 # ------------------------------------------------ colonnes et balustrades : dessins repris de outils/rendu/co.py
+def adoucir(k):
+    """cannelure : le creux s'arrondit au lieu d'etre une bande noire"""
+    o=k.copy();s=k<.7;W=k.shape[1]
+    for x in range(W):
+        a=~s[:,x-1] if x else s[:,x]&False;b=~s[:,x+1] if x<W-1 else s[:,x]&False;o[:,x]=np.where(s[:,x],np.where(a,.70,np.where(b,.92,.78)),k[:,x])
+    return o
 def tournes():
     import ch;ref=ch.TX if hasattr(ch,'TX') else {};sys.path.insert(0,str(ICI.parent));import peintre
     E=dict(np=np,n=32,TX={'t_p':np.ones((256,256,3))*A3[0],'t_d':np.ones((256,256,3))*A3[1],'ore':np.ones((256,256,3))*A3[2]},nom=lambda a:np.clip(a,0,255),bzz=peintre.bez,C=[0],P=lambda *a:a);exec('from math import *',E)
@@ -188,9 +194,9 @@ def tournes():
             m=re.search(rf'^(def {x}\b.*?|class {x}\b.*?|{x}=.*?)(?=^\S)',s,re.S|re.M);exec(m[1],E)
     morceau('pl.py',['Pan']);morceau('eq.py',['BAL','cannel']);morceau('co.py',['ombre','base_','fut','feuillage','volute','panneauT','PR','balu','plein_','tete_'])
     for g in('cannele','faisceau','torse'):
-        k,p=kp(E['fut']('t_p',g));k=1+(k-1)*.72;direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
+        k,p=kp(E['fut']('t_p',g));k=1+(k-1)*.72;k=adoucir(k) if g=='cannele' else k;direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
         if g!='torse': # le meme dessin sur toute la largeur, pour les grosses colonnes
-            m=([1.,.64,.64,.64,1.14] if g=='cannele' else [1.19,1.19,1.01,1.01,.78,.54]);n=len(m);r=np.array([m[(x-16+n//2)%n] for x in range(32)]);direct('fut_gros_'+g,bande(np.repeat(r[None],32,0),np.zeros((32,32),int),np.ones((32,32),bool)))
+            m=([1.,.64,.64,.64,1.14] if g=='cannele' else [1.19,1.19,1.01,1.01,.78,.54]);n=len(m);r=np.array([m[(x-16+n//2)%n] for x in range(32)]);r=adoucir(r[None])[0] if g=='cannele' else r;direct('fut_gros_'+g,bande(np.repeat(r[None],32,0),np.zeros((32,32),int),np.ones((32,32),bool)))
     for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));k=1+(k-1)*.82;direct('corbeille_'+g,bande(k,p,np.ones((32,32),bool)))
     k,p=kp(E['feuillage']('t_d',9,'palmes'));direct('corbeille_cloches',bande(k,p,np.ones((32,32),bool)));k,p=kp(E['panneauT']('t_p'));direct('panneau_socle',bande(k,p,np.ones((32,32),bool)))
     im,m=E['volute']('t_d');k,p=kp(im);direct('volute',bande(k,p,m))

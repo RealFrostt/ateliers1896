@@ -387,4 +387,5 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - `panneau` et `lambris` redessines en tons entiers (`Tons`) : moulure creusee, table en relief, sans dorure ni motif. Un lambris de deux blocs a un petit panneau au-dessus du grand. Cimaise sans losanges. Marqueterie, gothique et marbre encadre inchanges.
 - Cadres : memes dessins, moulure deux fois plus fine (`lot2.cadres`, trace au double puis reduit).
 - Chandelle, chandelier a cinq branches, lampes de soie et a vitrail, bougies au mur : images croisees (`outils/rendu/lu.py`), dessinees ici dans l'esprit des references de l'auteur. `bougie_murale` est nouvelle.
+- Cannelures arrondies (`adoucir`), tranche des cadres plus fine et moins noire. Le panneau moulure n a plus de filet a peindre ; la marqueterie garde le sien.
 - Denticules plus fins. Colonnes legeres proposees aussi en brun cire sans dorure.

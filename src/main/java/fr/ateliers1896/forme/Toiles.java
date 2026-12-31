@@ -445,35 +445,35 @@ public final class Toiles {
 	/** L'ouverture est faite de blocs entiers ; la moulure deborde autour, sans occuper les blocs voisins. */
 	static void cadre(Geo g, int[] a, String nom) {
 		int angle = code(nom, 0, 0), hb = code(nom, 1, 0), gd = code(nom, 2, 0);
-		double e = CADRES.get(nom) / 32.0, z = 3 / 32.0, f = 1 - e, c = 0.002;
+		double e = CADRES.get(nom) / 32.0, z = 2.5 / 32, f = 1 - e, c = 0.002;
 		boolean gauche = a[0] == 0, droite = a[1] == 0, haut = a[2] == 0, bas = a[3] == 0;
 		if (haut) {
 			face(g, 0, 1, 1, 1 + e, z, false, hb, 0, 0, 1, e);
 			tranche(g, 0, 1, 1, 1, z, hb, v(0, -1, 0), e - 1.5 / 32);
-			tranche(g, 0, 1 + e, 1, 1 + e, z, hb, v(0, 1, 0), 0.02);
+			tranche(g, 0, 1 + e, 1, 1 + e, z, hb, v(0, 1, 0), 1.3 / 32);
 		}
 		if (bas) {
 			face(g, 0, -e, 1, 0, z, false, hb, 0, f, 1, 1);
 			tranche(g, 0, 0, 1, 0, z, hb, v(0, 1, 0), e - 1.5 / 32);
-			tranche(g, 0, -e, 1, -e, z, hb, v(0, -1, 0), 0.02);
+			tranche(g, 0, -e, 1, -e, z, hb, v(0, -1, 0), 1.3 / 32);
 		}
 		if (gauche) {
 			face(g, -e, 0, 0, 1, z, false, gd, 0, 0, e, 1);
 			tranche(g, 0, 0, 0, 1, z, hb, v(1, 0, 0), e - 1.5 / 32);
-			tranche(g, -e, 0, -e, 1, z, hb, v(-1, 0, 0), 0.02);
+			tranche(g, -e, 0, -e, 1, z, hb, v(-1, 0, 0), 1.3 / 32);
 		}
 		if (droite) {
 			face(g, 1, 0, 1 + e, 1, z, false, gd, f, 0, 1, 1);
 			tranche(g, 1, 0, 1, 1, z, hb, v(-1, 0, 0), e - 1.5 / 32);
-			tranche(g, 1 + e, 0, 1 + e, 1, z, hb, v(1, 0, 0), 0.02);
+			tranche(g, 1 + e, 0, 1 + e, 1, z, hb, v(1, 0, 0), 1.3 / 32);
 		}
 		for (int s = 0; s < 4; s++) {
 			boolean d = s % 2 == 1, h = s < 2;
 			if (!(d ? droite : gauche) || !(h ? haut : bas)) continue;
 			double x0 = d ? 1 : -e, y0 = h ? 1 : -e;
 			face(g, x0, y0, x0 + e, y0 + e, z + c * 0, false, angle, d ? f : 0, h ? 0 : f, d ? 1 : e, h ? e : 1);
-			tranche(g, d ? 1 + e : -e, y0, d ? 1 + e : -e, y0 + e, z, hb, v(d ? 1 : -1, 0, 0), 0.02);
-			tranche(g, x0, h ? 1 + e : -e, x0 + e, h ? 1 + e : -e, z, hb, v(0, h ? 1 : -1, 0), 0.02);
+			tranche(g, d ? 1 + e : -e, y0, d ? 1 + e : -e, y0 + e, z, hb, v(d ? 1 : -1, 0, 0), 1.3 / 32);
+			tranche(g, x0, h ? 1 + e : -e, x0 + e, h ? 1 + e : -e, z, hb, v(0, h ? 1 : -1, 0), 1.3 / 32);
 		}
 	}
 

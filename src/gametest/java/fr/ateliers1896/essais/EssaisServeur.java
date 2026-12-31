@@ -462,8 +462,12 @@ public class EssaisServeur {
 		verifier(e.donnee().cotes() == 11, "relief non retire : " + e.donnee().cotes());
 		Peinture.peindre(monde, a, new Vec3(a.getX() + 0.9, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, true);
 		verifier(e.matieres()[1].equals(or) && ((PieceEntite) monde.getBlockEntity(b)).matieres()[1].equals(or) && e.matieres()[0].equals(bois), "fond non peint");
-		Peinture.peindre(monde, a, new Vec3(a.getX() + 2.1 / 16, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
-		verifier(e.matieres()[2].equals(or) && e.matieres()[0].equals(bois), "filet non peint");
+		// le panneau mouluré n'a plus de filet : on l'essaie sur la marqueterie
+		BlockPos c = a.above(4);
+		PieceObjet.poser(monde, c, Direction.UP, Direction.NORTH, Piece.INCRUSTE, m);
+		PieceEntite f = (PieceEntite) monde.getBlockEntity(c);
+		Peinture.peindre(monde, c, new Vec3(c.getX() + 8.5 / 32, c.getY() + 0.5, c.getZ() + 4), new Vec3(0, 0, -1), or, false, false);
+		verifier(f.matieres()[2].equals(or) && f.matieres()[0].equals(bois), "filet non peint");
 		aide.succeed();
 	}
 
