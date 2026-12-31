@@ -488,6 +488,13 @@ public final class Lot2 {
 		double e = bas ? 0.9 : zf;
 		if (a[1] == 0) g.quad(v(0, 0, 0), v(0, 0, e), v(0, 1, e), v(0, 1, 0), P, v(-1, 0, 0));
 		if (a[1] == a[0] - 1) g.quad(v(1, 0, 0), v(1, 0, e), v(1, 1, e), v(1, 1, 0), P, v(1, 0, 0));
+		// l'interieur des joues : sans lui, on voit le mur a travers le meuble en regardant de biais
+		if (!bas) {
+			g.nuance = 0.4f;
+			if (a[1] == 0) g.quad(v(0.005, 0, 0.24), v(0.005, 0, zf), v(0.005, 1, zf), v(0.005, 1, 0.24), P, v(1, 0, 0));
+			if (a[1] == a[0] - 1) g.quad(v(0.995, 0, 0.24), v(0.995, 0, zf), v(0.995, 1, zf), v(0.995, 1, 0.24), P, v(-1, 0, 0));
+			g.nuance = 1;
+		}
 		if (haut) {
 			double g0 = a[1] == 0 ? 1 / 16.0 : 0, d0 = a[1] == a[0] - 1 ? 1 / 16.0 : 0;
 			corps(g, -g0 / 2, 27 / 32.0, 1 + d0 / 2, 30 / 32.0, 28.5 / 32, LISTEL);

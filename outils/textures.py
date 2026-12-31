@@ -110,7 +110,7 @@ def lames_larges(s,larg,c):
     r=np.random.default_rng(s);o=fil_parquet(s)[:128,:128];j=c[0]*.78;a=np.zeros((128,128,3))
     for i in range(128//larg):
         z=slice(i*larg,(i+1)*larg);y0=int(r.integers(16,112));d=r.permutation([0,1,-1])[:2] if i%3==0 else r.permutation([0,0,1,-1])[:2]
-        k=np.concatenate([o[:y0,z]+d[0],o[y0:,z]+d[1]]);b=c[np.clip(k,0,4)].astype(float);b[y0]=j;b[0]=j;b[:,0]=j;b[1:,1]=np.maximum(b[1:,1],c[2]);a[:,z]=b
+        k=np.concatenate([o[:y0,z]+d[0],o[y0:,z]+d[1]]);b=c[np.clip(k,0,4)].astype(float);b[y0]=j;b[0]=j;b[:,0]=j;b[1:,1]=np.maximum(b[1:,1],c[2]);a[:,z]=np.roll(b,int(r.integers(128)),0)
     return np.tile(a,(2,2,1))
 def fil(s,douceur=1.0):
     w=(fbm(s+30,3,2,2)-.5)*5
