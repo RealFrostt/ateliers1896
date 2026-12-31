@@ -389,6 +389,11 @@ GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lin
 DIT={'dressoir_torsade_seul_haut':[[.5,15.5,.4,16.5,2.,11.5]],'desserte_soins':[[1.5,14.5,2.2,4.4,4.2,11.8],[1.5,14.5,6.9,4.4,4.2,11.8]]}
 for k in 'seul gauche milieu droite'.split(): DIT[f'etagere_murale_{k}']=[[8.9,14.7,3.75,6.7,8.75,15.2],[.6,15.4,11.25,8,8.75,15.2]]
 for k in 'gauche milieu droite'.split(): DIT[f'dressoir_torsade_{k}_haut']=DIT['dressoir_torsade_seul_haut']
+# trois meubles a tablettes : mesures prises sur les tablettes elles-memes, plus le dessus du corps du bas
+for i,sol,haut in(('archives_gothiques',-4.8,7.4),('vitrine_ogivale',-4.3,8.3),('lingere',-2.7,6.)):
+    for k in 'seul gauche milieu droite'.split():
+        T=sorted(((e['from'],e['to']) for e in json.load(open(REC/i/f'{i}_{k}_haut.json'))['elements'] if e.get('name')=='tablette'),key=lambda e:e[0][1]);S=[sol]+[t[1] for _,t in T];P_=[f[1] for f,_ in T]+[S[-1]+haut]
+        DIT[f'{i}_{k}_haut']=[[round(T[0][0][0]+.1,2),round(T[0][1][0]-.1,2),y,round(q-y,2),1.9,12.8] for y,q in zip(S,P_)]
 for m in SORTIE:
     if m['id'] not in GARNISSABLES: continue
     tx=image(REC/m['id'],{});nb=0
