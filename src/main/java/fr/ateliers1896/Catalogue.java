@@ -27,6 +27,11 @@ public class Catalogue {
 	public Map<String, Integer> moyennes;
 	static Map<String, Integer> couleurs = Map.of();
 
+	/** Les quatre matieres d'un ancien panneau ("brun_cire_lambris"), ou null. */
+	public static String[] panneau(String id) {
+		return anciens.get(id);
+	}
+
 	/** Une piece dans une matiere : un objet de l'inventaire. */
 	public static class Objet {
 		public String id;

@@ -76,6 +76,8 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "q0-lampes", 3416.5, SOL + .6, 2.4, 180, 14);
+			photo(jeu, solo, "s1-boiseries", 3444, SOL + .2, 4.4, 180, 0);
+			photo(jeu, solo, "s2-boiseries", 3452, SOL + .2, 4.4, 180, 0);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
@@ -342,6 +344,13 @@ public class CapturesClient implements FabricClientGameTest {
 				String id = quoi[(k++ + 3 * i) % quoi.length], non = m.ranger(monde, new BlockPos(x, SOL, z), fr.ateliers1896.meubles.CompositionEntite.petit(id), oeil, but.subtract(oeil).normalize(), 0);
 				if (non != null) Ateliers1896.JOURNAL.warn("Range {} dans {} : {}", id, ou[i], non);
 			}
+		}
+		// les panneaux de mur a plat, chacun en trois blocs sur trois
+		Piece[] murs = {Piece.PANNEAU, Piece.INCRUSTE, Piece.GOTHIQUE};
+		for (int x = 0; x < 16; x++) for (int y = 0; y < 4; y++) {
+			int c = x % 4, q = x / 4;
+			if (y == 3 || c == 3 || q == 3 && c != 1) poser(monde, o + 40 + x, SOL + y, 0, bloc(y == 3 ? "brun_cire_montant" : q == 3 ? c == 0 ? "brun_cire_lambris" : "marbre_rouge_royal_dore_cadre" : "brun_cire_montant").defaultBlockState());
+			else piece(monde, q < 3 ? murs[q] : y == 0 ? Piece.PLINTHE : y == 1 ? Piece.CIMAISE : Piece.LAMBRIS, o + 40 + x, y, 0, n, fini("panneau_mural_brun"));
 		}
 		// tous les petits objets, sur des tables
 		int k = 0;

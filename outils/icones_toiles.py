@@ -35,7 +35,7 @@ import functools
 @functools.lru_cache(None)
 def _lignes():
     r={}
-    for f in('toiles.txt','toiles2.txt'):
+    for f in('toiles.txt','toiles2.txt','toiles3.txt'):
         for l in (D.parents[2]/'ateliers1896'/f).read_text().splitlines(): m=l.split(' ');r.setdefault((m[0],m[1]),m[2:])
     return r
 def ensemble(nom,w):
@@ -116,7 +116,10 @@ def lot2(p,mats):
         for y in(6,18,30,42,54): _pave(r,5,y,35,y+3,mats[0])
         _pave(r,4,0,8,64,mats[0]);_pave(r,32,0,36,64,mats[0]);return r
     raise KeyError(p)
+# panneaux de mur a plat
+MURS=dict(PANNEAU='panneau',INCRUSTE='incruste',GOTHIQUE='gothique',PLINTHE='plinthe',CIMAISE='cimaise',LAMBRIS='lambris',ENCADRE='encadre')
+def mur(n,i,mats): a=lire('boiserie_'+n);return peindre(a[:32,i*32:i*32+32],mats)
 _icone=icone
 def icone(p,mats):
     if p in('SOL_HONGRIE','FENETRE_GOTHIQUE','CORNICHE_LEGERE','CADRE_PERLES','ARCHE_CINTRE'): return _icone(p,mats)
-    r=lot2(p,mats);h,w=r.shape[:2];n=max(h,w);q=np.zeros((n,n,4));q[(n-h)//2:(n-h)//2+h,(n-w)//2:(n-w)//2+w]=r;i=Image.fromarray(q.astype('uint8'));return i.resize((64,64),Image.BOX if n>64 else Image.NEAREST)
+    r=mur(MURS[p],0,mats) if p in MURS else lot2(p,mats);h,w=r.shape[:2];n=max(h,w);q=np.zeros((n,n,4));q[(n-h)//2:(n-h)//2+h,(n-w)//2:(n-w)//2+w]=r;i=Image.fromarray(q.astype('uint8'));return i.resize((64,64),Image.BOX if n>64 else Image.NEAREST)

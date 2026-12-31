@@ -133,9 +133,19 @@ for k,f in FINIT.items():
     for c in CLES: assert f[c] in PLEINS,(k,f[c])
     ecrire(f'{A}models/matieres/{k}.json',{'parent':'minecraft:block/block','textures':{**{x:f"{ID}:block/{PLEINS[f[c]]['textures']['p']}" for x,c in zip('pdfv',CLES)},'l':'minecraft:block/black_concrete','particle':f"{ID}:block/{PLEINS[f['principale']]['textures']['p']}"}})
 import icones_toiles
-TOILES={p for p,(i,n) in PIECES.items() if list(PIECES).index(p)>=list(PIECES).index('SOL_HONGRIE')}
+TOILES={p for p in PIECES if p in icones_toiles.MURS}|{p for p,(i,n) in PIECES.items() if list(PIECES).index(p)>=list(PIECES).index('SOL_HONGRIE')}
 def ton(b,k=1):
     t=teinte(PLEINS[b]) if 'teinte' in PLEINS[b] else 0xffffffff;return (255<<24|sum(min(255,int((t>>q&255)*k))<<q for q in(0,8,16)))-(1<<32)
+def quatre(f):
+    r=[]
+    for c in CLES: x=PLEINS[f[c]];z=teinte(x) if 'teinte' in x else -1;r.append((textures.T[x['textures']['p']],[(z>>q&255)/255 for q in(16,8,0)]))
+    return r
+# boiserie et panneau encadre en bloc plein : dessines par MurModele ; ici l'objet, et l'image au loin
+for k,f in FINIT.items():
+    if not f.get('ancien'): continue
+    m=quatre(f);im=Image.fromarray(icones_toiles.mur('encadre' if f['ancien']=='cadre' else 'lambris',0,m).astype('uint8')).convert('RGB');(G/A/'textures/block/plat').mkdir(parents=True,exist_ok=True);im.save(G/A/f'textures/block/plat/{k}.png')
+    t,c=m[0];Image.fromarray(np.clip(np.asarray(t,float)[:32,:32,:3]*c,0,255).astype('uint8')).save(G/A/f'textures/block/plat/{k}_bout.png')
+    ecrire(f'{A}models/block/plat/{k}.json',{'parent':'minecraft:block/cube_column','textures':{'side':f'{ID}:block/plat/{k}','end':f'{ID}:block/plat/{k}_bout'}});ecrire(f'{A}blockstates/{k}.json',{'variants':{'':{'model':f'{ID}:block/plat/{k}'}}});ecrire(f'{A}items/{k}.json',{'model':{'type':'minecraft:model','model':f'{ID}:block/plat/{k}'}})
 for o in FI['onglets']:
     inc=o.get('incline',False);liste_f=o.get('finitions') or [k for k,f in FINIT.items() if f.get('ancien')==o['anciens']]
     for p in o['pieces']:

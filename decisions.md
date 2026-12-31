@@ -374,3 +374,9 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 
 ## 0.23.0 (31 decembre 2026)
 - Les petits objets et contenus d'etagere refaits par l'autre chat remplacent les miens (meubles/objets/). Le nautile (`coquille`) est retire a la demande de l'auteur ; `cadre_photo` garde son identifiant et montre une fleur sechee. L'outil de cuisson (cuire.py, lu.py, ob.py) est supprime : l'auteur prefere les modeles de l'autre chat.
+
+## 0.24.0 (31 decembre 2026)
+- L'auteur trouve l'ensemble artificiel. Causes retenues avec lui : meubles et objets sans les ombres du jeu, trois styles, tailles de pixels. Accord pour : ombres du jeu, panneaux vraiment plats, textures des boiseries. Calmer la piece : pas decide.
+- `shade: false` des modeles recus n'est plus suivi : ombre d'orientation, ombre des angles (AO) et une ombre douce au sol (`Traceur.ombre`). Une face claire d'une lampe brille (drapeau 8 dans meubles.bin, liste ECLAIRE).
+- Panneaux de mur (moulure, incruste, gothique, lambris, encadre, plinthe, cimaise) : une image plate par face, `outils/toiles/boiseries.py`. Les blocs `*_lambris` et `*_cadre` passent par `MurModele`. Les versions inclinees, plus proposees, gardent leur ancien relief. Corniche, pilastre et demi-lune aussi.
+- Bois des boiseries (`fil_calme`) : fil long et peu contraste, dans la gamme des meubles.

@@ -205,6 +205,8 @@ def ilot(px):
     if k not in CONT: CONT[k]=len(FILE);FILE.append(px)
     return CONT[k]
 stat=dict(faces=0,couches=0)
+# lampes : flamme, globe et abat-jour brillent dans la nuit (une face claire en moyenne)
+ECLAIRE='lampe_opaline applique_crosse applique_bras applique_tulipe lampadaire chandelle chandelier_cinq lampe_plissee lampe_vitrail lanterne_potence lanterne_suspendue lanterne_posee bougies_trois bougies_deux bougeoir chandelier lampe_abatjour lampe_banquier reverbere lustre_fer candelabre lanterne_hexa lustre_cage'.split()
 def modele(nom,quads,mats):
     """quads : (points en blocs, image, uv 0-1, deux cotes, ombre du jeu)"""
     Q=[]
@@ -216,11 +218,12 @@ def modele(nom,quads,mats):
         A=a[y0:y1,x0:x1]
         if not A.any(): continue
         M_=m[y0:y1,x0:x1];N=n[y0:y1,x0:x1];c=np.bincount(M_[A],minlength=len(noms));o=[i for i in np.argsort(-c,kind='stable') if c[i]]
+        rvb=im[y0:y1,x0:x1,:3][A]/255.;eclat=any(nom==q or nom.startswith(q+'_') for q in ECLAIRE) and 'eteint' not in nom and (rvb@[.2126,.7152,.0722]).mean()>.58
         # la matiere la plus etendue d'abord, les autres par-dessus, sur la meme face
         for r,i in enumerate(o):
             px=np.dstack([N,np.where(A if r==0 else A&(M_==i),255,0)]).astype('uint8')
             if r: px[px[...,3]==0]=0
-            Q.append((v,ilot(px),(uv*[w,h]-[x0,y0]),mats.setdefault(noms[i],len(mats)),(1 if dbl==1 else 0)|(2 if omb else 0)|(4 if dbl==2 else 0)));stat['couches']+=r>0
+            Q.append((v,ilot(px),(uv*[w,h]-[x0,y0]),mats.setdefault(noms[i],len(mats)),(1 if dbl==1 else 0)|(2 if omb else 0)|(4 if dbl==2 else 0)|(8 if eclat else 0)));stat['couches']+=r>0
         stat['faces']+=1
     MODELES.append((nom,Q,mats));return Q
 def lire_json(f,tx):
@@ -232,7 +235,7 @@ def lire_json(f,tx):
         for k,f_ in e['faces'].items():
             u0,v0,u1,v1=[q/16 for q in f_['uv']];uv=np.roll(np.array([(u0,v1),(u1,v1),(u1,v0),(u0,v0)]),-(f_.get('rotation',0)//90),0);v=np.array(F[k],float)
             if 'rotation' in e: v=rot(v,e['rotation'])
-            o.append((v/16,tx(j['textures'][f_['texture'].lstrip('#')].split('/')[-1]),uv,0,e.get('shade',True)))
+            o.append((v/16,tx(j['textures'][f_['texture'].lstrip('#')].split('/')[-1]),uv,0,True))
     return o
 def dessine(m):
     """decor de mj.py ou dc.py : avant vers nous, centre -> avant au nord, dans le bloc"""
@@ -410,6 +413,9 @@ CONTENUS=[dict(nom=a,objets=[plein(n) for n in b.split()]) for a,b in po.SETS]
 # ------------------------------------------------ ecriture
 pos=ranger(FILE);(S/'assets/ateliers1896/textures/block/meubles').mkdir(parents=True,exist_ok=True)
 for p in (S/'assets/ateliers1896/textures/block/meubles').glob('*.png'): p.unlink()
+# ombre au sol : bords doux, ouverte d'un ou de deux cotes entre deux modules
+for n in range(3):
+    t=(np.arange(32)+.5)/32;f=lambda x:(lambda z:z*z*(3-2*z))(np.clip(x/.24,0,1));g,d_=f(t),f(1-t);u=g*d_ if n==0 else g if n==1 else np.ones(32);a=np.zeros((32,32,4),'uint8');a[...,:3]=8;a[...,3]=np.round(255*(g*d_)[:,None]*u[None]);Image.fromarray(a).save(S/f'assets/ateliers1896/textures/block/meubles/ombre_{n}.png')
 for k,p in enumerate(planches): Image.fromarray(p).save(S/f'assets/ateliers1896/textures/block/meubles/planche_{k}.png',optimize=True)
 o=bytearray(struct.pack('>i',len(MODELES)))
 for nom,Q,_ in MODELES:

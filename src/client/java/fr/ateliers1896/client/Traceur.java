@@ -33,6 +33,41 @@ final class Traceur {
 		tracer(modele, couleurs, angle, true, x, y, z, quarts, cx, cy, cz);
 	}
 
+	private void normale() {
+		float ax = p[6] - p[0], ay = p[7] - p[1], az = p[8] - p[2], bx = p[9] - p[3], by = p[10] - p[4], bz = p[11] - p[5], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = (float) Math.sqrt(x * x + y * y + z * z);
+		if (l > 1e-9f) for (int i = 0; i < 4; i++) q.normal(i, x / l, y / l, z / l);
+	}
+
+	/**
+	 * Ombre douce posee au sol, sous un meuble ou un objet : une face transparente de plus.
+	 * x0..z1 : emprise, avant les quarts de tour, comme dans tracer. ouvert : 1 si le meuble continue en x0, 2 en x1.
+	 */
+	void ombre(float x0, float z0, float x1, float z1, float marge, int ouvert, float force, int quarts, float cx, float cy, float cz) {
+		if ((ouvert & 1) == 0) x0 -= marge;
+		if ((ouvert & 2) == 0) x1 += marge;
+		z0 -= marge;
+		z1 += marge;
+		float[] a = {x0, z1, x1, z1, x1, z0, x0, z0};
+		int n = ouvert == 0 ? 0 : ouvert == 3 ? 2 : 1;
+		for (int i = 0; i < 4; i++) {
+			float u = a[2 * i], v = a[2 * i + 1], h = i == 1 || i == 2 ? 1 : 0;
+			for (int k = 0; k < quarts; k++) {
+				float w = -v;
+				v = u;
+				u = w;
+			}
+			q.pos(i, u + cx, cy + 0.006f, v + cz);
+			q.uv(i, ouvert == 1 ? 1 - h : h, i < 2 ? 1 : 0);
+			q.color(i, (int) (255 * force) << 24);
+		}
+		q.spriteBake(Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/ombre_" + n))), MutableQuadView.BAKE_NORMALIZED);
+		q.cullFace(null);
+		q.diffuseShade(false);
+		q.ambientOcclusion(TriState.FALSE);
+		q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
+		q.emit();
+	}
+
 	private void tracer(String modele, int[] couleurs, float angle, boolean centre, float x, float y, float z, int quarts, float cx, float cy, float cz) {
 		Meubles.Face[] faces = Meubles.faces(modele);
 		if (faces == null) return;
@@ -62,8 +97,12 @@ final class Traceur {
 				}
 				q.spriteBake(planches[f.planche()], MutableQuadView.BAKE_NORMALIZED);
 				q.cullFace(null);
-				q.diffuseShade(f.ombre() && !f.double_());
-				q.ambientOcclusion(TriState.FALSE);
+				// la meme lumiere que les murs : ombre d'orientation, ombre des angles ; une flamme ou un abat-jour allume brille
+				boolean ombre = f.ombre() && !f.double_() && !f.lueur();
+				if (ombre) normale();
+				q.diffuseShade(ombre);
+				q.ambientOcclusion(ombre ? TriState.TRUE : TriState.FALSE);
+				if (f.lueur()) q.emissive(true);
 				q.renderLayer(ChunkSectionLayer.CUTOUT);
 				q.emit();
 			}

@@ -17,13 +17,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TransparentBlock;
 
 public class Ateliers1896Client implements ClientModInitializer {
+	private static net.minecraft.client.renderer.block.model.BlockStateModel etale(net.minecraft.client.renderer.block.model.BlockStateModel m, net.minecraft.world.level.block.state.BlockState e) {
+		net.minecraft.client.renderer.block.model.BlockStateModel mur = MurModele.de(m, e);
+		return new Etalage.Modele(mur == null ? m : mur);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("voute"), VouteModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("piece"), PieceModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("meuble"), MeubleModele.Brut.CODEC);
 		CustomUnbakedBlockStateModel.register(Ateliers1896.id("composition"), CompositionModele.Brut.CODEC);
-		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) && !(modele instanceof CompositionModele) ? new Etalage.Modele(modele) : modele));
+		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) && !(modele instanceof CompositionModele) ? etale(modele, q.state()) : modele));
 		UnbakedModelDeserializer.register(Ateliers1896.id("piece"), ObjetModele.LECTEUR);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Composeur.envoyer());
 		Compas.menu = () -> Minecraft.getInstance().setScreen(new MenuCompas());

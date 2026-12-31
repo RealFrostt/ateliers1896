@@ -1,0 +1,7 @@
+t boiserie_panneau 16 1 k 0
+t boiserie_incruste 16 1 k 0
+t boiserie_lambris 4 1 k 0
+t boiserie_encadre 16 1 k 0
+t boiserie_plinthe 1 1 k 0
+t boiserie_cimaise 1 1 k 0
+t boiserie_gothique 7 1 k 0

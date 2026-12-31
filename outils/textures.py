@@ -85,8 +85,15 @@ for i in range(13): save(f'brique_{i+1}',TS.brique_ancienne(i))
 for n,im in marbres.tous().items(): save(n,im)
 save('languedoc',TS.languedoc());save('pourpre',TS.pourpre())
 
+# bois des boiseries : le brun est celui des meubles (rampe « bois » de teintes.json), pour qu'une piece n'ait qu'un seul bois
+VEINE={'brun_cire':['#3e281e','#482e21','#4f3324','#563827','#5b3b29','#60402b','#67442d','#6c4a31','#745236'],'noyer_dore':['#4a3220','#543a25','#5c4129','#64482e','#6b4e32','#725537','#7a5c3c','#826442','#8b6c49']}
 def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]
 BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
+def fil_calme(s,clair=0.):
+    """bois cire des boiseries : longues veines qui ondulent, quelques pores fins, peu de contraste. Neuf tons proches, dans la gamme des meubles"""
+    y,x=np.mgrid[:N,:N];on=(fbm(s+30,3,2,2)-.5)*26+(fbm(s+31,6,3,2)-.5)*9;large=nrm(warp(fbm(s,12,1,3),on*.5,0));v=np.sin(2*np.pi*(x/N*20+on/6.5))*.5+.5
+    fin=nrm(warp(noise(s+20,128,3),on*.5,0));por=warp(noise(s+21,128,9),on*.5,0);lent=nrm(fbm(s+50,4,2,2))
+    q=.47+clair+(large-.5)*.42+(v-.5)*.17+(fin-.5)*.17+(lent-.5)*.20;q=np.where(por>.93,q-.16,q);return np.clip(q,0,.999)
 def fil(s,douceur=1.0):
     w=(fbm(s+30,3,2,2)-.5)*5
     a=warp(fbm(s,24,1,2),w,0);m=warp(fbm(s+50,64,3,2),w,0);f=warp(noise(s+20,128,5),w,0)
@@ -101,8 +108,8 @@ def planches(s,larg):
     v[:,::larg]=.0;return v
 for n,cs in BOIS.items():
     save(f'bois_{n}',ramp(np.clip(planches(800,16),0,.999),cs))
-    save(f'bois_{n}_cadre',ramp(np.clip(fil(830,.8)-.03,0,.999),cs));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
-    save(f'bois_{n}_champ',ramp(np.clip(fil(840,1.0)+.07,0,.999),cl(cs,1.10)))
+    save(f'bois_{n}_cadre',ramp(fil_calme(830),VEINE[n]));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
+    save(f'bois_{n}_champ',ramp(fil_calme(840,.09),VEINE[n]))
 for n,im in papier_peint.tous().items(): save(n,im)
 from PIL import Image as _I
 for f in sorted((pathlib.Path(__file__).resolve().parent/'ciels').glob('*.png')): save(f.stem,np.array(_I.open(f).convert('RGB')).astype(float))        # voir toiles/ciels2.py

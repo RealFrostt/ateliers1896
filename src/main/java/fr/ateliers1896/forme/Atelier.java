@@ -241,7 +241,7 @@ public final class Atelier {
 		for (int s = 0; s < 4; s++) {
 			Geo q = cote(g, s);
 			if ((a[0] >> s & 1) == 0) q.plan(0, 0, 1, 1, 0, P);
-			else face(q, piece, a, 1 + s * COTE);
+			else if (!plat(q, piece, a, 1 + s * COTE)) face(q, piece, a, 1 + s * COTE);
 		}
 	}
 
@@ -308,6 +308,23 @@ public final class Atelier {
 			if (i > 0) m[i - 1] = (int) l[3 * i + 2];
 		}
 		moulure(g, p, m, 0, ga, dr, cg, cd);
+	}
+
+	/** Les panneaux de mur sont plats : une image par face, moulures et ombres peintes. Faux si la piece garde son relief. */
+	private static boolean plat(Geo g, Piece piece, int[] t, int o) {
+		int haut = t[o + 4], bas = t[o + 5], q = (t[o] == 1 ? 1 : 0) + (t[o + 1] == 1 ? 2 : 0) + (t[o + 2] == 1 ? 4 : 0) + (t[o + 3] == 1 ? 8 : 0), m = switch (piece) {
+			case PANNEAU -> Toiles.boiserie("panneau", q);
+			case INCRUSTE -> Toiles.boiserie("incruste", q);
+			case ENCADRE -> Toiles.boiserie("encadre", q);
+			case LAMBRIS -> Toiles.boiserie("lambris", q >> 2);
+			case PLINTHE -> Toiles.boiserie("plinthe", 0);
+			case CIMAISE -> Toiles.boiserie("cimaise", 0);
+			case GOTHIQUE -> Toiles.boiserie("gothique", haut + bas == 0 ? 0 : haut == 0 ? 1 : haut == 1 ? bas == 0 ? 4 : 2 : bas == 0 ? 3 : 6);
+			default -> -1;
+		};
+		if (m < 0) return false;
+		g.quad(v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), m, new double[][] {{0, 1}, {1, 1}, {1, 0}, {0, 0}}, v(0, 0, 1));
+		return true;
 	}
 
 	private static void face(Geo g, Piece piece, int[] t, int o) {

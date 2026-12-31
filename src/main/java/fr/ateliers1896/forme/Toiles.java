@@ -65,9 +65,10 @@ public final class Toiles {
 	private static final int[][] SENS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
 	static {
-		try (InputStream flux = Toiles.class.getResourceAsStream("/ateliers1896/toiles.txt"); InputStream suite = Toiles.class.getResourceAsStream("/ateliers1896/toiles2.txt")) {
+		try (InputStream flux = Toiles.class.getResourceAsStream("/ateliers1896/toiles.txt"); InputStream suite = Toiles.class.getResourceAsStream("/ateliers1896/toiles2.txt"); InputStream murs = Toiles.class.getResourceAsStream("/ateliers1896/toiles3.txt")) {
 			List<String> lignes = new ArrayList<>(new BufferedReader(new InputStreamReader(flux, StandardCharsets.UTF_8)).lines().toList());
 			lignes.addAll(new BufferedReader(new InputStreamReader(suite, StandardCharsets.UTF_8)).lines().toList());
+			lignes.addAll(new BufferedReader(new InputStreamReader(murs, StandardCharsets.UTF_8)).lines().toList());
 			for (String l : lignes) {
 				String[] m = l.split(" ");
 				switch (m[0]) {
@@ -121,6 +122,11 @@ public final class Toiles {
 	/** Repetition d'un sol ou d'un plafond, en blocs, ou null. */
 	public static int[] periode(String nom) {
 		return PERIODES.get(nom);
+	}
+
+	/** Panneau de mur a plat (outils/toiles/boiseries.py). n : raccords, gauche 1, droite 2, haut 4, bas 8. */
+	public static int boiserie(String dessin, int n) {
+		return code("boiserie_" + dessin, 0, 0) + n;
 	}
 
 	/** Premier carreau d'une toile. */
