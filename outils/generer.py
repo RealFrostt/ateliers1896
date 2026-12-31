@@ -164,7 +164,7 @@ for o in FI['onglets']:
                 # une couleur remplace la matiere dans le nom, sauf s'il y a plusieurs matieres
                 suite=f['id'] if vn is None else vn if len(liste_f)==1 else f"{vn}_{f['id']}";nom=f['nom'] if vn is None else vn if len(liste_f)==1 else f"{vn}, {f['nom']}"
                 i=f"{pi}{'_incline' if inc else ''}_{suite}";assert i not in ids and all(x['id']!=i for x in objets),i
-                objets.append({'id':i,'piece':p,'incline':inc,'variante':v,'matieres':[f[c] for c in CLES],'onglet':o['nom']});fr[f'item.{ID}.{i}']=f"{pn}{' incliné' if inc and p!='CORNICHE' else ' inclinée' if inc else ''} : {nom}"
+                objets.append({'id':i,'piece':p,'incline':inc,'variante':v,'matieres':['marbre_use_brun' if p=='CHEMINEE_K_FOYER' and k_==2 and f[CLES[0]].startswith(('brun','noyer')) else f[c] for k_,c in enumerate(CLES)],'onglet':o['nom']});fr[f'item.{ID}.{i}']=f"{pn}{' incliné' if inc and p!='CORNICHE' else ' inclinée' if inc else ''} : {nom}"
                 if p in TOILES:
                     ecrire(f'{A}models/item/{i}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'{ID}:item/{i}'}});ecrire(f'{A}items/{i}.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/{i}'}});matieres=[]
                     for c in CLES:

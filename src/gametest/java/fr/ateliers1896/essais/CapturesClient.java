@@ -342,13 +342,13 @@ public class CapturesClient implements FabricClientGameTest {
 		}
 		for (int x = 1; x < 11; x++) poser(monde, o + x, SOL, 0, table);
 		// une rangee de trois blocs, une ligne de livres seuls devant ; des piles de toutes les hauteurs
-		for (int x = 1; x < 4; x++) petits(monde, o + x, 1, 0, "livres_alignes", 8, 4, 0);
-		petits(monde, o + 1, 1, 0, "livre_cuir", 4, 12, 1, "livre_vert", 12, 12, 15, "livre_noir", 12, 12, 1);
-		petits(monde, o + 2, 1, 0, "livres_travers", 8, 12, 0);
-		petits(monde, o + 3, 1, 0, "livre_debout", 4, 12, 0, "livre_debout_vert", 7, 12, 0, "livre_debout_rouge", 10, 12, 0);
-		for (int k = 1; k < 5; k++) for (int i = 0; i < k + (k == 4 ? 2 : 0); i++) petits(monde, o + 3 + k, 1, 0, "livres_pile_1", 8, 8, 0);
+		for (int x = 1; x < 4; x++) petits(monde, o + x, 1, 0, "livres_alignes", 8, 4, 8);
+		petits(monde, o + 1, 1, 0, "livre_cuir", 4, 12, 9, "livre_vert", 12, 12, 7, "livre_noir", 12, 12, 9);
+		petits(monde, o + 2, 1, 0, "livres_travers", 8, 12, 8);
+		petits(monde, o + 3, 1, 0, "livre_debout", 4, 12, 8, "livre_debout_vert", 7, 12, 8, "livre_debout_rouge", 10, 12, 8);
+		for (int k = 1; k < 5; k++) for (int i = 0; i < k + (k == 4 ? 2 : 0); i++) petits(monde, o + 3 + k, 1, 0, "livres_pile_1", 8, 8, 8);
 		petits(monde, o + 8, 1, 0, "vase_bleu", 8, 8, 0, "bouquet", 8, 8, 0);
-		petits(monde, o + 9, 1, 0, "theiere", 5, 8, 2, "tasse", 12, 9, 6);
+		petits(monde, o + 9, 1, 0, "theiere", 4, 6, 2, "tasse", 13, 11, 6);
 		petits(monde, o + 10, 1, 0, "casque_plume", 8, 8, 0);
 		// vitrines : avec et sans tablette
 		String[] v = {"vitrine", "vitrine_haute", "vitrine_ogivale", "vitrine_ogivale_haute", "vitrine_plate"};

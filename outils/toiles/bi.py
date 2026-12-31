@@ -30,23 +30,22 @@ def rayons(pal,wb=8,rangs=8,graine=7):
                     e=int(R.integers(2,4));c=P[R.integers(len(P))]*R.uniform(.9,1.1);o=int(R.integers(0,2));l=L-int(R.integers(0,3))
                     for j in range(e): im[y-j,x+o:x+min(l+o,L)]=np.clip(c*(1.25 if j==e-1 else .7 if j==0 else 1),0,255);A[y-j,x+o:x+min(l+o,L)]=True
                     im[y-e+1:y+1,x+o+1]*=.72;im[y-e+1:y+1,min(x+l+o-2,W-1)]*=.72;y-=e
-                x+=L+1
-            elif t<.18 and reste>9:                                    # vide puis livre penche
-                x+=int(R.integers(1,4));h=int(R.integers(10,12));dos(x,bas,3,h,P[R.integers(len(P))]*R.uniform(.9,1.1),(3,h-4),None,pen=4);x+=7
+                x+=L
             else:                                                       # une serie
                 l=int(R.choice([2,3,3,4,4,5]));h=int(R.integers(9,14));c=P[R.integers(len(P))]*R.uniform(.88,1.12);n=int(R.integers(2,7));nf=[(2,h-3),(3,6,h-3),(2,5,8),(h-4,),()][R.integers(5)] if l>2 else [(2,h-3),()][R.integers(2)];et=(h-6,h-4,lab[R.integers(4)]) if l>2 and R.random()<.55 else None
                 for _ in range(n):
-                    if W-x<l: x=W;break
+                    if W-x<l:                                           # le dernier du rayon prend la place qui reste : pas de trou
+                        if W-x>1: dos(x,bas,W-x,h,c,(),None)
+                        x=W;break
                     dos(x,bas,l,h,c*R.uniform(.94,1.06),nf,et);x+=l
-                if R.random()<.12:x+=1
     # deux lignes cachees dans la planche : dessus des livres (pages entre deux plats), puis leur cote. Lu par Lot2.livres
     for r in range(rangs):
         b=r*16+13;im[b+1:b+3]=0;A[b+1:b+3]=False
         for i in range(W):
             j=np.nonzero(A[r*16:b+1,i])[0]
             if not len(j): continue
-            h=r*16+j[0];q=im[min(h+4,b),i];g=[im[min(h+4,b),(i+e)%W] for e in(-1,1)];tr=A[b,i]
-            pages=all(np.abs(q/ (q.sum()+1)-z/(z.sum()+1)).sum()<.10 for z in g) and im[h+1,i].max()<235
+            h=r*16+j[0];o=r*16+j[min(2,len(j)-1)];q=im[o,i];g=[im[o,(i+e)%W] for e in(-1,1)]
+            pages=all(np.abs(q/ (q.sum()+1)-z/(z.sum()+1)).sum()<.10 for z in g) and q.sum()>.8*g[0].sum()
             im[b+1,i]=c_(206,184,140)*(.92 if i%2 else 1.) if pages else np.clip(q*1.05,0,255);im[b+2,i]=np.clip(q*.9,0,255)
     A[np.arange(H)%16>13]=True
     y=np.arange(H)%16;im*=np.where(y==0,.5,np.where(y==1,.62,np.where(y==2,.78,np.where(y==3,.9,1))))[:,None,None]

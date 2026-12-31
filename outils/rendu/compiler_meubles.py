@@ -434,7 +434,7 @@ for m in SORTIE:
 # ------------------------------------------------ vraies vitres : une face transparente (drapeau 16), le regard et la main passent au travers
 def carreau(w,h):
     """verre ancien : a peine teinte, un bord, deux reflets en biais"""
-    w,h=max(3,round(w*2)),max(3,round(h*2));y,x=np.mgrid[:h,:w];a=np.zeros((h,w,4),'uint8');a[...,:3]=(196,214,204);a[...,3]=20;q=(x+y*.62)%23;a[(q<3.2)&(x+y*.62<23*2)]=(226,236,228,58);a[(q>4.6)&(q<5.6)&(x+y*.62<23*2)]=(226,236,228,46)
+    w,h=max(3,round(w*2)),max(3,round(h*2));y,x=np.mgrid[:h,:w];a=np.zeros((h,w,4),'uint8');a[...,:3]=(196,214,204);a[...,3]=20;q=(x+y*.62)%23;a[(q<3.2)&(x+y*.62<23*2)]=(226,236,228,36);a[(q>4.6)&(q<5.6)&(x+y*.62<23*2)]=(226,236,228,28)
     a[0]=a[:,0]=(222,232,224,74);a[-1]=a[:,-1]=(120,140,130,74);return a
 def vitre(nom,P,w,h):
     if nom not in {n for n,*_ in MODELES}: return

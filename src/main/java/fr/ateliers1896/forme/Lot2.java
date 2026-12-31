@@ -584,7 +584,7 @@ public final class Lot2 {
 	/** Tablette : un listel, une doucine en biais, un filet, un tailloir. y : hauteur du dessous dans ce bloc. */
 	private static void tablette(Geo g, double y, boolean gauche, boolean droite) {
 		// bas, haut, saillie en bas, saillie en haut, debord en bas, debord en haut, moulure ; en pixels
-		double[][] b = {{0, 2, 15, 15, 0, 0, LISTEL}, {2, 6, 15, 18.5, 0, 3, DOUCINE}, {6, 7.5, 19, 19, 3.5, 3.5, FILET}, {7.5, 12, 22, 22, 6, 6, TAILLOIR}};
+		double[][] b = {{0, 2, 15, 15, 0, 0, LISTEL}, {2, 6, 15, 18.5, 0, 3, DOUCINE}, {6, 7.5, 19, 19, 3.5, 3.5, LISTEL}, {7.5, 12, 22, 22, 6, 6, TAILLOIR}};
 		int m = Toiles.base("moulures");
 		for (double[] q : b) {
 			double y0 = y + q[0] / 32, y1 = y + q[1] / 32, z0 = q[2] / 32, z1 = q[3] / 32, a0 = gauche ? -q[4] / 32 : 0, a1 = gauche ? -q[5] / 32 : 0, d0 = droite ? 1 + q[4] / 32 : 1, d1 = droite ? 1 + q[5] / 32 : 1;
