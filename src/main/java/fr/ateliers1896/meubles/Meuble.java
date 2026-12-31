@@ -493,8 +493,8 @@ public class Meuble extends Block implements EntityBlock {
 		List<CompositionEntite.Objet> tous = new ArrayList<>(objets(monde, b)), ici = tous.stream().filter(v -> v.y() > k[2] - 0.01f && v.y() < k[3]).toList();
 		if (tous.size() >= RANGES) return "Déjà " + RANGES + " objets dans ce meuble.";
 		CompositionEntite.Objet r = null;
-		for (int n = 0; n < 5 && r == null; n++) for (int i = 0; i < (n == 0 ? 1 : 8) && r == null; i++) r = Composition.libre(ici, d, k[6] + n * Math.cos(i * Math.PI / 4) / 16, k[7] + n * Math.sin(i * Math.PI / 4) / 16, s, k, 1);
-		if (r == null) return "Pas de place ici.";
+		for (int n = 0; n < 15 && r == null; n++) for (int i = 0; i < (n == 0 ? 1 : 8) && r == null; i++) r = Composition.libre(ici, d, k[6] + n * Math.cos(i * Math.PI / 4) / 16, k[7] + n * Math.sin(i * Math.PI / 4) / 16, s, k, 1);
+		if (r == null) return "Cette étagère est pleine.";
 		tous.add(r);
 		contenir(monde, b, tous);
 		return null;
