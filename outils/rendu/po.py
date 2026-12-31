@@ -1,17 +1,43 @@
-"""Petits objets a combiner (plusieurs par bloc) et contenu des meubles garnis. Meme repere que lf.py : 16 px par bloc, avant en z+, y=0 sur le support, centre en 0.
-Tout est dessine dans ce mod."""
-import numpy as np,cv2
-from math import *
-from mb import M
-# les objets sont cuits : voir cuire.py, lu.py (lumieres), ob.py (le reste)
-import lu,ob
-CAT=[('chandelle','Chandelle à main',lu.chandelle,11),('chandelier_cinq','Chandelier à cinq branches',lu.chandelier_cinq,14),('lampe_plissee','Lampe à abat-jour de soie',lu.lampe_plissee,14),('lampe_vitrail','Lampe à vitrail, coquelicots',lu.lampe_vitrail,14),('lampe_notaire','Lampe de notaire',lu.lampe_bureau,14),('plume_encrier',"Plume d'oie et encrier de cristal",ob.plume_encrier,0),('journal','Journal',ob.journal,0),('lettres','Lettres et cachet de cire',ob.lettres,0),
- ('livre_ouvert','Livre ouvert',ob.livre_ouvert,0),('lunettes','Lunettes',ob.lunettes,0),('livre_cuir','Livre de cuir doré',lambda:ob.un_livre('cuir',0),0),('livre_vert','Livre vert doré',lambda:ob.un_livre('vert',1),0),('livre_rouge','Livre rouge doré',lambda:ob.un_livre('rouge',2),0),('livres_travers','Livres en travers',ob.livres_travers,0),('tasse','Tasse de thé',ob.tasse,0),('theiere','Théière',ob.theiere,0),('biscuits','Madeleines',ob.biscuits,0),
- ('fiole_verte','Fiole verte',lambda:ob.fiole('absinthe',0),0),('fiole_ambre','Fiole ambrée',lambda:ob.fiole('ambre',1),0),('fiole_bleue','Fiole bleue',lambda:ob.fiole('cobalt',2),0),('cadre_photo','Portrait encadré',ob.cadre_photo,0),('loupe','Loupe',ob.loupe,0),('coffret_bijoux','Coffret à ferrures',ob.coffret_bijoux,0),('valise','Valise de cuir',ob.valise,0),('violette','Violette en pot',ob.violette,0),('sonnette','Sonnette de table',ob.sonnette,0),
- ('rouleaux','Rouleaux de parchemin',ob.rouleaux,0),('mortier','Mortier',ob.mortier,0),('montre','Montre à gousset',ob.montre,0),('globe_leger','Globe terrestre de table',ob.globe_leger,0),('voilier','Trois-mâts de vitrine',ob.voilier,0),('chouette','Chouette de porcelaine',ob.chouette,0),('mineral','Améthystes',ob.mineral,0),('coquille','Nautile sur pied',ob.coquille,0)]
-GARNI=[(f'ga_livres_{i}',lambda w=w,i=i,h=h:ob.rang(w,40+i,h)) for i,(w,h) in enumerate(((3.4,5.4),(5.6,5.8),(4.2,7.4),(6.6,7.8),(5,9.6)))]+[('ga_assiettes',ob.assiettes),('ga_assiette',ob.assiette_debout),('ga_soupiere',ob.soupiere),('ga_linge_0',lambda:ob.linge(0)),('ga_linge_1',lambda:ob.linge(1)),('ga_linge_2',lambda:ob.linge(4)),('ga_panier',ob.panier)]
-SETS=[('Livres','ga_livres_0 ga_livres_1 ga_livres_2 ga_livres_3 ga_livres_4 ga_livres_1 ga_livres_3 livres_travers rouleaux'),('Vaisselle','ga_assiettes ga_assiette ga_assiette ga_soupiere tasse tasse theiere ga_assiettes'),('Fioles','fiole_verte fiole_ambre fiole_bleue fiole_verte fiole_ambre mortier fiole_bleue'),('Linge','ga_linge_0 ga_linge_1 ga_linge_2 ga_linge_0 ga_panier'),('Curiosités','mineral coquille chouette globe_leger voilier coffret_bijoux ga_livres_1 cadre_photo fiole_ambre livres_travers mineral'),('Un peu de tout','ga_livres_1 ga_livres_3 coffret_bijoux ga_livres_2 violette livres_travers cadre_photo ga_panier fiole_verte ga_livres_0 rouleaux chouette')]
-if __name__=='__main__':
-    import oeil;U=lambda m:[(v/16,im,uv,1 if d in(1,5) else 0,d in(0,1)) for v,im,uv,d in m.f];L=[]
-    for i,f in [(c[0],c[2]) for c in CAT]+GARNI: Q=U(f());o=oeil.Oeil(Q);L.append((f'{i} {len(Q)}',o,o.c+np.array([.75,.75,1.7])*max(o.R,.12),o.c,58))
-    oeil.planche(L,300,8).save('/tmp/po.png')
+"""Petits objets a combiner (plusieurs par bloc), contenu des meubles garnis et assortiments. Les modeles sont dans meubles/objets/<id>/."""
+# id, nom, lumiere
+CAT=[('chandelle', 'Chandelle à main', 11),
+ ('chandelier_cinq', 'Chandelier à cinq branches', 14),
+ ('lampe_plissee', 'Lampe à abat-jour de soie', 14),
+ ('lampe_vitrail', 'Lampe à vitrail, coquelicots', 14),
+ ('lampe_notaire', 'Lampe de notaire', 14),
+ ('plume_encrier', "Plume d'oie et encrier de cristal", 0),
+ ('journal', 'Journal', 0),
+ ('lettres', 'Lettres et cachet de cire', 0),
+ ('livre_ouvert', 'Livre ouvert', 0),
+ ('lunettes', 'Lunettes', 0),
+ ('livre_cuir', 'Livre de cuir doré', 0),
+ ('livre_vert', 'Livre vert doré', 0),
+ ('livre_rouge', 'Livre rouge doré', 0),
+ ('livres_travers', 'Livres en travers', 0),
+ ('tasse', 'Tasse de thé', 0),
+ ('theiere', 'Théière', 0),
+ ('biscuits', 'Madeleines', 0),
+ ('fiole_verte', 'Fiole verte', 0),
+ ('fiole_ambre', 'Fiole ambrée', 0),
+ ('fiole_bleue', 'Fiole bleue', 0),
+ ('cadre_photo', 'Fleur séchée encadrée', 0),
+ ('loupe', 'Loupe', 0),
+ ('coffret_bijoux', 'Coffret à ferrures', 0),
+ ('valise', 'Valise de cuir', 0),
+ ('violette', 'Violette en pot', 0),
+ ('sonnette', 'Sonnette de table', 0),
+ ('rouleaux', 'Rouleaux de parchemin', 0),
+ ('mortier', 'Mortier', 0),
+ ('montre', 'Montre à gousset', 0),
+ ('globe_leger', 'Globe terrestre de table', 0),
+ ('voilier', 'Trois-mâts de vitrine', 0),
+ ('chouette', 'Chouette de porcelaine', 0),
+ ('mineral', 'Améthystes', 0)]
+GARNI=['ga_livres_0', 'ga_livres_1', 'ga_livres_2', 'ga_livres_3', 'ga_livres_4', 'ga_assiettes', 'ga_assiette', 'ga_soupiere', 'ga_linge_0', 'ga_linge_1', 'ga_linge_2', 'ga_panier']
+# contenu tout pret d'un meuble : un nom repete sort plus souvent
+SETS=[('Livres', 'ga_livres_0 ga_livres_1 ga_livres_2 ga_livres_3 ga_livres_4 ga_livres_1 ga_livres_3 livres_travers rouleaux'),
+ ('Vaisselle', 'ga_assiettes ga_assiette ga_assiette ga_soupiere tasse tasse theiere ga_assiettes'),
+ ('Fioles', 'fiole_verte fiole_ambre fiole_bleue fiole_verte fiole_ambre mortier fiole_bleue'),
+ ('Linge', 'ga_linge_0 ga_linge_1 ga_linge_2 ga_linge_0 ga_panier'),
+ ('Curiosités', 'mineral chouette globe_leger voilier coffret_bijoux ga_livres_1 cadre_photo fiole_ambre livres_travers mineral'),
+ ('Un peu de tout', 'ga_livres_1 ga_livres_3 coffret_bijoux ga_livres_2 violette livres_travers cadre_photo ga_panier fiole_verte ga_livres_0 rouleaux chouette')]

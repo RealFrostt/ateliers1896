@@ -67,7 +67,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "p4-the", 3405.8, SOL + 1.8, 4.6, 262, 16);
 			photo(jeu, solo, "p5-corniche", 3404.6, SOL + 1.8, 4.2, 145, -36);
 			photo(jeu, solo, "p6-livres", 3404.6, SOL + 1.8, 4.6, 112, 14);
-			for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) photo(jeu, solo, "q" + (i * 3 + k + 1) + "-objets", 3416 + 4 * k, SOL + 1.0, 2.2 + 2 * i, 180, 28);
+			for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) photo(jeu, solo, "q" + (i * 3 + k + 1) + "-objets", 3416 + 4 * k, SOL + .6, 2.0 + 2 * i, 180, 24);
 			photo(jeu, solo, "b1-nef", 3193.5, SOL + 3.2, 0.5, -90, -6);
 			photo(jeu, solo, "b2-galerie", 3201.5, SOL + 9.6, 8.6, -118, 8);
 			photo(jeu, solo, "b3-bas-cote", 3201, SOL + 1.8, -6.6, -112, 2);

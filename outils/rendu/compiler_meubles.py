@@ -344,10 +344,11 @@ for i,nom,og,sorte,f,mod,k in bl.CAT:                          # bibliotheque : 
     if mod: MODULES.add(i)
     if sorte=='objet': POSE.append(i)
     ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
-for i,nom,f,lum in po.CAT:                                    # petits objets a combiner (po.py)
-    POSE.append(i);ajouter(i,dict(nom=nom,onglet=5,l=1,d=1,sorte='objet'),[(i,(0,0,0),dessine(f()))],lum,recu=1)
+def objet_recu(i): f=R/'meubles/objets'/i;return lire_json(f/f'{i}.json',image(f,{}))
+for i,nom,lum in po.CAT:                                      # petits objets a combiner (po.py)
+    POSE.append(i);ajouter(i,dict(nom=nom,onglet=5,l=1,d=1,sorte='objet'),[(i,(0,0,0),objet_recu(i))],lum,recu=1)
 GA={}
-for i,f in po.GARNI: qd=dessine(f());modele(i,qd,GA)            # contenu des meubles garnis : sans objet a poser
+for i in po.GARNI: modele(i,boucher.ecarter(objet_recu(i))[0],GA)            # contenu des meubles garnis : sans objet a poser
 for c in lf.CAT+bl.PEND:
     i,nom,sorte,_f,lum,vol=c[:6];mats={};MD=[(n,dessine(m)) for n,m in lf.modeles(c)]
     for n,q in MD: modele(n,q,mats)

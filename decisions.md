@@ -371,3 +371,6 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## 0.22.0 (31 decembre 2026)
 - Demande de l'auteur : ranger soi-meme les petits objets dans les meubles. L'objet en main se pose sur l'etagere visee ; clic gauche dessus pour le reprendre. Les objets sont gardes par le meuble (`MeubleEntite.objets`, repere du meuble), 24 au plus. Un meuble ou l'on range a la main perd son assortiment tout pret. L'etagere murale s'ouvre aussi au rangement.
 - Une lampe rangee dans un meuble est dessinee mais n'eclaire pas.
+
+## 0.23.0 (31 decembre 2026)
+- Les petits objets et contenus d'etagere refaits par l'autre chat remplacent les miens (meubles/objets/). Le nautile (`coquille`) est retire a la demande de l'auteur ; `cadre_photo` garde son identifiant et montre une fleur sechee. L'outil de cuisson (cuire.py, lu.py, ob.py) est supprime : l'auteur prefere les modeles de l'autre chat.
