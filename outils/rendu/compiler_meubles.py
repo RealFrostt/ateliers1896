@@ -387,6 +387,7 @@ def rayons(Q,ouvert=0):
 GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lingere chariot_livres etagere_murale dressoir_torsade cabinet_gothique meuble_bas desserte_soins vitrine_plate buffet_gothique'.split())
 # meubles que la mesure ne sait pas lire : dit a la main
 DIT={'dressoir_torsade_seul_haut':[[.5,15.5,.4,16.5,2.,11.5]],'desserte_soins':[[1.5,14.5,2.2,4.4,4.2,11.8],[1.5,14.5,6.9,4.4,4.2,11.8]]}
+for k in 'seul gauche milieu droite'.split(): DIT[f'etagere_murale_{k}']=[[8.9,14.7,3.75,6.7,8.75,15.2],[.6,15.4,11.25,8,8.75,15.2]]
 for k in 'gauche milieu droite'.split(): DIT[f'dressoir_torsade_{k}_haut']=DIT['dressoir_torsade_seul_haut']
 for m in SORTIE:
     if m['id'] not in GARNISSABLES: continue

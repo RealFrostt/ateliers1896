@@ -46,6 +46,8 @@ public class Meuble extends Block implements EntityBlock {
 	public static final BooleanProperty TEINT = BooleanProperty.create("teint");
 	/** Decale d'un demi-bloc sur le cote : un bureau de deux blocs se centre sur un seul, une chaise se met a cheval sur deux. */
 	public static final BooleanProperty CENTRE = BooleanProperty.create("centre");
+	/** Petits objets ranges a la main dans un seul meuble. */
+	public static final int RANGES = 24;
 	private static final IntegerProperty[] PARTIES = new IntegerProperty[16];
 	private static Meubles.Desc enCours;
 
@@ -276,6 +278,7 @@ public class Meuble extends Block implements EntityBlock {
 
 	@Override
 	public BlockState playerWillDestroy(Level monde, BlockPos pos, BlockState e, Player joueur) {
+		if (!monde.isClientSide() && !joueur.getAbilities().instabuild) for (CompositionEntite.Objet o : objets(monde, base(e, pos))) popResource(monde, pos, Composition.objet(o.desc()));
 		if (!monde.isClientSide() && partie != null) {
 			BlockPos b = base(e, pos);
 			for (int i = 0; i < desc.cases.length; i++) {
@@ -410,13 +413,129 @@ public class Meuble extends Block implements EntityBlock {
 	}
 
 	private void noter(Level monde, BlockPos b, int[] t, int garni) {
+		noter(monde, b, t, garni, objets(monde, b));
+	}
+
+	private static List<CompositionEntite.Objet> objets(BlockGetter monde, BlockPos b) {
+		return monde.getBlockEntity(b) instanceof MeubleEntite v ? v.objets() : List.of();
+	}
+
+	/** Range des objets a la main : l'assortiment tout pret laisse la place. */
+	private void contenir(Level monde, BlockPos b, List<CompositionEntite.Objet> l) {
+		int[] t = new int[desc.matieres.length];
+		Arrays.fill(t, -1);
+		if (monde.getBlockEntity(b) instanceof MeubleEntite v) for (int i = 0; i < t.length; i++) t[i] = v.teinte(i);
+		noter(monde, b, t, 0, l);
+	}
+
+	/** Le regard dans le repere du meuble, en blocs : {origine, direction}. */
+	private double[][] regard(BlockState e, BlockPos b, Vec3 oeil, Vec3 regard) {
+		double[] o = {oeil.x - b.getX() - 0.5, oeil.y - b.getY(), oeil.z - b.getZ() - 0.5}, d = {regard.x, regard.y, regard.z};
+		for (int i = 0; i < tour(e); i++) for (double[] v : new double[][] {o, d}) {
+			double x = v[0];
+			v[0] = v[2];
+			v[2] = -x;
+		}
+		double c = e.getValue(CENTRE) ? 0.5 : 0;
+		o[0] += 0.5 + c;
+		o[2] += 0.5 - c * desc.quatre;
+		return new double[][] {o, d};
+	}
+
+	/** Distance du bois le plus proche sous le regard. */
+	private double obstacle(BlockState e, double[][] r) {
+		double loin = Double.POSITIVE_INFINITY;
+		for (Meubles.Modele m : modeles(e)) {
+			double[] t = Meubles.toucher(m.nom, new double[] {r[0][0] - m.place[0], r[0][1] - m.place[1], r[0][2] - m.place[2]}, r[1]);
+			if (t != null) loin = Math.min(loin, t[0]);
+		}
+		return loin;
+	}
+
+	/** L'etagere visee : {gauche, droite, sol, plafond, avant, fond, x vise, z vise}, dans le repere du meuble, ou null. */
+	public float[] etagere(BlockGetter monde, BlockPos b, Vec3 oeil, Vec3 regard) {
 		BlockState e = monde.getBlockState(b);
-		boolean garde = garni > 0 || Arrays.stream(t).anyMatch(x -> x >= 0);
+		if (!e.is(this)) return null;
+		double[][] r = regard(e, b, oeil, regard);
+		double bois = obstacle(e, r), loin = Double.POSITIVE_INFINITY;
+		float[] trouve = null;
+		for (Meubles.Modele m : modeles(e)) if (m.rayons != null) for (float[] k : m.rayons) {
+			double[] lo = {m.place[0] + k[0] / 16., m.place[1] + k[2] / 16., m.place[2] + k[4] / 16.}, hi = {m.place[0] + k[1] / 16., lo[1] + k[3] / 16., m.place[2] + k[5] / 16.};
+			double entre = 0, sort = Double.POSITIVE_INFINITY;
+			for (int i = 0; i < 3; i++) {
+				if (Math.abs(r[1][i]) < 1e-9) {
+					if (r[0][i] < lo[i] || r[0][i] > hi[i]) sort = -1;
+					continue;
+				}
+				double p = (lo[i] - r[0][i]) / r[1][i], q = (hi[i] - r[0][i]) / r[1][i];
+				entre = Math.max(entre, Math.min(p, q));
+				sort = Math.min(sort, Math.max(p, q));
+			}
+			// du bois devant : on ne range pas a travers une porte ou un cote
+			if (sort <= entre || bois < entre - 0.03 || entre >= loin) continue;
+			loin = entre;
+			double x = r[0][0] + r[1][0] * sort, y = r[0][1] + r[1][1] * sort, z = r[0][2] + r[1][2] * sort;
+			// on vise la planche, ou le vide au-dessus : alors au milieu de la profondeur
+			if (y > lo[1] + 0.01) z = (lo[2] + hi[2]) / 2;
+			trouve = new float[] {(float) lo[0], (float) hi[0], (float) lo[1], (float) hi[1], (float) lo[2] + 1.2f / 16, (float) hi[2], (float) x, (float) z};
+		}
+		return trouve;
+	}
+
+	/** Range un petit objet sur l'etagere visee. Renvoie null, ou la raison du refus. */
+	public String ranger(Level monde, BlockPos b, Meubles.Desc d, Vec3 oeil, Vec3 regard, int sens) {
+		float[] k = etagere(monde, b, oeil, regard);
+		if (k == null) return "Vise une étagère.";
+		int s = sens - 4 * tour(monde.getBlockState(b)) & 15;
+		CompositionEntite.Objet o = new CompositionEntite.Objet(d, 0, 0, 0, s);
+		if (d.boite[4] > k[3] - k[2]) return "Trop haut pour cette étagère.";
+		if (2 * o.demi(true) > k[1] - k[0] || 2 * o.demi(false) > k[5] - k[4] + 1 / 16f) return "Trop grand pour cette étagère.";
+		List<CompositionEntite.Objet> tous = new ArrayList<>(objets(monde, b)), ici = tous.stream().filter(v -> v.y() > k[2] - 0.01f && v.y() < k[3]).toList();
+		if (tous.size() >= RANGES) return "Déjà " + RANGES + " objets dans ce meuble.";
+		CompositionEntite.Objet r = null;
+		for (int n = 0; n < 5 && r == null; n++) for (int i = 0; i < (n == 0 ? 1 : 8) && r == null; i++) r = Composition.libre(ici, d, k[6] + n * Math.cos(i * Math.PI / 4) / 16, k[7] + n * Math.sin(i * Math.PI / 4) / 16, s, k, 1);
+		if (r == null) return "Pas de place ici.";
+		tous.add(r);
+		contenir(monde, b, tous);
+		return null;
+	}
+
+	/** Clic gauche sur un objet range : il revient, le meuble reste. */
+	net.minecraft.world.InteractionResult retirer(Player joueur, Level monde, BlockPos pos, BlockState e) {
+		BlockPos b = base(e, pos);
+		BlockState f = monde.getBlockState(b);
+		List<CompositionEntite.Objet> l = new ArrayList<>(objets(monde, b));
+		if (l.isEmpty() || !f.is(this) || joueur.isSpectator() || !joueur.mayBuild()) return net.minecraft.world.InteractionResult.PASS;
+		double[][] r = regard(f, b, joueur.getEyePosition(), joueur.getLookAngle());
+		Vec3 o = new Vec3(r[0][0], r[0][1], r[0][2]), bout = o.add(new Vec3(r[1][0], r[1][1], r[1][2]).scale(8));
+		double loin = obstacle(f, r) + 0.03;
+		int n = -1;
+		for (int i = 0; i < l.size(); i++) {
+			var p = Composition.boite(l.get(i), 0).clip(o, bout);
+			if (p.isPresent() && p.get().distanceTo(o) < loin) {
+				loin = p.get().distanceTo(o);
+				n = i;
+			}
+		}
+		if (n < 0) return net.minecraft.world.InteractionResult.PASS;
+		if (!monde.isClientSide()) {
+			CompositionEntite.Objet x = l.remove(n);
+			Composition.tomber(l, x, x.haut() + 0.02f);
+			contenir(monde, b, l);
+			if (!joueur.getAbilities().instabuild) popResource(monde, pos.relative(f.getValue(FACE)), Composition.objet(x.desc()));
+			monde.playSound(null, pos, net.minecraft.world.level.block.SoundType.WOOD.getHitSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.2f);
+		}
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
+	private void noter(Level monde, BlockPos b, int[] t, int garni, List<CompositionEntite.Objet> objets) {
+		BlockState e = monde.getBlockState(b);
+		boolean garde = garni > 0 || !objets.isEmpty() || Arrays.stream(t).anyMatch(x -> x >= 0);
 		// les joueurs recoivent d'abord l'etat d'origine, puis les donnees disparaissent
-		if (!garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t, 0);
+		if (!garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.noter(t, 0, List.of());
 		if (e.getValue(TEINT) != garde) monde.setBlock(b, e.setValue(TEINT, garde), Block.UPDATE_CLIENTS);
 		if (!garde) monde.removeBlockEntity(b);
-		if (garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.teindre(t, garni);
+		if (garde && monde.getBlockEntity(b) instanceof MeubleEntite v) v.noter(t, garni, objets);
 	}
 
 	/** A main nue, un meuble ouvert change de contenu ; accroupi, toute la rangee. */
@@ -425,9 +544,13 @@ public class Meuble extends Block implements EntityBlock {
 		if (desc.garni == 0 || !joueur.getMainHandItem().isEmpty() || !joueur.mayBuild()) return net.minecraft.world.InteractionResult.PASS;
 		if (monde.isClientSide()) return net.minecraft.world.InteractionResult.SUCCESS;
 		BlockPos b = base(e, pos);
+		if (!objets(monde, b).isEmpty()) {
+			joueur.displayClientMessage(Component.literal("Clic gauche sur un objet pour le reprendre."), true);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
 		List<Meubles.Assortiment> l = Meubles.TOUS.contenus;
 		int g = ((monde.getBlockEntity(b) instanceof MeubleEntite v ? v.garni() : 0) + 1) % (l.size() + 1);
-		for (BlockPos p : joueur.isShiftKeyDown() ? rangee(monde, b, monde.getBlockState(b)) : List.of(b)) garnir(monde, p, g);
+		for (BlockPos p : joueur.isShiftKeyDown() ? rangee(monde, b, monde.getBlockState(b)) : List.of(b)) if (objets(monde, p).isEmpty()) garnir(monde, p, g);
 		joueur.displayClientMessage(Component.literal(desc.nom + " : " + (g == 0 ? "vide" : l.get(g - 1).nom.toLowerCase(java.util.Locale.ROOT)) + "."), true);
 		return net.minecraft.world.InteractionResult.SUCCESS;
 	}

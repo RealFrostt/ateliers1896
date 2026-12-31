@@ -367,3 +367,7 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 ## 0.21.0 (30 decembre 2026)
 - Les 58 modeles refaits par l'autre chat remplacent ceux de la 0.18 (memes identifiants). Le mod passe de 66 700 a 43 200 faces. Lits livres de z = 0 a 32 : plus de decalage dans le compilateur.
 - Les petits objets cuits de la 0.20 ne plaisent toujours pas a l'auteur : ils partent chez l'autre chat avec une consigne, il les rendra refaits.
+
+## 0.22.0 (31 decembre 2026)
+- Demande de l'auteur : ranger soi-meme les petits objets dans les meubles. L'objet en main se pose sur l'etagere visee ; clic gauche dessus pour le reprendre. Les objets sont gardes par le meuble (`MeubleEntite.objets`, repere du meuble), 24 au plus. Un meuble ou l'on range a la main perd son assortiment tout pret. L'etagere murale s'ouvre aussi au rangement.
+- Une lampe rangee dans un meuble est dessinee mais n'eclaire pas.

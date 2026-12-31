@@ -289,6 +289,38 @@ public class EssaisServeur {
 		verifier(monde.getBlockEntity(o) == null, "vitrine : donnees gardees une fois vide");
 		vi.playerWillDestroy(monde, o, monde.getBlockState(o), joueur);
 		monde.setBlock(o, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// on range des objets a la main dans une vitrine, dans les quatre sens, puis on les reprend
+		fr.ateliers1896.meubles.Meuble vo = (fr.ateliers1896.meubles.Meuble) bloc("vitrine_ogivale");
+		for (Direction f : Direction.Plane.HORIZONTAL) for (boolean centre : new boolean[] {false, true}) {
+			BlockState ev = vo.defaultBlockState().setValue(fr.ateliers1896.meubles.Meuble.FACE, f).setValue(fr.ateliers1896.meubles.Meuble.CENTRE, centre);
+			monde.setBlock(o, ev, Block.UPDATE_ALL);
+			vo.completer(monde, o, ev);
+			Direction g = f.getCounterClockWise();
+			double de = centre ? .5 : 0;
+			net.minecraft.world.phys.Vec3 oeil = new net.minecraft.world.phys.Vec3(o.getX() + .5 + 1.6 * f.getStepX() + de * g.getStepX(), o.getY() + 1.6, o.getZ() + .5 + 1.6 * f.getStepZ() + de * g.getStepZ());
+			joueur.setPos(oeil.x, oeil.y - joueur.getEyeHeight(), oeil.z);
+			joueur.setYRot(f.getOpposite().toYRot());
+			joueur.setYHeadRot(f.getOpposite().toYRot());
+			joueur.setXRot(12);
+			String[] mis = {"livre_vert", "tasse", "fiole_bleue"};
+			for (int i = 0; i < 3; i++) {
+				net.minecraft.world.item.ItemStack pile = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Ateliers1896.id(mis[i])));
+				joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pile);
+				pile.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(monde, joueur, net.minecraft.world.InteractionHand.MAIN_HAND, pile, new net.minecraft.world.phys.BlockHitResult(o.above().getCenter(), f, o.above(), false)));
+				verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.objets().size() == i + 1, "vitrine " + f + centre + " : " + mis[i] + " pas range");
+			}
+			fr.ateliers1896.meubles.MeubleEntite ve = (fr.ateliers1896.meubles.MeubleEntite) monde.getBlockEntity(o);
+			verifier(ve.objets().getFirst().tour() == 0, "vitrine " + f + " : livre de travers, " + ve.objets());
+			verifier(net.minecraft.world.level.block.entity.BlockEntity.loadStatic(o, monde.getBlockState(o), ve.saveWithFullMetadata(monde.registryAccess()), monde.registryAccess()) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.objets().equals(ve.objets()), "objets ranges perdus a la sauvegarde");
+			vo.teindre(monde, o, 0, 0x7288ae);
+			vo.teindre(monde, o, 0, -1);
+			verifier(monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.objets().size() == 3, "vitrine : objets perdus en teignant");
+			net.minecraft.world.InteractionResult repris = fr.ateliers1896.meubles.Composition.frapper(joueur, monde, net.minecraft.world.InteractionHand.MAIN_HAND, o.above(), f);
+			verifier(repris == net.minecraft.world.InteractionResult.SUCCESS && monde.getBlockEntity(o) instanceof fr.ateliers1896.meubles.MeubleEntite v && v.objets().size() == 2, "vitrine " + f + centre + " : objet pas repris");
+			vo.playerWillDestroy(monde, o, monde.getBlockState(o), joueur);
+			monde.setBlock(o, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		joueur.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
 		// quatre petits objets dans un bloc, au-dessus d'un bureau ; les lunettes montent sur le livre
 		monde.setBlock(o, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
 		String[] petits = {"livre_ouvert", "lunettes", "chandelle", "tasse"};

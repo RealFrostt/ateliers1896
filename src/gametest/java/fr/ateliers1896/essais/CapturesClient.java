@@ -61,6 +61,8 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "n8-pieds", 2722, SOL + 0.6, 14, 172, -4);
 			photo(jeu, solo, "p1-bureau", 3404.5, SOL + 2.6, 8.4, 180, 6);
 			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.0, 5.0, 176, 32);
+			photo(jeu, solo, "r1-ranges", 3417.5, SOL + 0.3, 14.4, 0, 4);
+			photo(jeu, solo, "r2-ranges", 3421.5, SOL + 0.3, 14.4, 0, 4);
 			photo(jeu, solo, "p3-vitrines", 3407.4, SOL + 1.4, 3.0, 190, 6);
 			photo(jeu, solo, "p4-the", 3405.8, SOL + 1.8, 4.6, 262, 16);
 			photo(jeu, solo, "p5-corniche", 3404.6, SOL + 1.8, 4.2, 145, -36);
@@ -327,6 +329,20 @@ public class CapturesClient implements FabricClientGameTest {
 		objet(monde, "papiers_meles", o + 8, 2, 4, w);
 		int[][] cadres = {{2, 2}, {3, 3}, {3, 5}, {2, 5}};
 		for (int[] q : cadres) poserSur(monde, q[0] == 3 ? Piece.CADRE_RINCEAUX : Piece.CADRE_OVALE, o + 8, q[0], q[1], w, or, 0);
+		// des objets ranges a la main
+		String[] ou = {"vitrine_ogivale", "archives_gothiques", "dressoir_torsade", "lingere", "chariot_livres"};
+		for (int i = 0; i < ou.length; i++) {
+			int x = o + 16 + 2 * i, z = 17;
+			objet(monde, ou[i], x, 0, z, n);
+			fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(ou[i]);
+			String[] quoi = {"livre_vert", "tasse", "fiole_bleue", "livres_travers", "encrier", "fiole_ambre", "theiere", "mineral", "livre_ferme", "chouette"};
+			int k = 0;
+			for (fr.ateliers1896.meubles.Meubles.Modele a : m.modeles(monde.getBlockState(new BlockPos(x, SOL, z)))) if (a.rayons != null) for (float[] r : a.rayons) for (int j = 0; j < 3; j++) {
+				net.minecraft.world.phys.Vec3 oeil = new net.minecraft.world.phys.Vec3(x + .5, SOL + a.place[1] + (r[2] + r[3] * .7) / 16, z - 1.5), but = new net.minecraft.world.phys.Vec3(x + (r[0] + (r[1] - r[0]) * (j + .5) / 3) / 16, SOL + a.place[1] + r[2] / 16, z + (r[4] + r[5]) / 32);
+				String id = quoi[(k++ + 3 * i) % quoi.length], non = m.ranger(monde, new BlockPos(x, SOL, z), fr.ateliers1896.meubles.CompositionEntite.petit(id), oeil, but.subtract(oeil).normalize(), 0);
+				if (non != null) Ateliers1896.JOURNAL.warn("Range {} dans {} : {}", id, ou[i], non);
+			}
+		}
 		// tous les petits objets, sur des tables
 		int k = 0;
 		for (fr.ateliers1896.meubles.Meubles.Desc d : fr.ateliers1896.meubles.Meubles.TOUS.meubles) if (d.onglet == 5) {

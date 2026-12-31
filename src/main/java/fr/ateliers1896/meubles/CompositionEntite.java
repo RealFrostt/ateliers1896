@@ -71,16 +71,18 @@ public class CompositionEntite extends BlockEntity implements RenderDataBlockEnt
 	@Override
 	protected void saveAdditional(ValueOutput sortie) {
 		super.saveAdditional(sortie);
-		StringBuilder t = new StringBuilder();
-		for (Objet o : objets) t.append(o.desc.id).append(' ').append(o.x).append(' ').append(o.y).append(' ').append(o.z).append(' ').append(o.tour).append(';');
-		sortie.putString("objets", t.toString());
+		sortie.putString("objets", ecrire(objets));
 	}
 
-	@Override
-	protected void loadAdditional(ValueInput entree) {
-		super.loadAdditional(entree);
+	static String ecrire(List<Objet> l) {
+		StringBuilder t = new StringBuilder();
+		for (Objet o : l) t.append(o.desc.id).append(' ').append(o.x).append(' ').append(o.y).append(' ').append(o.z).append(' ').append(o.tour).append(';');
+		return t.toString();
+	}
+
+	static List<Objet> lire(String texte) {
 		List<Objet> l = new ArrayList<>();
-		for (String t : entree.getStringOr("objets", "").split(";")) {
+		for (String t : texte.split(";")) {
 			String[] m = t.split(" ");
 			if (m.length != 5 || petit(m[0]) == null) continue;
 			try {
@@ -89,7 +91,13 @@ public class CompositionEntite extends BlockEntity implements RenderDataBlockEnt
 				Ateliers1896.JOURNAL.warn("Petit objet illisible : {}", t);
 			}
 		}
-		objets = List.copyOf(l);
+		return List.copyOf(l);
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput entree) {
+		super.loadAdditional(entree);
+		objets = lire(entree.getStringOr("objets", ""));
 		if (level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
 	}
 

@@ -1,5 +1,7 @@
 package fr.ateliers1896.meubles;
 
+import java.util.List;
+
 import fr.ateliers1896.Ateliers1896;
 import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -19,7 +21,10 @@ public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 	/** Ce qui remplit les etageres : 0, vide, ou un assortiment. */
 	private volatile int garni;
 
-	public record Donnees(int[] teintes, int garni) {
+	/** Ce que les joueurs ont range a la main, dans le repere du meuble (avant au nord). */
+	private volatile List<CompositionEntite.Objet> objets = List.of();
+
+	public record Donnees(int[] teintes, int garni, List<CompositionEntite.Objet> objets) {
 	}
 
 	public MeubleEntite(BlockPos pos, BlockState etat) {
@@ -39,16 +44,21 @@ public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 		return garni;
 	}
 
-	public void teindre(int[] t, int g) {
+	public List<CompositionEntite.Objet> objets() {
+		return objets;
+	}
+
+	public void noter(int[] t, int g, List<CompositionEntite.Objet> l) {
 		teintes = t.clone();
 		garni = g;
+		objets = List.copyOf(l);
 		setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
 	@Override
 	public Object getRenderData() {
-		return new Donnees(teintes, garni);
+		return new Donnees(teintes, garni, objets);
 	}
 
 	@Override
@@ -56,6 +66,7 @@ public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 		super.saveAdditional(sortie);
 		sortie.putIntArray("teintes", teintes);
 		if (garni > 0) sortie.putInt("garni", garni);
+		if (!objets.isEmpty()) sortie.putString("objets", CompositionEntite.ecrire(objets));
 	}
 
 	@Override
@@ -63,6 +74,7 @@ public class MeubleEntite extends BlockEntity implements RenderDataBlockEntity {
 		super.loadAdditional(entree);
 		teintes = entree.getIntArray("teintes").orElse(new int[0]);
 		garni = entree.getIntOr("garni", 0);
+		objets = CompositionEntite.lire(entree.getStringOr("objets", ""));
 		if (level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
 	}
 

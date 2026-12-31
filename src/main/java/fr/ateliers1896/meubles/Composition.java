@@ -73,7 +73,7 @@ public class Composition extends Block implements EntityBlock {
 		return new Objet(o.desc(), x + 0.5f, o.y(), z + 0.5f, o.tour() + 4 * quarts & 15);
 	}
 
-	private static AABB boite(Objet o, float appui) {
+	static AABB boite(Objet o, float appui) {
 		float w = o.demi(true), d = o.demi(false), y = o.y() + appui;
 		return new AABB(o.x() - w, y, o.z() - d, o.x() + w, Math.max(y + 0.06f, o.haut() + appui), o.z() + d);
 	}
@@ -98,7 +98,7 @@ public class Composition extends Block implements EntityBlock {
 		return monde.getBlockEntity(pos) instanceof CompositionEntite v && !v.objets().isEmpty() ? objet(v.objets().getLast().desc()) : ItemStack.EMPTY;
 	}
 
-	private static ItemStack objet(Meubles.Desc d) {
+	static ItemStack objet(Meubles.Desc d) {
 		return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Ateliers1896.id(d.id)));
 	}
 
@@ -117,7 +117,7 @@ public class Composition extends Block implements EntityBlock {
 		} else if (!e.canBeReplaced()) return "Pas de place ici.";
 		if (l.size() >= MAX) return "Déjà " + MAX + " objets dans ce bloc.";
 		Objet r = null;
-		for (int n = 0; n < 5 && r == null; n++) for (int k = 0; k < (n == 0 ? 1 : 8) && r == null; k++) r = libre(l, d, x + n * Math.cos(k * Math.PI / 4) / 16, z + n * Math.sin(k * Math.PI / 4) / 16, tour);
+		for (int n = 0; n < 5 && r == null; n++) for (int k = 0; k < (n == 0 ? 1 : 8) && r == null; k++) r = libre(l, d, x + n * Math.cos(k * Math.PI / 4) / 16, z + n * Math.sin(k * Math.PI / 4) / 16, tour, BLOC, 0.8f);
 		if (r == null) return "Pas de place ici.";
 		l.add(r);
 		if (!(e.getBlock() instanceof Composition)) monde.setBlock(pos, Ateliers1896.COMPOSITION.defaultBlockState(), Block.UPDATE_ALL);
@@ -126,12 +126,16 @@ public class Composition extends Block implements EntityBlock {
 		return null;
 	}
 
-	private static Objet libre(List<Objet> l, Meubles.Desc d, double x, double z, int tour) {
+	/** Gauche, droite, sol, plafond, avant, fond. */
+	private static final float[] BLOC = {0, 1, 0, 99, 0, 1};
+
+	/** Une place dans cet espace, ou null. bord : part de l'objet qui doit rester dedans ; sur un bloc, il peut deborder un peu. */
+	static Objet libre(List<Objet> l, Meubles.Desc d, double x, double z, int tour, float[] e, float bord) {
 		Objet o = new Objet(d, (float) x, 0, (float) z, tour);
-		// un objet peut deborder un peu de son bloc
-		float w = Math.min(0.5f, o.demi(true) * 0.8f), p = Math.min(0.5f, o.demi(false) * 0.8f), a = Math.clamp((float) x, w, 1 - w), b = Math.clamp((float) z, p, 1 - p), y = 0;
+		float w = Math.min((e[1] - e[0]) / 2, o.demi(true) * bord), p = Math.min((e[5] - e[4]) / 2, o.demi(false) * bord), a = Math.clamp((float) x, e[0] + w, e[1] - w), b = Math.clamp((float) z, e[4] + p, e[5] - p), y = e[2];
 		for (Objet v : l) if (v.desc().empile == 1 && Math.abs(a - v.x()) < v.demi(true) * 0.8f && Math.abs(b - v.z()) < v.demi(false) * 0.8f) y = Math.max(y, v.haut());
 		o = new Objet(d, a, y, b, tour);
+		if (o.haut() > e[3]) return null;
 		for (Objet v : l) {
 			// une feuille ne gene personne
 			if (v.desc().boite[4] < 0.03f || v.haut() <= y + 0.01f || v.y() >= o.haut()) continue;
@@ -143,22 +147,27 @@ public class Composition extends Block implements EntityBlock {
 	/** Clic gauche : retire seulement l'objet vise ; le dernier casse le bloc. */
 	public static InteractionResult frapper(Player joueur, Level monde, InteractionHand main, BlockPos pos, Direction cote) {
 		BlockState e = monde.getBlockState(pos);
+		if (e.getBlock() instanceof Meuble m && m.desc.garni == 1) return m.retirer(joueur, monde, pos, e);
 		if (!(e.getBlock() instanceof Composition) || joueur.isSpectator() || !joueur.mayBuild() || !(monde.getBlockEntity(pos) instanceof CompositionEntite v) || v.objets().size() < 2) return InteractionResult.PASS;
 		int n = viser(v.objets(), quarts(e), Meuble.appui(monde, pos), joueur.getEyePosition().subtract(Vec3.atLowerCornerOf(pos)), joueur.getLookAngle());
 		if (n < 0) n = v.objets().size() - 1;
 		if (!monde.isClientSide()) {
 			List<Objet> l = new ArrayList<>(v.objets());
 			Objet o = l.remove(n);
-			// ce qui etait pose dessus redescend
-			for (int i = 0; i < l.size(); i++) if (l.get(i).y() >= o.haut() - 0.01f && Math.abs(l.get(i).x() - o.x()) < 0.25f && Math.abs(l.get(i).z() - o.z()) < 0.25f) {
-				Objet q = l.get(i);
-				l.set(i, new Objet(q.desc(), q.x(), Math.max(0, q.y() - o.desc().boite[4]), q.z(), q.tour()));
-			}
+			tomber(l, o, 99);
 			v.changer(l);
 			if (!joueur.getAbilities().instabuild) popResource(monde, pos, objet(o.desc()));
 			monde.playSound(null, pos, net.minecraft.world.level.block.SoundType.WOOD.getHitSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.2f);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Ce qui etait pose sur l'objet retire redescend. plafond : au-dela, c'est une autre etagere. */
+	static void tomber(List<Objet> l, Objet o, float plafond) {
+		for (int i = 0; i < l.size(); i++) {
+			Objet q = l.get(i);
+			if (q.y() >= o.haut() - 0.01f && q.y() < plafond && Math.abs(q.x() - o.x()) < 0.25f && Math.abs(q.z() - o.z()) < 0.25f) l.set(i, new Objet(q.desc(), q.x(), Math.max(0, q.y() - o.desc().boite[4]), q.z(), q.tour()));
+		}
 	}
 
 	private static int viser(List<Objet> l, int quarts, float appui, Vec3 o, Vec3 d) {

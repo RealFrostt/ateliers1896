@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.ateliers1896.meubles.CompositionEntite;
 import fr.ateliers1896.meubles.Meuble;
 import fr.ateliers1896.meubles.MeubleEntite;
 import fr.ateliers1896.meubles.Meubles;
@@ -34,7 +35,7 @@ public class MeubleModele implements BlockStateModel {
 		List<Meubles.Modele> l = b.modeles(etat);
 		if (l.isEmpty()) return;
 		Meubles.Desc d = b.desc;
-		MeubleEntite.Donnees n = etat.getValue(Meuble.TEINT) && vue.getBlockEntityRenderData(pos) instanceof MeubleEntite.Donnees t ? t : new MeubleEntite.Donnees(new int[0], 0);
+		MeubleEntite.Donnees n = etat.getValue(Meuble.TEINT) && vue.getBlockEntityRenderData(pos) instanceof MeubleEntite.Donnees t ? t : new MeubleEntite.Donnees(new int[0], 0, List.of());
 		int[] teintes = new int[d.matieres.length];
 		for (int i = 0; i < teintes.length; i++) teintes[i] = i < n.teintes().length && n.teintes()[i] >= 0 ? d.teindre(i, n.teintes()[i]) : d.teinte(i);
 		int tour = Meuble.tour(etat);
@@ -47,6 +48,11 @@ public class MeubleModele implements BlockStateModel {
 			Meubles.Assortiment s = Meubles.TOUS.contenus.get(n.garni() - 1);
 			RandomSource h = RandomSource.create(net.minecraft.util.Mth.getSeed(pos) * 31 + m.nom.hashCode());
 			for (float[] e : m.rayons) garnir(r, s, e, h, m, cote, fond, tour);
+		}
+		for (CompositionEntite.Objet o : n.objets()) {
+			int[] t = new int[o.desc().matieres.length];
+			for (int i = 0; i < t.length; i++) t[i] = o.desc().teinte(i);
+			for (Meubles.Modele m : o.desc().modeles) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f - cote, o.y(), o.z() - 0.5f + fond, tour, 0.5f, 0, 0.5f);
 		}
 	}
 
