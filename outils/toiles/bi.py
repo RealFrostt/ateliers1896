@@ -39,6 +39,16 @@ def rayons(pal,wb=8,rangs=8,graine=7):
                     if W-x<l: x=W;break
                     dos(x,bas,l,h,c*R.uniform(.94,1.06),nf,et);x+=l
                 if R.random()<.12:x+=1
+    # deux lignes cachees dans la planche : dessus des livres (pages entre deux plats), puis leur cote. Lu par Lot2.livres
+    for r in range(rangs):
+        b=r*16+13;im[b+1:b+3]=0;A[b+1:b+3]=False
+        for i in range(W):
+            j=np.nonzero(A[r*16:b+1,i])[0]
+            if not len(j): continue
+            h=r*16+j[0];q=im[min(h+4,b),i];g=[im[min(h+4,b),(i+e)%W] for e in(-1,1)];tr=A[b,i]
+            pages=all(np.abs(q/ (q.sum()+1)-z/(z.sum()+1)).sum()<.10 for z in g) and im[h+1,i].max()<235
+            im[b+1,i]=c_(206,184,140)*(.92 if i%2 else 1.) if pages else np.clip(q*1.05,0,255);im[b+2,i]=np.clip(q*.9,0,255)
+    A[np.arange(H)%16>13]=True
     y=np.arange(H)%16;im*=np.where(y==0,.5,np.where(y==1,.62,np.where(y==2,.78,np.where(y==3,.9,1))))[:,None,None]
     return im,A
 def meuble(w,h,cases={}):

@@ -5,8 +5,8 @@ import numpy as np
 from math import *
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
-EMPILE=set('livre_cuir livre_vert livre_rouge livres_travers journal lettres livre_ouvert coffret_bijoux valise livre_ferme registre manuels coffret_losanges grimoire grimoire_jade'.split())
-import dc,mj,pd,boucher,raccords,de,oeil,lf,bl,po,lu
+EMPILE=set('livres_pile livres_pile_1 livres_pile_2 livres_pile_3 livre_noir livre_cuir livre_vert livre_rouge livres_travers journal lettres livre_ouvert coffret_bijoux valise livre_ferme registre manuels coffret_losanges grimoire grimoire_jade'.split())
+import dc,mj,pd,boucher,raccords,de,oeil,lf,bl,po,lu,lv
 from mj import *
 R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'meubles/modeles'
 OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires','Petits objets à combiner']
@@ -145,7 +145,10 @@ encrier_parchemins|Encrier et parchemins|3
 pile_livres|Pile de livres|3
 pile_livres_haute|Haute pile de livres|3'''.split('\n'):
     p=l.split('|');D[p[0]]=dict(nom=p[1],onglet=int(p[2]),l=int(p[3]) if len(p)>3 else 1,d=int(p[4]) if len(p)>4 else 1,sorte=p[5] if len(p)>5 else '')
+# vitrines sans la planche du milieu : memes modeles, moins les tablettes
+SANS={'vitrine_haute':('vitrine',('etagere','etagere_c','etagere_p')),'vitrine_ogivale_haute':('vitrine_ogivale',('tablette',))}
 MODULES={p.name for p in REC.iterdir() if (p/f'{p.name}_milieu.json').exists() or (p/f'{p.name}_milieu_bas.json').exists()}-{'livres_pile'}
+REFAITS={'livre_debout','livre_ferme','livres_alignes','livres_pile','registre'}      # livres redessines par lv.py : le modele recu n'est plus lu
 assert set(D)=={p.name for p in REC.iterdir() if p.is_dir()},set(D)^{p.name for p in REC.iterdir() if p.is_dir()}
 FIXES={'verre','encre','noir','flamme','papier','sable','pambre','pvert','pviolet','ivoire','mer'}
 RAMPES={n:mj.R13[i] for i,n in enumerate(pd.NOMS)}
@@ -288,10 +291,11 @@ def finir_(L,mur=False):
         if t[z]>=36: x0,y0,x1,y1=raccords.region(np.asarray(x[1]),x[2]);plein=(np.asarray(x[1])[y0:y1,x0:x1,3]>0).mean()>.9;S[a].append((x[0][::-1].copy(),x[1],x[2][::-1].copy(),2 if plein else 0,x[4]));nd+=1
     bilan['dos']+=nd;return S
 DALLE='fauteuil_ chaise_ canape_ banquette banc_ pouf tabouret lit_ table_basse'.split();BLOC='table_ gueridon console bureau_ armoire_ buffet_ cabinet_ vitrine horloge commode lutrin tabouret_haut'.split()
-DESSUS=dict(table_lecture=15.57,meuble_bas=14.8,desserte_soins=12,coiffeuse=13.9,table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='livre_debout livre_ferme livres_alignes livres_pile coffret_losanges armille_bronze globe_cabinet globe_emeraude encrier encrier_double encrier_ivoire lettre manuels plume registre balance_medicale lampe_opaline lampe_opaline_eteinte grimoire_jade bocal_graines bocal_herbier ecrin_officine pharmacie_voyage pot_emeraude potiche_grue potiche_vagues urne_ivoire vase_volutes vase_patine echiquier boites_chapeau valises service_the encrier_parchemins pile_livres pile_livres_haute livres_rangee grimoire fioles sablier pendule vase_bleu bouquet coupe_argent coupe_couverte coupe_torsadee cloche_papillon casque_plume feuilles_eparses'.split()
+DESSUS=dict(table_lecture=15.57,meuble_bas=14.8,desserte_soins=12,coiffeuse=13.9,table_basse=8.1,table_chevet=12.5,coffre=9.6);POSE='livre_debout livre_ferme livres_alignes livres_pile coffret_losanges armille_bronze globe_cabinet globe_emeraude encrier encrier_double encrier_ivoire lettre manuels plume registre balance_medicale lampe_opaline lampe_opaline_eteinte grimoire_jade bocal_graines bocal_herbier ecrin_officine pharmacie_voyage pot_emeraude potiche_grue potiche_vagues urne_ivoire vase_volutes vase_patine echiquier boites_chapeau valises service_the encrier_parchemins pile_livres pile_livres_haute livres_rangee grimoire fioles sablier pendule vase_bleu bouquet coupe_argent coupe_couverte coupe_torsadee cloche_papillon casque_plume feuilles_eparses livre_noir livre_debout_vert livre_debout_rouge livre_debout_bleu livres_pile_1 livres_pile_2 livres_pile_3'.split()
 # dessus de la boite d'un siege : un pixel sous l'assise, pour s'asseoir sans flotter
 SIEGE=dict(lit_baldaquin=11,table_basse=8,chaise_cuir=9,chaise_bois=9,chaise_barreaux=9)
-ANCIEN=dict(fauteuil_club_haut=2,fauteuil_oreilles=2,fauteuil_balustres=2,fauteuil_bureau=2,chaise_cuir=2,chaise_barreaux=2,lit_baldaquin=6,console=2,bureau_ministre=2,bureau_cuir=4,bureau_simple=2,bureau_arcades=2,bureau_gothique=6,armoire_gothique=6,buffet_gothique=6,cabinet_gothique=6,commode=2,vitrine=6,vitrine_plate=2,tableau_large=6)   # cases dans une version precedente
+SEUL1={'casque_plume','coupe_couverte','vase_bleu'}   # un seul bloc : petits objets, meme s'ils depassent en haut
+ANCIEN=dict(casque_plume=2,coupe_couverte=2,vase_bleu=2,fauteuil_club_haut=2,fauteuil_oreilles=2,fauteuil_balustres=2,fauteuil_bureau=2,chaise_cuir=2,chaise_barreaux=2,lit_baldaquin=6,console=2,bureau_ministre=2,bureau_cuir=4,bureau_simple=2,bureau_arcades=2,bureau_gothique=6,armoire_gothique=6,buffet_gothique=6,cabinet_gothique=6,commode=2,vitrine=6,vitrine_plate=2,tableau_large=6)   # cases dans une version precedente
 AVANCE=dict(bureau_gothique=3,bureau_cuir=2)   # le plateau devant le gradin : un objet pose dessus avance
 def simple(i,d,P,c):
     """une seule boite par case : une dalle pour s'asseoir, un bloc pour une table, sinon une boite autour de l'objet"""
@@ -308,6 +312,7 @@ def ajouter(i,d,modeles,lumiere=0,mou=0,recu=0,**plus):
     DET.append((d['nom'],sum(len(m[2]) for m in modeles)))
     for nom,case,q in modeles: modele(nom,q,mats)
     P=np.concatenate([v.reshape(-1,3)+np.array(c) for n,c,q in modeles if not joint or '_seul' in n for v,*_ in q]);h=max(1,int((P[:,1].max()*16+10)//16)) if d['sorte']!='objet' and not i.startswith('bureau_') and (i=='tabouret_haut' or not any(i.startswith(x) for x in DALLE)) else 1
+    if i in SEUL1: h=1
     cases=[[x,y,z] for y in range(h) for z in range(d['d']) for x in (range(-1,2) if d['sorte']=='centre' else range(d['l']))];cases.sort(key=lambda c:(c!=[0,0,0]))
     vol={f'p{n}':simple(i,d,P,c) for n,c in enumerate(cases)}
     if d['sorte']=='pile': vol=dict(seul=[[3,0,3,13,6,13]],droite=[[3,0,3,13,16,13]],milieu=[[3,0,3,13,16,13]],gauche=[[3,0,3,13,8,13]])
@@ -332,14 +337,25 @@ def image(f,cache):
         return cache[t]
     return g
 for i,d in ({k:v for k,v in D.items() if k in SEULS} if (SEULS:=[a for a in sys.argv[1:] if a!="sans"]) else D).items():
+    if i in REFAITS: continue
     f=REC/i;tx=image(f,{});ajouter(i,d,[(nom_pile(i,n),(0,int(n!=i and n.endswith('_haut') and (f/f'{n[:-5]}_bas.json').exists()),0),mise(i,n,lire_json(f/f'{n}.json',tx))) for n in sorted(p.stem for p in f.glob('*.json'))],LUM.get(i,0),recu=1)
+for i,(o,moins) in SANS.items():
+    f=REC/o;tx=image(f,{})
+    def lu_(n,f=f,tx=tx,moins=moins):
+        j=json.load(open(f/f'{n}.json'));j['elements']=[e for e in j['elements'] if e.get('name') not in moins];t=pathlib.Path('/tmp/sans.json');json.dump(j,open(t,'w'));return lire_json(t,tx)
+    MODULES.add(i);ajouter(i,dict(D[o],nom=D[o]['nom']+' sans tablette'),[(n.replace(o,i),(0,int(n.endswith('_haut')),0),lu_(n)) for n in sorted(p.stem for p in f.glob('*.json'))],recu=1)
+# ------------------------------------------------ livres (lv.py)
+def livres(i,nom,M_,**k): ajouter(i,dict(nom=nom,onglet=3,l=1,d=1,sorte=''),[(n,(0,0,0),dessine(m)) for n,m in M_],recu=1,**k)
+livres('livres_alignes','Rangée de livres',[(f'livres_alignes_{n}',lv.rangee3(k)) for k,n in enumerate(('seul','gauche','milieu','droite'))],variantes=4)
+for k in range(1,5): livres('livres_pile'+(f'_{k}' if k<4 else ''),'Pile de livres',[(f'livres_pile_{k}_v{g}',lv.tour(4*k,10*k+g)) for g in range(3)],variantes=3,niveau=k)
+for i,nom,c,s_,mo,de_ in(('livre_ferme','Livre bleu','bleu',1,3,0),('registre','Livre de parchemin','parch',2,0,0),('livre_noir','Livre noir','noir',1,0,0),('livre_debout','Livre brun debout','cognac',0,0,1),('livre_debout_vert','Livre vert debout','vert',0,0,1),('livre_debout_rouge','Livre rouge debout','rouge',1,1,1),('livre_debout_bleu','Livre bleu debout','bleu',1,3,1)): livres(i,nom,[(i,lv.seul(c,s_,mo,de_))])
 # ------------------------------------------------ petits decors valides
 def bouquet_seul():
     """fleurs sans vase : les tiges descendent, liees d'un ruban"""
     m=dc.bouquet2(vase=False);return m
 def decor(i,nom,m,sorte='',mou=0,**k):
     ajouter(i,dict(nom=nom,onglet=3,l=1,d=1,sorte=sorte),[(i,(0,0,0),dessine(m))],mou=mou,**k)
-decor('livres_rangee','Rangée de livres',dc.rangee2());decor('grimoire','Grimoire ouvert',dc.grimoire2());decor('fioles','Fioles',mj.fioles());decor('sablier','Sablier',dc.sablier2());decor('pendule','Pendule',mj.pendule());decor('buches','Bûches',mj.buches())
+decor('livres_rangee','Rangée de livres',lv.rangee3(0));decor('grimoire','Grimoire ouvert',dc.grimoire2());decor('fioles','Fioles',mj.fioles());decor('sablier','Sablier',dc.sablier2());decor('pendule','Pendule',mj.pendule());decor('buches','Bûches',mj.buches())
 decor('herbes_sechees','Herbes séchées',mj.herbes(),'objet');decor('feuilles_eparses','Feuilles éparses',mj.feuilles(),'objet')
 decor('vase_bleu','Vase bleu et blanc',dc.vase2(),vase=11);decor('bouquet','Bouquet',bouquet_seul(),'objet',fleurs=1)
 # papiers au mur (planche 4) : une seule face chacun, sans collision
@@ -351,8 +367,10 @@ for i,nom,og,sorte,f,mod,k in [(*c[:4],lu.MUR.get(c[0],c[4]),*c[5:]) for c in bl
     if mod: MODULES.add(i)
     if sorte=='objet': POSE.append(i)
     ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
+LIVRES=dict(livre_cuir=lambda:lv.seul('cognac',0,0),livre_vert=lambda:lv.seul('vert',1,1),livre_rouge=lambda:lv.seul('rouge',0,2),livres_travers=lv.travers)
 def objet_recu(i):
     if i in lu.OBJETS: return dessine(lu.OBJETS[i]())
+    if i in LIVRES: return dessine(LIVRES[i]())
     f=R/'meubles/objets'/i;return lire_json(f/f'{i}.json',image(f,{}))
 for i,nom,lum in po.CAT:                                      # petits objets a combiner (po.py)
     POSE.append(i);ajouter(i,dict(nom=nom,onglet=5,l=1,d=1,sorte='objet'),[(i,(0,0,0),objet_recu(i))],lum,recu=1)
@@ -396,7 +414,7 @@ def rayons(Q,ouvert=0):
         if (Z0[y:y+h,x0:x1]-zf>6).mean()<.3: vide[y:y+h,x0:x1]=0;continue        # une porte pleine devant
         zb=float(np.quantile(d[d<90],.3)) if (d<90).any() else zf+12;o.append([x0/2,x1/2,y/2,h/2,float(zf),zb]);vide[y:y+h,x0:x1]=0
     return [[round(float(v),2) for v in r] for r in o]
-GARNISSABLES=set('vitrine vitrine_ogivale archives_gothiques buffet_officine lingere chariot_livres etagere_murale dressoir_torsade cabinet_gothique meuble_bas desserte_soins vitrine_plate buffet_gothique'.split())
+GARNISSABLES=set('vitrine_haute vitrine_ogivale_haute vitrine vitrine_ogivale archives_gothiques buffet_officine lingere chariot_livres etagere_murale dressoir_torsade cabinet_gothique meuble_bas desserte_soins vitrine_plate buffet_gothique'.split())
 # meubles que la mesure ne sait pas lire : dit a la main
 DIT={'dressoir_torsade_seul_haut':[[.5,15.5,.4,16.5,2.,11.5]],'desserte_soins':[[1.5,14.5,2.2,4.4,4.2,11.8],[1.5,14.5,6.9,4.4,4.2,11.8]]}
 for k in 'seul gauche milieu droite'.split(): DIT[f'etagere_murale_{k}']=[[8.9,14.7,3.75,6.7,8.75,15.2],[.6,15.4,11.25,8,8.75,15.2]]
@@ -406,11 +424,40 @@ for i,sol,haut in(('archives_gothiques',-4.8,7.4),('vitrine_ogivale',-4.3,8.3),(
     for k in 'seul gauche milieu droite'.split():
         T_=sorted(((e['from'],e['to']) for e in json.load(open(REC/i/f'{i}_{k}_haut.json'))['elements'] if e.get('name')=='tablette'),key=lambda e:e[0][1]);B_=[sol]+[t[1] for _,t in T_];P_=[f[1] for f,_ in T_]+[B_[-1]+haut]
         DIT[f'{i}_{k}_haut']=[[round(T_[0][0][0]+.1,2),round(T_[0][1][0]-.1,2),y,round(q-y,2),1.9,12.8] for y,q in zip(B_,P_)]
+for k in 'seul gauche milieu droite'.split():
+    DIT[f'vitrine_ogivale_haute_{k}_haut']=[[1.75,14.25,-4.3,22.9,1.9,12.8]];DIT[f'vitrine_haute_{k}_bas']=[[dict(milieu=.4,gauche=.4).get(k,3.),dict(milieu=15.6,droite=15.6).get(k,13.),11.5,20.,2.6,15.1]]
 for m in SORTIE:
     if m['id'] not in GARNISSABLES: continue
-    tx=image(REC/m['id'],{});nb=0
-    for a in m['modeles']: a['rayons']=DIT.get(a['nom']) or rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx),m['id'] in('chariot_livres',));nb+=len(a['rayons'])
+    tx=image(REC/SANS.get(m['id'],(m['id'],))[0],{});nb=0
+    for a in m['modeles']: a['rayons']=DIT.get(a['nom']) or [] if m['id'] in SANS else DIT.get(a['nom']) or rayons(lire_json(REC/m['id']/f"{a['nom']}.json",tx),m['id'] in('chariot_livres',));nb+=len(a['rayons'])
     m['garni']=int(nb>0);print('rayons',m['id'],{a['nom'][len(m['id'])+1:]:a['rayons'] for a in m['modeles'] if 'seul' in a['nom'] or len(m['modeles'])==1})
+# ------------------------------------------------ vraies vitres : une face transparente (drapeau 16), le regard et la main passent au travers
+def carreau(w,h):
+    """verre ancien : a peine teinte, un bord, deux reflets en biais"""
+    w,h=max(3,round(w*2)),max(3,round(h*2));y,x=np.mgrid[:h,:w];a=np.zeros((h,w,4),'uint8');a[...,:3]=(196,214,204);a[...,3]=20;q=(x+y*.62)%23;a[(q<3.2)&(x+y*.62<23*2)]=(226,236,228,58);a[(q>4.6)&(q<5.6)&(x+y*.62<23*2)]=(226,236,228,46)
+    a[0]=a[:,0]=(222,232,224,74);a[-1]=a[:,-1]=(120,140,130,74);return a
+def vitre(nom,P,w,h):
+    if nom not in {n for n,*_ in MODELES}: return
+    n,Q,mats=next(m for m in MODELES if m[0]==nom);im=carreau(w,h);S_=next(m for m in SORTIE if any(a['nom']==nom for a in m['modeles']))
+    if 'fixe' not in mats: mats['fixe']=len(mats)
+    while len(S_['matieres'])<len(mats): S_['matieres'].append('fixe');S_['noms'].append('');S_['hauts'].append('ffffff');S_['corrections'].append([1,1,1])
+    H_,W_=im.shape[:2];Q.append((np.array(P,float)/16,ilot(im),np.array([(0,H_),(W_,H_),(W_,0),(0,0)],float),mats['fixe'],17))
+def pan(nom,a,b,y0,y1): vitre(nom,[(b[0],y0,b[1]),(a[0],y0,a[1]),(a[0],y1,a[1]),(b[0],y1,b[1])],hypot(b[0]-a[0],b[1]-a[1]),y1-y0)
+for i in('vitrine','vitrine_haute'):
+    A,B,C_,D_=(1.6,5.9),(5.,2.5),(11.,2.5),(14.4,5.9)
+    for k,L in dict(seul=((A,B),(B,C_),(C_,D_)),gauche=(((0,2.5),C_),(C_,D_)),droite=((A,B),(B,(16,2.5))),milieu=(((0,2.5),(16,2.5)),)).items():
+        for a,b in L: pan(f'{i}_{k}_bas',a,b,12.,31.2)
+for i in('vitrine_ogivale','vitrine_ogivale_haute'):
+    for k in 'seul gauche milieu droite'.split(): pan(f'{i}_{k}_haut',(1.7,3.),(14.3,3.),-4.3,19.4)
+for k in 'seul gauche milieu droite'.split():
+    x0,x1=(0 if k in('gauche','milieu') else .9),(16 if k in('droite','milieu') else 15.1);n=f'vitrine_plate_{k}';pan(n,(x0,3.1),(x1,3.1),11.,14.2);vitre(n,[(x1,15.,3.3),(x0,15.,3.3),(x0,18.5,11.3),(x1,18.5,11.3)],x1-x0,8.8)
+    for x,o in((1.05,x0>0),(14.95,x1<16)):
+        if o: vitre(n,[(x,11.,3.1),(x,11.,13.7),(x,18.,13.7),(x,14.5,3.1)],10.6,6)
+# ------------------------------------------------ tri : ce qui ne se propose plus reste dans les mondes ; l'equerre passe d'un modele a l'autre
+GROUPES=['livres_pile_1 livres_pile_2 livres_pile_3 livres_pile','livre_cuir livre_vert livre_rouge livre_ferme registre livre_noir livre_debout livre_debout_vert livre_debout_rouge livre_debout_bleu','plume_encrier encrier_double encrier_ivoire encrier','potiche_vagues potiche_grue','lutrin_chapelle lutrin_jade','tableau_noir tableau_haut tableau_large','vitrine vitrine_haute','vitrine_ogivale vitrine_ogivale_haute']
+CACHES=set('livres_rangee manuels pile_livres pile_livres_haute globe_cabinet globe_sur_pied armille_bronze encrier_parchemins fioles chouette mineral livres_pile_2 livres_pile_3 livres_pile'.split())|{i for g in GROUPES for i in g.split()[1:] if not i.startswith('vitrine')}
+for m in SORTIE: m['cache']=int(m['id'] in CACHES)
+assert all(any(m['id']==i for m in SORTIE) for g in GROUPES for i in g.split()) and all(any(m['id']==i for m in SORTIE) for i in CACHES)
 TAILLE={n:(lambda P:[round(float(P[:,0].max()-P[:,0].min()),2),round(float(P[:,1].max()),2),round(float(P[:,2].max()-P[:,2].min()),2)])(np.concatenate([v for v,*_ in Q])*16) for n,Q,_ in MODELES if Q}
 MATS={m['id']:m for m in SORTIE}
 def plein(n):
@@ -424,23 +471,25 @@ for p in (S/'assets/ateliers1896/textures/block/meubles').glob('*.png'): p.unlin
 # ombre au sol : bords doux, ouverte d'un ou de deux cotes entre deux modules
 for n in range(4):
     t=(np.arange(32)+.5)/32;f=lambda x:(lambda z:z*z*(3-2*z))(np.clip(x/.24,0,1));g,d_=f(t),f(1-t);u=g*d_ if n==0 else g if n==1 else np.ones(32);a=np.zeros((32,32,4),'uint8');a[...,:3]=8;a[...,3]=np.round(255*((g*d_)[:,None]*u[None] if n<3 else f((1-np.hypot(*np.meshgrid(2*t-1,2*t-1)))*.6)));Image.fromarray(a).save(S/f'assets/ateliers1896/textures/block/meubles/ombre_{n}.png')
+a=np.zeros((32,32,4),'uint8');a[...,:3]=255;t=(np.arange(32)+.5)/16-1;a[...,3]=np.round(255*np.clip(1-np.hypot(*np.meshgrid(t,t)),0,1)**1.6);Image.fromarray(a).save(S/'assets/ateliers1896/textures/block/meubles/ombre_4.png')   # lueur d'une lampe, coloree a l'affichage
 for k,p in enumerate(planches): Image.fromarray(p).save(S/f'assets/ateliers1896/textures/block/meubles/planche_{k}.png',optimize=True)
 o=bytearray(struct.pack('>i',len(MODELES)))
 for nom,Q,_ in MODELES:
     b=nom.encode();o+=struct.pack('>H',len(b))+b+struct.pack('>i',len(Q))
     for v,il,uv,mt,fl in Q:
         p,x,y=pos[il];o+=struct.pack('>BBB12f8f',mt,p,fl,*v.ravel(),*((uv+[x,y])/COTE).ravel())
-(S/'ateliers1896/meubles.bin').write_bytes(gzip.compress(bytes(o),9,mtime=0));(S/'ateliers1896/meubles.json').write_text(json.dumps(dict(onglets=OG,contenus=CONTENUS,planches=len(planches),meubles=SORTIE),ensure_ascii=False,separators=(',',':')),'utf8')
+(S/'ateliers1896/meubles.bin').write_bytes(gzip.compress(bytes(o),9,mtime=0));(S/'ateliers1896/meubles.json').write_text(json.dumps(dict(onglets=OG,groupes=[g.split() for g in GROUPES],contenus=CONTENUS,planches=len(planches),meubles=SORTIE),ensure_ascii=False,separators=(',',':')),'utf8')
 print(sorted(DET,key=lambda x:-x[1])[:12]);print(bilan);print(len(SORTIE),'meubles',len(MODELES),'modeles',stat,len(FILE),'ilots',len(planches),'planches, dernieres lignes',int(np.argwhere(planches[-1][...,3].any(1)).max()),'max matieres',max(len(m['matieres']) for m in SORTIE),'cases max',max(len(m['cases']) for m in SORTIE),'boites max',max(len(v) for m in SORTIE for v in m['volumes'].values()))
 # ------------------------------------------------ icones
 if 'sans' not in sys.argv:
     I=S/'assets/ateliers1896/textures/item/meubles';I.mkdir(parents=True,exist_ok=True)
     for p in I.glob('*.png'): p.unlink()
     for m in SORTIE:
-        t=M();L=[[q['nom'],q['case']] for q in m['modeles'] if not m['joint'] or '_seul' in q['nom']]
+        t=M();L=[[q['nom'],q['case']] for q in m['modeles'] if not m['joint'] or '_seul' in q['nom']];L=L[:1] if m.get('variantes') else L
         if m['sorte'] in('pile','pend'): L=[[m['id']+'_seul',(0,0,0)]]
         for n,c in L:
             for v,il,uv,mt,fl in next(q for a,q,_ in MODELES if a==n):
                 px=FILE[il].astype(float).copy();px[...,:3]*=np.array([int(m['hauts'][mt][z:z+2],16) for z in(0,2,4)])/255;t.f.append(((v+np.array(c)-[.5,0,.5])*[-16,16,-16],px.astype('uint8'),uv/[px.shape[1],px.shape[0]],(1 if fl&1 else 0) if fl&2 else 5 if fl&1 else 3))
+                if fl&16: t.f.pop();continue
                 if fl&4: q_=t.f[-1];g=q_[1].copy();g[...,:3]=(g[...,:3]*.42).astype('uint8');t.f[-1]=(q_[0],g,q_[2],3)
         plat=m['id'].startswith('feuilles');mb.rendu(t,192,192,lac=28,tan_=55 if plat else 22,zoom=1.12,sol=False).resize((64,64),Image.BOX).save(I/f"{m['id']}.png")

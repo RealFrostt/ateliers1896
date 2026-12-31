@@ -71,7 +71,7 @@ def vitrail():
                 q=PLOMB[0] if y in(6,10) else V['i'][l] if y<6 else (PLOMB[0] if pl else V['a'][l]) if y<10 else V['i'][l] if y==13 and abs(fx)<1 else V['r'][l] if d<2.6 else PLOMB[0] if y>13 and abs(fx)>2 else V['v'][l]
                 o[y,x,:3]=q;o[y,x,3]=255
         L.append(o)
-    croix(m,L,0,0,0,brille=1);return m
+    croix(m,L,0,0,0,brille=1);croix(m,L,0,0,0,ang=0,brille=1);return m                    # quatre plans : rond de partout
 def au_mur(L):
     """bougies sur leur bras de fer. L : (x, y du haut de la coupe, cire)"""
     m=M()
@@ -199,33 +199,7 @@ def lecture():
     z=1.;b=vide(10,12);gal(b,0,[2,3,4,5,5,5,4,3,2,1],BRONZE);croix(m,b,0,3.6,z);globe_(m,0,8.6,z,[2,3,3,3,2]);c=vide(9,20);gal(c,0,[1,2,3,3,5,6,7,8,9],BRONZE);croix(m,c,0,11,z);globe_(m,0,10.5,z,[8]);return m
 def lampadaire():
     m=M();o=vide(64,24);gal(o,26,[1]*10+[2,3,3,2]+[1]*12+[2,3,2]+[1]*2+[2,3,4,6,8,9,9],BRONZE);croix(m,o,0,0,0);b=vide(9,12);gal(b,0,[2,3,4,5,5,4,3,2,1],BRONZE);croix(m,b,0,18,0);globe_(m,0,22,0,[2,2,2,2,5,7,8,9,10,10,11,11,11]);return m
-# theiere et tasse : petit volume d'ivoire a filets bleus (essai valide par l'auteur)
-IVO=hx('8d8371 b5aa94 d2c8b2 e6dec9 f3edda');AZ=hx('3c5277 5a7299 86a0bd');ORF=hx('6e4f28 93702f b8923f d8b862');FIXES+=[IVO,AZ,ORF]
-def tour_(m,prof,dess,n=8,dens=4):
-    """volume tourne, 64 pixels par bloc. prof : (hauteur, rayon) en seiziemes"""
-    for (y0,a),(y1,b) in zip(prof,prof[1:]):
-        h=max(1,round(hypot(y1-y0,b-a)*dens));w=max(1,round(2*max(a,b)*sin(pi/n)*dens))
-        for i in range(n):
-            t0,t1=2*pi*(i+.5)/n,2*pi*(i+1.5)/n;yy,xx=np.mgrid[:h,:w];im=vide(h,w);im[...,:3]=dess((i+(xx+.5)/w)/n,y1+(y0-y1)*(yy+.5)/h);im[...,3]=255;P=lambda t,r,y:(r*sin(t),y,r*cos(t))
-            m.f.append((np.array([P(t0,a,y0),P(t1,a,y0),P(t1,b,y1),P(t0,b,y1)]),im,[(0,1),(1,1),(1,0),(0,0)],0))
-def anse_(m,pts,r,b=3):
-    P=[np.array(p,float) for p in pts]
-    for i,(a,e) in enumerate(zip(P,P[1:])):
-        ra,rb=(r[i],r[i+1]) if isinstance(r,(list,tuple)) else (r,r);t=e-a;L=np.linalg.norm(t);t/=L;n=np.array([-t[1],t[0],0]);z=np.array([0,0,1.]);h=max(1,round(L*4))
-        for s1,s2,c in((n,z,1),(z,-n,0),(-n,-z,-1),(-z,n,0)): im=vide(h,2);im[...,:3]=IVO[int(np.clip(b+c,0,4))];im[...,3]=255;m.f.append((np.array([a+ra*(s1+s2),a+ra*(s2-s1),e+rb*(s2-s1),e+rb*(s1+s2)]),im,[(0,1),(1,1),(1,0),(0,0)],1))
-def porcelaine(H,fleurs=((.24,0),(.46,4)),bandes=(.07,.64),or_=.70):
-    def f(u,y):
-        px=np.floor(u*56).astype(int);py=np.floor(y*4).astype(int);h=H*4;o=IVO[np.where(y>H*.72,4,3)-((px*7+py*5)%13==0)].copy()
-        for g,d in fleurs: a=(px+d)%8-3;b=py-round(h*g);o[np.abs(a)+np.abs(b)==1]=AZ[1];o[(a==0)&(b==0)]=ORF[3];o[(np.abs(a)==1)&(b==-1)]=AZ[0]
-        for g in bandes: o[py==round(h*g)]=AZ[0]
-        o[py==round(h*or_)]=ORF[2];return o
-    return f
-def theiere():
-    m=M();tour_(m,[(0,.95),(.25,1.1),(.5,.9),(1.1,1.8),(2.2,2.1),(3.1,1.6),(3.3,1.2),(3.8,.75),(4.,.3)],porcelaine(4.4));tour_(m,[(4.,.42),(4.4,.42),(4.6,.05)],lambda u,y:ORF[np.where(y>4.3,3,2)],6);anse_(m,[(1.7,1.3,0),(2.7,1.7,0),(3.1,2.7,0),(3.8,3.3,0)],[.42,.34,.27,.24]);anse_(m,[(-1.6,2.9,0),(-2.7,3.1,0),(-3.2,2.3,0),(-2.8,1.4,0),(-1.9,1.1,0)],.2);return m
-def tasse():
-    m=M();s=porcelaine(1,(),(.5,),.9);tour_(m,[(0,1.1),(.4,2.1),(.36,.02)],lambda u,y:IVO[np.where(y>.3,4,3)]);tour_(m,[(.35,.6),(.8,1.),(1.9,1.35)],porcelaine(1.9,((.55,0),),(.3,),.95))
-    tour_(m,[(1.9,1.35),(1.6,1.2),(1.61,.02)],lambda u,y:np.where((y>1.62)[...,None],IVO[2],np.array([104,58,30])));anse_(m,[(1.2,1.6,0),(1.9,1.6,0),(1.9,1.,0),(1.1,.9,0)],.15);return m
-OBJETS=dict(chandelle=chandelle,chandelier_cinq=candelabre,lampe_plissee=abatjour,lampe_vitrail=vitrail,theiere=theiere,tasse=tasse)
+OBJETS=dict(chandelle=chandelle,chandelier_cinq=candelabre,lampe_plissee=abatjour,lampe_vitrail=vitrail)
 MUR=dict(bougies_deux=lambda:au_mur([(-3,5,9),(3,7,10)]),bougies_trois=lambda:au_mur([(-4.6,5,9),(0,7.4,11),(4.6,4.4,8)]),
  lanterne_potence=potence,lanterne_suspendue=suspendue,lanterne_posee=posee,bougeoir=bougeoir,chandelier=candel3,lampe_abatjour=lampe,reverbere=reverbere,lustre_fer=lustre,candelabre=candelabre_pied,
  lanterne_hexa=lanterne_hexa,lustre_cage=lustre_cage,applique_bras=lecture,applique_tulipe=tulipe,lampadaire=lampadaire)
@@ -235,5 +209,5 @@ if __name__=='__main__':
     def vue(n,Q,e,f=58): o=oeil.Oeil(Q);L.append((f'{n} {len(Q)}',o,o.c+np.array(e)*o.R,o.c,f))
     for n in('bougeoir','chandelier','lampe_abatjour','lanterne_posee','lanterne_potence','applique_bras','applique_tulipe','lampadaire'): vue(n,U(MUR[n]()),(.7,.35,1.9))
     for n,h in(('lanterne_suspendue',2),('lanterne_hexa',2),('lustre_fer',2),('lustre_cage',2),('reverbere',3),('candelabre',3)): vue(n,sum((U(MUR[n]('droite' if y==0 else 'gauche' if y==h-1 else 'milieu'),y) for y in range(h)),[]),(.7,.3,1.9))
-    vue('candelabre seul',U(MUR['candelabre']('seul')),(.7,.3,1.9));vue('reverbere seul',U(MUR['reverbere']('seul')),(.7,.3,1.9));vue('theiere',U(theiere()),(.5,.7,1.9));vue('tasse',U(tasse()),(.5,1.,1.9))
+    vue('candelabre seul',U(MUR['candelabre']('seul')),(.7,.3,1.9));vue('reverbere seul',U(MUR['reverbere']('seul')),(.7,.3,1.9))
     oeil.planche(L,400,5).save('/tmp/v.png')

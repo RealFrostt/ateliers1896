@@ -106,10 +106,17 @@ for t,v in T.items():
     if t in('stairs','slabs','fences'): ecrire(f'data/minecraft/tags/item/{t}.json',{'values':v})
 groupes=list(dict.fromkeys(f['groupe'] for f in fiches))
 for k,g in enumerate(groupes): fr[f'itemGroup.{ID}.{k}']='Ateliers 1896 : '+g
-fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']='Clic droit : forme suivante. Accroupi : matériau suivant. Sur une colonne : contre le mur, ou grosse colonne si quatre se touchent en carré.'
+fr[f'item.{ID}.equerre']='Équerre de bâtisseur';fr[f'item.{ID}.equerre.aide']='Clic droit : forme suivante. Accroupi : matériau suivant. Sur un petit objet, un tableau, un lutrin ou une vitrine : modèle suivant. Sur une colonne : contre le mur, ou grosse colonne si quatre se touchent en carré.'
 ecrire(f'{A}lang/fr_fr.json',fr);ecrire(f'{A}lang/en_us.json',fr)
 im=Image.new('RGBA',(16,16));[im.putpixel((x,y),(184,150,84,255)) for x in range(2,14) for y in range(2,14) if x<5 or y>10];(G/A/'textures/item').mkdir(parents=True,exist_ok=True);im.save(G/A/'textures/item/equerre.png')
 ecrire(f'{A}models/item/equerre.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/equerre'}});ecrire(f'{A}items/equerre.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/equerre'}})
+fr[f'item.{ID}.pincette']='Pincette (flèches : déplacer ; accroupi : hauteur, tourner)'
+im=Image.new('RGBA',(16,16))
+for t in range(12):
+    e=1 if t<2 else 2 if t<9 else 1
+    for s_,c in((-e,(196,164,96,255)),(e,(140,110,58,255))): im.putpixel((8+s_,14-t),c)
+for x in(7,8,9): im.putpixel((x,2),(214,184,120,255));im.putpixel((x,1),(160,128,70,255))
+im.putpixel((8,14),(110,86,46,255));im.save(G/A/'textures/item/pincette.png');ecrire(f'{A}models/item/pincette.json',{'parent':'minecraft:item/handheld','textures':{'layer0':f'{ID}:item/pincette'}});ecrire(f'{A}items/pincette.json',{'model':{'type':'minecraft:model','model':f'{ID}:item/pincette'}})
 fr[f'item.{ID}.compas']='Compas'
 im=Image.new('RGBA',(16,16))
 for t in range(12):

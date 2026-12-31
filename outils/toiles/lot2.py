@@ -162,9 +162,9 @@ def biblio():
 def cheminees():
     import ch;P=Planche('cheminee')
     for n in range(1,6):
-        k,p=ch.dessine(n);h,w=k.shape;y,x=np.mgrid[:h,:w];hz=(p==0)&((y>=84)|((x>=32)&(x<w-32))|(y<4)|((y>31)&(y<37)));P.range(bande(accorde(k),p+16*hz,np.ones(k.shape,bool)),f'cheminee_{n+2}')
+        k,p,hz=ch.dessine(n);P.range(bande(k,p+16*(hz&(p==0)),np.ones(k.shape,bool)),f'cheminee_{n+2}')
     # cannelures sans fin, pour un jambage de plusieurs blocs
-    k,p=ch.dessine(1);r=k[96-46,:32];q=np.repeat(r[None],32,0);P.range(bande(accorde(q),np.zeros((32,32),int),np.ones((32,32),bool)),'cheminee_milieu');P.fin()
+    k,p,_=ch.dessine(1);r=k[96-46,:32];q=np.repeat(r[None],32,0);P.range(bande(q,np.repeat(p[96-46,:32][None],32,0),np.ones((32,32),bool)),'cheminee_milieu');P.fin()
 def rideaux():
     import ri;ri.TI['u']=tuple(A3)
     G=[('portiere',lambda w,h:ri.portiere(w,h,'u') if w>1 else ri.droit(w,h,'u','chevrons'),8,9),('droit',lambda w,h:ri.droit(w,h,'u','damas'),8,9),('feston',lambda w,h:ri.feston(w,'u'),8,1)]

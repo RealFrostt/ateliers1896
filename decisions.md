@@ -399,3 +399,15 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Image « moulures » : fronts des socles, tailloirs, bagues, corniche de bibliotheque et tablette de cheminee, fil couche. Colonnes de pierre comprises.
 - Les blocs `*_colonne` en bois prennent la geometrie des colonnes a chapiteau (`MurModele.colonne`), sans marches. Les pierres gardent leur modele.
 - Tous les luminaires passent en images croisees sauf la lampe de banquier, a la demande de l'auteur (et la lampe de notaire, de la meme famille, l'opaline et l'applique a crosse, de l'autre chat). Theiere et tasse : le volume d'ivoire valide a l'essai.
+
+## 0.28.0 (31 decembre 2026)
+Regroupe la 0.27 et la 0.28, a la demande de l'auteur. Ses objets refuses a l'essai (pendule, sablier, papiers...) n'ont pas change : il les fera redessiner plus tard.
+- Tri : `cache` dans meubles.json retire un objet de l'inventaire sans toucher aux mondes. Theiere et tasse reviennent au modele de l'autre chat.
+- Livres : une seule famille (`outils/rendu/lv.py`). La rangee remplit son bloc et se prolonge ; la pile grandit d'un quart de bloc par clic (`niveau` 1 a 4), puis continue dans le bloc du dessus. `variantes` : plusieurs dessins, le choix est garde dans `Objet.tour` au-dela de 16.
+- Un seul systeme de pose : rangee, pile, vase, bouquet, casque et coupe couverte sont des petits objets comme les autres. Un bouquet va dans le vase vise.
+- `Pincette` : fleches du clavier pour un pixel, accroupi pour la hauteur et la rotation, clic droit pour prendre puis poser. Le contour du jeu ne montre que l'objet vise (`Composition.getShape` avec un joueur) : pas de rendu a part.
+- Equerre sur un petit objet : modele suivant de son groupe (`groupes`). Sur un tableau, un lutrin ou une vitrine : accroupi, si le meuble n'est pas teint.
+- Vitrines : vraies vitres (drapeau 16 dans meubles.bin, faces transparentes que le regard traverse), et deux modeles sans tablette.
+- Bibliotheque : dessus et cotes des livres (`Lot2.livres`), couleurs dans deux lignes de l'image cachees par la planche. La tablette deborde des joues d'un pixel : dans le meme plan, elle scintillait.
+- Cheminee : table moulee des lambris, console courbe, doucine en biais, cadre de pierre autour du feu. `ch.premier` garde l'ancien dessin pour les ornements de corniche.
+- Lampes : abat-jour a quatre plans, lueur chaude sur le meuble ou le mur (`Traceur.lueur`), sauf la lampe de banquier.

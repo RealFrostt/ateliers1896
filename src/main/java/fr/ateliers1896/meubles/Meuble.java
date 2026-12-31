@@ -141,6 +141,29 @@ public class Meuble extends Block implements EntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState e, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
+		// la pincette en main, le contour du jeu montre l'objet vise sur l'etagere
+		if (desc.garni == 1 && contexte instanceof net.minecraft.world.phys.shapes.EntityCollisionContext q && q.getEntity() instanceof Player j && j.getMainHandItem().is(fr.ateliers1896.Ateliers1896.PINCETTE) && !perimee(e)) {
+			BlockPos b = base(e, pos);
+			int n = viserObjet(monde, b, j);
+			if (n >= 0) return contour(monde.getBlockState(b), objets(monde, b).get(n)).move(b.getX() - pos.getX(), b.getY() - pos.getY(), b.getZ() - pos.getZ());
+		}
+		return volume(e, monde, pos);
+	}
+
+	/** Boite d'un objet range, dans le monde, depuis la case du meuble. */
+	private VoxelShape contour(BlockState e, CompositionEntite.Objet o) {
+		net.minecraft.world.phys.AABB a = Composition.boite(o, 0);
+		double c = e.getValue(CENTRE) ? 0.5 : 0;
+		double[] p = {a.minX - 0.5 - c, a.minZ - 0.5 + c * desc.quatre, a.maxX - 0.5 - c, a.maxZ - 0.5 + c * desc.quatre};
+		for (int i = 0; i < tour(e); i++) for (int k = 0; k < 4; k += 2) {
+			double n = -p[k + 1];
+			p[k + 1] = p[k];
+			p[k] = n;
+		}
+		return Shapes.box(Math.min(p[0], p[2]) + 0.5, a.minY, Math.min(p[1], p[3]) + 0.5, Math.max(p[0], p[2]) + 0.5, a.maxY, Math.max(p[1], p[3]) + 0.5);
+	}
+
+	private VoxelShape volume(BlockState e, BlockGetter monde, BlockPos pos) {
 		if (perimee(e)) return Shapes.empty();
 		VoxelShape v = forme(e);
 		if (desc.pose == 0) return v;
@@ -176,7 +199,10 @@ public class Meuble extends Block implements EntityBlock {
 
 	/** Un petit objet descend sur un meuble bas, un bouquet dans le vase du dessous. */
 	public float descente(BlockGetter monde, BlockPos pos) {
-		if (desc.pose == 0 || !(monde.getBlockState(pos.below()).getBlock() instanceof Meuble v)) return 0;
+		if (desc.pose == 0) return 0;
+		// un vase tenait autrefois deux blocs : le bouquet pose au-dessus de lui rejoint son col
+		if (desc.fleurs == 1 && monde.getBlockState(pos.below(2)).getBlock() instanceof Meuble v && v.desc.vase > 0 && (monde.getBlockState(pos.below()).isAir() || monde.getBlockState(pos.below()).is(v))) return v.desc.vase / 16f - 2 + v.descente(monde, pos.below(2));
+		if (!(monde.getBlockState(pos.below()).getBlock() instanceof Meuble v)) return 0;
 		float h = desc.fleurs == 1 && v.desc.vase > 0 ? v.desc.vase : v.desc.dessus;
 		if (h == 0) return v.desc.pose == 1 ? v.descente(monde, pos.below()) : 0;
 		return h / 16 - 1 + (v.desc.pose == 1 ? v.descente(monde, pos.below()) : 0);
@@ -185,7 +211,7 @@ public class Meuble extends Block implements EntityBlock {
 	@Override
 	protected VoxelShape getCollisionShape(BlockState e, BlockGetter monde, BlockPos pos, CollisionContext contexte) {
 		if (desc.mou > 0) return Shapes.empty();
-		return getShape(e, monde, pos, contexte);
+		return volume(e, monde, pos);
 	}
 
 	@Override
@@ -362,6 +388,7 @@ public class Meuble extends Block implements EntityBlock {
 	/** Modeles a dessiner pour cet etat. */
 	public List<Meubles.Modele> modeles(BlockState e) {
 		if (partie(e) != 0) return List.of();
+		if (desc.variantes > 1 && !desc.place()) return List.of(desc.modeles[0]);
 		if (!desc.place()) return Arrays.asList(desc.modeles);
 		return places.computeIfAbsent(e.getValue(PLACE), k -> {
 			String n = desc.id + "_" + k.getSerializedName();
@@ -416,12 +443,12 @@ public class Meuble extends Block implements EntityBlock {
 		noter(monde, b, t, garni, objets(monde, b));
 	}
 
-	private static List<CompositionEntite.Objet> objets(BlockGetter monde, BlockPos b) {
+	static List<CompositionEntite.Objet> objets(BlockGetter monde, BlockPos b) {
 		return monde.getBlockEntity(b) instanceof MeubleEntite v ? v.objets() : List.of();
 	}
 
 	/** Range des objets a la main : l'assortiment tout pret laisse la place. */
-	private void contenir(Level monde, BlockPos b, List<CompositionEntite.Objet> l) {
+	void contenir(Level monde, BlockPos b, List<CompositionEntite.Objet> l) {
 		int[] t = new int[desc.matieres.length];
 		Arrays.fill(t, -1);
 		if (monde.getBlockEntity(b) instanceof MeubleEntite v) for (int i = 0; i < t.length; i++) t[i] = v.teinte(i);
@@ -500,12 +527,11 @@ public class Meuble extends Block implements EntityBlock {
 		return null;
 	}
 
-	/** Clic gauche sur un objet range : il revient, le meuble reste. */
-	net.minecraft.world.InteractionResult retirer(Player joueur, Level monde, BlockPos pos, BlockState e) {
-		BlockPos b = base(e, pos);
+	/** L'objet range sous le regard, ou -1. */
+	int viserObjet(BlockGetter monde, BlockPos b, Player joueur) {
 		BlockState f = monde.getBlockState(b);
-		List<CompositionEntite.Objet> l = new ArrayList<>(objets(monde, b));
-		if (l.isEmpty() || !f.is(this) || joueur.isSpectator() || !joueur.mayBuild()) return net.minecraft.world.InteractionResult.PASS;
+		List<CompositionEntite.Objet> l = objets(monde, b);
+		if (l.isEmpty() || !f.is(this)) return -1;
 		double[][] r = regard(f, b, joueur.getEyePosition(), joueur.getLookAngle());
 		Vec3 o = new Vec3(r[0][0], r[0][1], r[0][2]), bout = o.add(new Vec3(r[1][0], r[1][1], r[1][2]).scale(8));
 		double loin = obstacle(f, r) + 0.03;
@@ -517,6 +543,57 @@ public class Meuble extends Block implements EntityBlock {
 				n = i;
 			}
 		}
+		return n;
+	}
+
+	/** L'etagere qui porte cet objet : gauche, droite, sol, plafond, avant, fond. */
+	float[] planche(BlockState e, CompositionEntite.Objet o) {
+		for (Meubles.Modele m : modeles(e)) if (m.rayons != null) for (float[] k : m.rayons) {
+			float y = m.place[1] + k[2] / 16;
+			if (o.y() > y - 0.02f && o.y() < y + k[3] / 16) return new float[] {m.place[0] + k[0] / 16, m.place[0] + k[1] / 16, y, y + k[3] / 16, m.place[2] + k[4] / 16, m.place[2] + k[5] / 16};
+		}
+		return new float[] {o.x(), o.x(), o.y(), o.y() + o.desc().boite[4], o.z(), o.z()};
+	}
+
+	/** Le modele suivant du groupe, sur toute la rangee, s'il a la place. */
+	private String suivant(Level monde, BlockPos b) {
+		BlockState e = monde.getBlockState(b);
+		List<String> g = Meubles.groupe(desc.id);
+		List<BlockPos> r = rangee(monde, b, e);
+		for (BlockPos p : r) if (!objets(monde, p).isEmpty()) return "Retire d'abord les objets rangés.";
+		for (int k = 1; k < g.size(); k++) {
+			String id = g.get((g.indexOf(desc.id) + k) % g.size());
+			if (!(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(fr.ateliers1896.Ateliers1896.id(id)) instanceof Meuble n)) continue;
+			boolean libre = true;
+			for (BlockPos p : r) for (int[] c : n.desc.cases) {
+				BlockPos q = p.offset(tourner(c, tour(e)));
+				BlockState s = monde.getBlockState(q);
+				libre &= monde.isInWorldBounds(q) && (s.canBeReplaced() || s.is(this) && r.contains(base(s, q)));
+			}
+			if (!libre) continue;
+			int[] garnis = r.stream().mapToInt(p -> monde.getBlockEntity(p) instanceof MeubleEntite v ? v.garni() : 0).toArray();
+			for (BlockPos p : r) for (int i = desc.cases.length - 1; i >= 0; i--) if (monde.getBlockState(p.offset(tourner(desc.cases[i], tour(e)))).is(this)) monde.setBlock(p.offset(tourner(desc.cases[i], tour(e))), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+			BlockState f = n.defaultBlockState().setValue(FACE, e.getValue(FACE)).setValue(CENTRE, e.getValue(CENTRE));
+			for (BlockPos p : r) {
+				monde.setBlock(p, f, Block.UPDATE_ALL);
+				n.completer(monde, p, f);
+			}
+			for (int i = 0; i < r.size(); i++) {
+				n.rejoindre(monde, r.get(i), monde.getBlockState(r.get(i)));
+				if (garnis[i] > 0 && n.desc.garni == 1) n.garnir(monde, r.get(i), garnis[i]);
+			}
+			return n.desc.nom + " (" + (g.indexOf(id) + 1) + "/" + g.size() + ").";
+		}
+		return "Pas la place pour un autre modèle.";
+	}
+
+	/** Clic gauche sur un objet range : il revient, le meuble reste. */
+	net.minecraft.world.InteractionResult retirer(Player joueur, Level monde, BlockPos pos, BlockState e) {
+		BlockPos b = base(e, pos);
+		BlockState f = monde.getBlockState(b);
+		List<CompositionEntite.Objet> l = new ArrayList<>(objets(monde, b));
+		if (l.isEmpty() || !f.is(this) || joueur.isSpectator() || !joueur.mayBuild()) return net.minecraft.world.InteractionResult.PASS;
+		int n = viserObjet(monde, b, joueur);
 		if (n < 0) return net.minecraft.world.InteractionResult.PASS;
 		if (!monde.isClientSide()) {
 			CompositionEntite.Objet x = l.remove(n);
@@ -557,7 +634,9 @@ public class Meuble extends Block implements EntityBlock {
 
 	/** Hauteur, en blocs, d'un objet pose librement au-dessus d'un meuble bas : 0 sur un bloc entier. */
 	public static float appui(BlockGetter monde, BlockPos pos) {
-		return monde.getBlockState(pos.below()).getBlock() instanceof Meuble v && v.desc.dessus > 0 ? v.desc.dessus / 16 - 1 : 0;
+		BlockPos p = pos.below();
+		while (monde.getBlockState(p).getBlock() instanceof Composition) p = p.below();
+		return monde.getBlockState(p).getBlock() instanceof Meuble v && v.desc.dessus > 0 ? v.desc.dessus / 16 - 1 : 0;
 	}
 
 	/** Toutes les matieres reprennent leur couleur. */
@@ -603,6 +682,12 @@ public class Meuble extends Block implements EntityBlock {
 		DyeColor d = Teinture.enMain(c);
 		// l'equerre seule : decaler, ou rendre les couleurs d'origine
 		if (d == null && bloc == null && f.is(m)) {
+			boolean teint = false;
+			if (monde.getBlockEntity(b) instanceof MeubleEntite v) for (int i = 0; i < m.desc.matieres.length; i++) teint |= v.teinte(i) >= 0;
+			if (joueur.isShiftKeyDown() && !teint && Meubles.groupe(m.desc.id) != null) {
+				joueur.displayClientMessage(Component.literal(m.suivant(monde, b)), true);
+				return true;
+			}
 			boolean origine = joueur.isShiftKeyDown(), centre = !f.getValue(CENTRE);
 			for (BlockPos p : m.rangee(monde, b, f)) {
 				if (origine) m.origine(monde, p);

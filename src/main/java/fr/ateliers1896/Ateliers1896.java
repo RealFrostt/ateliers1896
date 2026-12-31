@@ -42,6 +42,7 @@ public class Ateliers1896 implements ModInitializer {
 	public static final List<Block> BLOCS = new ArrayList<>();
 	public static final Map<Block, Integer> TEINTES = new HashMap<>();
 	public static Item EQUERRE;
+	public static Item PINCETTE;
 	public static Item COMPAS;
 	public static Block VOUTE;
 	public static BlockEntityType<VouteEntite> VOUTE_ENTITE;
@@ -62,6 +63,9 @@ public class Ateliers1896 implements ModInitializer {
 
 		ResourceKey<Item> cleEquerre = ResourceKey.create(Registries.ITEM, id("equerre"));
 		EQUERRE = Registry.register(BuiltInRegistries.ITEM, cleEquerre, new Equerre(new Item.Properties().setId(cleEquerre).stacksTo(1)));
+
+		ResourceKey<Item> clePincette = ResourceKey.create(Registries.ITEM, id("pincette"));
+		PINCETTE = Registry.register(BuiltInRegistries.ITEM, clePincette, new fr.ateliers1896.meubles.Pincette(new Item.Properties().setId(clePincette).stacksTo(1)));
 
 		ResourceKey<Item> cleCompas = ResourceKey.create(Registries.ITEM, id("compas"));
 		COMPAS = Registry.register(BuiltInRegistries.ITEM, cleCompas, new Compas(new Item.Properties().setId(cleCompas).stacksTo(1)));
@@ -101,7 +105,8 @@ public class Ateliers1896 implements ModInitializer {
 			fr.ateliers1896.meubles.Meuble m = Registry.register(BuiltInRegistries.BLOCK, cle, fr.ateliers1896.meubles.Meuble.creer((d.pose == 0 ? BlockBehaviour.Properties.of() : BlockBehaviour.Properties.of().dynamicShape()).setId(cle).strength(1, 4).sound(d.onglet == 4 ? SoundType.LANTERN : d.mou == 1 ? SoundType.WOOL : SoundType.WOOD).noOcclusion().lightLevel(e -> fr.ateliers1896.meubles.Meuble.lumiere(d, e)), d));
 			MEUBLES.add(m);
 			ResourceKey<Item> cleObjet = ResourceKey.create(Registries.ITEM, id(d.id));
-			meubles.get(d.onglet).add(Registry.register(BuiltInRegistries.ITEM, cleObjet, d.petit() ? new fr.ateliers1896.meubles.PetitObjet(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()) : new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix())));
+			Item objetMeuble = Registry.register(BuiltInRegistries.ITEM, cleObjet, d.petit() ? new fr.ateliers1896.meubles.PetitObjet(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()) : new BlockItem(m, new Item.Properties().setId(cleObjet).useBlockDescriptionPrefix()));
+			if (d.cache == 0) meubles.get(d.onglet).add(objetMeuble);
 		}
 		ResourceKey<Block> cleComposition = ResourceKey.create(Registries.BLOCK, id("composition"));
 		COMPOSITION = Registry.register(BuiltInRegistries.BLOCK, cleComposition, new fr.ateliers1896.meubles.Composition(BlockBehaviour.Properties.of().setId(cleComposition).strength(0.3f, 1).sound(SoundType.WOOD).noOcclusion().dynamicShape().noLootTable().lightLevel(e -> e.getValue(fr.ateliers1896.meubles.Composition.LUMIERE))));
@@ -113,6 +118,7 @@ public class Ateliers1896 implements ModInitializer {
 			String cle = "meubles_" + i;
 			Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id(cle), FabricItemGroup.builder().title(Component.translatable("itemGroup." + ID + "." + cle)).icon(() -> new ItemStack(objets.get(0))).displayItems((contexte, sortie) -> {
 				sortie.accept(EQUERRE);
+				sortie.accept(PINCETTE);
 				for (Item objet : objets) sortie.accept(objet);
 			}).build());
 		}
@@ -122,6 +128,10 @@ public class Ateliers1896 implements ModInitializer {
 
 		PayloadTypeRegistry.playC2S().register(Choix.TYPE, Choix.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Choix.TYPE, (choix, contexte) -> Compas.choisir(contexte.player(), choix.forme(), choix.hauteur()));
+
+		PayloadTypeRegistry.playC2S().register(fr.ateliers1896.meubles.Geste.TYPE, fr.ateliers1896.meubles.Geste.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(fr.ateliers1896.meubles.Geste.TYPE, (geste, contexte) -> fr.ateliers1896.meubles.Pincette.geste(contexte.player(), geste.sens()));
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> fr.ateliers1896.meubles.Pincette.oublier(h.player.getUUID()));
 
 		List<List<Item>> onglets = new ArrayList<>();
 		for (int i = 0; i < catalogue.groupes.size(); i++) onglets.add(new ArrayList<>());

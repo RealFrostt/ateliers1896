@@ -19,13 +19,31 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /** Les petits objets d'un bloc. Ne fait rien a chaque instant. */
 public class CompositionEntite extends BlockEntity implements RenderDataBlockEntity {
-	/** x, z : centre dans le bloc. y : hauteur au-dessus du support. tour : seiziemes de tour. En blocs. */
+	/** x, z : centre dans le bloc. y : hauteur au-dessus du support. tour : seiziemes de tour ; au-dela de 16, le dessin choisi. En blocs. */
 	public record Objet(Meubles.Desc desc, float x, float y, float z, int tour) {
 		/** Demi-largeur ou demi-profondeur, une fois tourne. */
 		public float demi(boolean largeur) {
 			double a = tour * Math.PI / 8, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
 			float w = Math.max(Math.abs(desc.boite[0] - 0.5f), Math.abs(desc.boite[3] - 0.5f)), d = Math.max(Math.abs(desc.boite[2] - 0.5f), Math.abs(desc.boite[5] - 0.5f));
 			return (float) (largeur ? w * c + d * s : w * s + d * c);
+		}
+
+		/** Ce qu'il faut dessiner : un seul dessin s'il y en a plusieurs au choix. */
+		public List<Meubles.Modele> modeles() {
+			return desc.variantes < 2 ? List.of(desc.modeles) : List.of(desc.modeles[(tour >> 4) % desc.variantes]);
+		}
+
+		Objet tourne(int seiziemes) {
+			return new Objet(desc, x, y, z, tour & ~15 | tour + seiziemes & 15);
+		}
+
+		Objet place(float a, float b, float c) {
+			return new Objet(desc, a, b, c, tour);
+		}
+
+		/** Au-dessus de ce point, a peu pres. */
+		boolean sous(double a, double b) {
+			return Math.abs(a - x) < demi(true) * 0.8f && Math.abs(b - z) < demi(false) * 0.8f;
 		}
 
 		public float haut() {
@@ -86,7 +104,7 @@ public class CompositionEntite extends BlockEntity implements RenderDataBlockEnt
 			String[] m = t.split(" ");
 			if (m.length != 5 || petit(m[0]) == null) continue;
 			try {
-				l.add(new Objet(petit(m[0]), Float.parseFloat(m[1]), Float.parseFloat(m[2]), Float.parseFloat(m[3]), Integer.parseInt(m[4]) & 15));
+				l.add(new Objet(petit(m[0]), Float.parseFloat(m[1]), Float.parseFloat(m[2]), Float.parseFloat(m[3]), Integer.parseInt(m[4]) & 127));
 			} catch (NumberFormatException x) {
 				Ateliers1896.JOURNAL.warn("Petit objet illisible : {}", t);
 			}

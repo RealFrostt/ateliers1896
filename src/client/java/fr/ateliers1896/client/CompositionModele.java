@@ -41,7 +41,8 @@ public class CompositionModele implements BlockStateModel {
 				float[] b = o.desc().boite;
 				r.ombre((b[3] - b[0]) / 2 + 0.05f, (b[5] - b[2]) / 2 + 0.05f, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f, o.z() - 0.5f, l.indexOf(o), Composition.quarts(etat), 0.5f, appui, 0.5f);
 			}
-			for (var m : o.desc().modeles) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f, o.y(), o.z() - 0.5f, Composition.quarts(etat), 0.5f, appui, 0.5f);
+			if (o.y() < 0.001f && Traceur.luit(o.desc())) r.lueur(o.x() - 0.5f, o.z() - 0.5f, Math.min(0.5f, 0.12f + Math.min(Math.min(o.x(), 1 - o.x()), Math.min(o.z(), 1 - o.z()))), Composition.quarts(etat), 0.5f, appui, 0.5f);
+			for (var m : o.modeles()) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f, o.y(), o.z() - 0.5f, Composition.quarts(etat), 0.5f, appui, 0.5f);
 		}
 	}
 

@@ -28,36 +28,46 @@ public class PetitObjet extends BlockItem {
 
 	@Override
 	public InteractionResult useOn(UseOnContext c) {
+		Player joueur = c.getPlayer();
+		if (joueur == null || c.getClickedFace() != Direction.UP && !porteur(c.getLevel().getBlockState(c.getClickedPos())) && !rangeable(c)) return super.useOn(c);
+		if (c.getLevel().isClientSide()) return InteractionResult.SUCCESS;
+		return fini(c, c.getClickedPos(), poser(c, desc, sens(joueur)));
+	}
+
+	/** Une etagere ouverte est visee. */
+	private static boolean rangeable(UseOnContext c) {
+		Player j = c.getPlayer();
+		BlockState e = c.getLevel().getBlockState(c.getClickedPos());
+		return e.getBlock() instanceof Meuble m && m.desc.garni == 1 && m.etagere(c.getLevel(), m.base(e, c.getClickedPos()), j.getEyePosition(), j.getLookAngle()) != null;
+	}
+
+	/** Pose un objet la ou l'on vise : etagere, autre objet, ou dessus d'un bloc. Renvoie null, ou la raison du refus. */
+	static String poser(UseOnContext c, Meubles.Desc desc, int tour) {
 		Level monde = c.getLevel();
 		Player joueur = c.getPlayer();
 		BlockPos vise = c.getClickedPos();
 		Direction f = c.getClickedFace();
-		boolean dessus = porteur(monde.getBlockState(vise));
-		// une etagere ouverte : l'objet s'y range
-		if (joueur != null && monde.getBlockState(vise).getBlock() instanceof Meuble m && m.desc.garni == 1 && joueur.mayUseItemAt(vise, f, c.getItemInHand())) {
-			BlockPos b = m.base(monde.getBlockState(vise), vise);
-			if (m.etagere(monde, b, joueur.getEyePosition(), joueur.getLookAngle()) != null) {
-				if (monde.isClientSide()) return InteractionResult.SUCCESS;
-				return fini(c, vise, m.ranger(monde, b, desc, joueur.getEyePosition(), joueur.getLookAngle(), sens(joueur)));
-			}
+		if (!joueur.mayUseItemAt(vise, f, c.getItemInHand())) return "Impossible ici.";
+		if (rangeable(c)) {
+			Meuble m = (Meuble) monde.getBlockState(vise).getBlock();
+			return m.ranger(monde, m.base(monde.getBlockState(vise), vise), desc, joueur.getEyePosition(), joueur.getLookAngle(), tour);
 		}
-		if (joueur == null || !dessus && f != Direction.UP) return super.useOn(c);
+		boolean dessus = porteur(monde.getBlockState(vise));
+		if (!dessus && f != Direction.UP) return "Vise le dessus d'un bloc, d'un meuble ou une étagère.";
 		BlockPos pos = dessus ? vise : new BlockPlaceContext(c).getClickedPos();
-		if (!joueur.mayUseItemAt(pos, f, c.getItemInHand()) || !monde.isInWorldBounds(pos)) return InteractionResult.FAIL;
-		if (monde.isClientSide()) return InteractionResult.SUCCESS;
+		if (!monde.isInWorldBounds(pos)) return "Impossible ici.";
 		double x = c.getClickLocation().x - pos.getX(), z = c.getClickLocation().z - pos.getZ();
-		int tour = sens(joueur);
 		if (dessus && f.getAxis().isHorizontal()) {
 			// vise sur le cote d'un objet : on pose a cote de lui
 			float r = new CompositionEntite.Objet(desc, 0, 0, 0, tour).demi(f.getAxis() == Direction.Axis.X);
 			x += f.getStepX() * r;
 			z += f.getStepZ() * r;
 		}
-		return fini(c, pos, Composition.ajouter(monde, pos, desc, x, z, tour));
+		return Composition.ajouter(monde, pos, desc, x, z, tour);
 	}
 
 	/** Tourne vers le joueur. */
-	private static int sens(Player joueur) {
+	static int sens(Player joueur) {
 		return Math.round(joueur.getYRot() / (joueur.isShiftKeyDown() ? 90 : 22.5f)) * (joueur.isShiftKeyDown() ? 4 : 1) & 15;
 	}
 

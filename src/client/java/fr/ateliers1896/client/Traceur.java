@@ -16,6 +16,11 @@ final class Traceur {
 	private final QuadEmitter q;
 	private final TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
 	private final float[] p = new float[12];
+	/** La lampe de banquier garde son aspect : elle eclaire sous son abat-jour, sans lueur de plus. */
+	static boolean luit(Meubles.Desc d) {
+		return d.lumiere > 0 && !d.id.equals("lampe_banquier") && !d.id.equals("poele");
+	}
+
 	/** Clarte des petits objets : 1 sur une table, moins au fond d'un meuble. */
 	float fond = 1;
 
@@ -63,6 +68,41 @@ final class Traceur {
 			a[2 * i + 1] = u * s + v * c + z;
 		}
 		ombre(a, 3, false, 0.5f, quarts, cx, cy + 0.003f + 0.0006f * (rang & 7), cz);
+	}
+
+	/** Couleur d'une flamme, et force de sa lueur sur ce qui l'entoure. */
+	private static final int LUEUR = 0x40FFB45A;
+
+	/** Tache de lumiere chaude sous une lampe. x, z : place dans le bloc, centre a l'origine. */
+	void lueur(float x, float z, float rayon, int quarts, float cx, float cy, float cz) {
+		eclat(new float[] {x - rayon, 0, z + rayon, x + rayon, 0, z + rayon, x + rayon, 0, z - rayon, x - rayon, 0, z - rayon}, quarts, cx, cy + 0.009f, cz);
+	}
+
+	/** La meme, sur le mur derriere une applique. y : hauteur de la flamme. */
+	void lueurMur(float x, float y, float rayon, int quarts, float cx, float cy, float cz) {
+		float z = 0.496f;
+		eclat(new float[] {x + rayon, y - rayon, z, x - rayon, y - rayon, z, x - rayon, y + rayon, z, x + rayon, y + rayon, z}, quarts, cx, cy, cz);
+	}
+
+	private void eclat(float[] a, int quarts, float cx, float cy, float cz) {
+		for (int i = 0; i < 4; i++) {
+			float u = a[3 * i], v = a[3 * i + 2];
+			for (int k = 0; k < quarts; k++) {
+				float w = -v;
+				v = u;
+				u = w;
+			}
+			q.pos(i, u + cx, a[3 * i + 1] + cy, v + cz);
+			q.uv(i, i == 1 || i == 2 ? 1 : 0, i < 2 ? 1 : 0);
+			q.color(i, LUEUR);
+		}
+		q.spriteBake(Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/ombre_4"))), MutableQuadView.BAKE_NORMALIZED);
+		q.cullFace(null);
+		q.emissive(true);
+		q.diffuseShade(false);
+		q.ambientOcclusion(TriState.FALSE);
+		q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
+		q.emit();
 	}
 
 	private void ombre(float[] a, int image, boolean miroir, float force, int quarts, float cx, float cy, float cz) {
@@ -131,7 +171,7 @@ final class Traceur {
 				q.diffuseShade(ombre && !centre);
 				q.ambientOcclusion(ombre && !centre ? TriState.TRUE : TriState.FALSE);
 				if (f.lueur()) q.emissive(true);
-				q.renderLayer(ChunkSectionLayer.CUTOUT);
+				q.renderLayer(f.vitre() ? ChunkSectionLayer.TRANSLUCENT : ChunkSectionLayer.CUTOUT);
 				q.emit();
 			}
 		}

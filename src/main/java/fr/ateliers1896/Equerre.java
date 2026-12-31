@@ -100,6 +100,11 @@ public class Equerre extends Item {
 		boolean accroupi = joueur != null && joueur.isShiftKeyDown();
 		if (joueur != null && !joueur.getAbilities().instabuild) return InteractionResult.PASS;
 		BlockState enMain = joueur == null ? null : PieceObjet.bloc(joueur.getItemInHand(contexte.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+		// un petit objet : modele suivant dans son groupe
+		if (joueur != null && enMain == null && fr.ateliers1896.meubles.Teinture.enMain(contexte) == null && (avant.getBlock() instanceof fr.ateliers1896.meubles.Composition || avant.getBlock() instanceof fr.ateliers1896.meubles.Meuble u && u.desc.petit() && fr.ateliers1896.meubles.Meubles.groupe(u.desc.id) != null)) {
+			if (!monde.isClientSide() && fr.ateliers1896.meubles.Composition.equerre(monde, contexte.getClickedPos(), joueur) instanceof String t) joueur.displayClientMessage(Component.literal(t), true);
+			return InteractionResult.SUCCESS;
+		}
 		if (fr.ateliers1896.meubles.Meuble.cliquer(contexte, enMain, enMain == null ? 0 : couleur(enMain, monde, contexte.getClickedPos()))) return InteractionResult.SUCCESS;
 		if (Peinture.cliquer(contexte)) return InteractionResult.SUCCESS;
 		// une teinture dans l'autre main : le meme materiau dans cette couleur, s'il existe

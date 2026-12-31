@@ -464,8 +464,8 @@ public final class Lot2 {
 		double zf = 0.80;
 		if (bas) {
 			Toiles.face(g, 0, 0, 1, 1, 0.90, false, m, 0, 0, 1, 1);
-			corps(g, 0, 28 / 32.0, 1, 1, 30.5 / 32, TAILLOIR);
-			g.sol(0, 0, 1, 0.9, 1, P, true);
+			// la tablette deborde des joues : dans le meme plan, les deux scintillent
+			corps(g, a[1] == 0 ? -1 / 32.0 : 0, 28 / 32.0, a[1] == a[0] - 1 ? 33 / 32.0 : 1, 1, 30.5 / 32, TAILLOIR);
 		} else {
 			Toiles.face(g, 0, 0, 1, 1, zf, false, m, 0, 0, 1, 1);
 			Toiles.face(g, 0, 0, 1, 1, zf - 1 / 32.0, false, sombre(m), 0, 0, 1, 1);
@@ -476,7 +476,7 @@ public final class Lot2 {
 			double hautLivres = haut ? 15 / 32.0 : 1;
 			Toiles.face(g, 0, 0, 1, hautLivres, 0.66, false, l, 0, 1 - hautLivres, 1, 1);
 			if (!x) {
-				Toiles.face(g, 0, 0, 1, hautLivres, 0.62, false, sombre(l), 0, 1 - hautLivres, 1, 1);
+				for (int r = 0; r < (haut ? 1 : 2); r++) livres(g, l, r, a[1] == 0);
 				for (int r = 0; r < (haut ? 1 : 2); r++) {
 					g.sol(0, 0.24, 1, zf, r * 0.5 + 2 / 32.0, P, true);
 					g.nuance = 0.72f;
@@ -502,6 +502,34 @@ public final class Lot2 {
 		}
 	}
 
+	/** Epaisseur des livres d'un rayon : le dessus des pages et les cotes, d'apres la silhouette du dessin. Deux lignes cachees sous les livres donnent leurs couleurs. */
+	private static void livres(Geo g, int l, int rayon, boolean bord) {
+		int large = Toiles.toile(l).colonnes() * 32, c = Toiles.carreau(l), x0 = c % (large / 32) * 32, sol = c / (large / 32) * 32 + 32 - rayon * 16;
+		int[] p = Toiles.pixels(l), h = new int[33];
+		for (int i = -1; i < 32; i++) for (int j = 0; j < 14; j++) if (p[(sol - 3 - j) * large + Math.floorMod(x0 + i, large)] >>> 24 > 127) h[i + 1] = j + 1;
+		double av = 0.66, ar = 0.32, y = rayon * 0.5 + 2 / 32.0, d = 1 - rayon * 0.5;
+		g.nuance = 0.86f;
+		for (int i = 0; i < 32; i++) {
+			int j = i;
+			while (j < 32 && h[j + 1] == h[i + 1]) j++;
+			if (h[i + 1] > 0) {
+				double a = i / 32.0, b = j / 32.0, t = y + h[i + 1] / 32.0, v0 = d - 1.9 / 32, v1 = d - 1.1 / 32;
+				g.quad(v(a, t, av), v(b, t, av), v(b, t, ar), v(a, t, ar), l, new double[][] {{a, v1}, {b, v1}, {b, v0}, {a, v0}}, v(0, 1, 0));
+			}
+			i = j - 1;
+		}
+		g.nuance = 0.62f;
+		for (int i = bord ? 1 : 0; i < 32; i++) {
+			int a = h[i], b = h[i + 1];
+			if (a == b) continue;
+			// le cote du plus haut des deux, au-dessus du plus bas
+			boolean droite = a > b;
+			double x = i / 32.0, y0 = y + Math.min(a, b) / 32.0, y1 = y + Math.max(a, b) / 32.0, u0 = droite ? Math.max(0, i - 0.9) / 32 : (i + 0.1) / 32, u1 = u0 + 0.8 / 32, v0 = d - 0.9 / 32, v1 = d - 0.1 / 32;
+			g.quad(v(x, y0, ar), v(x, y0, av), v(x, y1, av), v(x, y1, ar), l, new double[][] {{u0, v1}, {u1, v1}, {u1, v0}, {u0, v0}}, v(droite ? 1 : -1, 0, 0));
+		}
+		g.nuance = 1;
+	}
+
 	/** Boite dont l'avant et les cotes portent une moulure, fil couche. */
 	private static void corps(Geo g, double x0, double y0, double x1, double y1, double z, int l) {
 		int m = Toiles.base("moulures");
@@ -518,43 +546,82 @@ public final class Lot2 {
 		return Math.max(lo, Math.min(hi, x));
 	}
 
-	/** Boite de la cheminee, en pixels de l'ensemble, coupee au bloc. m negatif : la face avant prend le dessin. */
+	/** Boite de la cheminee, en pixels de l'ensemble, coupee au bloc. peint : la face avant prend le dessin ; sinon, dessin est la matiere. */
 	private static void pave(Geo g, int[] a, int dessin, double x0, double x1, double y0, double y1, double z, boolean peint) {
 		int l = a[0] * 32;
 		double g0 = a[1] == 0 ? -8 : 0, d0 = a[1] == a[0] - 1 ? 40 : 32, h0 = a[2] == 2 ? 48 : 32, X = a[1] * 32, Y = a[2] * 32;
 		double p = borne(x0 - X, g0, d0), q = borne(x1 - X, g0, d0), r = borne(y0 - Y, 0, h0), s = borne(y1 - Y, 0, h0);
+		int mat = peint ? P : dessin;
 		if (q - p < 1e-6 || s - r < 1e-6) return;
 		p /= 32;
 		q /= 32;
 		r /= 32;
 		s /= 32;
 		if (peint) Toiles.face(g, p, r, q, s, z / 32, false, dessin, p, 1 - s, q, 1 - r);
-		else g.plan(p, r, q, s, z / 32, P);
-		if (x0 - X >= g0) g.quad(v(p, r, 0), v(p, r, z / 32), v(p, s, z / 32), v(p, s, 0), P, v(-1, 0, 0));
-		if (x1 - X <= d0) g.quad(v(q, r, 0), v(q, r, z / 32), v(q, s, z / 32), v(q, s, 0), P, v(1, 0, 0));
-		if (y1 - Y <= h0) g.sol(p, 0, q, z / 32, s, P, true);
+		else g.plan(p, r, q, s, z / 32, mat);
+		if (x0 - X >= g0) g.quad(v(p, r, 0), v(p, r, z / 32), v(p, s, z / 32), v(p, s, 0), mat, v(-1, 0, 0));
+		if (x1 - X <= d0) g.quad(v(q, r, 0), v(q, r, z / 32), v(q, s, z / 32), v(q, s, 0), mat, v(1, 0, 0));
+		if (y1 - Y <= h0) g.sol(p, 0, q, z / 32, s, mat, true);
 		if (y0 - Y >= 0 && y0 > 0) {
 			g.nuance = 0.6f;
-			g.sol(p, 0, q, z / 32, r, P, false);
+			g.sol(p, 0, q, z / 32, r, mat, false);
 			g.nuance = 1;
 		}
+	}
+
+	/** Console qui se recourbe sous la tablette : une courbe en biais, pas de marches. x0 : bord gauche ; vingt pixels de large, dans le bloc du haut. */
+	private static void console(Geo g, int m, double x0) {
+		double x1 = x0 + 20 / 32.0;
+		double[][] c = {{2, 7}, {3, 8.6}, {5, 8.6}, {9, 8.2}, {14, 9}, {19, 11}, {23, 13.6}, {25.5, 14.4}, {28, 14.4}};
+		for (int i = 0; i + 1 < c.length; i++) {
+			double y0 = c[i][0] / 32, z0 = c[i][1] / 32, y1 = c[i + 1][0] / 32, z1 = c[i + 1][1] / 32;
+			g.quad(v(x0, y0, z0), v(x1, y0, z0), v(x1, y1, z1), v(x0, y1, z1), m, new double[][] {{x0, 1 - y0}, {x1, 1 - y0}, {x1, 1 - y1}, {x0, 1 - y1}}, v(0, z0 - z1, y1 - y0));
+			g.quad(v(x0, y0, 7 / 32.0), v(x0, y0, z0), v(x0, y1, z1), v(x0, y1, 7 / 32.0), P, v(-1, 0, 0));
+			g.quad(v(x1, y0, z0), v(x1, y0, 7 / 32.0), v(x1, y1, 7 / 32.0), v(x1, y1, z1), P, v(1, 0, 0));
+		}
+	}
+
+	/** Tablette : un listel, une doucine en biais, un filet, un tailloir. y : hauteur du dessous dans ce bloc. */
+	private static void tablette(Geo g, double y, boolean gauche, boolean droite) {
+		// bas, haut, saillie en bas, saillie en haut, debord en bas, debord en haut, moulure ; en pixels
+		double[][] b = {{0, 2, 15, 15, 0, 0, LISTEL}, {2, 6, 15, 18.5, 0, 3, DOUCINE}, {6, 7.5, 19, 19, 3.5, 3.5, FILET}, {7.5, 12, 22, 22, 6, 6, TAILLOIR}};
+		int m = Toiles.base("moulures");
+		for (double[] q : b) {
+			double y0 = y + q[0] / 32, y1 = y + q[1] / 32, z0 = q[2] / 32, z1 = q[3] / 32, a0 = gauche ? -q[4] / 32 : 0, a1 = gauche ? -q[5] / 32 : 0, d0 = droite ? 1 + q[4] / 32 : 1, d1 = droite ? 1 + q[5] / 32 : 1;
+			double[][] uv = moulure((int) q[6], 0, 1, 1, 0);
+			g.quad(v(a0, y0, z0), v(d0, y0, z0), v(d1, y1, z1), v(a1, y1, z1), m, uv, v(0, z0 - z1, y1 - y0));
+			if (gauche) g.quad(v(a0, y0, 0), v(a0, y0, z0), v(a1, y1, z1), v(a1, y1, 0), m, uv, v(y0 - y1, a1 - a0, 0));
+			if (droite) g.quad(v(d0, y0, z0), v(d0, y0, 0), v(d1, y1, 0), v(d1, y1, z1), m, uv, v(y1 - y0, d0 - d1, 0));
+			g.nuance = 0.6f;
+			g.sol(a0, 0, d0, z0, y0, P, false);
+			g.nuance = 1;
+		}
+		double[] q = b[b.length - 1];
+		g.sol(gauche ? -q[5] / 32 : 0, 0, droite ? 1 + q[5] / 32 : 1, q[3] / 32, y + q[1] / 32, P, true);
 	}
 
 	private static void cheminee(Geo g, int[] a) {
 		int l = a[0] * 32, m = Toiles.carreau("cheminee_" + a[0], (2 - a[2]) * a[0] + a[1]);
 		for (int x : new int[] {0, l - 32}) {
 			pave(g, a, m, x, x + 32, 0, 12, 10, true);
-			pave(g, a, m, x + 3, x + 29, 12, 62, 7, true);
-			pave(g, a, m, x + 2, x + 30, 62, 96, 11, true);
+			pave(g, a, m, x + 3, x + 29, 12, 96, 7, true);
 		}
 		pave(g, a, m, 32, l - 32, 64, 96, 4, true);
-		pave(g, a, m, -1, l + 1, 96, 99, 13, false);
-		pave(g, a, m, -3, l + 3, 99, 103, 17, false);
-		pave(g, a, m, -6, l + 6, 103, 108, 22, false);
+		if (a[2] == 2) {
+			if (a[1] == 0) console(g, m, 6 / 32.0);
+			if (a[1] == a[0] - 1) console(g, m, 6 / 32.0);
+			tablette(g, 1, a[1] == 0, a[1] == a[0] - 1);
+		}
+		// un cadre de pierre autour du feu
+		if (a[2] < 2) {
+			pave(g, a, F, 32, 38, 2, 64, 2.6, false);
+			pave(g, a, F, l - 38, l - 32, 2, 64, 2.6, false);
+			pave(g, a, F, 38, l - 38, 58, 64, 2.6, false);
+		}
 		if (a[1] > 0 && a[1] < a[0] - 1 && a[2] < 2 && a[3] == 1) {
 			// fond noirci tant que le mur est la ; sans lui, le foyer s'ouvre sur ce qu'on batit derriere
-			g.nuance = 0.12f;
-			g.plan(0, 0, 1, 1, 0.01, P);
+			g.nuance = 0.2f;
+			g.plan(0, 0, 1, 1, 0.01, F);
 			g.nuance = 1;
 		}
 		if (a[2] == 0) {
@@ -798,9 +865,10 @@ public final class Lot2 {
 			}
 			case CHEMINEE_K_JAMBAGE -> pave(g, c, a[6] == 1 ? Toiles.carreau("cheminee_milieu", 0) : Toiles.carreau("cheminee_5", 5), 35, 61, -1, 33, 7, true);
 			case CHEMINEE_K_TETE -> {
-				pave(g, c, Toiles.carreau("cheminee_5", 0), 34, 62, 0, 32, 11, true);
+				pave(g, c, Toiles.carreau("cheminee_5", 0), 35, 61, 0, 32, 7, true);
+				console(g, Toiles.carreau("cheminee_5", 0), 6 / 32.0);
 				g.nuance = 0.6f;
-				g.sol(2 / 32.0, 0, 30 / 32.0, 11 / 32.0, 0, P, false);
+				g.sol(3 / 32.0, 0, 29 / 32.0, 7 / 32.0, 0, P, false);
 				g.nuance = 1;
 			}
 			case CHEMINEE_K_LINTEAU, CHEMINEE_K_MILIEU -> {
@@ -813,16 +881,20 @@ public final class Lot2 {
 				g.nuance = 1;
 			}
 			case CHEMINEE_K_TABLETTE -> {
-				double[][] b = {{0, 3, 13, 1}, {3, 7, 17, 3}, {7, 12, 22, 6}};
-				for (double[] q : b) corps(g, a[0] == 1 ? 0 : -q[3] / 32, q[0] / 32, a[1] == 1 ? 1 : 1 + q[3] / 32, q[1] / 32, q[2] / 32, q[0] == 0 ? LISTEL : TAILLOIR);
+				tablette(g, 0, a[0] == 0, a[1] == 0);
 			}
 			default -> {
 				if (a[2] == 1) {
-					g.nuance = 0.12f;
-					g.plan(a[4] == 1 ? -0.25 : 0, 0, a[5] == 1 ? 1.25 : 1, 1, 0.01, P);
+					g.nuance = 0.2f;
+					g.plan(a[4] == 1 ? -0.25 : 0, 0, a[5] == 1 ? 1.25 : 1, 1, 0.01, F);
 					g.nuance = 1;
 				}
 				if (a[3] == 0) g.boite(0, 0, 0, 1, 0.07, 1, F);
+				// un cadre de pierre autour du feu, contre les jambages et sous le linteau
+				double z = 2.6 / 32, h = a[6] == 1 ? 1 : 26 / 32.0;
+				if (a[4] == 1) g.boite(-3 / 32.0, 0, 0, 3 / 32.0, h, z, F);
+				if (a[5] == 1) g.boite(29 / 32.0, 0, 0, 35 / 32.0, h, z, F);
+				if (a[6] == 0) g.boite(a[4] == 1 ? -3 / 32.0 : 0, h, 0, a[5] == 1 ? 35 / 32.0 : 1, 1, z, F);
 			}
 		}
 	}

@@ -38,6 +38,7 @@ public class CapturesClient implements FabricClientGameTest {
 				bibliotheque(monde);
 				bureau(monde);
 				unie(monde);
+				suite(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -68,6 +69,12 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "t3-lampes", 3625, SOL + .5, 2.9, 180, 8);
 			photo(jeu, solo, "t4-cadres", 3626, SOL + 1.2, 6.5, 180, 0);
 			photo(jeu, solo, "t7-blocs", 3612, SOL + .6, 5.2, 180, 2);
+			photo(jeu, solo, "u1-livres", 3664.6, SOL + .5, 3.6, 180, 14);
+			photo(jeu, solo, "u2-vitrines", 3672.6, SOL + .3, 4.4, 180, 2);
+			photo(jeu, solo, "u3-cheminee", 3681, SOL + .3, 5.2, 180, 2);
+			photo(jeu, solo, "u4-biblio", 3688, SOL + .9, 2.6, 160, 14);
+			photo(jeu, solo, "u5-biblio", 3688.5, SOL + .5, 5.4, 180, 0);
+			photo(jeu, solo, "u6-decor", 3668.4, SOL + .5, 2.6, 180, 16);
 			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.0, 5.0, 176, 32);
 			photo(jeu, solo, "r1-ranges", 3417.5, SOL + 0.3, 14.4, 0, 4);
 			photo(jeu, solo, "r2-ranges", 3421.5, SOL + 0.3, 14.4, 0, 4);
@@ -84,6 +91,8 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "q0-lampes", 3416.5, SOL + .6, 2.4, 180, 14);
+			photo(jeu, solo, "u7-nuit", 3681, SOL + .3, 5.2, 180, 2);
+			photo(jeu, solo, "u8-nuit", 3694.6, SOL + .5, 3.2, 180, 12);
 			photo(jeu, solo, "t5-nuit", 3603.6, SOL + .4, 4.9, 180, 3);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
@@ -322,6 +331,57 @@ public class CapturesClient implements FabricClientGameTest {
 		for (int i = 0; i < 3; i++) objet(monde, mur[i], o + 31 + i, 2, 0, s);
 	}
 
+	/** Livres, vitrines, cheminee, lampes : ce que la 0.28 change. */
+	private static void suite(ServerLevel monde) {
+		int o = 3660;
+		Direction n = Direction.NORTH, s = Direction.SOUTH;
+		BlockState bois = bloc("brun_cire_lambris").defaultBlockState(), papier = bloc("papier_ovale_vert").defaultBlockState(), table = bloc("parquet_brun").defaultBlockState();
+		for (int x = -1; x < 40; x++) {
+			for (int z = -1; z < 9; z++) poser(monde, o + x, SOL - 1, z, table);
+			for (int y = 0; y < 5; y++) poser(monde, o + x, SOL + y, -1, y < 2 ? bois : papier);
+		}
+		for (int x = 1; x < 11; x++) poser(monde, o + x, SOL, 0, table);
+		// une rangee de trois blocs, une ligne de livres seuls devant ; des piles de toutes les hauteurs
+		for (int x = 1; x < 4; x++) petits(monde, o + x, 1, 0, "livres_alignes", 8, 4, 0);
+		petits(monde, o + 1, 1, 0, "livre_cuir", 4, 12, 1, "livre_vert", 12, 12, 15, "livre_noir", 12, 12, 1);
+		petits(monde, o + 2, 1, 0, "livres_travers", 8, 12, 0);
+		petits(monde, o + 3, 1, 0, "livre_debout", 4, 12, 0, "livre_debout_vert", 7, 12, 0, "livre_debout_rouge", 10, 12, 0);
+		for (int k = 1; k < 5; k++) for (int i = 0; i < k + (k == 4 ? 2 : 0); i++) petits(monde, o + 3 + k, 1, 0, "livres_pile_1", 8, 8, 0);
+		petits(monde, o + 8, 1, 0, "vase_bleu", 8, 8, 0, "bouquet", 8, 8, 0);
+		petits(monde, o + 9, 1, 0, "theiere", 5, 8, 2, "tasse", 12, 9, 6);
+		petits(monde, o + 10, 1, 0, "casque_plume", 8, 8, 0);
+		// vitrines : avec et sans tablette
+		String[] v = {"vitrine", "vitrine_haute", "vitrine_ogivale", "vitrine_ogivale_haute", "vitrine_plate"};
+		for (int i = 0; i < 5; i++) {
+			objet(monde, v[i], o + 11 + i, 0, 0, s);
+			if (i == 0 || i == 2 || i == 4) ((fr.ateliers1896.meubles.Meuble) bloc(v[i])).garnir(monde, new BlockPos(o + 11 + i, SOL, 0), 5);
+			else {
+				fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(v[i]);
+				net.minecraft.world.phys.Vec3 oeil = new net.minecraft.world.phys.Vec3(o + 11.5 + i, SOL + 1.6, 2);
+				String non = m.ranger(monde, new BlockPos(o + 11 + i, SOL, 0), fr.ateliers1896.meubles.CompositionEntite.petit("urne_ivoire"), oeil, new net.minecraft.world.phys.Vec3(o + 11.5 + i, SOL + .75, .5).subtract(oeil).normalize(), 8);
+				if (non != null) Ateliers1896.JOURNAL.warn("Range urne dans {} : {}", v[i], non);
+			}
+		}
+		// cheminee, deux appliques
+		BlockState[] brun = fini("cheminee_k_pied_brun");
+		for (int x : new int[] {o + 18, o + 22}) {
+			poserSur(monde, Piece.CHEMINEE_K_PIED, x, 0, 0, s, brun, 0);
+			poserSur(monde, Piece.CHEMINEE_K_JAMBAGE, x, 1, 0, s, brun, 0);
+			poserSur(monde, Piece.CHEMINEE_K_TETE, x, 2, 0, s, brun, 0);
+		}
+		for (int x = o + 19; x < o + 22; x++) {
+			for (int y = 0; y < 2; y++) poserSur(monde, Piece.CHEMINEE_K_FOYER, x, y, 0, s, brun, 0);
+			poserSur(monde, x == o + 20 ? Piece.CHEMINEE_K_MILIEU : Piece.CHEMINEE_K_LINTEAU, x, 2, 0, s, brun, 0);
+		}
+		for (int x = o + 18; x < o + 23; x++) poserSur(monde, Piece.CHEMINEE_K_TABLETTE, x, 3, 0, s, brun, 0);
+		for (int x : new int[] {o + 17, o + 23}) objet(monde, "bougies_deux", x, 2, 0, s);
+		for (int x = 26; x < 31; x++) for (int y = 0; y < 4; y++) piece(monde, x < 29 ? Piece.BIBLIO_MELE : Piece.BIBLIO_CUIR, o + x, y, 0, n, fini("biblio_mele_brun_sobre"));
+		for (int x = 32; x < 38; x++) poser(monde, o + x, SOL, 0, table);
+		String[] l = {"chandelle", "lampe_plissee", "lampe_vitrail", "chandelier_cinq", "lampe_notaire"};
+		for (int i = 0; i < 5; i++) petits(monde, o + 32 + i, 1, 0, l[i], 8, 8, 0);
+		for (int i = 0; i < 3; i++) objet(monde, new String[] {"bougie_murale", "applique_tulipe", "bougies_trois"}[i], o + 33 + i, 3, 0, s);
+	}
+
 	/** Piece de reference : le bureau d'un professeur, neuf blocs sur sept. */
 	private static void bureau(ServerLevel monde) {
 		int o = 3400;
@@ -381,7 +441,7 @@ public class CapturesClient implements FabricClientGameTest {
 			int x = o + 16 + 2 * i, z = 17;
 			objet(monde, ou[i], x, 0, z, n);
 			fr.ateliers1896.meubles.Meuble m = (fr.ateliers1896.meubles.Meuble) bloc(ou[i]);
-			String[] quoi = {"livre_vert", "tasse", "fiole_bleue", "livres_travers", "encrier", "fiole_ambre", "theiere", "mineral", "livre_ferme", "chouette"};
+			String[] quoi = {"livre_vert", "tasse", "fiole_bleue", "livres_travers", "encrier", "fiole_ambre", "theiere", "coffret_bijoux", "livre_ferme", "globe_leger"};
 			int k = 0;
 			for (fr.ateliers1896.meubles.Meubles.Modele a : m.modeles(monde.getBlockState(new BlockPos(x, SOL, z)))) if (a.rayons != null) for (float[] r : a.rayons) for (int j = 0; j < 3; j++) {
 				net.minecraft.world.phys.Vec3 oeil = new net.minecraft.world.phys.Vec3(x + .5, SOL + a.place[1] + (r[2] + r[3] * .7) / 16, z - 1.5), but = new net.minecraft.world.phys.Vec3(x + (r[0] + (r[1] - r[0]) * (j + .5) / 3) / 16, SOL + a.place[1] + r[2] / 16, z + (r[4] + r[5]) / 32);

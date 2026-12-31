@@ -10,7 +10,7 @@ CAT=[('chandelle', 'Chandelle à main', 11),
  ('lettres', 'Lettres et cachet de cire', 0),
  ('livre_ouvert', 'Livre ouvert', 0),
  ('lunettes', 'Lunettes', 0),
- ('livre_cuir', 'Livre de cuir doré', 0),
+ ('livre_cuir', 'Livre', 0),
  ('livre_vert', 'Livre vert doré', 0),
  ('livre_rouge', 'Livre rouge doré', 0),
  ('livres_travers', 'Livres en travers', 0),
@@ -39,5 +39,5 @@ SETS=[('Livres', 'ga_livres_0 ga_livres_1 ga_livres_2 ga_livres_3 ga_livres_4 ga
  ('Vaisselle', 'ga_assiettes ga_assiette ga_assiette ga_soupiere tasse tasse theiere ga_assiettes'),
  ('Fioles', 'fiole_verte fiole_ambre fiole_bleue fiole_verte fiole_ambre mortier fiole_bleue'),
  ('Linge', 'ga_linge_0 ga_linge_1 ga_linge_2 ga_linge_0 ga_panier'),
- ('Curiosités', 'mineral chouette globe_leger voilier coffret_bijoux ga_livres_1 cadre_photo fiole_ambre livres_travers mineral'),
- ('Un peu de tout', 'ga_livres_1 ga_livres_3 coffret_bijoux ga_livres_2 violette livres_travers cadre_photo ga_panier fiole_verte ga_livres_0 rouleaux chouette')]
+ ('Curiosités', 'globe_leger voilier coffret_bijoux ga_livres_1 cadre_photo fiole_ambre livres_travers violette'),
+ ('Un peu de tout', 'ga_livres_1 ga_livres_3 coffret_bijoux ga_livres_2 violette livres_travers cadre_photo ga_panier fiole_verte ga_livres_0 rouleaux')]

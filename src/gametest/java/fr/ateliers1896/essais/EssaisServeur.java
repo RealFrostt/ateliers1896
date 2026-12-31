@@ -341,6 +341,42 @@ public class EssaisServeur {
 			verifier(co.objets().size() == i, "petit objet pas retire");
 		}
 		for (int i = 0; i < 2; i++) monde.setBlock(o.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// piles de livres : un clic de plus la fait grandir, puis elle continue dans le bloc du dessus
+		BlockPos h = o.above();
+		for (int i = 1; i <= 6; i++) {
+			String non = fr.ateliers1896.meubles.Composition.ajouter(monde, h, fr.ateliers1896.meubles.CompositionEntite.petit("livres_pile_1"), .5, .5, 0);
+			fr.ateliers1896.meubles.CompositionEntite bas = (fr.ateliers1896.meubles.CompositionEntite) monde.getBlockEntity(h);
+			verifier(non == null && bas.objets().size() == 1 && bas.objets().getFirst().desc().niveau == Math.min(i, 4), "pile de livres, " + i + " : " + non);
+		}
+		verifier(monde.getBlockEntity(h.above()) instanceof fr.ateliers1896.meubles.CompositionEntite v && v.objets().size() == 1 && v.objets().getFirst().desc().niveau == 2 && Math.abs(v.objets().getFirst().y()) < .01f, "pile de livres : ne continue pas au-dessus");
+		for (int i = 0; i < 2; i++) monde.setBlock(h.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// un bouquet va dans le vase ; une rangee se cale dans le bloc
+		for (String q : new String[] {"vase_bleu", "bouquet"}) verifier(fr.ateliers1896.meubles.Composition.ajouter(monde, h, fr.ateliers1896.meubles.CompositionEntite.petit(q), .4, .6, 3) == null, q + " refuse");
+		fr.ateliers1896.meubles.CompositionEntite va = (fr.ateliers1896.meubles.CompositionEntite) monde.getBlockEntity(h);
+		verifier(va.objets().get(0).x() == va.objets().get(1).x() && Math.abs(va.objets().get(1).y() - 11 / 16f) < .01f, "bouquet hors du vase, " + va.objets());
+		monde.setBlock(h, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		verifier(fr.ateliers1896.meubles.Composition.ajouter(monde, h, fr.ateliers1896.meubles.CompositionEntite.petit("livres_alignes"), .2, .3, 1) == null, "rangee refusee");
+		verifier(fr.ateliers1896.meubles.Composition.ajouter(monde, h, fr.ateliers1896.meubles.CompositionEntite.petit("livre_cuir"), .5, .8, 0) == null, "livre devant la rangee refuse");
+		fr.ateliers1896.meubles.CompositionEntite ra = (fr.ateliers1896.meubles.CompositionEntite) monde.getBlockEntity(h);
+		verifier(ra.objets().getFirst().x() == .5f && (ra.objets().getFirst().tour() & 15) == 0 && ra.objets().size() == 2, "rangee de travers, " + ra.objets());
+		// equerre : tous les livres du groupe, puis retour au premier ; pincette : un pixel, un seizieme de tour, l'autre objet ne bouge pas
+		java.util.List<String> gr = fr.ateliers1896.meubles.Meubles.groupe("livre_cuir");
+		for (int i = 1; i <= gr.size(); i++) {
+			fr.ateliers1896.meubles.Composition.suivant(monde, h, new java.util.ArrayList<>(ra.objets()), 1, 1);
+			verifier(ra.objets().get(1).desc().id.equals(gr.get(i % gr.size())), "equerre : " + ra.objets().get(1).desc().id);
+		}
+		fr.ateliers1896.meubles.CompositionEntite.Objet av = ra.objets().get(1), re = ra.objets().getFirst();
+		for (int i : new int[] {0, 3, 4, 7}) {
+			fr.ateliers1896.meubles.CompositionEntite.Objet ap = fr.ateliers1896.meubles.Pincette.bouger(monde, h, av, Direction.NORTH, i);
+			float dx = ap.x() - av.x(), dy = ap.y() - av.y(), dz = ap.z() - av.z();
+			verifier(Math.abs(dx - (i == 3 ? 1 / 16f : 0)) < 1e-4 && Math.abs(dy - (i == 4 ? 1 / 16f : 0)) < 1e-4 && Math.abs(dz + (i == 0 ? 1 / 16f : 0)) < 1e-4 && ap.tour() - av.tour() == (i == 7 ? 1 : 0), "pincette " + i + " : " + av + " -> " + ap);
+			av = ap;
+		}
+		verifier(ra.objets().getFirst().equals(re) && ra.objets().get(1).equals(av), "pincette : l'autre objet a bouge");
+		for (int i = 0; i < 2; i++) monde.setBlock(o.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		// chaque modele d'un groupe existe, un seul par groupe dans l'inventaire (sauf les vitrines), et toute variante a son dessin
+		for (java.util.List<String> q : fr.ateliers1896.meubles.Meubles.TOUS.groupes) for (String i : q) verifier(bloc(i) instanceof fr.ateliers1896.meubles.Meuble m && (m.desc.cache == 1) == (!i.startsWith("vitrine") && !i.equals(q.getFirst())), "groupe : " + i);
+		for (fr.ateliers1896.meubles.Meubles.Desc q : fr.ateliers1896.meubles.Meubles.TOUS.meubles) verifier(q.variantes < 2 || q.modeles.length == q.variantes, q.id + " : variantes");
 		// canape de trois, teint d'un coup a l'equerre
 		fr.ateliers1896.meubles.Meuble c = (fr.ateliers1896.meubles.Meuble) bloc("canape_sculpte");
 		for (int x = 0; x < 3; x++) monde.setBlock(o.offset(x - 1, 0, 0), c.defaultBlockState(), Block.UPDATE_ALL);

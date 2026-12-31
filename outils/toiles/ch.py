@@ -1,8 +1,10 @@
 from v2 import *
 import v2
+from tons import RT
 W,H=160,96
 yy,xx=np.mgrid[:H,:W];x=xx+.5;Y=H-yy-.5
-def dessine(n=3):
+# premier dessin : co2.py y prend encore ses ornements
+def premier(n=3):
     """n : blocs d'ouverture. renvoie ombre neutre + parties (0 bois, 1 fond, 2 sculpture)"""
     W=(n+2)*32;yy,xx=np.mgrid[:H,:W];x=xx+.5;Y=H-yy-.5;k=np.ones((H,W));p=np.zeros((H,W),int)
     def cadre(x0,x1,y0,y1,fond=True):
@@ -51,8 +53,40 @@ def dessine(n=3):
                 L+=[f(spir(6.6,-1.6,5.6,pi*.95,1.45,-1)),f(bez((1.0,-1.6),(1.0,-5),(1.6,-7),(0,-9),8)),f(bez((1.4,2.5),(3,6),(6,8.2),(12.2,7.6),10)),f([(12.2,7.6),(12.6,5.4),(11.2,5.0)])]
             traits(L,z,.95);m=(np.abs(x-cx)<2.6*np.sin(pi*np.clip((Y-cy+2)/10.5,0,1))**.8)&(Y>cy-2)&(Y<cy+8.5);k=np.where(m,np.where(x<cx,1.5,.98),k);p[m]=2
     return k,p
+def dessine(n=3):
+    """n : blocs d'ouverture. Tons du parquet, memes moulures que les lambris et les bibliotheques.
+    renvoie clarte, parties (0 bois, 1 fond, 2 dorure), fil couche"""
+    W=(n+2)*32;yy,xx=np.mgrid[:H,:W];x=xx+.5;Y=H-yy-.5;k=np.ones((H,W));p=np.zeros((H,W),int);hz=np.zeros((H,W),bool);fl=lambda a:np.floor(a).astype(int)
+    def pan(x0,x1,y0,y1):
+        nonlocal k
+        z=(x>x0)&(x<x1)&(Y>y0)&(Y<y1);D=np.stack([y1-Y,x-x0,x1-x,Y-y0]);d=np.floor(D.min(0));q=D.argmin(0);c=lambda *t:RT[np.array(t)][q]
+        for n_,t in((0,(7,6,4,3)),(1,(1,2,6,7)),(2,(1,2,4,5)),(3,(4,4,4,4)),(4,(6,5,3,3))): k=np.where(z&(d==n_),c(*t),k)
+        k=np.where(z&(d>4),1.,k);p[z&(d>1)]=1;return z&(d>4)
+    def filets(z,L):
+        nonlocal k
+        for y,t in L: k=np.where(z&(fl(Y)==y),RT[t],k)
+    def losange(cx,cy,or_):
+        """table en losange, un bouton au milieu ; dore sur la travee du centre"""
+        nonlocal k
+        a,b=x-cx,Y-cy;q=np.abs(a)*.62+np.abs(b);z=q<6;k=np.where(z,np.where(q>=5,np.where(b>0,RT[7],RT[2]),np.where(q>=4,np.where(b>0,RT[2],RT[7]),RT[5])),k);p[z]=0
+        e=np.hypot(a,b)<1.8;k=np.where(e,np.where(b-a>0,RT[8],RT[4]),k)
+        if or_: p[e]=2;k=np.where(e,np.where(b-a>0,1.3,.85),k)
+    # ---- jambages : socle, fut a table moulee, console, sommier
+    for x0 in(0,W-32):
+        u=x-x0;I=(u>0)&(u<32);s=I&(Y<12);hz|=s;filets(s,((0,2),(1,3),(2,4),(8,4),(9,2),(10,7),(11,6)))
+        f=I&(u>3)&(u<29)&(Y>=12);k=np.where(f&(u<4),RT[7],k);k=np.where(f&(u>28),RT[2],k);filets(f,((12,2),(13,4),(61,3),(62,2),(63,7),(64,6)))
+        pan(x0+7,x0+25,16.,59.)
+        # console : deux enroulements lisses, trois joncs entre deux
+        c=I&(u>6)&(u<26)&(Y>65)&(Y<92);v=fl(u-6);j=np.array([7,5,2,6,7,5,3,2,6,7,5,3,2,6,7,5,3,2,5,2]);k=np.where(c,RT[j[np.clip(v,0,19)]],k);p[c]=0
+        filets(c,((65,2),(66,6),(67,7),(68,4),(69,2),(88,2),(89,7),(90,6),(91,4)))
+    # ---- frise
+    F=(x>32)&(x<W-32)&(Y>64);hz|=F;filets(F,((64,2),(65,6),(66,7),(67,4),(68,2),(92,2),(93,6),(94,4),(95,2)))
+    for i in range(n):
+        a=32+32*i;pan(a+3,a+29,70.,91.);cx,cy=a+16,80.5
+        losange(cx,cy,i==n//2 and n%2==1)
+    return k,p,hz
 def compose(n,mat):
-    k,p=dessine(n);h,w=k.shape;y,x_=np.mgrid[:h,:w];t=[T_(m or mat[0]) for m in mat];A=[q[y%q.shape[0],x_%q.shape[1]] for q in t];hz=((p==0)&((y>=84)|((x_>=32)&(x_<w-32))|(y<4)|((y>31)&(y<37))))[...,None];q=t[0];A[0]=np.where(hz,q[x_%q.shape[1],y%q.shape[0]],A[0])
+    k,p,hz_=dessine(n);h,w=k.shape;y,x_=np.mgrid[:h,:w];t=[T_(m or mat[0]) for m in mat];A=[q[y%q.shape[0],x_%q.shape[1]] for q in t];hz=((p==0)&((y>=84)|((x_>=32)&(x_<w-32))|(y<4)|((y>31)&(y<37))))[...,None];q=t[0];A[0]=np.where(hz,q[x_%q.shape[1],y%q.shape[0]],A[0])
     return np.where((p==1)[...,None],A[1],np.where((p==2)[...,None],A[2],A[0]))*k[...,None]
 def face(g,nm,x0,y0,a,b,c,d,z):                                       # morceau d'image pose a la profondeur z, en pixels
     q=lambda i,j:(x0+i/32,y0+j/32,z/32);g.quad(q(a,d),q(b,d),q(b,c),q(a,c),nm,[(a/32,(96-d)/32),(b/32,(96-d)/32),(b/32,(96-c)/32),(a/32,(96-c)/32)])

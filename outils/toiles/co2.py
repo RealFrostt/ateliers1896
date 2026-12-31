@@ -1,6 +1,6 @@
 from pf import *
 import ch
-kc,pc=ch.dessine(3)
+kc,pc=ch.premier(3)
 from tons import RT,accorde
 def motif(mo,h):
     """une cellule de 32 px, symetrique : elle se repete et retombe juste a chaque angle"""

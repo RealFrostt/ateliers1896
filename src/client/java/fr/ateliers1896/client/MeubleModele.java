@@ -47,6 +47,11 @@ public class MeubleModele implements BlockStateModel {
 			int ouvert = d.joint == 0 ? 0 : nom.contains("_milieu") ? 3 : nom.contains("_gauche") ? 1 : nom.contains("_droite") ? 2 : 0;
 			r.ombre((ouvert & 1) == 1 ? -0.5f - cote : d.boite[0] - 0.5f - cote, d.boite[2] - 0.5f + fond, (ouvert & 2) == 2 ? 0.5f - cote : d.boite[3] - 0.5f - cote, d.boite[5] - 0.5f + fond, ouvert, pos.getX() * 3 + pos.getZ() * 5, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
 		}
+		if (Traceur.luit(d)) {
+			Direction derriere = etat.getValue(Meuble.FACE).getOpposite();
+			if (d.sorte.equals("objet") && !vue.getBlockState(pos.below()).isAir()) r.lueur(-cote, fond, 0.5f, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
+			else if (d.sorte.equals("mur") && !vue.getBlockState(pos.relative(derriere)).isAir()) r.lueurMur(-cote, d.boite[4] - 0.2f, 0.62f, tour, 0.5f, 0, 0.5f);
+		}
 		r.fond = 0.8f;
 		for (Meubles.Modele m : l) {
 			r.tracer(m.nom, teintes, 0, m.place[0] - 0.5f - cote, m.place[1], m.place[2] - 0.5f + fond, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
@@ -58,7 +63,7 @@ public class MeubleModele implements BlockStateModel {
 		for (CompositionEntite.Objet o : n.objets()) {
 			int[] t = new int[o.desc().matieres.length];
 			for (int i = 0; i < t.length; i++) t[i] = o.desc().teinte(i);
-			for (Meubles.Modele m : o.desc().modeles) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f - cote, o.y(), o.z() - 0.5f + fond, tour, 0.5f, 0, 0.5f);
+			for (Meubles.Modele m : o.modeles()) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f - cote, o.y(), o.z() - 0.5f + fond, tour, 0.5f, 0, 0.5f);
 		}
 	}
 

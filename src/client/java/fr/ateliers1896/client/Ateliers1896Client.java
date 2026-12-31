@@ -31,6 +31,7 @@ public class Ateliers1896Client implements ClientModInitializer {
 		ModelLoadingPlugin.register(c -> c.modifyBlockModelAfterBake().register((modele, q) -> BuiltInRegistries.BLOCK.getKey(q.state().getBlock()).getNamespace().equals(Ateliers1896.ID) && !(modele instanceof MeubleModele) && !(modele instanceof CompositionModele) ? etale(modele, q.state()) : modele));
 		UnbakedModelDeserializer.register(Ateliers1896.id("piece"), ObjetModele.LECTEUR);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> Composeur.envoyer());
+		ClientTickEvents.END_CLIENT_TICK.register(PincetteClavier::suivre);
 		Compas.menu = () -> Minecraft.getInstance().setScreen(new MenuCompas());
 		Ateliers1896.TEINTES.forEach((bloc, teinte) -> ColorProviderRegistry.BLOCK.register((etat, monde, pos, indice) -> teinte, bloc));
 		for (Block bloc : Ateliers1896.BLOCS) {

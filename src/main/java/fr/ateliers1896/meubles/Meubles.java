@@ -26,7 +26,7 @@ public final class Meubles {
 	private static final int COTE = 1024;
 
 	/** m : numero de matiere. p : quatre points en blocs, avant du meuble au nord. uv : dans la planche, de 0 a 1. */
-	public record Face(int m, int planche, boolean double_, boolean ombre, boolean dos, boolean lueur, float[] p, float[] uv) {
+	public record Face(int m, int planche, boolean double_, boolean ombre, boolean dos, boolean lueur, boolean vitre, float[] p, float[] uv) {
 	}
 
 	public static class Modele {
@@ -63,6 +63,8 @@ public final class Meubles {
 		public float avance;
 		/** garni : a des etageres ouvertes. empile : on peut poser un objet dessus. */
 		public int garni, empile;
+		/** cache : ne se propose plus dans l'inventaire. variantes : dessins au choix du hasard. niveau : pile de livres, en quarts de bloc. */
+		public int cache, variantes, niveau;
 		/** Encombrement en blocs : deux coins. */
 		public float[] boite;
 		/** Cases occupees, la premiere porte le meuble. */
@@ -80,7 +82,7 @@ public final class Meubles {
 
 		/** Se pose librement, a plusieurs dans le meme bloc. */
 		public boolean petit() {
-			return pose == 1 && cases.length == 1 && joint == 0 && !pile() && !sorte.equals("mur") && vase == 0 && fleurs == 0;
+			return pose == 1 && cases.length == 1 && (joint == 0 || variantes > 0) && !pile() && !sorte.equals("mur");
 		}
 
 		/** L'etat garde sa place dans l'ensemble. */
@@ -109,6 +111,8 @@ public final class Meubles {
 		public int planches;
 		public List<Desc> meubles;
 		public List<Assortiment> contenus;
+		/** Modeles entre lesquels passe l'equerre ; le premier est dans l'inventaire. */
+		public List<List<String>> groupes;
 	}
 
 	public static final Fichier TOUS;
@@ -128,7 +132,7 @@ public final class Meubles {
 					float[] p = new float[12], uv = new float[8];
 					for (int j = 0; j < 12; j++) p[j] = d.readFloat();
 					for (int j = 0; j < 8; j++) uv[j] = d.readFloat();
-					f[k] = new Face(m, planche, (g & 1) != 0, (g & 2) != 0, (g & 4) != 0, (g & 8) != 0, p, uv);
+					f[k] = new Face(m, planche, (g & 1) != 0, (g & 2) != 0, (g & 4) != 0, (g & 8) != 0, (g & 16) != 0, p, uv);
 				}
 				FACES.put(new String(nom, StandardCharsets.UTF_8), f);
 			}
@@ -138,6 +142,18 @@ public final class Meubles {
 	}
 
 	private Meubles() {
+	}
+
+	/** Les modeles d'un meme objet, ou null. */
+	public static List<String> groupe(String id) {
+		for (List<String> g : TOUS.groupes) if (g.contains(id)) return g;
+		return null;
+	}
+
+	/** La pile de livres de cette hauteur, en quarts de bloc. */
+	public static Desc pile(int niveau) {
+		for (Desc d : TOUS.meubles) if (d.niveau == niveau) return d;
+		throw new IllegalArgumentException("pile " + niveau);
 	}
 
 	public static Face[] faces(String modele) {
@@ -162,7 +178,7 @@ public final class Meubles {
 	public static double[] toucher(String modele, double[] o, double[] d) {
 		double loin = Double.POSITIVE_INFINITY;
 		int m = -1;
-		for (Face f : faces(modele)) for (int t = 0; t < 2; t++) {
+		for (Face f : faces(modele)) for (int t = 0; t < 2 && !f.vitre; t++) {
 			int a = 0, b = t + 1, c = t + 2;
 			float[] p = f.p;
 			double ux = p[3 * b] - p[0], uy = p[3 * b + 1] - p[1], uz = p[3 * b + 2] - p[2], vx = p[3 * c] - p[0], vy = p[3 * c + 1] - p[1], vz = p[3 * c + 2] - p[2];
