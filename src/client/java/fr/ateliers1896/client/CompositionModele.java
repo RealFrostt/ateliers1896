@@ -36,9 +36,10 @@ public class CompositionModele implements BlockStateModel {
 		for (Object x : l) if (x instanceof CompositionEntite.Objet o) {
 			int[] t = new int[o.desc().matieres.length];
 			for (int i = 0; i < t.length; i++) t[i] = o.desc().teinte(i);
-			if (o.y() < 0.001f) {
-				float w = o.demi(true), p = o.demi(false);
-				r.ombre(o.x() - 0.5f - w, o.z() - 0.5f - p, o.x() - 0.5f + w, o.z() - 0.5f + p, 0.05f, 0, 0.5f, Composition.quarts(etat), 0.5f, appui, 0.5f);
+			// un papier, une loupe : trop plats pour une ombre
+			if (o.y() < 0.001f && o.desc().boite[4] > 0.08f) {
+				float[] b = o.desc().boite;
+				r.ombre((b[3] - b[0]) / 2 + 0.05f, (b[5] - b[2]) / 2 + 0.05f, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f, o.z() - 0.5f, l.indexOf(o), Composition.quarts(etat), 0.5f, appui, 0.5f);
 			}
 			for (var m : o.desc().modeles) r.objet(m.nom, t, (float) (o.tour() * Math.PI / 8), o.x() - 0.5f, o.y(), o.z() - 0.5f, Composition.quarts(etat), 0.5f, appui, 0.5f);
 		}

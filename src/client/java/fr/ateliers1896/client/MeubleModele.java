@@ -42,12 +42,12 @@ public class MeubleModele implements BlockStateModel {
 		float[] ecart = b.decalage(vue, pos);
 		float cote = etat.getValue(Meuble.CENTRE) ? 0.5f : 0, fond = cote * d.quatre;
 		Traceur r = new Traceur(q);
-		if (!d.pile() && !d.sorte.equals("mur") && d.boite[1] < 0.05f && !d.id.startsWith("feuilles") && !vue.getBlockState(pos.below()).isAir()) {
-			boolean objet = d.sorte.equals("objet");
+		if (!d.pile() && !d.sorte.equals("mur") && d.boite[1] < 0.05f && !d.sorte.equals("objet") && !vue.getBlockState(pos.below()).isAir()) {
 			String nom = l.getFirst().nom;
 			int ouvert = d.joint == 0 ? 0 : nom.contains("_milieu") ? 3 : nom.contains("_gauche") ? 1 : nom.contains("_droite") ? 2 : 0;
-			r.ombre((ouvert & 1) == 1 ? -0.5f - cote : d.boite[0] - 0.5f - cote, d.boite[2] - 0.5f + fond, (ouvert & 2) == 2 ? 0.5f - cote : d.boite[3] - 0.5f - cote, d.boite[5] - 0.5f + fond, objet ? 0.05f : 0.16f, ouvert, objet ? 0.5f : 0.62f, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
+			r.ombre((ouvert & 1) == 1 ? -0.5f - cote : d.boite[0] - 0.5f - cote, d.boite[2] - 0.5f + fond, (ouvert & 2) == 2 ? 0.5f - cote : d.boite[3] - 0.5f - cote, d.boite[5] - 0.5f + fond, ouvert, pos.getX() * 3 + pos.getZ() * 5, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
 		}
+		r.fond = 0.8f;
 		for (Meubles.Modele m : l) {
 			r.tracer(m.nom, teintes, 0, m.place[0] - 0.5f - cote, m.place[1], m.place[2] - 0.5f + fond, tour, 0.5f + ecart[0], ecart[1], 0.5f + ecart[2]);
 			if (n.garni() == 0 || n.garni() > Meubles.TOUS.contenus.size() || m.rayons == null) continue;

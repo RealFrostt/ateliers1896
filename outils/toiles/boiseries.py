@@ -54,7 +54,7 @@ def lambris(ha,ba):
 def encadre(ga,dr,ha,ba):
     """marbre encadre : bordure du filet, fond de la matiere principale"""
     s=Dessin();s.p[:]=0;d,q,D=cadre(ga,dr,ha,ba);s.met(d<5,1.,2);s.met(d<1,cote(q,dict(h=1.24,g=1.12,d=.86,b=.76)));s.met((d>3)&(d<4),cote(q,dict(h=.74,g=.84,d=1.10,b=1.20)));s.met((d>4)&(d<5),cote(q,dict(h=.60,g=.70,d=.98,b=1.08)))
-    s.met((d>5)&(d<6),cote(q,dict(h=.52,g=.64,d=.94,b=.98)));s.met((d>6)&(d<7),cote(q,dict(h=.80,g=.86,d=.98,b=1.)));s.met((d>7)&(d<8),cote(q,dict(h=.98,g=1.,d=1.02,b=1.06)),2);return s
+    s.met((d>5)&(d<6),cote(q,dict(h=.52,g=.64,d=.94,b=.98)));s.met((d>6)&(d<7),cote(q,dict(h=.80,g=.86,d=.98,b=1.)));s.met(d>7,1.,1);s.met((d>7)&(d<8),cote(q,dict(h=.98,g=1.,d=1.02,b=1.06)),2);return s
 def plinthe():
     s=Dessin();s.p[:]=16;lignes(s,[(0,1,.62,0),(1,14,1.,0),(14,15,.80,0),(15,16,1.22,0),(16,17,1.26,0),(17,18,.70,2),(18,19,1.12,2),(19,20,.56,0),(20,22,.86,0),(22,23,.62,0),(23,24,1.12,0)]);s.p[V>24]=0;s.k[V>24]=1.;s.met((V>31),.96);return s
 def cimaise():

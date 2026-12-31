@@ -60,6 +60,8 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "o5-banquier", 3009.2, SOL + 1.9, 0.6, 180, 16);
 			photo(jeu, solo, "n8-pieds", 2722, SOL + 0.6, 14, 172, -4);
 			photo(jeu, solo, "p1-bureau", 3404.5, SOL + 2.6, 8.4, 180, 6);
+			photo(jeu, solo, "s1-boiseries", 3444, SOL + .2, 4.4, 180, 0);
+			photo(jeu, solo, "s2-boiseries", 3452, SOL + .2, 4.4, 180, 0);
 			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.0, 5.0, 176, 32);
 			photo(jeu, solo, "r1-ranges", 3417.5, SOL + 0.3, 14.4, 0, 4);
 			photo(jeu, solo, "r2-ranges", 3421.5, SOL + 0.3, 14.4, 0, 4);
@@ -76,8 +78,6 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "q0-lampes", 3416.5, SOL + .6, 2.4, 180, 14);
-			photo(jeu, solo, "s1-boiseries", 3444, SOL + .2, 4.4, 180, 0);
-			photo(jeu, solo, "s2-boiseries", 3452, SOL + .2, 4.4, 180, 0);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);

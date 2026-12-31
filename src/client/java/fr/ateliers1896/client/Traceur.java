@@ -16,6 +16,8 @@ final class Traceur {
 	private final QuadEmitter q;
 	private final TextureAtlasSprite[] planches = new TextureAtlasSprite[Meubles.TOUS.planches];
 	private final float[] p = new float[12];
+	/** Clarte des petits objets : 1 sur une table, moins au fond d'un meuble. */
+	float fond = 1;
 
 	Traceur(QuadEmitter q) {
 		this.q = q;
@@ -39,16 +41,31 @@ final class Traceur {
 	}
 
 	/**
-	 * Ombre douce posee au sol, sous un meuble ou un objet : une face transparente de plus.
-	 * x0..z1 : emprise, avant les quarts de tour, comme dans tracer. ouvert : 1 si le meuble continue en x0, 2 en x1.
+	 * Ombre douce posee au sol, sous un meuble : une face transparente de plus.
+	 * x0..z1 : emprise, avant les quarts de tour, comme dans tracer. ouvert : 1 si le meuble continue en x0, 2 en x1. rang : deux ombres qui se croisent ne sont pas a la meme hauteur.
 	 */
-	void ombre(float x0, float z0, float x1, float z1, float marge, int ouvert, float force, int quarts, float cx, float cy, float cz) {
-		if ((ouvert & 1) == 0) x0 -= marge;
-		if ((ouvert & 2) == 0) x1 += marge;
-		z0 -= marge;
-		z1 += marge;
-		float[] a = {x0, z1, x1, z1, x1, z0, x0, z0};
-		int n = ouvert == 0 ? 0 : ouvert == 3 ? 2 : 1;
+	void ombre(float x0, float z0, float x1, float z1, int ouvert, int rang, int quarts, float cx, float cy, float cz) {
+		float m = 0.16f;
+		if ((ouvert & 1) == 0) x0 -= m;
+		if ((ouvert & 2) == 0) x1 += m;
+		z0 -= m;
+		z1 += m;
+		ombre(new float[] {x0, z1, x1, z1, x1, z0, x0, z0}, ouvert == 0 ? 0 : ouvert == 3 ? 2 : 1, ouvert == 1, 0.6f, quarts, cx, cy + 0.004f + 0.0006f * (rang & 7), cz);
+	}
+
+	/** Petite ombre ronde sous un objet, tournee avec lui. l, p : demi-largeurs. */
+	void ombre(float l, float p, float angle, float x, float z, int rang, int quarts, float cx, float cy, float cz) {
+		float c = (float) Math.cos(angle), s = (float) Math.sin(angle);
+		float[] a = {-l, p, l, p, l, -p, -l, -p};
+		for (int i = 0; i < 4; i++) {
+			float u = a[2 * i], v = a[2 * i + 1];
+			a[2 * i] = u * c - v * s + x;
+			a[2 * i + 1] = u * s + v * c + z;
+		}
+		ombre(a, 3, false, 0.5f, quarts, cx, cy + 0.003f + 0.0006f * (rang & 7), cz);
+	}
+
+	private void ombre(float[] a, int image, boolean miroir, float force, int quarts, float cx, float cy, float cz) {
 		for (int i = 0; i < 4; i++) {
 			float u = a[2 * i], v = a[2 * i + 1], h = i == 1 || i == 2 ? 1 : 0;
 			for (int k = 0; k < quarts; k++) {
@@ -56,16 +73,23 @@ final class Traceur {
 				v = u;
 				u = w;
 			}
-			q.pos(i, u + cx, cy + 0.006f, v + cz);
-			q.uv(i, ouvert == 1 ? 1 - h : h, i < 2 ? 1 : 0);
+			q.pos(i, u + cx, cy, v + cz);
+			q.uv(i, miroir ? 1 - h : h, i < 2 ? 1 : 0);
 			q.color(i, (int) (255 * force) << 24);
 		}
-		q.spriteBake(Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/ombre_" + n))), MutableQuadView.BAKE_NORMALIZED);
+		q.spriteBake(Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, Ateliers1896.id("block/meubles/ombre_" + image))), MutableQuadView.BAKE_NORMALIZED);
 		q.cullFace(null);
 		q.diffuseShade(false);
 		q.ambientOcclusion(TriState.FALSE);
 		q.renderLayer(ChunkSectionLayer.TRANSLUCENT);
 		q.emit();
+	}
+
+	/** Clarte d'un petit objet : l'ombre d'orientation du jeu, adoucie. Du papier ou une plume ne tient pas les memes ombres qu'un mur. */
+	private float clarte() {
+		float ax = p[6] - p[0], ay = p[7] - p[1], az = p[8] - p[2], bx = p[9] - p[3], by = p[10] - p[4], bz = p[11] - p[5], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = x * x + y * y + z * z;
+		if (l < 1e-18f) return 1;
+		return 0.4f + 0.6f * (x * x * 0.6f + y * y * (y > 0 ? 1 : 0.5f) + z * z * 0.8f) / l;
 	}
 
 	private void tracer(String modele, int[] couleurs, float angle, boolean centre, float x, float y, float z, int quarts, float cx, float cy, float cz) {
@@ -88,6 +112,10 @@ final class Traceur {
 			int t = couleurs[f.m()];
 			// l'envers d'une face, vu par une fente : la meme matiere, dans l'ombre
 			if (f.dos()) t = t >> 1 & 0x7F7F7F;
+			if (centre && !f.lueur()) {
+				float k = fond * (f.ombre() && !f.double_() ? clarte() : 1);
+				t = (int) ((t >> 16 & 255) * k) << 16 | (int) ((t >> 8 & 255) * k) << 8 | (int) ((t & 255) * k);
+			}
 			for (int d = 0; d < (f.double_() ? 2 : 1); d++) {
 				for (int i = 0; i < 4; i++) {
 					int j = d == 0 ? i : 3 - i;
@@ -99,9 +127,9 @@ final class Traceur {
 				q.cullFace(null);
 				// la meme lumiere que les murs : ombre d'orientation, ombre des angles ; une flamme ou un abat-jour allume brille
 				boolean ombre = f.ombre() && !f.double_() && !f.lueur();
-				if (ombre) normale();
-				q.diffuseShade(ombre);
-				q.ambientOcclusion(ombre ? TriState.TRUE : TriState.FALSE);
+				if (ombre && !centre) normale();
+				q.diffuseShade(ombre && !centre);
+				q.ambientOcclusion(ombre && !centre ? TriState.TRUE : TriState.FALSE);
 				if (f.lueur()) q.emissive(true);
 				q.renderLayer(ChunkSectionLayer.CUTOUT);
 				q.emit();

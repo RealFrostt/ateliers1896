@@ -450,13 +450,14 @@ public class EssaisServeur {
 		BlockState[] m = {bois, bois, bois, bloc("verre_ambre").defaultBlockState()};
 		BlockPos a = aide.absolutePos(new BlockPos(2, 2, 2)), b = a.relative(Direction.EAST);
 		for (BlockPos p : new BlockPos[] {a, b}) PieceObjet.poser(monde, p, Direction.UP, Direction.NORTH, Piece.PANNEAU, m);
-		int unis = PieceBloc.facettes(monde, a).size();
+		java.util.function.Supplier<java.util.List<Integer>> dessin = () -> PieceBloc.facettes(monde, a).stream().map(q -> q.m()).toList();
+		java.util.List<Integer> unis = dessin.get();
 		PieceEntite e = (PieceEntite) monde.getBlockEntity(a);
 		Vec3 bord = new Vec3(a.getX() + 0.95, a.getY() + 0.5, a.getZ() + 1);
 		Peinture.regler(monde, a, e, Direction.SOUTH, bord, false);
-		verifier(PieceBloc.facettes(monde, a).size() > unis, "panneaux non separes");
+		verifier(!dessin.get().equals(unis), "panneaux non separes");
 		Peinture.regler(monde, b, (PieceEntite) monde.getBlockEntity(b), Direction.SOUTH, new Vec3(b.getX() + 0.05, b.getY() + 0.5, b.getZ() + 1), false);
-		verifier(PieceBloc.facettes(monde, a).size() == unis, "panneaux non reunis");
+		verifier(dessin.get().equals(unis), "panneaux non reunis");
 		Peinture.regler(monde, a, e, Direction.NORTH, bord, true);
 		verifier(e.donnee().cotes() == 11, "relief non retire : " + e.donnee().cotes());
 		Peinture.peindre(monde, a, new Vec3(a.getX() + 0.9, a.getY() + 0.5, a.getZ() + 4), new Vec3(0, 0, -1), or, false, true);

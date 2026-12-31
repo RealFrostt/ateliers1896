@@ -414,8 +414,8 @@ CONTENUS=[dict(nom=a,objets=[plein(n) for n in b.split()]) for a,b in po.SETS]
 pos=ranger(FILE);(S/'assets/ateliers1896/textures/block/meubles').mkdir(parents=True,exist_ok=True)
 for p in (S/'assets/ateliers1896/textures/block/meubles').glob('*.png'): p.unlink()
 # ombre au sol : bords doux, ouverte d'un ou de deux cotes entre deux modules
-for n in range(3):
-    t=(np.arange(32)+.5)/32;f=lambda x:(lambda z:z*z*(3-2*z))(np.clip(x/.24,0,1));g,d_=f(t),f(1-t);u=g*d_ if n==0 else g if n==1 else np.ones(32);a=np.zeros((32,32,4),'uint8');a[...,:3]=8;a[...,3]=np.round(255*(g*d_)[:,None]*u[None]);Image.fromarray(a).save(S/f'assets/ateliers1896/textures/block/meubles/ombre_{n}.png')
+for n in range(4):
+    t=(np.arange(32)+.5)/32;f=lambda x:(lambda z:z*z*(3-2*z))(np.clip(x/.24,0,1));g,d_=f(t),f(1-t);u=g*d_ if n==0 else g if n==1 else np.ones(32);a=np.zeros((32,32,4),'uint8');a[...,:3]=8;a[...,3]=np.round(255*((g*d_)[:,None]*u[None] if n<3 else f((1-np.hypot(*np.meshgrid(2*t-1,2*t-1)))*.6)));Image.fromarray(a).save(S/f'assets/ateliers1896/textures/block/meubles/ombre_{n}.png')
 for k,p in enumerate(planches): Image.fromarray(p).save(S/f'assets/ateliers1896/textures/block/meubles/planche_{k}.png',optimize=True)
 o=bytearray(struct.pack('>i',len(MODELES)))
 for nom,Q,_ in MODELES:

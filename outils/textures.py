@@ -91,9 +91,10 @@ def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) fo
 BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
 def fil_calme(s,clair=0.):
     """bois cire des boiseries : longues veines qui ondulent, quelques pores fins, peu de contraste. Neuf tons proches, dans la gamme des meubles"""
-    y,x=np.mgrid[:N,:N];on=(fbm(s+30,3,2,2)-.5)*26+(fbm(s+31,6,3,2)-.5)*9;large=nrm(warp(fbm(s,12,1,3),on*.5,0));v=np.sin(2*np.pi*(x/N*20+on/6.5))*.5+.5
-    fin=nrm(warp(noise(s+20,128,3),on*.5,0));por=warp(noise(s+21,128,9),on*.5,0);lent=nrm(fbm(s+50,4,2,2))
-    q=.47+clair+(large-.5)*.42+(v-.5)*.17+(fin-.5)*.17+(lent-.5)*.20;q=np.where(por>.93,q-.16,q);return np.clip(q,0,.999)
+    n=128;y,x=np.mgrid[:n,:n];fb=lambda s,a,b,o=4:fbm(s,a,b,o,n);wa=lambda a,d:a[y,(x+np.round(d).astype(int))%n]          # raccord tous les 4 blocs, comme les toiles
+    on=(fb(s+30,3,2,2)-.5)*16+(fb(s+31,6,3,2)-.5)*9;large=nrm(wa(fb(s,12,1,3),on*.5));v=np.sin(2*np.pi*(x/n*20+on/6.5))*.5+.5
+    fin=nrm(wa(noise(s+20,64,2,n),on*.5));por=wa(noise(s+21,64,7,n),on*.5);lent=nrm(fb(s+50,4,2,2))
+    q=.47+clair+(large-.5)*.42+(v-.5)*.17+(fin-.5)*.17+(lent-.5)*.20;q=np.where(por>.93,q-.16,q);return np.tile(np.clip(q,0,.999),(2,2))
 def fil(s,douceur=1.0):
     w=(fbm(s+30,3,2,2)-.5)*5
     a=warp(fbm(s,24,1,2),w,0);m=warp(fbm(s+50,64,3,2),w,0);f=warp(noise(s+20,128,5),w,0)
