@@ -52,7 +52,7 @@ public final class Toiles {
 	/** Bandes de la corniche : bas, haut, saillie, en pixels sur 32. */
 	private static final Map<String, double[][]> BANDES = new HashMap<>();
 	/** De d'angle : bas, haut, saillie. */
-	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {20, 28, 6}));
+	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {22, 28, 4.7}));
 	/** Epaisseur des cadres faits de neuf morceaux. */
 	static final Map<String, Integer> CADRES = new HashMap<>();
 	private static final Map<String, Integer> RANGS = new HashMap<>();

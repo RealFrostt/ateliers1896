@@ -222,7 +222,7 @@ def modele(nom,quads,mats):
         A=a[y0:y1,x0:x1]
         if not A.any(): continue
         M_=m[y0:y1,x0:x1];N=n[y0:y1,x0:x1];c=np.bincount(M_[A],minlength=len(noms));o=[i for i in np.argsort(-c,kind='stable') if c[i]]
-        rvb=im[y0:y1,x0:x1,:3][A]/255.;eclat=any(im is b for b in lu.BRILLE) if nom in lu.OBJETS or nom in lu.MUR or nom.startswith('bougie_murale') else any(nom==q or nom.startswith(q+'_') for q in ECLAIRE) and 'eteint' not in nom and (rvb@[.2126,.7152,.0722]).mean()>.58
+        rvb=im[y0:y1,x0:x1,:3][A]/255.;eclat=any(im is b for b in lu.BRILLE) if any(nom==q or nom.startswith(q+'_') for q in (*lu.OBJETS,*lu.MUR,'bougie_murale')) else any(nom==q or nom.startswith(q+'_') for q in ECLAIRE) and 'eteint' not in nom and (rvb@[.2126,.7152,.0722]).mean()>.58
         # la matiere la plus etendue d'abord, les autres par-dessus, sur la meme face
         for r,i in enumerate(o):
             px=np.dstack([N,np.where(A if r==0 else A&(M_==i),255,0)]).astype('uint8')
@@ -347,7 +347,7 @@ def papier(i,nom,k):
     m=dict(de.CAT4)[k]();P=np.concatenate([np.asarray(v,float) for v,*_ in m.f]);dy=8-(P[:,1].min()+P[:,1].max())/2;dx=-(P[:,0].min()+P[:,0].max())/2;m.f=[(np.asarray(v,float)+[dx,dy,-8],im,uv,3) for v,im,uv,_ in m.f];decor(i,nom,m,'mur',1)
 for i,nom,k in(('papier_lettre','Lettre et ticket','Lettre et ticket'),('papier_affiche','Affiche','Affiche'),('papiers_meles','Papiers mêlés','Papiers mêlés'),('papier_double','Double page','Double page'),('papier_enveloppes','Enveloppes','Enveloppes'),('papier_ruban','Feuille au ruban','Feuille au ruban'),('papier_note','Note cornée','Note cornée')): papier(i,nom,k)
 # ------------------------------------------------ luminaires (lf.py) : trois dimensions tres legeres, metaux a peindre
-for i,nom,og,sorte,f,mod,k in bl.CAT:                          # bibliotheque : lampes a petrole et mobilier de lecture (bl.py)
+for i,nom,og,sorte,f,mod,k in [(*c[:4],lu.MUR.get(c[0],c[4]),*c[5:]) for c in bl.CAT]:                          # bibliotheque : lampes a petrole et mobilier de lecture (bl.py)
     if mod: MODULES.add(i)
     if sorte=='objet': POSE.append(i)
     ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
@@ -359,6 +359,7 @@ for i,nom,lum in po.CAT:                                      # petits objets a 
 GA={}
 for i in po.GARNI: modele(i,boucher.ecarter(objet_recu(i))[0],GA)            # contenu des meubles garnis : sans objet a poser
 lf.CAT=[(*c[:3],lu.MUR[c[0]],*c[4:]) if c[0] in lu.MUR else c for c in lf.CAT]+[(i,n,'mur',f,l,dict(bas=v,haut=v)['bas']) for i,n,f,l,v in lu.NEUF]
+bl.PEND=[(*c[:3],lu.MUR[c[0]],*c[4:]) if c[0] in lu.MUR else c for c in bl.PEND]
 for c in lf.CAT+bl.PEND:
     i,nom,sorte,_f,lum,vol=c[:6];mats={};MD=[(n,dessine(m)) for n,m in lf.modeles(c)]
     for n,q in MD: modele(n,q,mats)

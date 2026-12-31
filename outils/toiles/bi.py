@@ -1,4 +1,5 @@
 from ch import *
+from tons import RT
 c_=lambda *a:np.array(a,float)
 LV={'cuir':[(104,56,42),(88,46,38),(122,74,50),(96,66,46),(76,44,36),(132,92,62),(98,50,42),(84,58,44)],
     'vert':[(62,76,56),(74,88,70),(96,82,56),(54,64,58),(88,60,44),(112,98,70),(48,62,66),(78,56,42)],
@@ -43,30 +44,33 @@ def rayons(pal,wb=8,rangs=8,graine=7):
 def meuble(w,h,cases={}):
     """facade : k, parties (0 bois,1 fond,2 filet), plein = ce qui est au premier plan"""
     W,H=w*32,h*32;yy,xx=np.mgrid[:H,:W];x=xx+.5;Y=H-yy-.5;k=np.ones((H,W));p=np.zeros((H,W),int);pl=np.zeros((H,W),bool);n=max(1,round(w/3));bd=[round(i*w/n)*32 for i in range(n+1)];hz=np.zeros((H,W),bool)
-    def pan(x0,x1,y0,y1,part=1):
+    def pan(x0,x1,y0,y1):
+        """le panneau des lambris : moulure creusee, table en relief"""
         nonlocal k
-        z=(x>x0)&(x<x1)&(Y>y0)&(Y<y1);d=edt(z);dn=np.stack([x-x0,x1-x,Y-y0,y1-Y]);cl=np.isin(dn.argmin(0),(1,2));k=np.where(z,np.where(d<=1,np.where(cl,1.25,.36),np.where(d<=2,np.where(cl,1.02,.5),np.where(d<=3,np.where(cl,.62,1.22),1.))),k);p[z&(d>2)]=part;return z&(d>3)
+        z=(x>x0)&(x<x1)&(Y>y0)&(Y<y1);D=np.stack([y1-Y,x-x0,x1-x,Y-y0]);d=np.floor(D.min(0));q=D.argmin(0);c=lambda *t:RT[np.array(t)][q]
+        for n_,t in((0,(7,6,4,3)),(1,(1,2,6,7)),(2,(1,2,4,5)),(3,(3,3,4,4)),(4,(4,4,4,4)),(5,(6,5,3,3))): k=np.where(z&(d==n_),c(*t),k)
+        k=np.where(z&(d>5),1.,k);p[z&(d>2)]=1
     # bas : une porte par bloc
-    b=Y<32;pl|=b;hz|=(Y<5)|((Y>27)&(Y<32));k=np.where(b,.98,k)
-    for y,v in((4.5,1.22),(3.5,.9),(.5,.6),(27.5,.55),(28.5,.9)): k=np.where(b&(np.abs(Y-y)<.5),v,k)
+    b=Y<32;pl|=b;hz|=(Y<6)|((Y>27)&(Y<32));k=np.where(b,1.,k)
+    for y,t in enumerate((1,3,4,4,2,7)): k=np.where(b&(np.floor(Y)==y),RT[t],k)
     for i in range(w):
-        a=i*32;pan(a+4,a+28,7,26);k=np.where(b&(Y>5)&(Y<27)&(np.abs(x-a-.5)<.5),.55,k);k=np.where(b&(Y>5)&(Y<27)&(np.abs(x-a-1.5)<.5),1.16,k)
-        cx,cy=a+16,16.5;u,v=x-cx,Y-cy;q=np.abs(u)+np.abs(v);m=q<5;k=np.where((q<6.1)&(q>=5),.55,k);k=np.where(m,np.where(v>np.abs(u),1.38,np.where(u<-np.abs(v),1.16,np.where(-v>=np.abs(u),.62,.84))),k);p[m]=2
+        a=i*32;pan(a+4,a+28,8,26);k=np.where(b&(Y>6)&(Y<27)&(np.floor(x-a)==0),RT[2],k)
+        o=b&(np.abs(x-a-(26.5 if i%2==0 else 5.5))<1)&(np.abs(Y-17.5)<1);k=np.where(o,np.where(Y>17.5,1.32,.86),k);p[o]=2          # un petit bouton
     # rayons
     for r in range((h-1)*2-1):
-        y0=32+r*16;s=(Y>y0)&(Y<y0+2);pl|=s;hz|=s;k=np.where(s,np.where(Y>y0+1,1.24,.78),k)
+        y0=32+r*16;s=(Y>y0)&(Y<y0+2);pl|=s;hz|=s;k=np.where(s,np.where(Y>y0+1,RT[7],RT[3]),k)
     # montants canneles
     for i,X0 in enumerate(bd):
         a,b_=(X0,X0+7) if i==0 else (X0-7,X0) if i==n else (X0-4,X0+4);m=(x>a)&(x<b_)&(Y>=32);pl|=m;hz&=~m;k=np.where(m,1.,k);l=b_-a;u=x-a
-        for q,v in((.5,1.16),(l-.5,.52),(l-1.5,.9)): k=np.where(m&(np.abs(u-q)<.5),v,k)
-        fl=m&(Y>38)&(Y<H-26)
-        for q in((2.5,.46),(3.5,1.2),(4.5,.46),(5.5,1.2))[:4]: k=np.where(fl&(np.abs(u-q[0])<.5),q[1],k)
-        for y,v in((33.5,.8),(35.5,1.24),(36.5,.62),(H-24.5,.55),(H-23.5,1.26),(H-22.5,.9)): k=np.where(m&(np.abs(Y-y)<.5),v,k)
-    # bandeau chantourne et fronton
+        for q,v in((.5,RT[7]),(l-.5,RT[2]),(l-1.5,RT[4])): k=np.where(m&(np.abs(u-q)<.5),v,k)
+        fl=m&(Y>39)&(Y<H-27)
+        for q in((l/2-1,2),(l/2,4),(l/2+1,7)): k=np.where(fl&(np.floor(u)==np.floor(q[0])),RT[q[1]],k)
+        for y,v in((32,3),(35,7),(36,2),(H-25,2),(H-24,7),(H-23,6)): k=np.where(m&(np.floor(Y)==y),RT[v],k)
+    # bandeau, une accolade calme sous une moulure
     T=Y>H-10;pl|=T;hz|=T;k=np.where(T,1.,k)
     for a,b_ in zip(bd,bd[1:]):
-        t=np.clip((x-a-4)/(b_-a-8),0,1);u=np.abs(t-.5)*2;bas=H-12-5.5*u**3+2.4*np.cos(u*pi*2.0)*(1-u*.6)-1.0;v_=(x>a+4)&(x<b_-4)&(Y>bas)&(Y<H-9);pl|=v_;hz|=v_;k=np.where(v_,np.where(Y<bas+1.1,.56,np.where(Y<bas+2.1,1.26,1.)),k)
-    for y,v in((H-9.5,.55),(H-8.5,1.2)): k=np.where(np.abs(Y-y)<.5,v,k)
+        t=np.clip((x-a-4)/(b_-a-8),0,1);u=np.abs(t-.5)*2;bas=H-12.5-4.5*u**4;v_=(x>a+4)&(x<b_-4)&(Y>bas)&(Y<H-9);pl|=v_;hz|=v_;k=np.where(v_,np.where(Y<bas+1.1,RT[2],np.where(Y<bas+2.1,RT[6],1.)),k)
+    for y,v in((H-10,2),(H-9,7),(H-8,6)): k=np.where(np.floor(Y)==y,RT[v],k)
     # cases speciales, un bloc chacune
     scr=np.zeros((H,W),bool)
     for (i,j),t in cases.items():

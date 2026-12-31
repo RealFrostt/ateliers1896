@@ -389,3 +389,13 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - Chandelle, chandelier a cinq branches, lampes de soie et a vitrail, bougies au mur : images croisees (`outils/rendu/lu.py`), dessinees ici dans l'esprit des references de l'auteur. `bougie_murale` est nouvelle.
 - Cannelures arrondies (`adoucir`), tranche des cadres plus fine et moins noire. Le panneau moulure n a plus de filet a peindre ; la marqueterie garde le sien.
 - Denticules plus fins. Colonnes legeres proposees aussi en brun cire sans dorure.
+
+## 0.26.0 (31 decembre 2026)
+- Retours de l'auteur sur la 0.25 : le bloc de planches n'avait pas la teinte du panneau, la corniche avait garde son ancienne forme, bibliotheque et colonnes ne montraient pas de difference.
+- Bloc de planches (`lames_larges`) : le bois des panneaux, coupe en lames. Noyer dore moins jaune : le meme bois, plus clair.
+- Corniches : 5 pixels de saillie au lieu de 9, moulures en tons entiers comme la cimaise des lambris.
+- `outils/toiles/tons.py` : les neuf tons du parquet. `accorde` y ramene plafonds, chapiteaux, corniches, cheminees.
+- Bibliotheque : portes comme les panneaux des lambris, montants simples, plus de losanges dores ni de decoupe.
+- Image « moulures » : fronts des socles, tailloirs, bagues, corniche de bibliotheque et tablette de cheminee, fil couche. Colonnes de pierre comprises.
+- Les blocs `*_colonne` en bois prennent la geometrie des colonnes a chapiteau (`MurModele.colonne`), sans marches. Les pierres gardent leur modele.
+- Tous les luminaires passent en images croisees sauf la lampe de banquier, a la demande de l'auteur (et la lampe de notaire, de la meme famille, l'opaline et l'applique a crosse, de l'autre chat). Theiere et tasse : le volume d'ivoire valide a l'essai.

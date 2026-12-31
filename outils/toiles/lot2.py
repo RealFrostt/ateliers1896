@@ -13,6 +13,7 @@ def neutres(tex):
     for i,c in enumerate(A3):
         for pre in('u','b_u'): tex(f'{pre}{i}',np.ones((256,256,3))*c)
         tex(f'b_v{i}',np.ones((256,256,3))*c*np.where(x%2==0,1,.5)[...,None])
+from tons import RT,accorde
 def kp(im): im=np.asarray(im,float)[...,:3];return im.max(-1)/100,im.argmax(-1)
 def couche(f):
     """f(materiaux) -> image ; renvoie clarte, partie, +16 ou le fil est couche"""
@@ -77,7 +78,7 @@ def sols():
 def plafonds():
     import pf;neutres(pf.tex)
     for st in('grands','petits','solives','voliges','losanges','octogones','etoiles8','hexagones','chevrons','peints'):
-        k,p=couche(lambda m:pf.plafond(st,24,24,m)[0]);a=bande(k,p,np.ones(k.shape,bool));px,pz=periode(a);P=Planche('plafond_'+st);P.range(a[:pz*32,:px*32],'plafond_'+st);T.append(f'q plafond_{st} {px} {pz}');P.fin();print(px,pz)
+        k,p=couche(lambda m:pf.plafond(st,24,24,m)[0]);a=bande(accorde(k,.75),p,np.ones(k.shape,bool));px,pz=periode(a);P=Planche('plafond_'+st);P.range(a[:pz*32,:px*32],'plafond_'+st);T.append(f'q plafond_{st} {px} {pz}');P.fin();print(px,pz)
 # ------------------------------------------------ corniches
 def corniches():
     import co2
@@ -161,9 +162,9 @@ def biblio():
 def cheminees():
     import ch;P=Planche('cheminee')
     for n in range(1,6):
-        k,p=ch.dessine(n);h,w=k.shape;y,x=np.mgrid[:h,:w];hz=(p==0)&((y>=84)|((x>=32)&(x<w-32))|(y<4)|((y>31)&(y<37)));P.range(bande(k,p+16*hz,np.ones(k.shape,bool)),f'cheminee_{n+2}')
+        k,p=ch.dessine(n);h,w=k.shape;y,x=np.mgrid[:h,:w];hz=(p==0)&((y>=84)|((x>=32)&(x<w-32))|(y<4)|((y>31)&(y<37)));P.range(bande(accorde(k),p+16*hz,np.ones(k.shape,bool)),f'cheminee_{n+2}')
     # cannelures sans fin, pour un jambage de plusieurs blocs
-    k,p=ch.dessine(1);r=k[96-46,:32];q=np.repeat(r[None],32,0);P.range(bande(q,np.zeros((32,32),int),np.ones((32,32),bool)),'cheminee_milieu');P.fin()
+    k,p=ch.dessine(1);r=k[96-46,:32];q=np.repeat(r[None],32,0);P.range(bande(accorde(q),np.zeros((32,32),int),np.ones((32,32),bool)),'cheminee_milieu');P.fin()
 def rideaux():
     import ri;ri.TI['u']=tuple(A3)
     G=[('portiere',lambda w,h:ri.portiere(w,h,'u') if w>1 else ri.droit(w,h,'u','chevrons'),8,9),('droit',lambda w,h:ri.droit(w,h,'u','damas'),8,9),('feston',lambda w,h:ri.feston(w,'u'),8,1)]
@@ -185,6 +186,10 @@ def adoucir(k):
     for x in range(W):
         a=~s[:,x-1] if x else s[:,x]&False;b=~s[:,x+1] if x<W-1 else s[:,x]&False;o[:,x]=np.where(s[:,x],np.where(a,.70,np.where(b,.92,.78)),k[:,x])
     return o
+def moulures():
+    """fronts des socles, tailloirs et corniches de meuble : rangees de tons, fil couche. Lu par Lot2.MOULURES"""
+    L=[(7,6,5,5,5,5,5,5,4,2),(7,6,5,4,2),(7,6,4,2),(5,4,2),(6,6,5,5,4,4,3),(6,4,2)];Q=[0,0,2,2,0,0]
+    k=np.concatenate([[RT[t] for t in l] for l in L])[:,None]*np.ones((1,32));p=np.concatenate([[q]*len(l) for l,q in zip(L,Q)])[:,None]*np.ones((1,32),int);direct('moulures',bande(k,p+16,np.ones((32,32),bool)))
 def tournes():
     import ch;ref=ch.TX if hasattr(ch,'TX') else {};sys.path.insert(0,str(ICI.parent));import peintre
     E=dict(np=np,n=32,TX={'t_p':np.ones((256,256,3))*A3[0],'t_d':np.ones((256,256,3))*A3[1],'ore':np.ones((256,256,3))*A3[2]},nom=lambda a:np.clip(a,0,255),bzz=peintre.bez,C=[0],P=lambda *a:a);exec('from math import *',E)
@@ -197,9 +202,9 @@ def tournes():
         k,p=kp(E['fut']('t_p',g));k=1+(k-1)*.72;k=adoucir(k) if g=='cannele' else k;direct('fut_'+g,bande(k,p,np.ones((32,32),bool)))
         if g!='torse': # le meme dessin sur toute la largeur, pour les grosses colonnes
             m=([1.,.64,.64,.64,1.14] if g=='cannele' else [1.19,1.19,1.01,1.01,.78,.54]);n=len(m);r=np.array([m[(x-16+n//2)%n] for x in range(32)]);r=adoucir(r[None])[0] if g=='cannele' else r;direct('fut_gros_'+g,bande(np.repeat(r[None],32,0),np.zeros((32,32),int),np.ones((32,32),bool)))
-    for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));k=1+(k-1)*.82;direct('corbeille_'+g,bande(k,p,np.ones((32,32),bool)))
-    k,p=kp(E['feuillage']('t_d',9,'palmes'));direct('corbeille_cloches',bande(k,p,np.ones((32,32),bool)));k,p=kp(E['panneauT']('t_p'));direct('panneau_socle',bande(k,p,np.ones((32,32),bool)))
-    im,m=E['volute']('t_d');k,p=kp(im);direct('volute',bande(k,p,m))
+    for g in('godrons','entrelacs','palmes'): k,p=kp(E['feuillage']('t_d',21,g));direct('corbeille_'+g,bande(accorde(k,.75),p,np.ones((32,32),bool)))
+    k,p=kp(E['feuillage']('t_d',9,'palmes'));direct('corbeille_cloches',bande(accorde(k,.75),p,np.ones((32,32),bool)));k,p=kp(E['panneauT']('t_p'));direct('panneau_socle',bande(accorde(k),p,np.ones((32,32),bool)))
+    im,m=E['volute']('t_d');k,p=kp(im);direct('volute',bande(accorde(k,.75),p,m));moulures()
     for g in('Poire','Double poire','Toupie','Quille','Torsadée','Arcades','Fer forgé','Entrelacs'):
         q=g.lower().replace(' ','_').replace('é','e');im,m=(E['plein_'](g,'t_d') if g in('Arcades','Fer forgé','Entrelacs') else E['balu'](g,'t_d'))
         if im.shape[1]<32: im=np.pad(im,((0,0),(8,8),(0,0)));m=np.pad(m,((0,0),(8,8)))

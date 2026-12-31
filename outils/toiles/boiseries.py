@@ -24,7 +24,7 @@ def montants(s,d,q,D,e,ga,dr):
     tr=((q==0)|(q==3))&(d<e)&(D[1]>=e)&(D[2]>=e);s.p=np.where(tr,s.p|16,s.p)
     for i in(1,2): j=(np.abs(D[i]-e+.5)<.1)&((D[0]<e)|(D[3]<e));s.met(j,.74)
 # tons du parquet et leurs prolongements ; le bois de base est au ton 5, l'image ne garde que le rapport
-P_=np.array([(43,26,18),(51,31,21),(59,36,25),(71,44,30),(84,53,36),(97,62,43),(110,72,51),(123,83,60),(138,97,72)],float).mean(1);RT=P_/P_[5]
+from tons import RT
 class Tons(Dessin):
     """dessin en tons entiers, comme les meubles : aplats nets, une ligne claire contre une ligne sombre"""
     def __init__(s): super().__init__();s.t=np.full((32,32),5.)

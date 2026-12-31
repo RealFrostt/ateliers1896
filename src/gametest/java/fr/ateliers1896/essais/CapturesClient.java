@@ -67,6 +67,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "t2-unie", 3602.7, SOL + .1, 2.9, 150, 8);
 			photo(jeu, solo, "t3-lampes", 3625, SOL + .5, 2.9, 180, 8);
 			photo(jeu, solo, "t4-cadres", 3626, SOL + 1.2, 6.5, 180, 0);
+			photo(jeu, solo, "t7-blocs", 3612, SOL + .6, 5.2, 180, 2);
 			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.0, 5.0, 176, 32);
 			photo(jeu, solo, "r1-ranges", 3417.5, SOL + 0.3, 14.4, 0, 4);
 			photo(jeu, solo, "r2-ranges", 3421.5, SOL + 0.3, 14.4, 0, 4);
@@ -307,6 +308,10 @@ public class CapturesClient implements FabricClientGameTest {
 		objet(monde, "chaise_cuir", o + 6, 0, 1, s);
 		poserSur(monde, Piece.CADRE_PERLES, o + 3, 2, 0, s, or, 0);
 		for (int x = 2; x < 5; x += 2) objet(monde, "bougie_murale", o + x, 2, 0, s);
+		// blocs voisins des panneaux, bloc-colonne, bibliotheque
+		for (int y = 0; y < 2; y++) for (int x = 8; x < 10; x++) poser(monde, o + x, SOL + y, -1, bloc("brun_cire").defaultBlockState());
+		for (int y = 0; y < 3; y++) poser(monde, o + 12, SOL + y, 0, bloc("brun_cire_colonne").defaultBlockState().setValue(fr.ateliers1896.blocs.Colonne.PARTIE, y == 0 ? fr.ateliers1896.blocs.Partie.BAS : y == 2 ? fr.ateliers1896.blocs.Partie.HAUT : fr.ateliers1896.blocs.Partie.MILIEU));
+		for (int x = 14; x < 17; x++) for (int y = 0; y < 4; y++) piece(monde, Piece.BIBLIO_MELE, o + x, y, 0, n, fini("biblio_mele_brun_sobre"));
 		// les lumieres, sur une table de parquet
 		for (int x = 22; x < 29; x++) poser(monde, o + x, SOL, 0, bloc("parquet_brun").defaultBlockState());
 		String[] l = {"chandelle", "chandelier_cinq", "lampe_plissee", "lampe_vitrail"};

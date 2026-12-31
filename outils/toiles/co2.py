@@ -1,6 +1,7 @@
 from pf import *
 import ch
 kc,pc=ch.dessine(3)
+from tons import RT,accorde
 def motif(mo,h):
     """une cellule de 32 px, symetrique : elle se repete et retombe juste a chaque angle"""
     yy,xx=np.mgrid[:h,:32];u=xx+.5;y=yy+.5;k=np.ones((h,32));p=np.zeros((h,32),int);a16=(u%16)-8;a8=(u%8)-4
@@ -22,18 +23,20 @@ def motif(mo,h):
     elif mo=='perles': q=np.hypot((u%4)-2,y-h/2)<1.8;k=np.where(q,np.where((xx%4<2)&(y<h/2),1.32,1.02),.54);p[q]=2
     elif mo=='tore': k[:]=np.interp(y,[0,h*.35,h*.7,h],[1.0,1.24,.96,.62])
     elif mo=='gorge': k[:]=np.interp(y,[0,h*.25,h*.6,h],[.60,.76,.98,1.18])
-    if mo in('uni',): k[0]=1.22;k[-1]=.64
-    if mo in('gorge','tore'): k=np.round(k*12)/12
+    # moulures : tons entiers du parquet, une ligne claire contre une ligne sombre, comme la cimaise des lambris
+    L=dict(uni={1:[5],2:[7,3],3:[7,5,2],4:[7,6,5,2]},tore={2:[6,3],3:[7,6,3]},gorge={4:[2,3,5,6],5:[1,3,4,5,6],6:[1,3,4,5,5,6]}).get(mo)
+    k=RT[np.array(L[h])][:,None]*np.ones((1,32)) if L else accorde(k)
     return k,p
 # affinees en 0.15.2 : 16 pixels de haut et 9 de saillie, au lieu de 28 et 14
-C2={'1. Moulurée':[(29,32,9,'uni'),(26,29,7,'tore'),(20,26,4,'gorge'),(18,20,2.5,'uni'),(16,18,1.5,'uni')],
- '2. Denticules':[(29,32,9,'uni'),(27,29,7,'tore'),(21,27,3.5,'denticules'),(18,21,3,'uni'),(16,18,1.5,'uni')],
- '3. Modillons':[(29,32,11,'uni'),(27,29,9,'tore'),(19,27,6.5,'modillons'),(17,19,3,'uni'),(15,17,1.5,'uni')],
- '4. Oves':[(29,32,9,'uni'),(27,29,7,'uni'),(18,27,5,'oves'),(16,18,3,'tore'),(14,16,1.5,'uni')],
- '5. Feuilles d’eau':[(29,32,9,'uni'),(27,29,7,'uni'),(17,27,4.5,'feuilles'),(15,17,2.5,'tore')],
- '6. Panneaux sculptés':[(29,32,9,'uni'),(27,29,6.5,'tore'),(13,27,2.5,'panneaux'),(11,13,4,'uni')],
- '7. Cannelée':[(29,32,9,'uni'),(27,29,6.5,'tore'),(17,27,3.5,'cannelures'),(15,17,4.5,'uni')],
- '8. Arcature gothique':[(29,32,9,'uni'),(27,29,6.5,'tore'),(13,27,3.5,'gothique'),(11,13,4.5,'uni')]}
+# 0.26 : presque a plat, le relief est dans le dessin ; cinq pixels de saillie au lieu de neuf
+C2={'1. Moulurée':[(29,32,5,'uni'),(27,29,4,'tore'),(22,27,2.5,'gorge'),(20,22,1.6,'uni')],
+ '2. Denticules':[(29,32,5,'uni'),(27,29,4,'tore'),(23,27,2.2,'denticules'),(20,23,1.6,'uni')],
+ '3. Modillons':[(29,32,6,'uni'),(27,29,5,'tore'),(19,27,3.5,'modillons'),(17,19,1.6,'uni')],
+ '4. Oves':[(29,32,5,'uni'),(27,29,4,'tore'),(18,27,2.5,'oves'),(16,18,1.6,'uni')],
+ '5. Feuilles d’eau':[(29,32,5,'uni'),(27,29,4,'tore'),(17,27,2.5,'feuilles'),(15,17,1.6,'uni')],
+ '6. Panneaux sculptés':[(29,32,5,'uni'),(27,29,4,'tore'),(13,27,1.8,'panneaux'),(11,13,2.4,'uni')],
+ '7. Cannelée':[(29,32,5,'uni'),(27,29,4,'tore'),(17,27,2,'cannelures'),(15,17,2.4,'uni')],
+ '8. Arcature gothique':[(29,32,5,'uni'),(27,29,4,'tore'),(13,27,2,'gothique'),(11,13,2.4,'uni')]}
 def cor(g,nom,mat,path,y0,de=True):
     """suit le mur : path = coins (x,z) en blocs, piece a gauche. de : un de a chaque angle"""
     CR[0]+=1;c=CR[0];bois='b_' in mat[0] or 'bois' in mat[0];n=len(path);D=[];N=[]

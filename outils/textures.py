@@ -87,9 +87,9 @@ save('languedoc',TS.languedoc());save('pourpre',TS.pourpre())
 
 # bois des boiseries : le brun est celui des meubles (rampe « bois » de teintes.json), pour qu'une piece n'ait qu'un seul bois
 # le grain est celui du parquet : murs, colonnes et sol parlent la meme langue. Cinq tons autour d'un ton moyen
-VEINE={'brun_cire':['#472c1e','#543524','#613e2b','#6e4833','#7b533c'],'noyer_dore':['#5a4028','#684b30','#775738','#866442','#95724e']}
+VEINE={'brun_cire':['#472c1e','#543524','#613e2b','#6e4833','#7b533c'],'noyer_dore':['#5b3b28','#6b4731','#7b543a','#8b6246','#9b7053']}
 def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]
-BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
+BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#4a2f1f','#593a28','#694631','#79533b','#896045','#996e51']}
 def _lames():
     """ecarts de ton (-1 0 1) de chaque lame du parquet, sans ses joints"""
     P=np.array([hx(c) for c in('#3a2318','#472c1e','#543524','#613e2b','#6e4833','#7b533c')]);a=((T['parquet'][:,:,None].astype(float)-P)**2).sum(-1).argmin(-1);L=[]
@@ -105,6 +105,13 @@ def fil_parquet(s):
         y,d=0,int(r.integers(n))
         while y<n: f=L[r.integers(len(L))][:,::int(r.choice([-1,1]))];h=min(len(f),n-y);o[(np.arange(y,y+h)+d)%n,x:x+7]=f[:h,:min(7,n-x)];y+=h
     return np.tile(o,(2,2))+2
+def lames_larges(s,larg,c):
+    """bloc de planches : le bois des panneaux, coupe en lames ; un joint sombre, un ton d'ecart au plus d'une lame a l'autre"""
+    r=np.random.default_rng(s);o=fil_parquet(s)[:128,:128];j=c[0]*.78;a=np.zeros((128,128,3))
+    for i in range(128//larg):
+        z=slice(i*larg,(i+1)*larg);y0=int(r.integers(16,112));d=r.permutation([0,1,-1])[:2] if i%3==0 else r.permutation([0,0,1,-1])[:2]
+        k=np.concatenate([o[:y0,z]+d[0],o[y0:,z]+d[1]]);b=c[np.clip(k,0,4)].astype(float);b[y0]=j;b[0]=j;b[:,0]=j;b[1:,1]=np.maximum(b[1:,1],c[2]);a[:,z]=b
+    return np.tile(a,(2,2,1))
 def fil(s,douceur=1.0):
     w=(fbm(s+30,3,2,2)-.5)*5
     a=warp(fbm(s,24,1,2),w,0);m=warp(fbm(s+50,64,3,2),w,0);f=warp(noise(s+20,128,5),w,0)
@@ -118,8 +125,8 @@ def planches(s,larg):
             v[bl]=np.roll(v,int(rr.integers(0,N)),0)[bl]+rr.normal(0,.085);v[yy[0],i*larg:(i+1)*larg]=.0
     v[:,::larg]=.0;return v
 for n,cs in BOIS.items():
-    save(f'bois_{n}',ramp(np.clip(planches(800,16),0,.999),cs))
     save(f'bois_{n}_cadre',np.array([hx(c) for c in VEINE[n]])[fil_parquet(830)]);T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
+    save(f'bois_{n}',lames_larges(805,16,np.array([hx(c) for c in VEINE[n]])))
     save(f'bois_{n}_champ',np.array([hx(c) for c in VEINE[n]])[fil_parquet(840)])
 for n,im in papier_peint.tous().items(): save(n,im)
 from PIL import Image as _I

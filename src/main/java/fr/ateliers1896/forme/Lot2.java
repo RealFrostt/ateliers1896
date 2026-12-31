@@ -464,7 +464,7 @@ public final class Lot2 {
 		double zf = 0.80;
 		if (bas) {
 			Toiles.face(g, 0, 0, 1, 1, 0.90, false, m, 0, 0, 1, 1);
-			g.boite(0, 28 / 32.0, 0.88, 1, 1, 31 / 32.0, P);
+			corps(g, 0, 28 / 32.0, 1, 1, 30.5 / 32, TAILLOIR);
 			g.sol(0, 0, 1, 0.9, 1, P, true);
 		} else {
 			Toiles.face(g, 0, 0, 1, 1, zf, false, m, 0, 0, 1, 1);
@@ -490,9 +490,21 @@ public final class Lot2 {
 		if (a[1] == a[0] - 1) g.quad(v(1, 0, 0), v(1, 0, e), v(1, 1, e), v(1, 1, 0), P, v(1, 0, 0));
 		if (haut) {
 			double g0 = a[1] == 0 ? 1 / 16.0 : 0, d0 = a[1] == a[0] - 1 ? 1 / 16.0 : 0;
-			g.boite(-g0 / 2, 27 / 32.0, 0, 1 + d0 / 2, 30 / 32.0, 30 / 32.0, P);
-			g.boite(-g0, 30 / 32.0, 0, 1 + d0, 34 / 32.0, 34 / 32.0, P);
+			corps(g, -g0 / 2, 27 / 32.0, 1 + d0 / 2, 30 / 32.0, 28.5 / 32, LISTEL);
+			corps(g, -g0, 30 / 32.0, 1 + d0, 34 / 32.0, 31 / 32.0, TAILLOIR);
 		}
+	}
+
+	/** Boite dont l'avant et les cotes portent une moulure, fil couche. */
+	private static void corps(Geo g, double x0, double y0, double x1, double y1, double z, int l) {
+		int m = Toiles.base("moulures");
+		double[][] uv = moulure(l, 0, 1, 1, 0);
+		g.quad(v(x0, y0, z), v(x1, y0, z), v(x1, y1, z), v(x0, y1, z), m, uv, v(0, 0, 1));
+		g.quad(v(x0, y0, 0), v(x0, y0, z), v(x0, y1, z), v(x0, y1, 0), m, uv, v(-1, 0, 0));
+		g.quad(v(x1, y0, z), v(x1, y0, 0), v(x1, y1, 0), v(x1, y1, z), m, uv, v(1, 0, 0));
+		g.sol(x0, 0, x1, z, y1, P, true);
+		g.sol(x0, 0, x1, z, y0, P, false);
+		g.quad(v(x0, y0, 0), v(x1, y0, 0), v(x1, y1, 0), v(x0, y1, 0), P, v(0, 0, -1));
 	}
 
 	private static double borne(double x, double lo, double hi) {
@@ -795,7 +807,7 @@ public final class Lot2 {
 			}
 			case CHEMINEE_K_TABLETTE -> {
 				double[][] b = {{0, 3, 13, 1}, {3, 7, 17, 3}, {7, 12, 22, 6}};
-				for (double[] q : b) g.boite(a[0] == 1 ? 0 : -q[3] / 32, q[0] / 32, 0, a[1] == 1 ? 1 : 1 + q[3] / 32, q[1] / 32, q[2] / 32, P);
+				for (double[] q : b) corps(g, a[0] == 1 ? 0 : -q[3] / 32, q[0] / 32, a[1] == 1 ? 1 : 1 + q[3] / 32, q[1] / 32, q[2] / 32, q[0] == 0 ? LISTEL : TAILLOIR);
 			}
 			default -> {
 				if (a[2] == 1) {
@@ -914,7 +926,29 @@ public final class Lot2 {
 	}
 
 	/** Tronc a huit pans de rayon r0 a r1 ; m est une matiere ou un carreau. */
+	/** Rangees de l'image « moulures » (outils/toiles/lot2.py) : socle, tailloir, bague, filet, doucine, petite moulure. */
+	private static final int SOCLE = 0, TAILLOIR = 1, BAGUE = 2, FILET = 3, DOUCINE = 4, LISTEL = 5;
+	private static final double[][] MOULURES = {{0, 10}, {10, 15}, {15, 19}, {19, 22}, {22, 29}, {29, 32}};
+
+	private static double[][] moulure(int l, double u0, double u1, double u2, double u3) {
+		double w0 = (MOULURES[l][0] + 0.02) / 32, w1 = (MOULURES[l][1] - 0.02) / 32;
+		return new double[][] {{u0, w1}, {u1, w1}, {u2, w0}, {u3, w0}};
+	}
+
+	private static double borne01(double x) {
+		return Math.max(0, Math.min(1, x));
+	}
+
+	/** Tronc a huit pans dont la face porte une rangee de moulures. */
+	private static void tore(Geo g, int mode, double x, double z, double y0, double y1, double r0, double r1, int l) {
+		pans(g, mode, x, z, y0, y1, r0, r1, Toiles.base("moulures"), l);
+	}
+
 	private static void pans(Geo g, int mode, double x, double z, double y0, double y1, double r0, double r1, int m) {
+		pans(g, mode, x, z, y0, y1, r0, r1, m, -1);
+	}
+
+	private static void pans(Geo g, int mode, double x, double z, double y0, double y1, double r0, double r1, int m, int moule) {
 		double a = 0.62, h = Math.min(1, Math.hypot(y1 - y0, r1 - r0));
 		double[][] o = {{-a, 1}, {a, 1}, {1, a}, {1, -a}, {a, -1}, {-a, -1}, {-1, -a}, {-1, a}};
 		for (int i = 0; i < 8; i++) {
@@ -923,6 +957,7 @@ public final class Lot2 {
 			if (cache(mode, c)) continue;
 			double l0 = Geo.dist(new double[] {c[0][0], c[0][2]}, new double[] {c[1][0], c[1][2]}) / 2, l1 = Geo.dist(new double[] {c[3][0], c[3][2]}, new double[] {c[2][0], c[2][2]}) / 2;
 			double[][] uv = m < Toiles.CODE && h < 0.06 ? null : new double[][] {{0.5 - l0, 1}, {0.5 + l0, 1}, {0.5 + l1, 1 - h}, {0.5 - l1, 1 - h}};
+			if (moule >= 0) uv = moulure(moule, 0.5 - l0, 0.5 + l0, 0.5 + l1, 0.5 - l1);
 			g.quad(c[0], c[1], c[2], c[3], m, uv, v((p[0] + q[0]) * (y1 - y0), 2 * (r0 - r1), (p[1] + q[1]) * (y1 - y0)));
 		}
 	}
@@ -938,15 +973,22 @@ public final class Lot2 {
 		}
 	}
 
-	private static void dalle(Geo g, int mode, double x, double z, double q, double y0, double y1, int m, boolean dessous, boolean dessus) {
+	private static void dalle(Geo g, int mode, double x, double z, double q, double y0, double y1, int m, int moule, boolean dessous, boolean dessus) {
 		double[][] c = {{-q, q, q, q, 0, 1}, {q, q, q, -q, 1, 0}, {q, -q, -q, -q, 0, -1}, {-q, -q, -q, q, -1, 0}};
 		for (double[] f : c) {
 			double[][] p = {v(x + f[0], y0, z + f[1]), v(x + f[2], y0, z + f[3]), v(x + f[2], y1, z + f[3]), v(x + f[0], y1, z + f[1])};
-			if (!cache(mode, p)) g.quad(p[0], p[1], p[2], p[3], m, v(f[4], 0, f[5]));
+			if (!cache(mode, p)) g.quad(p[0], p[1], p[2], p[3], Toiles.base("moulures"), moulure(moule, 0, 1, 1, 0), v(f[4], 0, f[5]));
 		}
 		double a = mode == 0 ? z - q : 0, b = mode == 2 ? 0 : x - q, d = mode == 3 ? 1 : x + q;
 		if (dessous) g.sol(b, a, d, z + q, y0, m, false);
 		if (dessus) g.sol(b, a, d, z + q, y1, m, true);
+	}
+
+	/** La meme colonne pour un bloc : base, chapiteau, mode (0 au centre, 1 contre le mur nord, 2 dans l'angle nord-ouest, 4 a 7 quart d'une grosse). */
+	public static List<Geo.Face> colonne(boolean base, boolean chapiteau, int mode) {
+		Geo g = new Geo();
+		colonne(g, new int[] {base ? 1 : 0, chapiteau ? 1 : 0, mode, 3}, "colonne_legere_cannele");
+		return g.faces;
 	}
 
 	private static void colonne(Geo g, int[] a, String id) {
@@ -957,10 +999,10 @@ public final class Lot2 {
 		int mode = a[2], fut = Toiles.base("fut_" + id.substring(15));
 		double x = mode == 2 ? 0 : mode == 3 ? 1 : 0.5, z = mode == 0 ? 0.5 : 0, r = id.endsWith("faisceau") ? 0.33 : 0.30;
 		if (a[0] == 1) {
-			dalle(g, mode, x, z, 0.5, 0, 0.30, P, false, true);
-			pans(g, mode, x, z, 0.30, 0.46, 0.47, 0.47, P);
-			pans(g, mode, x, z, 0.46, 0.58, 0.47, 0.39, F);
-			pans(g, mode, x, z, 0.58, 0.80, 0.39, r, P);
+			dalle(g, mode, x, z, 0.5, 0, 0.30, P, SOCLE, false, true);
+			tore(g, mode, x, z, 0.30, 0.46, 0.47, 0.47, TAILLOIR);
+			tore(g, mode, x, z, 0.46, 0.58, 0.47, 0.39, BAGUE);
+			tore(g, mode, x, z, 0.58, 0.80, 0.39, r, DOUCINE);
 			pans(g, mode, x, z, 0.80, 1, r, r, fut);
 			return;
 		}
@@ -968,7 +1010,7 @@ public final class Lot2 {
 			pans(g, mode, x, z, 0, 1, r, r, fut);
 			return;
 		}
-		pans(g, mode, x, z, 0, 0.12, r + 0.07, r + 0.07, F);
+		tore(g, mode, x, z, 0, 0.12, r + 0.07, r + 0.07, BAGUE);
 		disque(g, mode, x, z, 0, r + 0.07, F, false);
 		disque(g, mode, x, z, 0.12, r + 0.07, F, true);
 		switch (CORBEILLES[a[3]]) {
@@ -989,8 +1031,8 @@ public final class Lot2 {
 				}
 			}
 		}
-		dalle(g, mode, x, z, 0.55, 0.76, 0.84, F, true, false);
-		dalle(g, mode, x, z, 0.55, 0.84, 1, P, false, true);
+		dalle(g, mode, x, z, 0.55, 0.76, 0.84, F, FILET, true, false);
+		dalle(g, mode, x, z, 0.55, 0.84, 1, P, TAILLOIR, false, true);
 	}
 
 	/** Un quart d'une grosse colonne de deux blocs ; son centre est au coin du bloc. a[2] - 4 : bit 0, le centre est a l'est ; bit 1, au sud. */
@@ -998,10 +1040,10 @@ public final class Lot2 {
 		int q = a[2] - 4, fut = Toiles.base((id.endsWith("torse") ? "fut_" : "fut_gros_") + id.substring(15));
 		double r = id.endsWith("faisceau") ? 0.76 : 0.72;
 		if (a[0] == 1) {
-			quartDalle(g, q, 0.94, 0, 0.30, P, false, true);
-			quart(g, q, 0.30, 0.46, 0.90, 0.90, P);
-			quart(g, q, 0.46, 0.58, 0.90, 0.80, F);
-			quart(g, q, 0.58, 0.80, 0.80, r, P);
+			quartDalle(g, q, 0.94, 0, 0.30, P, SOCLE, false, true);
+			quart(g, q, 0.30, 0.46, 0.90, 0.90, Toiles.base("moulures"), TAILLOIR);
+			quart(g, q, 0.46, 0.58, 0.90, 0.80, Toiles.base("moulures"), BAGUE);
+			quart(g, q, 0.58, 0.80, 0.80, r, Toiles.base("moulures"), DOUCINE);
 			quart(g, q, 0.80, 1, r, r, fut);
 			return;
 		}
@@ -1010,14 +1052,14 @@ public final class Lot2 {
 			return;
 		}
 		String c = CORBEILLES[a[3]];
-		quart(g, q, 0, 0.12, r + 0.08, r + 0.08, F);
+		quart(g, q, 0, 0.12, r + 0.08, r + 0.08, Toiles.base("moulures"), BAGUE);
 		quartDisque(g, q, 0, r + 0.08, F, false);
 		quartDisque(g, q, 0.12, r + 0.08, F, true);
 		quart(g, q, 0.12, 0.76, r + 0.01, 0.92, c.equals("menuise") ? Toiles.base("panneau_socle") : Toiles.base("corbeille_" + c));
 		double x = q % 2, z = q / 2, dx = x == 0 ? 1 : -1, dz = z == 0 ? 1 : -1, k = Math.sqrt(0.5);
 		if (!c.equals("menuise") && !c.equals("cloches")) ajoure(g, v(x + dx * k * 0.62, 0.13, z + dz * k * 0.62), v(dx * k * 0.66, 0, dz * k * 0.66), v(0, 0.64, 0), Toiles.base("volute"), 0, 1);
-		quartDalle(g, q, 0.98, 0.76, 0.84, F, true, false);
-		quartDalle(g, q, 1, 0.84, 1, P, false, true);
+		quartDalle(g, q, 0.98, 0.76, 0.84, F, FILET, true, false);
+		quartDalle(g, q, 1, 0.84, 1, P, TAILLOIR, false, true);
 	}
 
 	private static double[] coin(int q, double x, double y, double z) {
@@ -1029,12 +1071,17 @@ public final class Lot2 {
 	}
 
 	private static void quart(Geo g, int q, double y0, double y1, double r0, double r1, int m) {
+		quart(g, q, y0, y1, r0, r1, m, -1);
+	}
+
+	private static void quart(Geo g, int q, double y0, double y1, double r0, double r1, int m, int moule) {
 		double a = 0.62, h = Math.min(1, Math.hypot(y1 - y0, r1 - r0)), pente = (r0 - r1) / (y1 - y0);
 		double[][] o = {{0, 1}, {a, 1}, {1, a}, {1, 0}};
 		for (int i = 0; i < 3; i++) {
 			double[] p = o[i], s = o[i + 1];
 			double l = Math.hypot(p[0] - s[0], p[1] - s[1]), l0 = l * r0, l1 = l * r1, u0 = i == 1 ? 0.5 - l0 / 2 : i == 0 ? 0.5 : 0.5 - l0, u1 = i == 1 ? 0.5 - l1 / 2 : i == 0 ? 0.5 : 0.5 - l1;
 			double[][] uv = m < Toiles.CODE && h < 0.06 ? null : new double[][] {{u0, 1}, {u0 + l0, 1}, {u1 + l1, 1 - h}, {u1, 1 - h}};
+			if (moule >= 0) uv = moulure(moule, borne01(u0), borne01(u0 + l0), borne01(u1 + l1), borne01(u1));
 			g.quad(coin(q, p[0] * r0, y0, p[1] * r0), coin(q, s[0] * r0, y0, s[1] * r0), coin(q, s[0] * r1, y1, s[1] * r1), coin(q, p[0] * r1, y1, p[1] * r1), m, uv, dehors(q, p[0] + s[0], 2 * pente, p[1] + s[1]));
 		}
 	}
@@ -1045,9 +1092,9 @@ public final class Lot2 {
 		g.quad(coin(q, 0, y, 0), coin(q, r, y, a), coin(q, r, y, 0), coin(q, r, y, 0), m, v(0, haut ? 1 : -1, 0));
 	}
 
-	private static void quartDalle(Geo g, int q, double r, double y0, double y1, int m, boolean dessous, boolean dessus) {
-		g.quad(coin(q, 0, y0, r), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, 0, y1, r), m, dehors(q, 0, 0, 1));
-		g.quad(coin(q, r, y0, 0), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, r, y1, 0), m, dehors(q, 1, 0, 0));
+	private static void quartDalle(Geo g, int q, double r, double y0, double y1, int m, int moule, boolean dessous, boolean dessus) {
+		g.quad(coin(q, 0, y0, r), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, 0, y1, r), Toiles.base("moulures"), moulure(moule, 0, 1, 1, 0), dehors(q, 0, 0, 1));
+		g.quad(coin(q, r, y0, 0), coin(q, r, y0, r), coin(q, r, y1, r), coin(q, r, y1, 0), Toiles.base("moulures"), moulure(moule, 0, 1, 1, 0), dehors(q, 1, 0, 0));
 		for (int i = 0; i < 2; i++) if (i == 0 ? dessous : dessus) g.quad(coin(q, 0, i == 0 ? y0 : y1, 0), coin(q, r, i == 0 ? y0 : y1, 0), coin(q, r, i == 0 ? y0 : y1, r), coin(q, 0, i == 0 ? y0 : y1, r), m, v(0, i == 0 ? -1 : 1, 0));
 	}
 

@@ -5,9 +5,12 @@ import java.util.function.Predicate;
 
 import fr.ateliers1896.Ateliers1896;
 import fr.ateliers1896.Catalogue;
+import fr.ateliers1896.blocs.Colonne;
 import fr.ateliers1896.blocs.Lambris;
+import fr.ateliers1896.blocs.Partie;
 import fr.ateliers1896.forme.Facette;
 import fr.ateliers1896.forme.Geo;
+import fr.ateliers1896.forme.Lot2;
 import fr.ateliers1896.forme.Toiles;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
@@ -27,6 +30,7 @@ record MurModele(BlockStateModel attente, List<Facette> faces, BlockState[] mati
 	/** Le modele a plat de cet etat, ou null si le bloc n'est pas un panneau. */
 	static BlockStateModel de(BlockStateModel attente, BlockState e) {
 		Block b = e.getBlock();
+		if (b instanceof Colonne) return colonne(attente, e);
 		String[] noms = Catalogue.panneau(BuiltInRegistries.BLOCK.getKey(b).getPath());
 		if (noms == null) return null;
 		BlockState[] m = new BlockState[4];
@@ -48,6 +52,36 @@ record MurModele(BlockStateModel attente, List<Facette> faces, BlockState[] mati
 			g.quad(new double[] {x + ax, 0, z + az}, new double[] {x - ax, 0, z - az}, new double[] {x - ax, 1, z - az}, new double[] {x + ax, 1, z + az}, n, new double[][] {{0, 1}, {1, 1}, {1, 0}, {0, 0}}, new double[] {d.getStepX(), 0, d.getStepZ()});
 		}
 		return new MurModele(attente, Facette.poser(g.faces, 0, false), m);
+	}
+
+	/** Bloc-colonne en bois : la geometrie et le dessin des colonnes a chapiteau, sans marches d'escalier. Les pierres gardent leur modele. */
+	private static BlockStateModel colonne(BlockStateModel attente, BlockState e) {
+		String id = BuiltInRegistries.BLOCK.getKey(e.getBlock()).getPath();
+		String bois = null;
+		for (String n : new String[] {"brun_cire", "noyer_dore", "menuiserie_bleue"}) if (id.equals(n + "_colonne")) bois = n;
+		if (bois == null) return null;
+		BlockState[] m = new BlockState[4];
+		for (int i = 0; i < 4; i++) m[i] = BuiltInRegistries.BLOCK.getValue(Ateliers1896.id(bois + (i == 0 ? "_montant" : "_champ"))).defaultBlockState();
+		String place = e.getValue(Colonne.PLACE).getSerializedName();
+		int mode = 0, tour = 0;
+		switch (place) {
+			case "nord", "est", "sud", "ouest" -> {
+				mode = 1;
+				tour = java.util.List.of("nord", "est", "sud", "ouest").indexOf(place);
+			}
+			case "coin_no", "coin_ne", "coin_se", "coin_so" -> {
+				mode = 2;
+				tour = java.util.List.of("coin_no", "coin_ne", "coin_se", "coin_so").indexOf(place);
+			}
+			case "no" -> mode = 7;
+			case "ne" -> mode = 6;
+			case "se" -> mode = 4;
+			case "so" -> mode = 5;
+			default -> {
+			}
+		}
+		Partie p = e.getValue(Colonne.PARTIE);
+		return new MurModele(attente, Facette.poser(Lot2.colonne(p == Partie.BAS || p == Partie.SEUL, p == Partie.HAUT, mode), tour, false), m);
 	}
 
 	private static int lien(BlockState e, Direction d) {
