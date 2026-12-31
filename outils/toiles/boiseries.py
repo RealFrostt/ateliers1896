@@ -23,13 +23,28 @@ def montants(s,d,q,D,e,ga,dr):
     """montants debout, traverses couchees entre eux, avec leur joint"""
     tr=((q==0)|(q==3))&(d<e)&(D[1]>=e)&(D[2]>=e);s.p=np.where(tr,s.p|16,s.p)
     for i in(1,2): j=(np.abs(D[i]-e+.5)<.1)&((D[0]<e)|(D[3]<e));s.met(j,.74)
+# tons du parquet et leurs prolongements ; le bois de base est au ton 5, l'image ne garde que le rapport
+P_=np.array([(43,26,18),(51,31,21),(59,36,25),(71,44,30),(84,53,36),(97,62,43),(110,72,51),(123,83,60),(138,97,72)],float).mean(1);RT=P_/P_[5]
+class Tons(Dessin):
+    """dessin en tons entiers, comme les meubles : aplats nets, une ligne claire contre une ligne sombre"""
+    def __init__(s): super().__init__();s.t=np.full((32,32),5.)
+    def ton(s,z,t,p=None,couche=None):
+        s.t=np.where(z,t,s.t)
+        if p is not None: s.p=np.where(z,p,s.p)
+        if couche is not None: s.p=np.where(z,(s.p&15)|(16 if couche else 0),s.p)
+    def image(s): s.k=np.interp(s.t,np.arange(9),RT);return super().image()
+def moule(s,d,q,D,ga,g=0):
+    """panneau creuse : moulure de trois pixels, puis une table en relief si la place le permet. d : distance au bord de la moulure"""
+    c=lambda h,g_,b,r:np.choose(q,[h,g_,r,b]).astype(float);n=np.floor(d)
+    s.ton(n==0,c(7,6,3,4));s.ton(n==1,c(1,2,7,6));s.ton(n==2,c(1,2,5,4));s.ton(n>=3,4.,1);s.ton(n==3,c(1,2,4,4))
+    if g: s.ton(n==3,c(2,3,4,4));s.p=np.where(n>=3,s.p|16,s.p);return
+    s.ton(n>=6,np.where(U<16,4.75,5.2),1)
+    if ga: s.ton((n>=6)&(U<1),3.)
+    s.ton((n>=6)&(np.floor(U)==16),3.);s.ton(n==6,c(6,5.4,3,3))
 def panneau(ga,dr,ha,ba):
-    s=Dessin();d,q,D=cadre(ga,dr,ha,ba);et=(not ga and not dr) or (not ha and not ba);e=4 if et else 5;c=2 if et else 3;b=2 if et else 3
-    s.met(d<1,cote(q,dict(h=1.10,g=1.05,d=.84,b=.78)));montants(s,d,q,D,e,ga,dr);z=(d>e-1)&(d<e);s.met(z,s.k*cote(q,dict(h=.90,g=.94,d=1.06,b=1.10)))
-    a=e;s.met((d>a)&(d<a+1),cote(q,dict(h=.92,g=1.02,d=1.0,b=1.18)),2);a+=1
-    s.met(d>a,.86,1);s.met((d>a)&(d<a+1),cote(q,dict(h=.40,g=.52,d=.84,b=.92)));s.met((d>a+1)&(d<a+2),cote(q,dict(h=.64,g=.74,d=.90,b=.94)));a+=c
-    s.met((d>a)&(d<a+b),cote(q,BOSSE));s.met((d>a+b-1)&(d<a+b),cote(q,dict(h=1.34,g=1.18,d=.88,b=.76)));a+=b
-    s.met(d>a,1.0);s.met((d>a)&(d<a+1),cote(q,dict(h=1.05,g=1.02,d=.97,b=.94)));return s
+    s=Tons();d,q,D=cadre(ga,dr,ha,ba);e=4;tr=((q==0)|(q==3))&(d<e)&(D[1]>=e)&(D[2]>=e);s.ton(tr,5.,couche=1)
+    for i in(1,2): s.ton((np.floor(D[i])==e-1)&((D[0]<e)|(D[3]<e)),4.)
+    s.ton((D[0]<1),6.);s.ton(D[3]<1,3.);s.ton(D[1]<1,4.);s.ton(D[2]<1,2.);moule(s,d-e,q,D,ga);return s
 def incruste(ga,dr,ha,ba):
     """marqueterie : rien ne depasse. Une ligne sombre, un filet, le fond"""
     s=Dessin();d,q,D=cadre(ga,dr,ha,ba);e=6;s.met(d<1,cote(q,dict(h=1.08,g=1.04,d=.88,b=.82)));montants(s,d,q,D,e,ga,dr);s.met(d>e,1.,1);s.met((d>e)&(d<e+1),.58)
@@ -42,14 +57,21 @@ def lignes(s,prof,m=None):
     for a,b,k,p in prof: z=(V>a)&(V<b);s.met(z,k,p|(16 if p!=2 else 0))
 PIED=[(0,1,.62,0),(1,5,1.,0),(5,6,1.22,0),(6,7,.74,0),(7,8,1.08,2),(8,9,.50,0)]
 TETE=[(26,27,.60,0),(27,28,1.08,2),(28,29,.62,0),(29,31,1.04,0),(31,32,1.30,0)]
+CIM=[8,7,6,3,5,6,4,1,1,3];SOC=[7,5,2,4,4,4,4,3,1]
 def lambris(ha,ba):
-    """boiserie : un panneau par bloc de large, plinthe en bas, cimaise en haut"""
-    s=Dessin();lo=0 if ba else 9;hi=32 if ha else 26;_,_,D=cadre(0,0,ha,ba,lo,hi);D[[0,3]]+=2;d,q,e=D.min(0),D.argmin(0),4      # traverses plus fines que les montants
-    s.met(U<1,.80);s.met((U>1)&(U<2),1.08);s.met(U>31,.92);montants(s,d,q,D,e,0,0);a=e
-    s.met((d>a)&(d<a+1),cote(q,dict(h=.72,g=.80,d=1.12,b=1.20)));a+=1;s.met(d>a,.84,1);s.met((d>a)&(d<a+1),cote(q,dict(h=.42,g=.54,d=.82,b=.90)));s.met((d>a+1)&(d<a+2),cote(q,dict(h=.68,g=.76,d=.88,b=.92)));a+=2
-    s.met((d>a)&(d<a+2),cote(q,BOSSE));s.met((d>a+1)&(d<a+2),cote(q,dict(h=1.32,g=1.16,d=.88,b=.76)));a+=2;s.met(d>a,1.)
-    if not ba: lignes(s,PIED)
-    if not ha: lignes(s,TETE);s.met((V>25)&(V<26),s.k*.72)
+    """boiserie : un panneau par bloc de large. Sur deux blocs ou plus, un petit panneau couche au-dessus du grand"""
+    s=Tons();y=y_
+    H=[(9,12),(23,26)] if ba and not ha else [(9,11),(21,23)] if not ha else []
+    if not ba and ha: H=[(20,23)]
+    P=[(12,23,1),(26,99,0)] if ba and not ha else [(11,21,1)] if not ha else [(-99,99 if ba else 20,0)]
+    s.ton((U<1),3.);s.ton(U>31,1.)
+    for a,b in H: z=(y>=a)&(y<b)&(U>1)&(U<31);s.ton(z,5.,couche=1)
+    for a,b,g in P:
+        D=np.stack([y+.5-a,U-4,28-U,b-y-.5]);d,q=D.min(0),D.argmin(0);m=Tons();moule(m,d,q,D,0,g);z=d>0;s.t=np.where(z,m.t,s.t);s.p=np.where(z,m.p,s.p)
+    if not ha:
+        for i,t in enumerate(CIM): s.ton((y==i)&((i<9)|(U>1)&(U<31)),t,0,1)
+    if not ba:
+        for i,t in enumerate(SOC): s.ton(y==23+i,t,0,1)
     return s
 def encadre(ga,dr,ha,ba):
     """marbre encadre : bordure du filet, fond de la matiere principale"""
@@ -59,8 +81,7 @@ def plinthe():
     s=Dessin();s.p[:]=16;lignes(s,[(0,1,.62,0),(1,14,1.,0),(14,15,.80,0),(15,16,1.22,0),(16,17,1.26,0),(17,18,.70,2),(18,19,1.12,2),(19,20,.56,0),(20,22,.86,0),(22,23,.62,0),(23,24,1.12,0)]);s.p[V>24]=0;s.k[V>24]=1.;s.met((V>31),.96);return s
 def cimaise():
     s=Dessin();s.p[:]=16;s.p[V<2]=0;lignes(s,[(2,3,.70,0),(3,4,1.14,0),(4,5,.74,2),(5,6,1.14,2),(6,7,.52,0),(7,8,.78,1),(8,20,1.,1),(20,21,.62,1),(21,22,.52,0),(22,23,.80,2),(23,24,1.14,2),(24,25,.56,0),(25,27,.84,0),(27,30,1.04,0),(30,31,1.14,0),(31,32,1.32,0)])
-    # frise de losanges, basse, dans le fond
-    c=np.abs((U%16)-8);z=c/5+np.abs(V-14)/3.4;s.met((z<1.)&(z>.72),.66);s.met(z<=.72,np.where(V>14,1.18,.86),2);return s
+    return s
 def gothique():
     sys.path.insert(0,str(ICI.parent));import peintre;o={}
     for n,(pied,tete) in {'gothique_seul':(1,1),'gothique_0_2':(0,1),'gothique_0_1':(0,0),'gothique_0_0':(1,0),'gothique_deux_0_0':(1,0),'gothique_deux_0_1':(0,1),'gothique_long_0_1':(0,0)}.items():

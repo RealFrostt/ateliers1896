@@ -122,19 +122,31 @@ def arches():
         P.fin()
 # ------------------------------------------------ cadres et miroirs
 def cadres():
-    import ca;neutres(ca.tex);U=('u0','u1','u2');ab=ca.abscisse;ca.abscisse=lambda t,W,H:ab(t,W,H) if t=='ovale' else ab(t,W,H)+(H-W)%8/2+800
-    for st in('simple','laurier','torsade','rinceaux'):
-        e=ca.EP_[st];im,F,_,_=ca.cadre('droit',1,1,st,U);k,p=kp(im);f=32-e;A=np.ones((32,96));Q=np.zeros((32,96),int);M=np.zeros((32,96),bool);g=e+32
-        for (y,x,h,w),(v,u) in {(0,0,e,e):(0,0),(0,g,e,e):(0,f),(g,0,e,e):(f,0),(g,g,e,e):(f,f),(0,e,e,32):(0,32),(g,e,e,32):(f,32),(e,0,32,e):(0,64),(e,g,32,e):(0,64+f)}.items(): A[v:v+h,u:u+w]=k[y:y+h,x:x+w];Q[v:v+h,u:u+w]=p[y:y+h,x:x+w];M[v:v+h,u:u+w]=True
-        direct('cadre_'+st,bande(A,Q,M));T.append(f'e cadre_{st} {e}')
-    T.append('e cadre_perles 12');ca.abscisse=ab;TA=6
+    """meme dessin que le cadre d'origine, trace deux fois trop grand puis reduit de moitie : la moulure est deux fois plus fine"""
+    import ca;neutres(ca.tex);U=('u0','u1','u2');ab=ca.abscisse;NV=np.array([.40,.54,.68,.82,.95,1.08,1.24,1.42])
+    ca.abscisse=lambda t,W,H:ab(t,W,H) if t=='ovale' else ab(t,W,H)+(H-W)%8/2+800
+    def fin(t,w,h,st,cont=None):
+        """w, h : taille hors tout, en blocs. Renvoie clarte, partie, moulure, contenu, vide"""
+        e=ca.EP_[st];im,F,v,I=ca.cadre(t,2*w-2*e/32,2*h-2*e/32,st,U,cont);k,p=kp(im);H,W=k.shape;c=lambda a:a.reshape(H//2,2,W//2,2);n=c(F*1.).sum((1,3));G=n>=2
+        q=np.stack([c((p==i)&F).sum((1,3)) for i in range(3)]).argmax(0);k=c(np.where(F,k,0)).sum((1,3))/np.maximum(n,1);k=1+(k-1)*1.25;k=NV[np.abs(k[...,None]-NV).argmin(-1)]
+        J=c(I*1.).sum((1,3))>=1;return k,q,G,c(np.asarray(v,float).max(-1)).mean((1,3))*0 if not cont else np.stack([c(np.asarray(v,float)[...,i])[:,0,:,0] for i in range(3)],-1),J
+    ca_=lambda e,g,f:{(0,0,e,e):(0,0),(0,g,e,e):(0,f),(g,0,e,e):(f,0),(g,g,e,e):(f,f),(0,e,e,32):(0,32),(g,e,e,32):(f,32),(e,0,32,e):(0,64),(e,g,32,e):(0,64+f)}
+    for st in('perles','simple','laurier','torsade','rinceaux'):
+        e=ca.EP_[st]//2;k,p,F,_,_=fin('droit',1+e/16,1+e/16,st);f=32-e;A=np.ones((32,96));Q=np.zeros((32,96),int);M=np.zeros((32,96),bool)
+        for (y,x,h,w),(v,u) in ca_(e,e+32,f).items(): A[v:v+h,u:u+w]=k[y:y+h,x:x+w];Q[v:v+h,u:u+w]=p[y:y+h,x:x+w];M[v:v+h,u:u+w]=F[y:y+h,x:x+w]
+        a=bande(A,Q,M)
+        if st=='perles': Image.fromarray(a).save(S/'cadre_perles.png')           # sa ligne « t » est dans toiles.txt
+        else: direct('cadre_'+st,a)
+        T.append(f'e cadre_{st} {e}')
+    TA=6
     for n,t,st,gl in(('cadre_ovale','ovale','perles',1),('cadre_ovale_rinceaux','ovale','rinceaux',0),('cadre_cintre','cintre','laurier',1),('cadre_droit','droit','rinceaux',1)):
         P=Planche(n);V=Planche(n+'_glace','c 0') if gl else None
         for w in range(1,TA+1):
             for h in range(1,TA+1):
-                s=st if min(w,h)>1 else 'perles';e=ca.EP_[s];im,F,v,I=ca.cadre(t,w-2*e/32,h-2*e/32,s,U,'miroir' if gl else None);k,p=kp(im);P.range(bande(k,p,F),f'{n}_{w}_{h}')
+                k,p,F,v,I=fin(t,w,h,st if min(w,h)>1 else 'perles','miroir' if gl else None);P.range(bande(k,p,F),f'{n}_{w}_{h}')
                 if gl: V.range(couleur(v,I),f'{n}_glace_{w}_{h}')
         T.append(f'z {n} {TA} {TA}');P.fin();V and V.fin()
+    ca.abscisse=ab
 # ------------------------------------------------ bibliotheque
 def biblio():
     import bi;P=Planche('biblio')

@@ -6,7 +6,7 @@ from math import *
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 EMPILE=set('livre_cuir livre_vert livre_rouge livres_travers journal lettres livre_ouvert coffret_bijoux valise livre_ferme registre manuels coffret_losanges grimoire grimoire_jade'.split())
-import dc,mj,pd,boucher,raccords,de,oeil,lf,bl,po
+import dc,mj,pd,boucher,raccords,de,oeil,lf,bl,po,lu
 from mj import *
 R=pathlib.Path(__file__).resolve().parents[2];S=R/'src/main/resources';REC=R/'meubles/modeles'
 OG=['Sièges et lits','Tables et bureaux','Rangements','Objets et décors','Luminaires','Petits objets à combiner']
@@ -167,10 +167,14 @@ CORR={'fixe':[1,1,1]}   # une teinture doit rester de sa couleur dans les tons m
 for k,v in RAMPES.items():
     k=ALIAS.get(k,k)
     if k not in CORR: q=(np.asarray(v,float)[4:9]/HAUT[k]).mean(0);CORR[k]=[round(float(x),3) for x in (q@[.3,.59,.11])/q]
+for v in lu.RAMPES.values():
+    for c in v:
+        while tuple(int(x) for x in c) in CODE: c[2]+=1
+lf.RAMPES.update(lu.RAMPES);lf.NOMS.update(lu.NOMS)
 for k,v in lf.RAMPES.items():                                  # metaux et abat-jour des lampes ; cire, flammes et verre allume restent fixes
     HAUT[k]=np.asarray(v[-1],float).round();q=(np.asarray(v,float)[2:5]/HAUT[k]).mean(0);CORR[k]=[round(float(x),3) for x in (q@[.3,.59,.11])/q];NOM_MAT[k]=lf.NOMS[k]
     for i,c in enumerate(np.asarray(v).round().astype(int)): c=tuple(int(x) for x in c);assert c not in CODE,(k,c,CODE[c]);CODE[c]=(k,i)
-for v in(lf.FEU,lf.CIR):                                       # une couleur deja prise par une matiere : on la decale d'un rien, elle doit rester fixe
+for v in(lf.FEU,lf.CIR,*lu.FIXES):                                       # une couleur deja prise par une matiere : on la decale d'un rien, elle doit rester fixe
     for c in v:
         while tuple(int(x) for x in c) in CODE: c[2]+=1
 _an={}
@@ -218,7 +222,7 @@ def modele(nom,quads,mats):
         A=a[y0:y1,x0:x1]
         if not A.any(): continue
         M_=m[y0:y1,x0:x1];N=n[y0:y1,x0:x1];c=np.bincount(M_[A],minlength=len(noms));o=[i for i in np.argsort(-c,kind='stable') if c[i]]
-        rvb=im[y0:y1,x0:x1,:3][A]/255.;eclat=any(nom==q or nom.startswith(q+'_') for q in ECLAIRE) and 'eteint' not in nom and (rvb@[.2126,.7152,.0722]).mean()>.58
+        rvb=im[y0:y1,x0:x1,:3][A]/255.;eclat=any(im is b for b in lu.BRILLE) if nom in lu.OBJETS or nom in lu.MUR or nom.startswith('bougie_murale') else any(nom==q or nom.startswith(q+'_') for q in ECLAIRE) and 'eteint' not in nom and (rvb@[.2126,.7152,.0722]).mean()>.58
         # la matiere la plus etendue d'abord, les autres par-dessus, sur la meme face
         for r,i in enumerate(o):
             px=np.dstack([N,np.where(A if r==0 else A&(M_==i),255,0)]).astype('uint8')
@@ -347,11 +351,14 @@ for i,nom,og,sorte,f,mod,k in bl.CAT:                          # bibliotheque : 
     if mod: MODULES.add(i)
     if sorte=='objet': POSE.append(i)
     ajouter(i,dict(nom=nom,onglet=og,l=1,d=1,sorte=sorte),[(i+'_'+p,(0,0,0),dessine(f(p))) for p in bl.MODS] if mod else [(i,(0,0,0),dessine(f()))],recu=1,**k)
-def objet_recu(i): f=R/'meubles/objets'/i;return lire_json(f/f'{i}.json',image(f,{}))
+def objet_recu(i):
+    if i in lu.OBJETS: return dessine(lu.OBJETS[i]())
+    f=R/'meubles/objets'/i;return lire_json(f/f'{i}.json',image(f,{}))
 for i,nom,lum in po.CAT:                                      # petits objets a combiner (po.py)
     POSE.append(i);ajouter(i,dict(nom=nom,onglet=5,l=1,d=1,sorte='objet'),[(i,(0,0,0),objet_recu(i))],lum,recu=1)
 GA={}
 for i in po.GARNI: modele(i,boucher.ecarter(objet_recu(i))[0],GA)            # contenu des meubles garnis : sans objet a poser
+lf.CAT=[(*c[:3],lu.MUR[c[0]],*c[4:]) if c[0] in lu.MUR else c for c in lf.CAT]+[(i,n,'mur',f,l,dict(bas=v,haut=v)['bas']) for i,n,f,l,v in lu.NEUF]
 for c in lf.CAT+bl.PEND:
     i,nom,sorte,_f,lum,vol=c[:6];mats={};MD=[(n,dessine(m)) for n,m in lf.modeles(c)]
     for n,q in MD: modele(n,q,mats)

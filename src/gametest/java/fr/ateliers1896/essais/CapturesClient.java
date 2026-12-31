@@ -37,6 +37,7 @@ public class CapturesClient implements FabricClientGameTest {
 				lampes(monde);
 				bibliotheque(monde);
 				bureau(monde);
+				unie(monde);
 			});
 			jeu.runOnClient(client -> client.options.hideGui = true);
 			solo.getServer().runOnServer(serveur -> {
@@ -62,6 +63,10 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "p1-bureau", 3404.5, SOL + 2.6, 8.4, 180, 6);
 			photo(jeu, solo, "s1-boiseries", 3444, SOL + .2, 4.4, 180, 0);
 			photo(jeu, solo, "s2-boiseries", 3452, SOL + .2, 4.4, 180, 0);
+			photo(jeu, solo, "t1-unie", 3603.6, SOL + .4, 4.9, 180, 3);
+			photo(jeu, solo, "t2-unie", 3602.7, SOL + .1, 2.9, 150, 8);
+			photo(jeu, solo, "t3-lampes", 3625, SOL + .5, 2.9, 180, 8);
+			photo(jeu, solo, "t4-cadres", 3626, SOL + 1.2, 6.5, 180, 0);
 			photo(jeu, solo, "p2-table", 3404.7, SOL + 2.0, 5.0, 176, 32);
 			photo(jeu, solo, "r1-ranges", 3417.5, SOL + 0.3, 14.4, 0, 4);
 			photo(jeu, solo, "r2-ranges", 3421.5, SOL + 0.3, 14.4, 0, 4);
@@ -78,6 +83,7 @@ public class CapturesClient implements FabricClientGameTest {
 			photo(jeu, solo, "b6-pupitres", 3209.6, SOL + 2.2, 4.4, -128, 16);
 			solo.getServer().runCommand("time set 18000");
 			photo(jeu, solo, "q0-lampes", 3416.5, SOL + .6, 2.4, 180, 14);
+			photo(jeu, solo, "t5-nuit", 3603.6, SOL + .4, 4.9, 180, 3);
 			photo(jeu, solo, "p8-nuit", 3404.5, SOL + 2.4, 8, 180, 8);
 			photo(jeu, solo, "b7-nuit", 3194.5, SOL + 2.6, 0.5, -90, -4);
 			photo(jeu, solo, "b8-nuit-lecture", 3203.4, SOL + 1.7, -5.4, 160, 8);
@@ -276,6 +282,39 @@ public class CapturesClient implements FabricClientGameTest {
 	private static void garnir(ServerLevel monde, String id, int x, int y, int z, Direction f, int g) {
 		objet(monde, id, x, y, z, f);
 		((fr.ateliers1896.meubles.Meuble) bloc(id)).garnir(monde, new BlockPos(x, SOL + y, z), g);
+	}
+
+	/** La piece de reference : boiserie, colonne, corniche, papier, parquet, lumieres dans le meme bois. Puis les lumieres et les cadres. */
+	private static void unie(ServerLevel monde) {
+		int o = 3600;
+		Direction n = Direction.NORTH, s = Direction.SOUTH, e = Direction.EAST;
+		BlockState bois = bloc("brun_cire_lambris").defaultBlockState(), papier = bloc("papier_ovale_vert").defaultBlockState();
+		BlockState[] brun = fini("corniche_legere_brun_sobre"), or = fini("cadre_perles_dore");
+		for (int x = -1; x < 36; x++) for (int z = -1; z < 9; z++) poser(monde, o + x, SOL - 1, z, bloc("parquet_brun").defaultBlockState());
+		for (int y = 0; y < 5; y++) {
+			for (int x = -1; x < 36; x++) poser(monde, o + x, SOL + y, -1, y < 2 ? bois : papier);
+			for (int z = 0; z < 7; z++) poser(monde, o - 1, SOL + y, z, y < 2 ? bois : papier);
+		}
+		for (int y = 0; y < 4; y++) piece(monde, Piece.COLONNE_LEGERE_CANNELE, o, y, 0, n, fini("colonne_legere_cannele_cloches_brun_sobre"));
+		for (int x = 1; x < 12; x++) piece(monde, Piece.CORNICHE_LEGERE, o + x, 3, 0, n, brun);
+		for (int z = 1; z < 7; z++) piece(monde, Piece.CORNICHE_LEGERE, o, 3, z, n, brun);
+		for (int x = 2; x < 5; x++) objet(monde, "bureau_ministre", o + x, 0, 0, s);
+		petits(monde, o + 2, 1, 0, "chandelle", 6, 7, 0, "theiere", 13, 9, 3);
+		petits(monde, o + 3, 1, 0, "livre_ouvert", 8, 8, 8);
+		petits(monde, o + 4, 1, 0, "plume_encrier", 3, 6, 0, "lampe_vitrail", 11, 8, 0);
+		objet(monde, "gueridon", o + 1, 0, 1, s);
+		petits(monde, o + 1, 1, 1, "lampe_plissee", 8, 8, 0);
+		objet(monde, "chaise_cuir", o + 6, 0, 1, s);
+		poserSur(monde, Piece.CADRE_PERLES, o + 3, 2, 0, s, or, 0);
+		for (int x = 2; x < 5; x += 2) objet(monde, "bougie_murale", o + x, 2, 0, s);
+		// les lumieres, sur une table de parquet
+		for (int x = 22; x < 29; x++) poser(monde, o + x, SOL, 0, bloc("parquet_brun").defaultBlockState());
+		String[] l = {"chandelle", "chandelier_cinq", "lampe_plissee", "lampe_vitrail"};
+		for (int i = 0; i < 4; i++) petits(monde, o + 23 + i, 1, 0, l[i], 8, 8, 0);
+		Piece[] c = {Piece.CADRE_PERLES, Piece.CADRE_SIMPLE, Piece.CADRE_LAURIER, Piece.CADRE_TORSADE, Piece.CADRE_RINCEAUX};
+		for (int i = 0; i < 5; i++) poserSur(monde, c[i], o + 21 + 2 * i, 3, 0, s, or, 0);
+		String[] mur = {"bougie_murale", "bougies_deux", "bougies_trois"};
+		for (int i = 0; i < 3; i++) objet(monde, mur[i], o + 31 + i, 2, 0, s);
 	}
 
 	/** Piece de reference : le bureau d'un professeur, neuf blocs sur sept. */

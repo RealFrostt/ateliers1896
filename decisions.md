@@ -380,3 +380,11 @@ Mis à jour le 26 décembre 2026. À relire avant chaque étape.
 - `shade: false` des modeles recus n'est plus suivi : ombre d'orientation, ombre des angles (AO) et une ombre douce au sol (`Traceur.ombre`). Une face claire d'une lampe brille (drapeau 8 dans meubles.bin, liste ECLAIRE).
 - Panneaux de mur (moulure, incruste, gothique, lambris, encadre, plinthe, cimaise) : une image plate par face, `outils/toiles/boiseries.py`. Les blocs `*_lambris` et `*_cadre` passent par `MurModele`. Les versions inclinees, plus proposees, gardent leur ancien relief. Corniche, pilastre et demi-lune aussi.
 - Bois des boiseries (`fil_calme`) : fil long et peu contraste, dans la gamme des meubles.
+
+## 0.25.0 (31 decembre 2026)
+- Unification validee sur images d'essai. Regle : murs, colonnes et sol ont le grain du parquet brun ; meubles et objets restent en aplats calmes. Meme echelle, 32 pixels par bloc.
+- Bois des boiseries (`fil_parquet`) : le grain vient des lames du parquet, cinq tons. Le bois tourne des colonnes et des arches est exactement le meme : adouci, il ressortait.
+- `panneau` et `lambris` redessines en tons entiers (`Tons`) : moulure creusee, table en relief, sans dorure ni motif. Un lambris de deux blocs a un petit panneau au-dessus du grand. Cimaise sans losanges. Marqueterie, gothique et marbre encadre inchanges.
+- Cadres : memes dessins, moulure deux fois plus fine (`lot2.cadres`, trace au double puis reduit).
+- Chandelle, chandelier a cinq branches, lampes de soie et a vitrail, bougies au mur : images croisees (`outils/rendu/lu.py`), dessinees ici dans l'esprit des references de l'auteur. `bougie_murale` est nouvelle.
+- Denticules plus fins. Colonnes legeres proposees aussi en brun cire sans dorure.

@@ -86,15 +86,25 @@ for n,im in marbres.tous().items(): save(n,im)
 save('languedoc',TS.languedoc());save('pourpre',TS.pourpre())
 
 # bois des boiseries : le brun est celui des meubles (rampe « bois » de teintes.json), pour qu'une piece n'ait qu'un seul bois
-VEINE={'brun_cire':['#3e281e','#482e21','#4f3324','#563827','#5b3b29','#60402b','#67442d','#6c4a31','#745236'],'noyer_dore':['#4a3220','#543a25','#5c4129','#64482e','#6b4e32','#725537','#7a5c3c','#826442','#8b6c49']}
+# le grain est celui du parquet : murs, colonnes et sol parlent la meme langue. Cinq tons autour d'un ton moyen
+VEINE={'brun_cire':['#472c1e','#543524','#613e2b','#6e4833','#7b533c'],'noyer_dore':['#5a4028','#684b30','#775738','#866442','#95724e']}
 def cl(cs,k): return ['#%02x%02x%02x'%tuple(int(min(255,q)) for q in hx(c)*k) for c in cs]
 BOIS={'brun_cire':['#3a2419','#452c1f','#513526','#5d3e2d','#694836','#76533f'],'noyer_dore':['#48301d','#563b25','#64472e','#725338','#815f42','#906d4d']}
-def fil_calme(s,clair=0.):
-    """bois cire des boiseries : longues veines qui ondulent, quelques pores fins, peu de contraste. Neuf tons proches, dans la gamme des meubles"""
-    n=128;y,x=np.mgrid[:n,:n];fb=lambda s,a,b,o=4:fbm(s,a,b,o,n);wa=lambda a,d:a[y,(x+np.round(d).astype(int))%n]          # raccord tous les 4 blocs, comme les toiles
-    on=(fb(s+30,3,2,2)-.5)*16+(fb(s+31,6,3,2)-.5)*9;large=nrm(wa(fb(s,12,1,3),on*.5));v=np.sin(2*np.pi*(x/n*20+on/6.5))*.5+.5
-    fin=nrm(wa(noise(s+20,64,2,n),on*.5));por=wa(noise(s+21,64,7,n),on*.5);lent=nrm(fb(s+50,4,2,2))
-    q=.47+clair+(large-.5)*.42+(v-.5)*.17+(fin-.5)*.17+(lent-.5)*.20;q=np.where(por>.93,q-.16,q);return np.tile(np.clip(q,0,.999),(2,2))
+def _lames():
+    """ecarts de ton (-1 0 1) de chaque lame du parquet, sans ses joints"""
+    P=np.array([hx(c) for c in('#3a2318','#472c1e','#543524','#613e2b','#6e4833','#7b533c')]);a=((T['parquet'][:,:,None].astype(float)-P)**2).sum(-1).argmin(-1);L=[]
+    for c in range(0,a.shape[1],8):
+        b=a[:,c+1:c+8];y=np.where((b==0).all(1))[0];s=[-1,*y,a.shape[0]]
+        for u,v in zip(s,s[1:]):
+            if v-u>41: z=b[u+1:v];L.append(np.clip(z-int(np.median(z)),-1,1))
+    return L
+def fil_parquet(s):
+    """bois des boiseries, fil debout, raccord tous les quatre blocs"""
+    r=np.random.default_rng(s);L=_lames();n=128;o=np.zeros((n,n),int)
+    for x in range(0,n,7):
+        y,d=0,int(r.integers(n))
+        while y<n: f=L[r.integers(len(L))][:,::int(r.choice([-1,1]))];h=min(len(f),n-y);o[(np.arange(y,y+h)+d)%n,x:x+7]=f[:h,:min(7,n-x)];y+=h
+    return np.tile(o,(2,2))+2
 def fil(s,douceur=1.0):
     w=(fbm(s+30,3,2,2)-.5)*5
     a=warp(fbm(s,24,1,2),w,0);m=warp(fbm(s+50,64,3,2),w,0);f=warp(noise(s+20,128,5),w,0)
@@ -109,8 +119,8 @@ def planches(s,larg):
     v[:,::larg]=.0;return v
 for n,cs in BOIS.items():
     save(f'bois_{n}',ramp(np.clip(planches(800,16),0,.999),cs))
-    save(f'bois_{n}_cadre',ramp(fil_calme(830),VEINE[n]));T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
-    save(f'bois_{n}_champ',ramp(fil_calme(840,.09),VEINE[n]))
+    save(f'bois_{n}_cadre',np.array([hx(c) for c in VEINE[n]])[fil_parquet(830)]);T[f'bois_{n}_cadre_h']=T[f'bois_{n}_cadre'].transpose(1,0,2)
+    save(f'bois_{n}_champ',np.array([hx(c) for c in VEINE[n]])[fil_parquet(840)])
 for n,im in papier_peint.tous().items(): save(n,im)
 from PIL import Image as _I
 for f in sorted((pathlib.Path(__file__).resolve().parent/'ciels').glob('*.png')): save(f.stem,np.array(_I.open(f).convert('RGB')).astype(float))        # voir toiles/ciels2.py
@@ -120,9 +130,9 @@ BLEU=['#22314a','#273853','#2d3f5c','#334766','#3b5071']
 save('menuiserie_bleue',ramp(np.clip(TS.peint(1200),0,.999),BLEU))
 save('menuiserie_bleue_cadre',ramp(np.clip(TS.peint(1230,.6),0,.999),BLEU));T['menuiserie_bleue_cadre_h']=T['menuiserie_bleue_cadre'].transpose(1,0,2)
 save('menuiserie_bleue_champ',ramp(np.clip(TS.peint(1240,.6)+.03,0,.999),cl(BLEU,1.08)))
-# bois tourne : meme teinte, fil plus calme, pour les colonnes et les arches ; dorure eteinte
+# bois tourne, pour les colonnes et les arches : exactement le bois des panneaux, sinon il ressort ; dorure eteinte
 for n in('bois_brun_cire','bois_noyer_dore','menuiserie_bleue'):
-    for a,b,k in(('cadre','tourne',1.04),('champ','tourne_clair',1.)): q=T[f'{n}_{a}'].astype(float);m=q.reshape(-1,3).mean(0);save(f'{n}_{b}',m*k+(q-m)*.42)
+    for a,b,k in(('cadre','tourne',1.04),('champ','tourne_clair',1.)): q=T[f'{n}_{a}'].astype(float);m=q.reshape(-1,3).mean(0);save(f'{n}_{b}',m*k+(q-m)*.42 if 'bleue' in n else q)
 q=T['dorure'].astype(float);save('dorure_patinee',(q*.80+q.mean(2,keepdims=True)*.20)*np.array([.86,.78,.70]))
 # --- a partir d'ici, motifs plus petits (4 x 4 blocs)
 N=128

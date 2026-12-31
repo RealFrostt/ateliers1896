@@ -1,6 +1,6 @@
 t cadre_perles 3 1 k 0
 t corniche_denticules 1 1 k 0
-p corniche_denticules 29,32,9 27,29,7 20,27,5 18,20,3.5 16,18,1.5
+p corniche_denticules 29,32,9 27,29,7 21,27,3.5 18,21,3 16,18,1.5
 t corniche_de 1 1 k 0
 t arche_2 2 3 k 0
 s arche_2 4 8.00,32.00,8.00,0.00

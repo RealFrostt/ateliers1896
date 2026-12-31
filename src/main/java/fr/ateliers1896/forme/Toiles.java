@@ -52,7 +52,7 @@ public final class Toiles {
 	/** Bandes de la corniche : bas, haut, saillie, en pixels sur 32. */
 	private static final Map<String, double[][]> BANDES = new HashMap<>();
 	/** De d'angle : bas, haut, saillie. */
-	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {19, 28, 7.5}));
+	private static final Map<String, double[]> DES = new HashMap<>(Map.of("corniche_denticules", new double[] {20, 28, 6}));
 	/** Epaisseur des cadres faits de neuf morceaux. */
 	static final Map<String, Integer> CADRES = new HashMap<>();
 	private static final Map<String, Integer> RANGS = new HashMap<>();
@@ -449,22 +449,22 @@ public final class Toiles {
 		boolean gauche = a[0] == 0, droite = a[1] == 0, haut = a[2] == 0, bas = a[3] == 0;
 		if (haut) {
 			face(g, 0, 1, 1, 1 + e, z, false, hb, 0, 0, 1, e);
-			tranche(g, 0, 1, 1, 1, z, hb, v(0, -1, 0), 0.34);
+			tranche(g, 0, 1, 1, 1, z, hb, v(0, -1, 0), e - 1.5 / 32);
 			tranche(g, 0, 1 + e, 1, 1 + e, z, hb, v(0, 1, 0), 0.02);
 		}
 		if (bas) {
 			face(g, 0, -e, 1, 0, z, false, hb, 0, f, 1, 1);
-			tranche(g, 0, 0, 1, 0, z, hb, v(0, 1, 0), 0.34);
+			tranche(g, 0, 0, 1, 0, z, hb, v(0, 1, 0), e - 1.5 / 32);
 			tranche(g, 0, -e, 1, -e, z, hb, v(0, -1, 0), 0.02);
 		}
 		if (gauche) {
 			face(g, -e, 0, 0, 1, z, false, gd, 0, 0, e, 1);
-			tranche(g, 0, 0, 0, 1, z, hb, v(1, 0, 0), 0.34);
+			tranche(g, 0, 0, 0, 1, z, hb, v(1, 0, 0), e - 1.5 / 32);
 			tranche(g, -e, 0, -e, 1, z, hb, v(-1, 0, 0), 0.02);
 		}
 		if (droite) {
 			face(g, 1, 0, 1 + e, 1, z, false, gd, f, 0, 1, 1);
-			tranche(g, 1, 0, 1, 1, z, hb, v(-1, 0, 0), 0.34);
+			tranche(g, 1, 0, 1, 1, z, hb, v(-1, 0, 0), e - 1.5 / 32);
 			tranche(g, 1 + e, 0, 1 + e, 1, z, hb, v(1, 0, 0), 0.02);
 		}
 		for (int s = 0; s < 4; s++) {

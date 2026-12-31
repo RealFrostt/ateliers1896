@@ -5,7 +5,7 @@ def motif(mo,h):
     """une cellule de 32 px, symetrique : elle se repete et retombe juste a chaque angle"""
     yy,xx=np.mgrid[:h,:32];u=xx+.5;y=yy+.5;k=np.ones((h,32));p=np.zeros((h,32),int);a16=(u%16)-8;a8=(u%8)-4
     if mo=='denticules':
-        q=np.abs(a8)<2.6;k=np.where(q,1.04,.46);k=np.where(q&(yy<1),.66,k);k=np.where(q&(yy==h-1),.62,k);k=np.where(q&(xx%8==1),1.26,k);k=np.where(q&(xx%8==6),.76,k)
+        q=xx%4<2;k=np.where(q,1.,.62);k=np.where(q&(yy==0),1.16,k);k=np.where(q&(yy==h-1),.76,k);k=np.where(~q&(yy==0),.52,k)
     elif mo=='oves':
         d=(a16/6.3)**2+((y-h*.36)/(h*.60))**2;k[:]=.56;k=np.where(d<1.55,.86,k);k=np.where((d<1.55)&(d>1.28),1.14,k);k=np.where((d<1.2),.50,k);q=((a16/4.9)**2+((y-h*.34)/(h*.50))**2)<1;l=-a16*.6-(y-h*.4)*.7;k=np.where(q,np.where(l>1.6,1.30,np.where(l>-1.4,1.08,np.where(l>-3.4,.90,.74))),k);t=np.abs(np.abs(a16)-8)<1.1;k=np.where(t&(y<h*.8),1.12,k);p[q]=2
     elif mo=='feuilles':
@@ -27,7 +27,7 @@ def motif(mo,h):
     return k,p
 # affinees en 0.15.2 : 16 pixels de haut et 9 de saillie, au lieu de 28 et 14
 C2={'1. Moulurée':[(29,32,9,'uni'),(26,29,7,'tore'),(20,26,4,'gorge'),(18,20,2.5,'uni'),(16,18,1.5,'uni')],
- '2. Denticules':[(29,32,9,'uni'),(27,29,7,'tore'),(20,27,5,'denticules'),(18,20,3.5,'uni'),(16,18,1.5,'uni')],
+ '2. Denticules':[(29,32,9,'uni'),(27,29,7,'tore'),(21,27,3.5,'denticules'),(18,21,3,'uni'),(16,18,1.5,'uni')],
  '3. Modillons':[(29,32,11,'uni'),(27,29,9,'tore'),(19,27,6.5,'modillons'),(17,19,3,'uni'),(15,17,1.5,'uni')],
  '4. Oves':[(29,32,9,'uni'),(27,29,7,'uni'),(18,27,5,'oves'),(16,18,3,'tore'),(14,16,1.5,'uni')],
  '5. Feuilles d’eau':[(29,32,9,'uni'),(27,29,7,'uni'),(17,27,4.5,'feuilles'),(15,17,2.5,'tore')],
